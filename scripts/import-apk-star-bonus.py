@@ -4,12 +4,94 @@ import argparse
 import json
 from zipfile import ZipFile
 
+import numpy as np
+from PIL import Image
+
 from native_art.apk import attachment_source
 from native_art.bundle import ROOT, digest
 from native_art.layout import placements
 from native_art.sc6 import SC6, require
 from native_art.source_csv import decoded_rows, records
-from native_art.ui_atlas import frame_layers, ui_renderer
+from native_art.ui_atlas import extent, frame_layers, pixel_bounds, stretch, ui_renderer
+
+
+def current_art(sc, draw, asset, item):
+    """Bake the additive highlights below the current Town Hall rim and marker."""
+    panel = frame_layers(sc, 'panel', item, [18390], 1)
+    rim = frame_layers(sc, 'rim', item, [12193, 3817], 1)
+    clip = sc.clip(item)
+    lights = []
+    for slot, transform, tint in clip['frames'][1]:
+        if clip['children'][slot] != 13038:
+            continue
+        require(clip['blending'][slot] == 8, 'Review tier lighting')
+        fields, table = sc.clips[13038]
+        shape, = fields.values(table, 5, 'H')
+        commands = list(sc.commands(shape))
+        matrix = sc.matrix(clip['bank'], transform).copy()
+        # Stretch across the panel before rotation/reflection. The vertical
+        # caps exceed the target height, so compress that axis uniformly.
+        width = np.linalg.norm(matrix[:2, 0])
+        stretch(commands, np.diag([width, 1., 1.]))
+        matrix[:2, 0] /= width
+        color = sc.color(clip['bank'], tint)
+        lights.append([(idx, vertices, matrix, color) for idx, vertices in commands])
+    require(len(lights) == 2, 'Review tier highlights')
+
+    def bounds(layers):
+        return pixel_bounds(np.array([extent(layer) for layer in layers]))
+
+    x, y, right, bottom = bounds(rim)
+    def aligned(layers):
+        left, top, _, _ = bounds(layers)
+        image = Image.new('RGBA', (right-x, bottom-y))
+        image.paste(draw(layers), (left-x, top-y))
+        return image
+
+    rgba = np.array(aligned(panel), dtype=np.float32)
+    for layers in lights:
+        light = np.asarray(aligned(layers), dtype=np.float32)
+        rgba[:, :, :3] += light[:, :, :3] * (light[:, :, 3:] / 255)
+    image = Image.fromarray(np.minimum(rgba.round(), 255).astype(np.uint8))
+    image.alpha_composite(draw(rim))
+    return asset('current', image, [item, 18390, 13038, 13038, 12193, 3817])
+
+
+def award_art(sc, draw, asset, meta):
+    """Use the five settled stars and their original shadows, excluding transient sparks."""
+    award = sc.exports['starbonus_window_05']
+    slots = placements(sc, award, 1)
+    meta['slots']['award'] = slots
+    claim = slots['ok_button']['id']
+    yield asset('claim', draw(frame_layers(sc, 'claim', claim, [4073, 15482])), [claim, 4073, 15482])
+    row = slots['star_anim']['id']
+    timeline = sc.clip(row)
+    background = frame_layers(sc, 'star sockets', row, [12629]*5 + [15484]*5, -1)
+    stars = []
+    for slot, transform, tint in timeline['frames'][-1]:
+        name = timeline['names'][slot]
+        if not name:
+            continue
+        child = timeline['children'][slot]
+        anim = sc.clip(child)
+        require(name == f'star{len(stars)+1}' and anim['labels'][-1] == 'anim_end'
+                and tint == 65535 and not timeline['blending'][slot], 'Review award star')
+        matrix = sc.matrix(timeline['bank'], transform)
+        stars.extend(sc.draw_list(child, len(anim['frames'])-1, matrix))
+    require(len(stars) == 5, 'Review settled stars')
+    # Register sockets and foreground against one crop. Only two images are
+    # needed for all six states, using the gaps between stars as clip edges.
+    bounds = np.array([extent(layer) for layer in background + stars])
+    x, y, right, bottom = pixel_bounds(bounds)
+    sheet = Image.new('RGBA', (right-x, 2*(bottom-y)))
+    for i, layers in enumerate([background, background+stars]):
+        l, t, _, _ = pixel_bounds(np.array([extent(layer) for layer in layers]))
+        sheet.paste(draw(layers), (l-x, t-y+i*(bottom-y)))
+    boxes = bounds[-5:]
+    gaps = (boxes[:-1,1,0]+boxes[1:,0,0])/2
+    require(np.all(boxes[:-1,1,0] < boxes[1:,0,0]), 'Overlapping award stars')
+    meta['starEdges'] = [0, *[round(float((v-x)*100/(right-x)), 4) for v in gaps], 100]
+    yield asset('progress', sheet, [row, 12629, 15484, child])
 
 
 def generate(archive):
@@ -57,12 +139,10 @@ def generate(archive):
     meta = dict(version=data['version'], displaySha256=digest(source), textsSha256=digest(texts),
                 labels=labels, slots=slots, textures={}, assets={})
     draw, asset = ui_renderer(archive, sc, meta, 'star-bonus')
-    # The current tier has two rotated shine overlays. Keep its tinted panel,
-    # border and marker static. Numeric slots and Town Hall icons are dynamic.
+    yield current_art(sc, draw, asset, item)
     for name, clip, layers, frame in [
             ('window', window, [5965, 4070], 0),
             ('tier', item, [18390], 0),
-            ('current', item, [18390, 12193, 3817], 1),
             ('amount', 18539, [3872, 3872], 0),
             ('ores', 18546, [3872, 3872, 3872], 0),
             ('pair', 18539, [13030], 0),
@@ -73,6 +153,7 @@ def generate(archive):
             ('starry', 18543, [7906], 0)]:
         img = draw(frame_layers(sc, name, clip, layers, frame))
         yield asset(name, img, [clip, *layers])
+    yield from award_art(sc, draw, asset, meta)
     yield ROOT/'reference/hud/star-bonus-19.json', (json.dumps(meta, indent=2)+'\n').encode()
 
 if __name__ == '__main__':

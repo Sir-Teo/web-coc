@@ -30,9 +30,23 @@ The two purchase dialogs use the 446 × 271 `pop_up_gem_purchase_new` frame, its
 
 The web dialogs keep the wallet, subject and Cancel visible. Details reveals the storage breakdown and the pack's before and after meters. Long prompts, revised terms and narrow screens can expand the frame vertically. The footer stays reachable while the contents scroll. During a press, the control retains its action. Updated terms must still match the displayed quote at acceptance and again at payment. Unchanged live updates leave the dialog DOM untouched.
 
+## Hero upgrade prices
+
+The 504 available level changes match the supplied package's `heroes.csv` on cost, currency and duration. The King and Queen both start at 5,000 Dark Elixir and two hours. The Warden spends Elixir. The other five heroes spend Dark Elixir. The common missing-resource prompt is a web interpretation of the APK's shared resource and price tables. It still needs a live Android comparison.
+
+The [Hero Hall tests](../tests/hero-hall.test.ts) cover partial balances for every upgrade, a single builder reservation, duplicate payment attempts and a King offer that loses eligibility. The [browser checks](../tests/browser/hero-hall-iteration.spec.ts) exercise all six heroes through cancellation, changed level and payment.
+
+## Finishing hero and pet upgrades
+
+The gem button in the Hero Hall or Pet House opens a [finish review](../src/ui/building-speedup.ts). The pet name and timer open the research card separately. Closing the review returns to the original control. Payment requires the same job, level and displayed gem price. Replacing a job invalidates approval even when its price is unchanged. A job that has already reached its deadline costs zero.
+
+The Pet House uses the 160 levels in the supplied package's twelve playable pet records. All 148 research prices and durations match those rows. The [Pet House tests](../tests/pet-house.test.ts) exercise each upgrade and verify the single research slot and unchanged builder count.
+
+A potion changes the expected wait. For example, with an hour of Pet Potion active, an hour of outstanding work takes 2 minutes 30 seconds. The banner, card and confirmation show that wait. The gem price still follows outstanding work, initially 20 gems in this example. Hero estimates also include assigned Apprentice shifts. The APK supplies the upgrade question, panel art and time price points. How the Android client routes each button and prices remaining work during boosts needs a live check.
+
 ## Rules
 
-- **Where.** Every price that refuses for want of Gold, Elixir or Dark Elixir offers the purchase: Shop buildings and decorations, building, wall, Guardian, Crafted Defense, merge, gear-up and supercharge upgrades, Laboratory and pet research, non-King hero upgrades, Super Troop boosts and clearing obstacles. The King retains the existing resource-only gate.
+- **Where.** Every price that refuses for want of Gold, Elixir or Dark Elixir offers the purchase: Shop buildings and decorations, building, wall, Guardian, Crafted Defense, merge, gear-up and supercharge upgrades, Laboratory and pet research, all six Home Village heroes’ upgrades, Super Troop boosts and clearing obstacles.
 - **Storages.** The offer stands only while the whole price fits the village's storages; a larger price only says what it needs. Gem prices (the gem decorations) never offer.
 - **Price.** The live offer is priced from the amount still missing, so resources collected meanwhile lower it. The resource review displays the original action, missing amount and gem wallet. Details shows the total cost, available resources and storage capacity. A changed amount or gem price must be accepted before confirming; when the balance becomes sufficient, continuation costs zero gems. Buying checks the exact reviewed terms, adds only what is missing and retries the same action. Without enough gems the button stays disabled. If the action or capacity itself is no longer eligible, Return to review replaces payment without a charge. Renewed review and these extra comparisons are local interface choices, not documented native-client behavior.
 - **Phone input.** A tap on a Shop tile's price button or on an upgrade offers the purchase. Pressing a Shop tile to drag it out (or to scroll the sheet) never does; it only says what is missing. The dialog's buttons are at least 44 pixels tall.
@@ -57,6 +71,15 @@ The Shop's **Treasure** tab (the client's `TID_SHOP_CATEGORY_TREASURE`) sells ea
 | Fill Gold / Elixir / Dark Elixir Storages | whatever room is left             | they are full                  |
 
 These are the wiki's rules; a blocked pack shows the client's "Not enough storage space!" (`TID_RESOURCE_PACK_LOCKED`). Dark Elixir packs appear once the village has somewhere to store it. A tap asks first, in the client's words ("Buy Gold?" · "Are you sure you want to buy 700 Gold?", `TID_BUY_RESOURCE_PACK_HEADER` and `_TEXT`), then fills the storages and plays the resource's collect sound; closing the dialog returns to the Treasure. The pictures are the client's `sc/shop.sc` piles (`icon_gold_small`, `_medium`, `_big` and their Elixir and Dark Elixir versions), scaled to 160 pixels across for the tiles. At Town Hall 2 (7,000 Gold storage) the three Gold packs cost 4, 9 and 15 gems.
+
+When a fixed pack is too large but at least one whole unit fits, the tile
+offers **Fill instead**. The confirmation uses the supplied package's
+`TID_BUY_RESOURCES_STORAGE_FULL` prompt. It prices only the remaining
+whole units using the same curve as the full-storage pack. The original
+fixed-size purchase remains locked. Switching between a fixed pack and
+a fill invalidates approval even when the price and amount match.
+The APK contains both the lock and partial-buy messages. Offering the
+fill on a fixed pack's tile is a web interpretation pending device verification.
 
 The Treasure confirmation also shows its current storage, room, exact pack
 amount and before/after gem wallet. The fill pack uses whole units of available

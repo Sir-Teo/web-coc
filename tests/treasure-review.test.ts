@@ -57,7 +57,11 @@ describe('Treasure review uses the actual model price and purchase', () => {
       expect(m.buyResourcePack(p.resource, p.share, review.reviewed)).toBe(false);
       m.state.gems = view.quote.gems;
       m.state[p.resource] += 1;
-      expect(treasureReviewView(m, review)).toMatchObject({ state: 'storage', canBuy: false });
+      expect(treasureReviewView(m, review)).toMatchObject({
+        state: p.share === 100 ? 'storage' : 'changed',
+        fillInstead: p.share !== 100,
+        canBuy: false,
+      });
       expect(m.buyResourcePack(p.resource, p.share, review.reviewed)).toBe(false);
       m.state[p.resource] -= 1;
       expect(treasureReviewView(m, review).canBuy).toBe(true);
@@ -120,4 +124,49 @@ describe('Treasure review uses the actual model price and purchase', () => {
     expect(m.buyResourcePack('gold', 100, review.reviewed)).toBe(false);
     expect(m.state.gems).toBe(100000);
   });
+});
+
+for (const p of TREASURE_PACKS.filter((p) => p.share !== 100)) {
+  it(`requires a separate fill review for ${p.resource} ${p.share}% and rejects stale same-price fills`, () => {
+    const m = village();
+    const r = p.resource;
+    const cap = m.resourceCap(r);
+    m.state[r] = cap - 2.5;
+    const review = reviewTreasure(m, r, p.share);
+    expect(review.reviewed).toEqual({ amount: 2, gems: resourceGems(r, 2), fillInstead: true });
+    expect(m.resourcePack(r, p.share).amount).toBe(0);
+    expect(m.buyResourcePack(r, p.share)).toBe(false);
+    expect(m.buyResourcePack(r, p.share, { amount: 2, gems: review.reviewed.gems })).toBe(false);
+    m.state[r]++;
+    expect(m.buyResourcePack(r, p.share, review.reviewed)).toBe(false);
+    expect(m.state.gems).toBe(100000);
+    const next = reviewTreasure(m, r, p.share);
+    expect(m.buyResourcePack(r, p.share, next.reviewed)).toBe(true);
+    expect(m.state[r]).toBe(cap - 0.5);
+    expect(m.state.gems).toBe(100000 - resourceGems(r, 1));
+    expect(m.buyResourcePack(r, p.share, next.reviewed)).toBe(false);
+  });
+}
+
+it('requires a new decision when a fill becomes a fixed pack at the same amount and price', () => {
+  const m = village();
+  const large = m.resourceCap('gold');
+  const initial = m.state.buildings;
+  m.state.buildings = initial.filter(b => b.kind !== 'goldstorage');
+  const small = m.resourceCap('gold');
+  const amount = Math.floor(small / 10);
+  const reduced = m.state.buildings;
+  m.state.buildings = initial;
+  m.state.gold = large - amount;
+  const approval = reviewTreasure(m, 'gold', 10);
+  expect(approval.reviewed.fillInstead).toBe(true);
+  m.state.buildings = reduced;
+  m.state.gold = small - amount;
+  const view = treasureReviewView(m, approval);
+  expect(view.quote.amount).toBe(amount);
+  expect(view.quote.gems).toBe(approval.reviewed.gems);
+  expect(view.fillInstead).toBe(false);
+  expect(view.canBuy).toBe(false);
+  expect(m.buyResourcePack('gold', 10, approval.reviewed)).toBe(false);
+  expect(m.state.gems).toBe(100000);
 });

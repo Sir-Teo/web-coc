@@ -424,7 +424,7 @@ export class AudioManager {
   /** Crisp low-volume countdown tick during the final 10s of timed scouting or battle. */
   playCountdownTick(finalFive = false) {
     if (!this.effectsAudible) return;
-    if (this.throttled('countdown-tick', 750)) return;
+    if (this.throttled('countdown-tick', 120)) return;
     this.unlock();
     this.samples.shot(
       villageSample(villageSounds.click),

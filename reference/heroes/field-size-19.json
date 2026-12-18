@@ -1,0 +1,303 @@
+{
+  "version": "19.32.20",
+  "camera": {
+    "position": [
+      0,
+      70,
+      45
+    ],
+    "lookAt": [
+      0,
+      0,
+      0
+    ],
+    "fov": 35,
+    "near": 10,
+    "far": 400,
+    "orthographic": true
+  },
+  "heroes": {
+    "king": {
+      "skin": "BarbarianKingDefault",
+      "geometry": "sc3d/barbking_default_geo.glb",
+      "idle": "sc3d/barbking_default_idle1.glb",
+      "viewport": [
+        225,
+        225,
+        10000
+      ],
+      "scale": 1.0,
+      "frames": [
+        0,
+        2,
+        4,
+        6,
+        8,
+        10,
+        12,
+        14,
+        16,
+        18,
+        20,
+        22,
+        24,
+        26,
+        28,
+        30,
+        32,
+        34,
+        36,
+        38,
+        40,
+        42,
+        44,
+        46
+      ],
+      "height": 77.9624,
+      "byHeading": [
+        75.0891,
+        85.7724,
+        99.1198,
+        93.991,
+        81.3431,
+        74.0415,
+        65.4955,
+        69.1701
+      ]
+    },
+    "queen": {
+      "skin": "ArcherQueenDefault",
+      "geometry": "sc3d/archerqueen_default_geo.glb",
+      "idle": "sc3d/archerqueen_default_idle1.glb",
+      "viewport": [
+        225,
+        225,
+        10000
+      ],
+      "scale": 1.0,
+      "frames": [
+        0,
+        3,
+        6,
+        9,
+        12,
+        15,
+        18,
+        21,
+        24,
+        27,
+        30,
+        33,
+        36,
+        39,
+        42,
+        45,
+        48,
+        51,
+        54,
+        57
+      ],
+      "height": 71.2074,
+      "byHeading": [
+        67.4961,
+        68.74,
+        66.2916,
+        71.0712,
+        75.6327,
+        76.475,
+        71.6986,
+        75.7674
+      ]
+    },
+    "warden": {
+      "skin": "GrandWardenDefault",
+      "geometry": "sc3d/rig_gw_default_26_ig.glb",
+      "idle": "sc3d/anm_gw_default_26_ig_idle1.glb",
+      "viewport": [
+        225,
+        225,
+        10000
+      ],
+      "scale": 1.0,
+      "frames": [
+        0,
+        2,
+        4,
+        6,
+        8,
+        10,
+        12,
+        14,
+        16,
+        18,
+        20,
+        22,
+        24,
+        26,
+        28,
+        30,
+        32,
+        34,
+        36
+      ],
+      "height": 101.9497,
+      "byHeading": [
+        119.2926,
+        101.266,
+        72.0821,
+        71.4649,
+        98.2049,
+        117.6476,
+        103.1276,
+        109.7138
+      ]
+    },
+    "champion": {
+      "skin": "WarriorPrincessDefault",
+      "geometry": "sc3d/royalchampion_default_geo.glb",
+      "idle": "sc3d/royalchampion_default_idle1.glb",
+      "viewport": [
+        225,
+        225,
+        10000
+      ],
+      "scale": 1.0,
+      "frames": [
+        0,
+        2,
+        4,
+        6,
+        8,
+        10,
+        12,
+        14,
+        16,
+        18,
+        20,
+        22,
+        24,
+        26,
+        28,
+        30,
+        32,
+        34,
+        36
+      ],
+      "height": 65.0923,
+      "byHeading": [
+        66.6006,
+        58.6062,
+        65.6782,
+        64.1632,
+        57.7006,
+        60.5753,
+        79.311,
+        85.3972
+      ]
+    },
+    "prince": {
+      "skin": "MinionHeroDefault",
+      "geometry": "sc3d/princeminion_default_geo.glb",
+      "idle": "sc3d/princeminion_default_idle1.glb",
+      "viewport": [
+        225,
+        225,
+        10000
+      ],
+      "scale": 1.0,
+      "frames": [
+        0,
+        2,
+        4,
+        6,
+        8,
+        10,
+        12,
+        14,
+        16,
+        18,
+        20,
+        22,
+        24,
+        26
+      ],
+      "height": 81.451,
+      "byHeading": [
+        87.1558,
+        85.7852,
+        63.737,
+        78.2065,
+        82.2709,
+        81.288,
+        72.8898,
+        85.0353
+      ]
+    },
+    "duke": {
+      "skin": "DragonDukeDefault",
+      "geometry": "sc3d/dragonduke_default_geo.glb",
+      "idle": "sc3d/dragonduke_default_idle1.glb",
+      "viewport": [
+        225,
+        225,
+        10000
+      ],
+      "scale": 1.0,
+      "frames": [
+        0,
+        2,
+        4,
+        6,
+        8,
+        10,
+        12,
+        14,
+        16,
+        18,
+        20,
+        22,
+        24,
+        26,
+        28,
+        30,
+        32,
+        34,
+        36,
+        38,
+        40,
+        42,
+        44,
+        46
+      ],
+      "height": 82.3932,
+      "byHeading": [
+        86.2527,
+        82.9331,
+        72.8089,
+        78.8979,
+        80.2736,
+        82.4297,
+        85.3221,
+        84.6877
+      ]
+    }
+  },
+  "hashes": {
+    "csv/client_globals.csv": "ee6df48b22735261ce63a962ab1ff7cb0495154bfaeac4310f6c4561379141eb",
+    "logic/heroes.csv": "3c67e2f203163959dd9c0cc5b1469e74dda089f92d0299a0b1080acfed537648",
+    "logic/skins.csv": "1c6bf208d8a62ef93265380b07d2b0932ab915db15bbf413da2b3ddd16c0ab83",
+    "csv/animations.csv": "0caf5dfe4997192564f41daa811d206b0aa131414a41e75bd109fed4d1bb1f00",
+    "sc3d/barbking_default_geo.glb": "e2040c9a5ffea49ef7590e80105c3a80246178c484246acf07ff877acd5e9b75",
+    "sc3d/barbking_default_idle1.glb": "5fd3f389a1740aaf62ff3d83459b8cc9ae2d2d31ff6d591ab052cbdbe7547e6c",
+    "sc3d/archerqueen_default_geo.glb": "347b91b6213843c7074f3fae54f73c1e9ecf3a7089fb5d7c9e2dadbab46958e9",
+    "sc3d/archerqueen_default_idle1.glb": "d3d85f24932221c47acd760017fb2c868d3e3d930f86968aee45eb6746c865f7",
+    "sc3d/rig_gw_default_26_ig.glb": "ed723f71a67d7eeeb79dea93c4cbcbd5deba1d0173f20eebf6dccba6d065d4a7",
+    "sc3d/anm_gw_default_26_ig_idle1.glb": "cd759fb2317e8729850629b45e231faddc7a901af935f3040858c24084185831",
+    "sc3d/royalchampion_default_geo.glb": "ad60a326f71d18b39fe429335b4644b6e72409848f3a73c9a505c7cb987bee4f",
+    "sc3d/royalchampion_default_idle1.glb": "851a9a2a48619735f5c6b0c7c90fcb8acc5112cb35ee20bcc7c36a12f228d36b",
+    "sc3d/princeminion_default_geo.glb": "694ee6ec6a56ede92e3619e52672c11888b098535fde750072c061c1e53b792d",
+    "sc3d/princeminion_default_idle1.glb": "706cf1e10c807fc68e605e6a4061fa97eb2f554f4e8311d36f59a8a27f1bc023",
+    "sc3d/dragonduke_default_geo.glb": "c31b589cfd36d1f5c29f934f8824a2044a5cbed8dc05b6dadf1be36303b1154a",
+    "sc3d/dragonduke_default_idle1.glb": "67e09d1105f181ffd1af2ebfbcbc95f14265899d9e299aa4074d3a6e63b167da"
+  }
+}

@@ -178,6 +178,24 @@ test('live siege action and disabled reserve share one current gate, and live lo
   });
   await expect(page.locator('.battle-live-top')).toBeVisible();
   await expect(action(page, 'siege-end')).toHaveAttribute('data-card-state', 'siege-active');
+  await page.evaluate(() => {
+    const { model, hud } = window.__game;
+    const siege = model.deployedSiege!;
+    siege.hp = siege.maxHp / 4;
+    hud.updateLive();
+  });
+  const meter = action(page, 'siege-end').getByRole('progressbar');
+  await expect(meter).toHaveCSS('--health-frame', '48');
+  await expect(meter).toHaveAttribute('aria-valuenow', '25');
+  await checkDeploymentMeter(action(page, 'siege-end'), 'battleblimp');
+  expect(await action(page, 'siege-end').evaluate((el) => {
+    const observer = new MutationObserver(() => {});
+    observer.observe(el, { subtree: true, attributes: true, childList: true, characterData: true });
+    for (let i = 0; i < 10; i++) window.__game.hud.updateLive();
+    const changes = observer.takeRecords().map((r) => r.attributeName ?? r.type);
+    observer.disconnect();
+    return changes;
+  })).toEqual([]);
   const drill = action(page, 'troop:battledrill');
   await expect(drill).toBeDisabled();
   await page.evaluate(() => window.__game.hud.action('troop:battledrill'));
@@ -287,7 +305,7 @@ test('long opponent names and seven-digit loot keep both edges clear on phones',
   }
 });
 
-test('score objectives follow a changing score without wrapping on small phones', async ({
+test('score objectives remain accessible without a second row on small phones', async ({
   page,
 }) => {
   await page.setViewportSize({ width: 320, height: 568 });
@@ -310,20 +328,19 @@ test('score objectives follow a changing score without wrapping on small phones'
       battle.stars = stars;
       hud.updateLive();
       const panel = document.querySelector('.destruction')!;
-      const labels = Array.from(panel.querySelectorAll<HTMLElement>('.milestone-chip'));
+      const starsLabel = panel.querySelector('#battle-stars')!.getAttribute('aria-description')!;
       return {
-        rows: new Set(labels.map((el) => el.offsetTop)).size,
-        earned: labels
-          .filter((el) => el.classList.contains('earned'))
-          .map((el) => el.dataset.milestone),
+        plateOnly: panel.getBoundingClientRect().height ===
+          panel.querySelector('.score-plate')!.getBoundingClientRect().height,
+        earned: starsLabel.split(', ').filter(label => label.endsWith(' star earned')),
         icons: panel.querySelectorAll('#battle-stars img[src$="score-earned.png"]').length,
       };
     });
   });
   expect(states).toEqual(
     [[], ['th'], ['half'], ['half', 'th'], ['half', 'th', 'full'], []].map((earned) => ({
-      rows: 1,
-      earned,
+      plateOnly: true,
+      earned: earned.map(key => (key === 'th' ? 'Town Hall' : key === 'full' ? '100%' : '50%') + ' star earned'),
       icons: earned.length,
     })),
   );

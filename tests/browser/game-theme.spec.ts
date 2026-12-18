@@ -132,10 +132,7 @@ for (const [width, height] of [
           new RegExp(nativeFrame[panel] + '[.]png'),
         );
       } else if ((await modal.getAttribute('data-frame')) === 'template') {
-        await expect(modal.locator('.modal-header')).toHaveCSS(
-          'border-image-source',
-          /popup-template[.]png/,
-        );
+        await expect(modal).toHaveCSS('border-image-source', /popup-template[.]png/);
       } else if (panel === 'campaign') {
         await expect(modal.locator('.attack-header')).toHaveCSS(
           'background-image',

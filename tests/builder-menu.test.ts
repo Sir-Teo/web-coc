@@ -1,3 +1,4 @@
+import { watchBuilderQueue } from '../src/ui/builder-queue';
 import { describe, expect, it } from 'vitest';
 import { GameModel, makeBuilding, type Building } from '../src/game/model';
 import { BUILDER_MENU_TEXTS, SUGGESTED, builderMenu } from '../src/game/builder-menu';
@@ -204,8 +205,8 @@ it('does not suggest a Town Hall with a merge requirement even when all builders
   expect([...menu.suggested, ...menu.other].some((o) => o.kind === 'townhall')).toBe(false);
 });
 
-it('uses the real model upgrade and construction quotes across all eighteen Town Hall tiers', () => {
-  for (let tier = 1; tier <= 18; tier++) {
+it('uses the real model upgrade and construction quotes across all Town Hall tiers', () => {
+  for (let tier = 1; tier <= BUILDINGS.townhall.maxLevel; tier++) {
     const m = village();
     m.townhall!.level = tier;
     m.state.gold = m.state.elixir = m.state.dark = 1e9;
@@ -242,4 +243,33 @@ it('uses the real model upgrade and construction quotes across all eighteen Town
       }
     }
   }
+});
+
+it('keeps passive Builder ticks cheap and refreshes deadlines and purchase options', () => {
+  const m = village();
+  const mine = m.state.buildings.find((b) => b.kind === 'goldmine')!;
+  mine.upgradeEnd = m.clock + 30000;
+  const watch = () => watchBuilderQueue(m, builderMenu(m));
+  const first = watch();
+  m.clock += 250;
+  m.changed(true);
+  expect(first.current(m)).toBe(true);
+  mine.upgradeEnd -= 5000;
+  expect(first.current(m)).toBe(false);
+  const next = watch();
+  expect(next.jobs.find(j => j.id === mine.id)?.end).toBe(mine.upgradeEnd);
+  delete mine.upgradeEnd;
+  expect(next.current(m)).toBe(false);
+  for (const resource of ['gold', 'elixir', 'dark', 'gems'] as const) {
+    const before = watch();
+    m.state[resource]++;
+    expect(before.current(m)).toBe(false);
+  }
+  const empty = watch();
+  m.addMagicItem('builder-potion');
+  expect(empty.current(m)).toBe(false);
+  const stocked = watch();
+  m.changed();
+  expect(stocked.current(m)).toBe(false);
+  expect(watch().current(village())).toBe(false);
 });

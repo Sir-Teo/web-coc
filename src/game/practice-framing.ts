@@ -15,9 +15,9 @@ function surround(span: number) {
 }
 
 // Both ordinary camera movement and the tutorial must respect the same terrain limits.
-export function cameraBounds(world: typeof WORLD, width: number, height: number, guided: boolean) {
-  const side = guided ? surround(world.width) : margin;
-  const base = guided ? surround(world.height) : margin;
+export function cameraBounds(world: typeof WORLD, width: number, height: number, useSurround: boolean) {
+  const side = useSurround ? surround(world.width) : margin;
+  const base = useSurround ? surround(world.height) : margin;
   const insetX = Math.min(width / 2 - side, world.width / 2);
   return {
     left: world.left + insetX,

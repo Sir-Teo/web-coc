@@ -50,31 +50,40 @@ function mix(seed: number) {
   return (h ^ (h >>> 16)) >>> 0;
 }
 
-let playable: number[] | null = null;
-/** Native Goblin and Challenge villages that fight completely; fan-made ones are left out. */
-function ladderVillages() {
-  return (playable ??= NATIVE_CAMPAIGN.flatMap((stage, index) =>
-    (stage.family ?? 'goblin') !== 'forged' &&
-    // Full-map additions use Practice's 52-cell board; ladder retains its 48-cell era.
+let lastPool: { townhall: number; indices: number[] } | undefined;
+
+/** Rank metadata first. Checking playability decodes the entire board, so stop
+ * once no remaining layout can qualify. Restore campaign order for seeded rolls. */
+function opponentPool(townhall: number) {
+  if (lastPool?.townhall === townhall) return lastPool.indices;
+  const candidates = NATIVE_CAMPAIGN.flatMap((stage, index) =>
+    stage.family !== 'forged' &&
+    // Later Practice lessons require a larger board than ladder matches support.
     stage.stage <= 150 &&
-    stage.recommendedTownHall !== null &&
-    !nativeCampaignPending(index)
-      ? [index]
+    stage.recommendedTownHall !== null
+      ? [{ index, distance: Math.abs(stage.recommendedTownHall - townhall) }]
       : [],
-  ));
+  ).sort((a, b) => a.distance - b.distance);
+  const indices: number[] = [];
+  let limit = Infinity;
+  for (const { index, distance } of candidates) {
+    if (distance > limit) break;
+    if (nativeCampaignPending(index)) continue;
+    if (!indices.length) limit = distance + 1;
+    indices.push(index);
+  }
+  indices.sort((a, b) => a - b);
+  lastPool = { townhall, indices };
+  return indices;
 }
 
 export function localOpponents(townhall: number) {
-  const villages = ladderVillages();
-  const distance = (index: number) =>
-    Math.abs((NATIVE_CAMPAIGN[index].recommendedTownHall ?? 0) - townhall);
-  const nearest = Math.min(...villages.map(distance));
-  return villages.filter((index) => distance(index) <= nearest + 1);
+  return opponentPool(townhall).slice();
 }
 
 /** The opponent for match number `seed`: its village index and the offer it carries. */
 export function ladderOpponent(seed: number, townhall: number, trophies: number) {
-  const pool = localOpponents(townhall);
+  const pool = opponentPool(townhall);
   const roll = mix(seed);
   const index = pool[roll % pool.length];
   const spread = (Math.floor(roll / pool.length) % (2 * LADDER_SPREAD + 1)) - LADDER_SPREAD;

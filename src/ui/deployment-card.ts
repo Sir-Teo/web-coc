@@ -18,7 +18,31 @@ import type { GameModel } from '../game/model';
 import { TROOP_ORDER, SPELL_ORDER } from './army-roster';
 import { battleTroopView, battleSpellView, recallDeployment } from './battle-live-view';
 import { html } from './menu-controls';
-import { rosterIcon, petRosterIcon } from './roster-art';
+import { heroRosterIcon, rosterIcon, petRosterIcon, siegeIcon } from './roster-art';
+import { nativeItemIcon } from './equipment-art';
+import { repeatItem } from './hero-activation';
+
+/** Include the actual deployment lineup in the optional offline warm-up.
+ * The home drawer may never draw these icons, especially after importing a save. */
+export function offlineDeploymentArt(model: GameModel) {
+  const icons: string[] = [];
+  for (const stock of [model.state.army, model.state.spells]) {
+    for (const [kind, count] of Object.entries(stock)) {
+      if (!count) continue;
+      const icon = rosterIcon(kind);
+      if (icon) icons.push(icon);
+      if (isSiege(kind)) icons.push(siegeIcon(kind as TroopKind, 'release'));
+    }
+  }
+  for (const hero of model.heroSetups()) {
+    // The Warden's switchable face is already in the shared deployment pack.
+    if (hero.kind !== 'warden') icons.push(heroRosterIcon(hero.kind));
+    if (hero.pet) icons.push(petRosterIcon(hero.pet.kind));
+    const gear = repeatItem(hero);
+    if (gear) icons.push(nativeItemIcon(gear.slug));
+  }
+  return icons;
+}
 
 export const RECALL_CARD_ART = {
   superhog: 'assets/recall-cards/superhog.png',
@@ -27,11 +51,49 @@ export const RECALL_CARD_ART = {
 
 type Kind = DeployTroopKind | SpellKind;
 
-/** Animate a change of selection, never a rebuild of the same tray. */
-export function patchDeploymentSelection(card: HTMLElement, selected: boolean) {
-  if (card.classList.contains('selected') === selected) return;
-  card.toggleAttribute('data-selection-changed', true);
-  card.classList.toggle('selected', selected);
+/** A depleted troop can remain selected for the hint, but its face has
+ * already settled. Changing the next selection must not bounce it twice. */
+export function patchDeploymentSelection(card: HTMLButtonElement, selected: boolean, enabled: boolean) {
+  const wasSelected = card.classList.contains('selected');
+  const wasRaised = wasSelected && !card.disabled;
+  const raised = selected && enabled;
+  if (wasRaised !== raised) card.dataset.selectionChanged = raised ? 'select' : 'deselect';
+  if (selected !== wasSelected) card.classList.toggle('selected', selected);
+  if (card.disabled === enabled) card.disabled = !enabled;
+}
+
+// Clip 9151 shares its 194 tints across all hero and siege ability icons.
+// Width reflects actual HP even when multiple values use the same tint.
+function meterFrame(percent: number) {
+  return Math.round((percent * 193) / 100);
+}
+
+export function deploymentMeter(label: string, percent: number, phoenix = false) {
+  return `<span class="hero-health" role="progressbar" aria-label="${html(label)}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(percent)}" style="--health-frame:${meterFrame(percent)}">
+    <i style="width:${percent}%${phoenix ? ';background:#fff2bf' : ''}"></i>
+  </span>`;
+}
+
+// Live HUD ticks usually have no new HP. Avoid touching CSSOM or serializing
+// fractional percentages again until damage, healing or a revival changes it.
+const meterState = new WeakMap<HTMLElement, { percent: number; phoenix: boolean }>();
+
+export function patchDeploymentMeter(meter: HTMLElement, percent: number, phoenix = false) {
+  const last = meterState.get(meter);
+  if (last) {
+    if (last.percent === percent && last.phoenix === phoenix) return;
+    last.percent = percent;
+    last.phoenix = phoenix;
+  } else meterState.set(meter, { percent, phoenix });
+  const value = String(Math.round(percent));
+  if (meter.getAttribute('aria-valuenow') !== value) meter.setAttribute('aria-valuenow', value);
+  const frame = String(meterFrame(percent));
+  if (meter.style.getPropertyValue('--health-frame') !== frame)
+    meter.style.setProperty('--health-frame', frame);
+  const fill = meter.firstElementChild as HTMLElement;
+  const width = percent + '%';
+  if (fill.style.width !== width) fill.style.width = width;
+  if (!!fill.style.background !== phoenix) fill.style.background = phoenix ? '#fff2bf' : '';
 }
 
 export function deploymentLevel(level: number, maxed = false, boosted = false) {
@@ -60,11 +122,9 @@ function face(
     ? level >= maxSpellLevelFor(kind)
     : !isSplitHog(kind) &&
       level >= maxTroopLevel(kind) + (superOriginal(kind) ? superLevelOffset(kind) : 0);
-  const air = !spell && TROOPS[kind].flying;
   return `<span class="deployment-face" data-slot="${slot}">
     <img src="${image}" alt="" draggable="false">
     <span class="troop-count">x${count}</span>
-    ${air ? '<span class="air-tag">AIR</span>' : ''}
     ${deploymentLevel(level, maxed, boosted)}
     ${hotkey ? `<kbd class="troop-key">${hotkey}</kbd>` : ''}
   </span>`;
@@ -78,7 +138,7 @@ export function deploymentLabel(kind: Kind, count: number, level: number, restri
   if (isSpellKind(kind)) return `${SPELLS[kind].name}, ${count} available`;
   if (isSplitHog(kind))
     return `${TROOPS[kind].name}, level ${level}, ${count} recalled for this attack`;
-  return `${TROOPS[kind].name}, ${count} ${restricted && count > 0 ? 'in reserve, siege machine already deployed' : 'available'}`;
+  return `${TROOPS[kind].name}, ${count} ${restricted && count > 0 ? 'in reserve, siege machine already deployed' : 'available'}${TROOPS[kind].flying ? ', air unit' : ''}`;
 }
 
 type ReturnView = NonNullable<ReturnType<typeof recallDeployment>>;

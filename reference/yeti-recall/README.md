@@ -1,5 +1,14 @@
 # Normal and Super Yeti stock through Recall
 
+The supplied 19.32.20 content sets `SpawnnedTroopsPerDamage` to 1,200 for Yeti
+and 800 for Super Yeti across levels 1–9. The [Laboratory importer](../../scripts/import-apk-research.py)
+checks every inherited row against the [level 9 data](../troops/laboratory-17.json).
+Version 334 applies these values to all nine tiers. Level 9 carries 15 Yetimites
+or 14 Electromites. Reproduce the comparison with
+`python3 scripts/import-apk-research.py "$APK" --check`.
+
+## Earlier recordings
+
 Pinned client **18.400.21**, bundle `7f04bdfdc4124b1f49308423bb8f4aa8b137aae3`.
 The [Yeti dossier](../official-wiki/troops/yeti.md), revision **624065**, and
 [Super Yeti dossier](../official-wiki/spells-siege-super/super-yeti.md), revision **623186**,
@@ -47,9 +56,9 @@ The no-Recall parity comparison is pinned to version 145 against 144. Version
 retain complete current snapshots and verify a fresh return charge alongside
 the preserved stock queues.
 
-Regressions cover all eight stock/child tiers for both troop types, partial thresholds, a fully
+Regressions cover all nine stock/child tiers for both troop types, partial thresholds, a fully
 spent stock, death remainder, two independent same-type units and reverse-order mixed returns.
-Actual Cannon/Recall recordings at levels 1 and 8 retain 256 prior damage; 384 new damage then
+Version 145 Cannon/Recall recordings at levels 1 and 8 retain 256 prior damage; 384 new damage then
 releases a Yetimite, or 256 new damage releases an Electromite. Complete portable forward and
 backward snapshots match in Node and Chromium. Desktop/phone checks inspect original parent
 and child meshes, historical playback, reduced motion and read-only redraws.

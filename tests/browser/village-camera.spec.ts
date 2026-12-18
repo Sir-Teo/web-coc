@@ -30,7 +30,7 @@ test.describe('first-run touch zoom', () => {
       await page.goto('/?lazyart');
       await expect(page.locator('#loading')).toBeHidden({ timeout: 30000 });
       const coach = page.locator('.coach-banner');
-      await expect(coach).toContainText('Goblins are raiding');
+      await expect(coach).toContainText('Build a Cannon');
       const midpoint = await page.evaluate(() => {
         const canvas = window.__game.game.canvas;
         for (let y = 50; y < innerHeight - 45; y++)
@@ -52,7 +52,7 @@ test.describe('first-run touch zoom', () => {
 
       const after = await camera(page);
       expect(after.zoom).toBeCloseTo(before.zoom * 2, 4);
-      await expect(coach).toContainText('Goblins are raiding');
+      await expect(coach).toContainText('Build a Cannon');
       expect(await page.evaluate(() => window.__game.model.selected)).toBeNull();
     });
   }

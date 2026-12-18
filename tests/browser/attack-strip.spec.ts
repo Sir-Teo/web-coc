@@ -89,6 +89,21 @@ test('the attack strip uses the available width without crossing the controls', 
         ])
           expect.soft(actual, `${stage} ${width} ${selector}`).toBeCloseTo(expected, 0);
       };
+      const speed = controls.speedPlacement;
+      await checkBounds('.battle-speed', controls.speedBounds, width + speed.x, height + speed.y);
+      await expect(page.locator('.battle-clock > span')).toHaveCSS('font-size', `${score.clock.titleSize}px`);
+      await expect(page.locator('#battle-timer')).toHaveCSS('font-size', `${score.clock.timeSize}px`);
+      // Only the centered text consumes touches, not the full 400-unit export box.
+      for (const [selector, field] of [
+        ['.battle-clock > span', score.clock.slots.time_title],
+        ['#battle-timer', score.clock.slots.time],
+      ] as const) {
+        const box = (await page.locator(selector).boundingBox())!;
+        const [l, t, r, b] = field.bounds;
+        expect.soft(box.x + box.width / 2, selector).toBeCloseTo(width / 2 + (l + r) / 2, 0);
+        expect.soft(box.y, selector).toBeCloseTo(t, 0);
+        expect.soft(box.height, selector).toBeCloseTo(b - t, 0);
+      }
       if (stage === 'scout') {
         const next = deployment.slots[name].next_match;
         await checkBounds(

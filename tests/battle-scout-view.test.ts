@@ -79,8 +79,8 @@ it.each(['own', 'cargo', 'ladder'])('timed %s scouting uses real countdown and n
   else m.startBattle(0, true);
   const view = battleScoutView(m)!;
   expect(view).toMatchObject({ mode, timed: true, seconds: 30, loot: [] });
-  const pending = battleScoutView(m, 'Loading village art…')!;
-  expect(pending.status).toBe('Loading village art…');
+  const pending = battleScoutView(m, 'Loading village…')!;
+  expect(pending.status).toBe('Loading village…');
   expect(pending.clockNote).toContain('paused');
   m.cycleBattleSpeed();
   expect(battleScoutView(m)?.speedNote).toContain('Scouting stays at 1×');
@@ -95,10 +95,10 @@ it.each(['own', 'cargo', 'ladder'])('timed %s scouting uses real countdown and n
 it('a guided Practice lesson retains its selected step until restart, even during art preparation', () => {
   const m = village();
   m.startCampaign(90, true);
-  expect(battleScoutView(m, 'Loading village art…')).toMatchObject({
+  expect(battleScoutView(m, 'Loading village…')).toMatchObject({
     guided: true,
     canInspect: false,
-    artNotice: 'Loading village art…',
+    artNotice: 'Loading village…',
   });
   const selected = m.activeTroop;
   expect(m.clearScoutingSelection()).toBe(false);

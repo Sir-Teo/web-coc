@@ -296,6 +296,7 @@ test('every hero jump, upgrade, cancellation, book, gem finish, hammer and equip
     await expect(card).toContainText(`Level ${quote.level + 1}`);
     await upgrade.tap();
     await card.locator(`[data-action="hero-finish:${kind}"]`).tap();
+    await page.locator('[data-action="confirm-finish"]').tap();
     await expect(card).toContainText(`Level ${quote.level + 2}`);
     await card.locator(`[data-action="hammer-hero:${kind}"]`).tap();
     await expect(card).toContainText(`Level ${quote.level + 3}`);
@@ -314,63 +315,84 @@ test('every hero jump, upgrade, cancellation, book, gem finish, hammer and equip
   }
 });
 
-test('live quote and gem offer preserve hero identity and reject a stale payment', async ({
-  page,
-}) => {
-  await boot(page);
-  await setup(page, 18, 'offer');
-  await jump(page, 'warden');
-  const card = hall(page).locator('[data-hero="warden"]'),
-    upgrade = card.locator('[data-action="hero-upgrade:warden"]');
-  await expect(upgrade).toContainText('Review missing resources');
-  const quote = await page.evaluate(async () => {
-    const { model: m } = window.__game;
-    const { heroUpgradeQuote } = await import('/src/game/native-hero-data.ts');
-    return { q: heroUpgradeQuote('warden', 1), gems: m.state.gems };
+for (const kind of kinds)
+  test(`live quote and gem offer preserve ${kind} identity and reject a stale payment`, async ({
+    page,
+  }) => {
+    await boot(page);
+    await setup(page, 18, 'offer');
+    await jump(page, kind);
+    const card = hall(page).locator(`[data-hero="${kind}"]`),
+      upgrade = card.locator(`[data-action="hero-upgrade:${kind}"]`);
+    await expect(upgrade).toContainText('Review missing resources');
+    const quote = await page.evaluate(async (kind) => {
+      const { model: m } = window.__game;
+      const { heroUpgradeQuote } = await import('/src/game/native-hero-data.ts');
+      return { q: heroUpgradeQuote(kind, 1), gems: m.state.gems };
+    }, kind);
+    await upgrade.focus();
+    const node = await upgrade.elementHandle();
+    await page.evaluate(({ resource, cost }) => {
+      const { model: m, hud } = window.__game;
+      m.state[resource] = cost;
+      hud.updateLive();
+    }, quote.q);
+    await expect(upgrade).toContainText('Upgrade to 2');
+    expect(
+      await card.evaluate((el) => {
+        const observer = new MutationObserver(() => {});
+        observer.observe(el.querySelector('[data-hero-upgrade-state]')!, {
+          attributes: true,
+          childList: true,
+          characterData: true,
+          subtree: true,
+        });
+        window.__game.hud.updateLive();
+        const writes = observer.takeRecords().map((r) => r.attributeName ?? r.type);
+        observer.disconnect();
+        return writes;
+      }),
+    ).toEqual([]);
+    expect(await node!.evaluate((el) => el.isConnected)).toBe(true);
+    await expect(upgrade).toBeFocused();
+    await page.evaluate((resource) => {
+      const { model: m, hud } = window.__game;
+      m.state[resource] = 0;
+      hud.updateLive();
+    }, quote.q.resource);
+    await upgrade.tap();
+    const offer = page.locator('[data-panel="shortfall"]');
+    await expect(offer).toBeVisible();
+    await expect(offer).toContainText(kind === 'warden' ? 'Elixir' : 'Dark Elixir');
+    const price = await page.evaluate(() => window.__game.model.shortfallOffer.gems);
+    await offer.getByRole('button', { name: 'Close dialog' }).tap();
+    await expect(upgrade).toBeFocused();
+    await upgrade.tap();
+    await page.evaluate((kind) => {
+      const { model: m } = window.__game;
+      m.heroProgress(kind).level = 2;
+    }, kind);
+    await offer.locator('[data-shortfall-primary]').tap();
+    await expect(hall(page)).toBeVisible();
+    expect(await page.evaluate(() => window.__game.model.state.gems)).toBe(quote.gems);
+    expect(
+      await page.evaluate((kind) => window.__game.model.heroProgress(kind).upgradeEnd, kind),
+    ).toBeUndefined();
+    await page.evaluate((kind) => {
+      const { model: m, hud } = window.__game;
+      m.heroProgress(kind).level = 1;
+      hud.render();
+    }, kind);
+    await upgrade.tap();
+    await offer.locator('[data-action="shortfall-buy"]').tap();
+    await expect(hall(page)).toBeVisible();
+    expect(await page.evaluate(() => window.__game.model.state.gems)).toBe(quote.gems - price);
+    await expect(card.locator(`[data-hero-timer="${kind}"]`)).toBeVisible();
+    await expect(card.locator(`[data-action="hero-finish:${kind}"]`)).toBeFocused();
+    expect(
+      await page.evaluate((resource) => window.__game.model.state[resource], quote.q.resource),
+    ).toBe(0);
   });
-  await upgrade.focus();
-  const node = await upgrade.elementHandle();
-  await page.evaluate((cost) => {
-    const { model: m, hud } = window.__game;
-    m.state.elixir = cost;
-    hud.updateLive();
-  }, quote.q.cost);
-  await expect(upgrade).toContainText('Upgrade to 2');
-  expect(await node!.evaluate((el) => el.isConnected)).toBe(true);
-  await expect(upgrade).toBeFocused();
-  await page.evaluate(() => {
-    const { model: m, hud } = window.__game;
-    m.state.elixir = 0;
-    hud.updateLive();
-  });
-  await upgrade.tap();
-  const offer = page.locator('[data-panel="shortfall"]');
-  await expect(offer).toBeVisible();
-  await offer.getByRole('button', { name: 'Close dialog' }).tap();
-  await expect(upgrade).toBeFocused();
-  await upgrade.tap();
-  await page.evaluate(() => {
-    const { model: m } = window.__game;
-    m.heroProgress('warden').level = 2;
-  });
-  await offer.locator('[data-shortfall-primary]').tap();
-  await expect(hall(page)).toBeVisible();
-  expect(await page.evaluate(() => window.__game.model.state.gems)).toBe(quote.gems);
-  expect(
-    await page.evaluate(() => window.__game.model.heroProgress('warden').upgradeEnd),
-  ).toBeUndefined();
-  await page.evaluate(() => {
-    const { model: m, hud } = window.__game;
-    m.heroProgress('warden').level = 1;
-    hud.render();
-  });
-  await upgrade.tap();
-  await offer.locator('[data-action="shortfall-buy"]').tap();
-  await expect(hall(page)).toBeVisible();
-  await expect(card.locator('[data-hero-timer="warden"]')).toBeVisible();
-  await expect(card.locator('[data-action="hero-finish:warden"]')).toBeFocused();
-  expect(await page.evaluate(() => window.__game.model.state.elixir)).toBe(0);
-});
 
 test('every hero swap uses the named slot and practice deploys the selected ready lineup', async ({
   page,
@@ -495,13 +517,13 @@ test('APK Hero Hall cards navigate to the named review and shortcuts without spe
     await expect(gallery.locator('.hall-face:focus')).toBeInViewport();
     await gallery.locator('[data-action="hall-scroll:left"]').tap();
     if (th >= 7) {
-      const positions = await gallery.locator('[data-hall-tile="king"]').evaluate(tile => {
+      const positions = await gallery.locator('[data-hall-tile="king"]').evaluate((tile) => {
         const card = tile.getBoundingClientRect();
-        return ['.hall-defending', '.hall-attacking', '.hall-info'].map(selector => {
+        return ['.hall-defending', '.hall-attacking', '.hall-info'].map((selector) => {
           const rect = tile.querySelector(selector)!.getBoundingClientRect();
           return {
-            x: (rect.left + rect.width / 2 - card.left) * 248 / card.width - 124.75,
-            y: (rect.top + rect.height / 2 - card.top) * 453 / card.height - 238.3,
+            x: ((rect.left + rect.width / 2 - card.left) * 248) / card.width - 124.75,
+            y: ((rect.top + rect.height / 2 - card.top) * 453) / card.height - 238.3,
             target: Math.min(rect.width, rect.height),
           };
         });
@@ -526,10 +548,16 @@ test('APK Hero Hall cards navigate to the named review and shortcuts without spe
       await gallery.locator('[data-action="hall-defence"]').tap();
       await gallery.locator('[data-action="hall-review:king"]').tap();
       const review = panel.locator('[data-hero="king"] .hero-hall-upgrade');
-      await expect(review).toBeFocused();
+      if (profile === 'working') {
+        const prompt = page.locator('[data-panel="speedup"]');
+        await expect(prompt).toContainText('Barbarian King');
+        await page.keyboard.press('Escape');
+        await expect(gallery.locator('[data-action="hall-review:king"]')).toBeFocused();
+        await jump(page, 'king');
+      } else await expect(review).toBeFocused();
       if (profile === 'boosted') {
         // A refreshed roster replaces the DOM while the player is reviewing a hero.
-        await review.evaluate(section => {
+        await review.evaluate((section) => {
           const { model, hud } = window.__game;
           model.state.wardenMode = 'air';
           hud.render();
@@ -573,26 +601,49 @@ test('APK Hero Hall cards navigate to the named review and shortcuts without spe
   await expect(panel).toHaveCount(0);
 });
 
-test('Hero Hall 13 lets a player choose any attack slot and review the last upgrade', async ({ page }, info) => {
+test('Hero Hall 13 lets a player choose any attack slot and review the last upgrade', async ({
+  page,
+}, info) => {
   await boot(page);
   const panel = hall(page);
   const gallery = panel.locator('.hall-gallery');
   const lineup = () => page.evaluate(() => window.__game.model.heroLineup);
   const picker = gallery.locator('#hall-swap');
-  for (const [width, height] of [[320, 568], [568, 320], [1200, 800]]) {
+  for (const [width, height] of [
+    [320, 568],
+    [568, 320],
+    [1200, 800],
+  ]) {
     await page.setViewportSize({ width, height });
     await setup(page, 19, 'cap');
-    await expect(gallery.locator('[data-level-state=max]')).toHaveText(['115', '115', '100', '90', '60', '30']);
+    await expect(gallery.locator('[data-level-state=max]')).toHaveText([
+      '115',
+      '115',
+      '100',
+      '90',
+      '60',
+      '30',
+    ]);
     const open = gallery.locator('[data-action="hall-swap:duke"]');
     await open.tap();
     await expect(picker).toBeInViewport({ ratio: 1 });
     await expect(picker.locator('button')).toHaveCount(4);
-    await picker.evaluate(async el => { await Promise.all([...el.querySelectorAll('img')].map(im => im.decode())); });
-    expect(await picker.locator('.hall-level').evaluateAll(badges => badges.every(b => {
-      const rect = b.getBoundingClientRect();
-      const card = b.parentElement!.getBoundingClientRect();
-      return rect.left >= card.left && rect.top >= card.top + card.height / 2 && rect.bottom <= card.bottom + 1;
-    }))).toBe(true);
+    await picker.evaluate(async (el) => {
+      await Promise.all([...el.querySelectorAll('img')].map((im) => im.decode()));
+    });
+    expect(
+      await picker.locator('.hall-level').evaluateAll((badges) =>
+        badges.every((b) => {
+          const rect = b.getBoundingClientRect();
+          const card = b.parentElement!.getBoundingClientRect();
+          return (
+            rect.left >= card.left &&
+            rect.top >= card.top + card.height / 2 &&
+            rect.bottom <= card.bottom + 1
+          );
+        }),
+      ),
+    ).toBe(true);
     await page.screenshot({ path: info.outputPath(`swap-${width}.png`) });
     await page.keyboard.press('Escape');
     await expect(picker).toBeHidden();
@@ -617,7 +668,9 @@ test('Hero Hall 13 lets a player choose any attack slot and review the last upgr
   });
   await gallery.getByRole('button', { name: /Review Barbarian King level 115, 520,000/ }).tap();
   const card = panel.locator('[data-hero="king"]');
-  await expect(card.locator('.hero-stat-grid > div').filter({ hasText: 'Health on activation' })).toContainText('→');
+  await expect(
+    card.locator('.hero-stat-grid > div').filter({ hasText: 'Health on activation' }),
+  ).toContainText('→');
   await expect(card.locator('.hero-hall-quote')).toContainText('8d');
   await expect(card.locator('.hall-cost')).toHaveText('520,000');
   await page.screenshot({ path: info.outputPath('king-review.png') });
@@ -632,12 +685,15 @@ test('Hero Hall 13 lets a player choose any attack slot and review the last upgr
   await expect(card.locator('[data-hero-upgrade-state=maximum]')).toBeVisible();
 });
 
-test('Hero Banners can be placed, moved and reassigned by touch before Practice', async ({ page, browserName }) => {
+test('Hero Banners can be placed, moved and reassigned by touch before Practice', async ({
+  page,
+  browserName,
+}) => {
   await boot(page);
   await setup(page, 10);
   const out = 'output/menu-evidence/hero-hall-19';
   const errors: string[] = [];
-  page.on('pageerror', e => errors.push(e.message));
+  page.on('pageerror', (e) => errors.push(e.message));
   await page.evaluate(() => {
     const { game, scene, model } = window.__game;
     model.state.nextId = 1100;
@@ -658,7 +714,8 @@ test('Hero Banners can be placed, moved and reassigned by touch before Practice'
   await picker.locator('[data-action="banner-pick:prince"]').tap();
   const place = async (x: number) => {
     await expect(page.locator('.placement-banner')).toContainText('Hero Banner');
-    const point = await page.evaluate(x => window.__game.scene.screenFor(x + 0.5, 24.5), x);
+    await expect(page.locator('.placement-quote')).toContainText('12 tiles');
+    const point = await page.evaluate((x) => window.__game.scene.screenFor(x + 0.5, 24.5), x);
     await page.touchscreen.tap(point.x, point.y);
     await expect(page.locator('.decoration-context')).toBeVisible();
     expect(await page.evaluate(() => window.__game.model.heroBanners)).toEqual([
@@ -668,27 +725,45 @@ test('Hero Banners can be placed, moved and reassigned by touch before Practice'
   await place(24);
   await page.locator('[data-action="decoration-move:1100"]').tap();
   await place(21);
-  const texture = (id: number) => page.evaluate(id => {
-    const image = window.__game.scene.decorationSprites.get(id);
-    return image?.visible && image.texture.key;
-  }, id);
+  const texture = (id: number) =>
+    page.evaluate((id) => {
+      const image = window.__game.scene.decorationSprites.get(id);
+      return image?.visible && image.texture.key;
+    }, id);
   await expect.poll(() => texture(1100)).toBe('hero-banner-prince');
   await page.screenshot({ path: `${out}/placed-${browserName}.png` });
+  const info = page.locator('[data-action="banner-info:1100"]');
+  await info.tap();
+  const details = page.getByRole('dialog', { name: 'Hero Banner: Minion Prince' });
+  await expect(details).toBeVisible();
+  await expect(details.locator('[data-banner-status]')).toHaveText('Defending');
+  await expect(details.locator('tr', { hasText: 'Alert radius' })).toContainText('12 tiles');
+  await expect(details.locator('tr', { hasText: 'Attack range' })).toContainText('4.5 tiles');
+  await expect(details.locator('tr', { hasText: 'Attack interval' })).toContainText('0.85 s');
+  await page.screenshot({ path: `${out}/post-info-${browserName}.png` });
+  await details.locator('[data-action="close"]').tap();
+  await expect(info).toBeVisible();
   await page.locator('[data-action="banner-assign:1100"]').tap();
   await picker.locator('[data-action="banner-pick:queen,1100"]').tap();
-  await expect(panel.locator('.hall-defending[data-action="banner-pick:queen"]')).toHaveAttribute('aria-pressed', 'true');
+  await expect(panel.locator('.hall-defending[data-action="banner-pick:queen"]')).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  );
   await panel.locator('[data-action="practice"]').tap();
   await expect.poll(() => texture(-1)).toBe('hero-banner-queen');
   const result = await page.evaluate(() => {
     const battle = window.__game.model.battle!;
-    return { defend: battle.defenders, attack: battle.nativeHeroes?.map(h => h.kind) };
+    return { defend: battle.defenders, attack: battle.nativeHeroes?.map((h) => h.kind) };
   });
   expect(result.attack).toEqual(['king', 'queen']);
   expect(result.defend).toMatchObject([{ hero: 'queen', home: { x: 22, y: 25 } }]);
   expect(errors).toEqual([]);
 });
 
-test('Hero Banners replace a full slot and release it from the village menu', async ({ page, browserName }) => {
+test('Hero Banners replace a full slot and release it from the village menu', async ({
+  page,
+  browserName,
+}) => {
   await page.setViewportSize({ width: 568, height: 320 });
   await boot(page);
   await setup(page, 10, 'normal', false);
@@ -697,7 +772,10 @@ test('Hero Banners replace a full slot and release it from the village menu', as
     model.state.nextId = 1100;
     model.state.settings.fullMotion = true;
     model.state.settings.reducedMotion = false;
-    for (const [kind, x] of [['king', 24], ['queen', 21]] as const) {
+    for (const [kind, x] of [
+      ['king', 24],
+      ['queen', 21],
+    ] as const) {
       model.beginDecoration('hero-banner-' + kind);
       model.placeDecoration(x, 24);
     }
@@ -713,21 +791,93 @@ test('Hero Banners replace a full slot and release it from the village menu', as
   await expect(picker.locator('.hall-post')).toHaveCount(2);
   await page.screenshot({ path: `output/menu-evidence/hero-hall-19/replace-${browserName}.png` });
   await picker.locator('[data-action="banner-pick:prince,1100"]').tap();
-  await expect(panel.locator('.hall-defending[data-action="banner-pick:prince"]')).toHaveAttribute('aria-pressed', 'true');
+  await expect(panel.locator('.hall-defending[data-action="banner-pick:prince"]')).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  );
   await panel.locator('.modal-header .close-btn').tap();
-  const frame = () => page.evaluate(() => {
-    const im = window.__game.scene.decorationSprites.get(1100);
-    return im?.texture.key === 'hero-banner-prince-motion' ? im.frame.name : null;
-  });
+  const frame = () =>
+    page.evaluate(() => {
+      const im = window.__game.scene.decorationSprites.get(1100);
+      return im?.texture.key === 'hero-banner-prince-motion' ? im.frame.name : null;
+    });
   await expect.poll(frame).not.toBeNull();
   const first = await frame();
   await expect.poll(frame).not.toBe(first);
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+  await page.evaluate(
+    () => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))),
+  );
   const point = await page.evaluate(() => window.__game.scene.screenFor(25, 25));
   await page.touchscreen.tap(point.x, point.y);
   await page.locator('[data-action="banner-remove:1100"]').tap();
   expect(await page.evaluate(() => window.__game.model.heroBanners)).toEqual([
     { kind: 'hero-banner-queen', id: 1101, x: 21, y: 24 },
   ]);
+});
+
+test('Hero Banners show the alert circle, assignment and upgrade state in landscape', async ({
+  page,
+  browserName,
+}) => {
+  await page.setViewportSize({ width: 568, height: 320 });
+  await boot(page);
+  await setup(page, 10, 'working');
+  const picker = hall(page).locator('#hall-defence');
+  await hall(page).locator('[data-action="hall-defence"]').tap();
+  const queen = picker.locator('[data-action="banner-pick:queen"]');
+  await expect(queen).toHaveAccessibleDescription('Upgrading · Off defense');
+  await expect(queen).toContainText('Off defense');
+  await page.evaluate(() => {
+    const { model, scene, game } = window.__game;
+    model.state.nextId = 1100;
+    scene.paused = false;
+    game.loop.wake();
+    scene.sync();
+  });
+  await queen.tap();
+  await expect(page.locator('.placement-quote')).toContainText('13 tiles');
+  const ring = await page.evaluate(async () => {
+    const { model, scene, hud } = window.__game;
+    if (!model.placeDecoration(24, 24)) throw Error('Queen banner placement failed');
+    scene.sync();
+    hud.render();
+    const { iso } = await import('/src/game/scene.ts');
+    const center = iso(25, 25);
+    const result: number[][] = [];
+    const overlay = scene.overlay;
+    const original = overlay.strokeEllipse;
+    try {
+      overlay.strokeEllipse = function (x: number, y: number, w: number, h: number) {
+        result.push([x - center.x, y - center.y, w, h]);
+        return original.call(this, x, y, w, h);
+      };
+      scene.drawSelection();
+    } finally {
+      overlay.strokeEllipse = original;
+    }
+    return result;
+  });
+  expect(ring).toEqual([[0, 0, 13 * 64 * Math.SQRT2, 13 * 32 * Math.SQRT2]]);
+  const info = page.locator('[data-action="banner-info:1100"]');
+  await info.tap();
+  const details = page.getByRole('dialog', { name: 'Hero Banner: Archer Queen' });
+  await expect(details.locator('[data-banner-status]')).toContainText('Off defense');
+  await expect(details.locator('tr', { hasText: 'Alert radius' })).toContainText('13 tiles');
+  await expect(details.locator('tr', { hasText: 'Attack range' })).toContainText('5 tiles');
+  await expect(page.locator('#toast.show')).toHaveCount(0);
+  await expect(details.locator('tr', { hasText: 'Attack interval' })).toBeInViewport({ ratio: 1 });
+  await expect(details.locator('.banner-details > p')).toBeInViewport({ ratio: 1 });
+  await page.screenshot({
+    path: `output/menu-evidence/hero-hall-19/queen-info-${browserName}.png`,
+  });
+  await page.evaluate(() => {
+    const { model, hud } = window.__game;
+    model.tick(model.clock + 3600001);
+    hud.render();
+  });
+  await expect(details.locator('[data-banner-status]')).toHaveText('Defending');
+  await expect(details.locator('thead')).toContainText('Level 2');
+  await page.keyboard.press('Escape');
+  await expect(info).toBeVisible();
 });

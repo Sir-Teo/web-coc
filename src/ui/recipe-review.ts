@@ -43,16 +43,16 @@ export function recipeHeroOutcome(
 export function recipeReviewView(model: GameModel, recipe: ArmyRecipe) {
   const current = model.currentArmyComposition('Current army');
   const plan = model.presetHeroPlan(recipe);
-  const before = quickArmyCapacity(model, current.army, current.spells);
+  const before = { troops: model.armySize, spells: model.spellHousing, siege: model.siegeCount };
   const after = quickArmyCapacity(model, recipe.army, recipe.spells);
-  const troops = [...TROOP_ORDER, ...SQUAD_KEYS].filter((kind) => current.army[kind] || recipe.army[kind]).map(
-    (kind) => ({
+  const troops = [...TROOP_ORDER, ...SQUAD_KEYS]
+    .filter((kind) => current.army[kind] || recipe.army[kind])
+    .map((kind) => ({
       kind,
       family: isSiege(kind) ? ('siege' as const) : ('troops' as const),
       before: current.army[kind] ?? 0,
       after: recipe.army[kind] ?? 0,
-    }),
-  );
+    }));
   const spells = SPELL_ORDER.filter((kind) => current.spells[kind] || recipe.spells[kind]).map(
     (kind) => ({
       kind,
@@ -64,7 +64,7 @@ export function recipeReviewView(model: GameModel, recipe: ArmyRecipe) {
   return {
     issue: model.armyPreparationIssue(recipe.army, recipe.spells),
     notes: plan.changes,
-    capacities: after.map((value, i) => ({ ...value, before: before[i].amount })),
+    capacities: after.map((value) => ({ ...value, before: before[value.kind] })),
     units: [...troops, ...spells],
     currentHeroes: current.heroes ?? [],
     afterHeroes: recipeHeroOutcome(model, recipe, plan),

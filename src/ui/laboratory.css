@@ -114,9 +114,6 @@
     &:first-child {
       transform: scaleX(-1);
     }
-    &:active {
-      filter: brightness(1.3);
-    }
   }
   .research-grid {
     --cols: 6;
@@ -229,8 +226,17 @@
       &:enabled:hover {
         filter: brightness(1.3);
       }
-      &:enabled:active {
-        transform: translateY(1px);
+    }
+    .lab-countdown {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      font: 10px/1.2 var(--heading);
+      paint-order: stroke fill;
+      img {
+        width: 18px;
+        height: 21px;
       }
     }
     .research-price {
@@ -473,9 +479,15 @@
         font-size: 14px;
         margin: 2px 0;
       }
-      p:not(.facility-research-note),
-      &:has(.research-status) .lab-illustration {
+      p:not(.facility-research-note) {
         display: none;
+      }
+      /* Give the project portrait the space left by the countdown and
+         finish actions. A second control row can reclaim it on short phones. */
+      &:has(.research-status) .lab-illustration {
+        width: 85%;
+        min-height: 0;
+        flex: 0 1 38%;
       }
       strong {
         justify-content: center;

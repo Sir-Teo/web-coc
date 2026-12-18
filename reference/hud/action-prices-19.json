@@ -26,6 +26,24 @@
             53,
             -30
           ]
+        },
+        "buildingbutton_upgrade_multi": {
+          "layer": 24326,
+          "bounds": [
+            31,
+            -44,
+            47,
+            -25
+          ]
+        },
+        "iphone_buildingbutton_upgrade_multi": {
+          "layer": 24326,
+          "bounds": [
+            37,
+            -49,
+            53,
+            -30
+          ]
         }
       },
       "sha256": "a383a988eaa47119b18c4cbb32a037161fd326120b403a0eba949c8cbd6d32d8"
@@ -43,6 +61,24 @@
           ]
         },
         "iphone_buildingbutton_upgrade": {
+          "layer": 24325,
+          "bounds": [
+            37,
+            -50,
+            53,
+            -31
+          ]
+        },
+        "buildingbutton_upgrade_multi": {
+          "layer": 24325,
+          "bounds": [
+            30,
+            -45,
+            46,
+            -26
+          ]
+        },
+        "iphone_buildingbutton_upgrade_multi": {
           "layer": 24325,
           "bounds": [
             37,
@@ -77,6 +113,330 @@
         }
       },
       "sha256": "d4d303bcf1f226eff6d3751ce485e9092ccdb09671a7614f13debd87aacced6d"
+    }
+  },
+  "title": {
+    "id": 23972,
+    "font": "Supercell-Magic",
+    "bounds": [
+      -2,
+      -2,
+      798,
+      43
+    ],
+    "fontColor": 4294967223,
+    "outlineColor": 0,
+    "text": "",
+    "typography": "",
+    "styles": 3,
+    "align": 18,
+    "fontSize": 22,
+    "outlineAngle": 0
+  },
+  "fields": {
+    "buildingbutton_upgrade": {
+      "TID_BUTTON_UPGRADE": {
+        "id": 9474,
+        "font": "Supercell-Magic",
+        "bounds": [
+          -2,
+          -2,
+          88,
+          30
+        ],
+        "fontColor": 4294967295,
+        "outlineColor": 0,
+        "text": "",
+        "typography": "",
+        "styles": 18,
+        "align": 2,
+        "fontSize": 12,
+        "outlineAngle": 0
+      },
+      "amount": {
+        "id": 23758,
+        "font": "Supercell-Magic",
+        "bounds": [
+          6,
+          -2,
+          76,
+          14
+        ],
+        "fontColor": 4294967295,
+        "outlineColor": 4278190080,
+        "text": "",
+        "typography": "",
+        "styles": 98,
+        "align": 1,
+        "fontSize": 11,
+        "outlineAngle": 0
+      },
+      "amountbig": {
+        "id": 23759,
+        "font": "Supercell-Magic",
+        "bounds": [
+          7,
+          -2,
+          77,
+          13
+        ],
+        "fontColor": 4294967295,
+        "outlineColor": 4278190080,
+        "text": "",
+        "typography": "",
+        "styles": 98,
+        "align": 1,
+        "fontSize": 10,
+        "outlineAngle": 0
+      }
+    },
+    "buildingbutton_upgrade_multi": {
+      "amount": {
+        "id": 23763,
+        "font": "Supercell-Magic",
+        "bounds": [
+          7,
+          -2,
+          76,
+          14
+        ],
+        "fontColor": 4294967295,
+        "outlineColor": 4278190080,
+        "text": "",
+        "typography": "",
+        "styles": 98,
+        "align": 1,
+        "fontSize": 11,
+        "outlineAngle": 0
+      }
+    },
+    "buildingbutton_speed_up": {
+      "amount": {
+        "id": 23773,
+        "font": "Supercell-Magic",
+        "bounds": [
+          -2,
+          -2,
+          92,
+          24
+        ],
+        "fontColor": 4294967295,
+        "outlineColor": 4278190080,
+        "text": "",
+        "typography": "",
+        "styles": 114,
+        "align": 2,
+        "fontSize": 20,
+        "outlineAngle": 2
+      },
+      "TID_BUTTON_SPEEDUP": {
+        "id": 21793,
+        "font": "Supercell-Magic",
+        "bounds": [
+          -2,
+          -2,
+          89,
+          30
+        ],
+        "fontColor": 4294967295,
+        "outlineColor": 0,
+        "text": "",
+        "typography": "",
+        "styles": 18,
+        "align": 2,
+        "fontSize": 12,
+        "outlineAngle": 0
+      }
+    },
+    "buildingbutton_clear": {
+      "amount": {
+        "id": 23397,
+        "font": "Supercell-Magic",
+        "bounds": [
+          -2,
+          -2,
+          88,
+          19
+        ],
+        "fontColor": 4294967295,
+        "outlineColor": 4278190080,
+        "text": "",
+        "typography": "",
+        "styles": 98,
+        "align": 2,
+        "fontSize": 14,
+        "outlineAngle": 0
+      },
+      "TID_BUTTON_CLEAR": {
+        "id": 23398,
+        "font": "Supercell-Magic",
+        "bounds": [
+          -2,
+          -2,
+          92,
+          30
+        ],
+        "fontColor": 4294967295,
+        "outlineColor": 0,
+        "text": "",
+        "typography": "",
+        "styles": 18,
+        "align": 2,
+        "fontSize": 12,
+        "outlineAngle": 0
+      }
+    },
+    "iphone_buildingbutton_upgrade": {
+      "TID_BUTTON_UPGRADE": {
+        "id": 23551,
+        "font": "Supercell-Magic",
+        "bounds": [
+          -2,
+          -2,
+          100,
+          34
+        ],
+        "fontColor": 4294967295,
+        "outlineColor": 0,
+        "text": "",
+        "typography": "",
+        "styles": 18,
+        "align": 2,
+        "fontSize": 14,
+        "outlineAngle": 0
+      },
+      "amount": {
+        "id": 23848,
+        "font": "Supercell-Magic",
+        "bounds": [
+          6,
+          -2,
+          85,
+          15
+        ],
+        "fontColor": 4294967295,
+        "outlineColor": 4278190080,
+        "text": "",
+        "typography": "",
+        "styles": 98,
+        "align": 1,
+        "fontSize": 12,
+        "outlineAngle": 0
+      },
+      "amountbig": {
+        "id": 23849,
+        "font": "Supercell-Magic",
+        "bounds": [
+          7,
+          -2,
+          85,
+          15
+        ],
+        "fontColor": 4294967295,
+        "outlineColor": 4278190080,
+        "text": "",
+        "typography": "",
+        "styles": 98,
+        "align": 1,
+        "fontSize": 11,
+        "outlineAngle": 0
+      }
+    },
+    "iphone_buildingbutton_upgrade_multi": {
+      "amount": {
+        "id": 23619,
+        "font": "Supercell-Magic",
+        "bounds": [
+          4,
+          -2,
+          85,
+          15
+        ],
+        "fontColor": 4294967295,
+        "outlineColor": 4278190080,
+        "text": "",
+        "typography": "",
+        "styles": 98,
+        "align": 1,
+        "fontSize": 12,
+        "outlineAngle": 0
+      }
+    },
+    "iphone_buildingbutton_speed_up": {
+      "amount": {
+        "id": 23629,
+        "font": "Supercell-Magic",
+        "bounds": [
+          -2,
+          -2,
+          100,
+          24
+        ],
+        "fontColor": 4294967295,
+        "outlineColor": 4278190080,
+        "text": "",
+        "typography": "",
+        "styles": 98,
+        "align": 2,
+        "fontSize": 20,
+        "outlineAngle": 0
+      },
+      "TID_BUTTON_SPEEDUP": {
+        "id": 23539,
+        "font": "Supercell-Magic",
+        "bounds": [
+          -2,
+          -2,
+          102,
+          34
+        ],
+        "fontColor": 4294967295,
+        "outlineColor": 0,
+        "text": "",
+        "typography": "",
+        "styles": 18,
+        "align": 2,
+        "fontSize": 14,
+        "outlineAngle": 0
+      }
+    },
+    "iphone_buildingbutton_clear": {
+      "amount": {
+        "id": 23907,
+        "font": "Supercell-Magic",
+        "bounds": [
+          -2,
+          -2,
+          97,
+          17
+        ],
+        "fontColor": 4294967295,
+        "outlineColor": 4278190080,
+        "text": "",
+        "typography": "",
+        "styles": 98,
+        "align": 2,
+        "fontSize": 14,
+        "outlineAngle": 0
+      },
+      "TID_BUTTON_CLEAR": {
+        "id": 9473,
+        "font": "Supercell-Magic",
+        "bounds": [
+          -2,
+          -2,
+          101,
+          34
+        ],
+        "fontColor": 4294967295,
+        "outlineColor": 0,
+        "text": "",
+        "typography": "",
+        "styles": 18,
+        "align": 2,
+        "fontSize": 14,
+        "outlineAngle": 0
+      }
     }
   }
 }

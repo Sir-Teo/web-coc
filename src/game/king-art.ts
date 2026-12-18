@@ -1,14 +1,22 @@
 import type { Unit, Building } from './model';
 import type { Defender } from './defenders';
+import registration from '../../reference/heroes/field-registration-19.json' with { type: 'json' };
 import { BUILDINGS } from './data';
 
 export const KING_DIRECTIONS = ['front-left', 'front-right', 'back-left', 'back-right'] as const;
 export type KingDirection = (typeof KING_DIRECTIONS)[number];
+export const heroPortraitLayout = (kind: keyof typeof registration) => registration[kind].portrait;
+
+export function heroRise(kind: keyof typeof registration) {
+  const { rise, scale } = registration[kind];
+  return rise * scale;
+}
+
 export const KING_ART = {
   cell: 256,
   baseline: 216,
-  width: 88,
-  healthHeight: 64,
+  width: 256 * registration.king.scale,
+  healthHeight: heroRise('king') + 4,
   walkFrameMs: 160,
 } as const;
 export const kingAtlas = (direction: KingDirection) =>

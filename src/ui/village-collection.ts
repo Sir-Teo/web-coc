@@ -74,9 +74,10 @@ export function patchCollection(
   m: GameModel,
   shortcut: HTMLElement | null,
   context: HTMLElement | null,
+  limits?: Quote['caps'],
 ) {
   // The village quote already contains each resource's totals and wallet limits.
-  const quote = shortcut ? collectionQuote(m) : undefined;
+  const quote = shortcut ? collectionQuote(m, undefined, undefined, limits) : undefined;
   if (shortcut && quote) patchButton(shortcut, collectPresentation(quote));
   if (!context) return;
   const id = Number(context.dataset.contextCollect);
@@ -84,7 +85,7 @@ export function patchCollection(
   if (!b) return;
   const view = contextCollectionView(
     b,
-    quote && controls.collectAll ? quote : collectionQuote(m, b),
+    quote && controls.collectAll ? quote : collectionQuote(m, b, undefined, limits),
   );
   patchButton(context, view);
   setText(context.querySelector('[data-context-collect-label]'), view.label);

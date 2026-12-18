@@ -73,6 +73,7 @@ for (const viewport of [
     await page.locator('.train-add').click();
     await page.locator('[data-action="research"]').click();
     await page.locator('[data-action="research-finish"]').click();
+    await page.locator('[data-action="confirm-finish"]').click();
     expect(await page.evaluate(() => window.__game.model.state.spellLevels.heal)).toBe(2);
     expect(await page.evaluate(() => window.__game.model.laboratory.upgradeEnd)).toBe(paid.labEnd);
     await expect(page.locator('[data-action="research-start:heal"]')).toHaveText(

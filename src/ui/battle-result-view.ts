@@ -136,7 +136,7 @@ export function battleResultView(model: GameModel) {
     leagueReward: receipt?.leagueReward,
     drops: receipt?.drops,
     duration: b.elapsed,
-    title: b.practice ? 'Practice complete' : r.stars ? 'Victory!' : 'Defeat',
+    title: b.practice ? 'Practice complete' : r.stars ? labels.VICTORY : labels.DEFEAT,
     loot,
     lost: loot.some((row) => row.lost > 0),
     campaign: receipt?.campaign,

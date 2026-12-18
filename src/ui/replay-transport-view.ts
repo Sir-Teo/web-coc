@@ -75,11 +75,11 @@ export function replayTransportView(
   const status =
     r.seeking && !scrubbing
       ? seekingText +
-        (art === 'offline' ? ' · reconnect for art' : art === 'loading' ? ' · art loading' : '')
+        (art === 'offline' ? ' · reconnect to continue' : art === 'loading' ? ' · loading replay' : '')
       : phase === 'offline'
-        ? 'Reconnect to load replay art'
+        ? 'Reconnect to load the replay'
         : phase === 'loading'
-          ? 'Loading replay art…'
+          ? 'Loading replay…'
           : phase === 'scrubbing'
             ? 'Choose replay position'
             : opening

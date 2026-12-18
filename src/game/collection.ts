@@ -29,7 +29,13 @@ export function collectionAmounts(
 
 // A building tap chooses the resource. The separate village shortcut can
 // request every currency. Never let a stale building ID widen the scope.
-export function collectionQuote(model: GameModel, source?: Building, only?: Resource) {
+export function collectionQuote(
+  model: GameModel,
+  source?: Building,
+  only?: Resource,
+  // A HUD update can share its meter snapshot. Transfers always take a fresh reading.
+  limits?: Record<Resource, number>,
+) {
   const stored = { gold: 0, elixir: 0, dark: 0 };
   const producers: Building[] = [];
   let unfinished = false;
@@ -45,10 +51,18 @@ export function collectionQuote(model: GameModel, source?: Building, only?: Reso
     producers.push(b);
     stored[kind] += Math.floor(b.stored);
   }
+  // The village shortcut can pay all three currencies. Read storage in one pass.
+  if (
+    !limits &&
+    ((stored.gold && stored.elixir) || (stored.dark && (stored.gold || stored.elixir)))
+  )
+    limits = model.resourceCaps();
   const caps = {
-    gold: stored.gold ? model.resourceCap('gold') : 0,
-    elixir: stored.elixir ? model.resourceCap('elixir') : 0,
-    dark: stored.dark ? model.resourceCap('dark') : 0,
+    gold: stored.gold ? (limits?.gold ?? model.resourceCap('gold')) : 0,
+    elixir: stored.elixir ? (limits?.elixir ?? model.resourceCap('elixir')) : 0,
+    dark: stored.dark ? (limits?.dark ?? model.resourceCap('dark')) : 0,
   };
   return { stored, producers, unfinished, caps, ...collectionAmounts(stored, model.state, caps) };
 }
+
+export const storageFullMessage = (name: string) => rules.storageFull.replace('<res>', name);

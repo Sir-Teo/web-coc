@@ -1,3 +1,4 @@
+import registration from '../../reference/heroes/field-registration-19.json' with { type: 'json' };
 import { openVillage } from './open-village';
 import { expect, test } from '@playwright/test';
 
@@ -14,7 +15,9 @@ for (const stage of ['camp', 'battle'] as const) {
       let releaseNative!: () => void;
       const walk = new Promise<void>((resolve) => (releaseWalk = resolve));
       const native = new Promise<void>((resolve) => (releaseNative = resolve));
-      await page.route('**/assets/characters/walk/giant*.webp', async (route) => {
+      const sheet = 'camp-giant-walk';
+      const path = '**/assets/camp-troops/giant.webp';
+      await page.route(path, async (route) => {
         await walk;
         await route.continue();
       });
@@ -27,8 +30,7 @@ for (const stage of ['camp', 'battle'] as const) {
         async ({ stage, shrunk }) => {
           const { makeBuilding } = await import('/src/game/model.ts');
           const { emptyArmy, emptySpells } = await import('/src/game/army.ts');
-          const { TROOPS } = await import('/src/game/data.ts');
-          const { troopArt } = await import('/src/game/troop-art.ts');
+          const { campSheet } = await import('/src/game/camp-sheets.ts');
           const { applyShrink } = await import('/src/game/shrink-trap.ts');
           const { iso } = await import('/src/game/scene.ts');
           const { model, scene } = window.__game;
@@ -59,16 +61,12 @@ for (const stage of ['camp', 'battle'] as const) {
           const point = stage === 'camp' ? { x: target.x, y: target.y } : iso(10, 10);
           scene.cameras.main.setZoom(2).centerOn(point.x, point.y - 30);
           if (!target.getData('isFallback')) throw Error('Walk artwork arrived before the fixture');
-          return (
-            TROOPS.giant.width *
-            troopArt('giant').displayScale *
-            (stage === 'camp' ? 0.7 : shrunk ? 0.5 : 1)
-          );
+          return campSheet('giant', 1).size * (shrunk ? 0.5 : 1);
         },
         { stage, shrunk: width === 390 && stage === 'battle' },
       );
       releaseWalk();
-      await page.waitForFunction(() => window.__game.scene.textures.exists('giant-walk'));
+      await page.waitForFunction((key) => window.__game.scene.textures.exists(key), sheet);
       const first = await page.evaluate(() => {
         const { scene } = window.__game;
         if (window.__walkStage === 'camp') scene.drawCampUnits();
@@ -82,7 +80,7 @@ for (const stage of ['camp', 'battle'] as const) {
           fallback: sprite.getData('isFallback'),
         };
       });
-      expect(first.texture).toBe('giant-walk');
+      expect(first.texture).toBe(sheet);
       expect(first.fallback).toBe(false);
       expect(first.visible).toBe(true);
       expect(first.width).toBeCloseTo(expected, 6);
@@ -129,7 +127,6 @@ for (const width of [1440, 390]) {
       const { makeBuilding } = await import('/src/game/model.ts');
       const { emptyArmy, emptySpells } = await import('/src/game/army.ts');
       const { applyShrink } = await import('/src/game/shrink-trap.ts');
-      const { KING_ART } = await import('/src/game/king-art.ts');
       const { iso } = await import('/src/game/scene.ts');
       const { model, scene } = window.__game;
       scene.paused = true;
@@ -156,7 +153,7 @@ for (const width of [1440, 390]) {
       window.__walkTarget = scene.unitSprites.get(unit.id);
       if (window.__walkTarget.texture.key !== 'troop-fallback')
         throw Error('Portrait arrived before the fixture');
-      return KING_ART.width * (shrunk ? 0.5 : 1);
+      return shrunk ? 0.5 : 1;
     }, width === 390);
     releasePortrait();
     await page.waitForFunction(() => window.__game.scene.textures.exists('hero-fallback-queen'));
@@ -166,6 +163,9 @@ for (const width of [1440, 390]) {
       return {
         width: sprite.displayWidth,
         height: sprite.displayHeight,
+        originX: sprite.originX,
+        originY: sprite.originY,
+        aspect: sprite.width / sprite.height,
         texture: sprite.texture.key,
         visible: sprite.visible,
       };
@@ -173,8 +173,12 @@ for (const width of [1440, 390]) {
     releaseAtlas();
     expect(first.texture).toBe('hero-fallback-queen');
     expect(first.visible).toBe(true);
-    expect(first.width).toBeCloseTo(expected, 6);
-    expect(first.height).toBeCloseTo(expected, 6);
+    const layout = registration.queen.portrait;
+    expect(first.width).toBeCloseTo(layout.width * expected, 6);
+    expect(first.height).toBeCloseTo(layout.height * expected, 6);
+    expect(first.width / first.height).toBeCloseTo(first.aspect, 6);
+    expect(first.originX).toBeCloseTo(layout.originX, 6);
+    expect(first.originY).toBeCloseTo(layout.originY, 6);
     await page.screenshot({
       path: `output/playtest/hero-portrait-handoff-${width}-${browserName}.png`,
     });

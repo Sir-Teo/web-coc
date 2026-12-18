@@ -82,9 +82,6 @@
     padding: 0 6px 4px;
     min-height: 44px;
     height: clamp(56px, 20cqi, 80px);
-    &:active:not(:disabled) {
-      transform: scale(0.97);
-    }
     &:disabled {
       filter: grayscale(1);
     }
@@ -111,6 +108,26 @@
     gap: 6px;
     img {
       width: 1.6em;
+    }
+  }
+}
+
+/* pop_up_window_small is 450 × 280 with 12px side borders. The two
+   buttons have different baselines and separate, unscaled crops. */
+@container decision (min-width: 426px) {
+  #modal-root [data-frame='decision'] footer {
+    /* Keep the two source baselines even with panel-specific button styles. */
+    padding-inline: 24px 27px;
+    padding-bottom: 8px;
+    column-gap: 23px;
+    align-items: start;
+    .decision-no {
+      height: 81px;
+    }
+    .decision-yes {
+      height: 80px;
+      position: relative;
+      top: -1px;
     }
   }
 }

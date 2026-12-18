@@ -4,7 +4,7 @@ import type { GameModel } from '../game/model';
 export interface TreasureReview {
   resource: GemResource;
   share: TreasurePack['share'];
-  reviewed: { amount: number; gems: number };
+  reviewed: { amount: number; gems: number; fillInstead: boolean };
 }
 
 export function reviewTreasure(
@@ -12,21 +12,23 @@ export function reviewTreasure(
   resource: GemResource,
   share: TreasurePack['share'],
 ): TreasureReview {
-  const quote = m.resourcePack(resource, share);
-  return { resource, share, reviewed: { amount: quote.amount, gems: quote.gems } };
+  const { quote, fillInstead } = m.treasureOffer(resource, share);
+  return { resource, share, reviewed: { amount: quote.amount, gems: quote.gems, fillInstead } };
 }
 
 /** Retained quote identity and the model's actual current price, storage room and wallet. */
-export function treasureReviewView(m: GameModel, review: TreasureReview) {
+export function treasureReviewView(m: GameModel, review: TreasureReview, limit?: number) {
   const { resource, share, reviewed } = review;
   const pack = TREASURE_PACKS.find((p) => p.resource === resource && p.share === share)!;
   const name = GEM_TEXTS[resource];
-  const quote = m.resourcePack(resource, share),
+  const { quote, capacity, fillInstead } = m.treasureOffer(resource, share, limit),
     stored = m.state[resource],
-    capacity = m.resourceCap(resource),
     room = Math.max(0, Math.floor(capacity - stored));
   const wanted = share === 100 ? room : Math.floor((capacity * share) / 100);
-  const changed = quote.amount !== reviewed.amount || quote.gems !== reviewed.gems;
+  const changed =
+    fillInstead !== reviewed.fillInstead ||
+    quote.amount !== reviewed.amount ||
+    quote.gems !== reviewed.gems;
   const state = m.battle
     ? 'battle'
     : !quote.amount
@@ -42,6 +44,7 @@ export function treasureReviewView(m: GameModel, review: TreasureReview) {
     share,
     name,
     quote,
+    fillInstead,
     reviewed,
     changed,
     state,

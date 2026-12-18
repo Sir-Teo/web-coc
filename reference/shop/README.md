@@ -16,6 +16,8 @@ Omit `--check` to regenerate the assets. The importer reads individual attachmen
 | `shop2_item_merge` | A 496 × 328 crop holds the two input portraits on the left and the merged building on the right. The clock, price and count sit along the bottom. The top-right info control and the price both open the same merge review. |
 | `shop2_bottom_bar` | The landscape wallet uses the existing live village balances and shortcuts along the bottom. |
 
+The importer also writes [card geometry](../../src/ui/shop-geometry.css) for standard and Charge Effect offers. Each face uses its own info button coordinates and description bounds. The standard price sits 47.1 source units above the bottom of the 328-unit frame. On the web, the full price row remains tappable and controls have a minimum size of 44 CSS pixels. Opening a description hides purchase and placement controls, brings the card into view and closes the previous description. Escape returns focus to the offer. Short displays reserve space for the close button and allow the description to scroll.
+
 The exports establish the artwork and local coordinates. The installed client stopped during startup, so runtime screen selection, gesture behavior and final spacing remain unverified. The horizontal browser strip, category mapping, improvement shortcuts and narrow-screen adjustments are web adaptations. Browser tests check both swiping and lifting a project for placement. The [catalog](../../src/ui/build-catalog.ts) supplies purchase eligibility and the [renderer](../../src/ui/shop-cards.ts) presents it.
 
 ## Construction and upgrades
@@ -44,6 +46,7 @@ Expand **Package requirements** on the Hero Hall, Laboratory or Squad Barracks c
 
 Omit `--check` from the construction import to update the profile. The importer reads six tables directly from the ZIP and lists extra levels that need separate progression, artwork, save and combat support. The older progression table identifies supported families and level counts. The importer verifies their raw level gates against the package before calculating effective unlocks.
 
+- The importer records changes to existing building hitpoints in `hpChanges`. Air Defense level 16 has 2,050 HP in this package. Restoring a village preserves its damage fraction. Saved battle snapshots keep their recorded health.
 - Each Town Hall weapon links to one free row. The exporter compares its combat fields with the archived rows and records the unique matching level for practice snapshots. The unlinked `Townhall18` weapon does not grant a weapon to a Guardian Hall.
 - Entry zero supplies the first construction price and time. A building at level N uses entry N for its next upgrade. A timer already in a save retains its deadline.
 - Builder’s Huts use the worker gem sequence for placement and gold for upgrades.
@@ -54,9 +57,13 @@ Omit `--check` from the construction import to update the profile. The importer 
 
 The importer combines the first placement slot in `townhall_levels.csv` with each building or trap level requirement. The later tier wins. This matters for the Clan Castle, traps and the Crafting Station. The package first grants the station a slot at Town Hall 19. Existing stations still work at earlier tiers. Older villages keep extra buildings and their stored resources. New placement uses the current limits.
 
-New villages start at Town Hall 2 with one producer and one storage of each basic resource. Leaving the second producer slot open for the tutorial is a web design choice. The package supplies the opening balances and limits.
+The [guided opening](../../docs/CAMPAIGN-RULES.md#opening-missions) starts at Town Hall 1. Skipping before any village changes loads a Town Hall 2 layout with one producer and one storage of each basic resource. The package supplies the opening balances and limits.
+
+The construction importer checks the wallet tables against all 19 Town Hall levels, 20 Gold Storage levels, 20 Elixir Storage levels and 14 Dark Elixir Storage levels. It also verifies that Gold and Elixir share the same storage curve. The wallet, collection controls and open details use one capacity snapshot per refresh. Collection takes a fresh reading when tapped.
 
 The `production` arrays hold units per 100 hours, reservoir capacity and the floating collection icon threshold. The building panel can still collect a whole unit below the icon threshold. See the [indicator assets](../hud/README.md).
+
+The simulation counts 360,000,000 subunits per resource unit, one for each millisecond in 100 hours. Each elapsed millisecond adds the integer rate from the table, including applicable boosts. Saves retain the existing fractional resource format. The [production tests](../../tests/collector-production.test.ts) compare one-hour updates with one-second and uneven ticks at all 48 levels. A level-one mine yields exactly 200 Gold per hour, with 199 available one millisecond before the hour.
 
 Only buildings linked to a recipe by `MiniLevels` offer a new supercharge. In this package they are Monolith, Inferno Tower, Mortar, Bomb Tower, Firespitter, Revenge Tower and Super Wizard Tower. The quoted costs and times are the base values. The package alone does not establish which temporary discounts are active. Saved jobs and completed charges on older buildings retain their effects for compatibility.
 

@@ -1,3 +1,4 @@
+import { buildingFinishAt } from '../game/work-forecast';
 import { labels } from '../../reference/hud/treasury-19.json';
 import {
   STAR_BONUS_STARS,
@@ -47,22 +48,21 @@ function collectionNote(view: View) {
   }
 }
 
-function barWidth(row: Row) {
-  return `${Math.min(100, (100 * row.held) / row.capacity)}%`;
+function barFill(row: Row) {
+  return `scaleX(${Math.min(1, row.held / row.capacity)})`;
 }
 
 function resourceRow(row: Row) {
-  const kind = row.kind === 'dark' ? 'dark_elixir' : row.kind;
   const bar = row.capacity
     ? `<span role="progressbar" data-treasury-bar
     aria-label="${row.name} in the Treasury" aria-valuemin="0" aria-valuemax="${row.capacity}"
     aria-valuenow="${Math.min(row.held, row.capacity)}" aria-valuetext="${n(row.held)} of ${n(row.capacity)} ${row.name}">
-    <i style="width:${barWidth(row)}"></i></span>`
+    <i style="transform:${barFill(row)}"></i></span>`
     : '';
   return `<details class="treasury-row" data-treasury="${row.kind}" name="treasury-amounts">
     <summary aria-label="${row.name} transfer details">
       <span class="treasury-meter">${bar}<b data-treasury-balance>${n(row.held)} / ${n(row.capacity)}</b></span>
-      <img src="/assets/hud-native/v19/upgrade-${kind}.png" alt="${row.name}">
+      <img src="/assets/hud-native/v19/wallet-${row.kind}.png" alt="${row.name}">
     </summary>
     <div class="treasury-transfer">
       <b>${row.name}</b><span>Bank room <b data-treasury-room>${n(row.bankRoom)}</b></span>
@@ -118,7 +118,7 @@ function gate(m: GameModel, view: View, facility: string) {
       buildingNow
         ? `Finish the Clan Castle to access the Treasury.${
             building.upgradeEnd
-              ? ` Time left <b data-upgrade="${building.id}">${time((building.upgradeEnd - m.clock) / 1000)}</b>.`
+              ? ` Time left <b data-upgrade="${building.id}">${time((buildingFinishAt(m, building) - m.clock) / 1000)}</b>.`
               : ''
           }`
         : locked
@@ -170,14 +170,19 @@ export function treasuryWindow(
     <div class="treasury-overview">
     <div class="treasury-bank">
       ${button('treasury-details', '', 'treasury-details', 'aria-label="View storage and Star Bonus details"')}
-      <img class="treasury-loot" src="/assets/hud-native/v19/treasury-loot.png" alt="">
+      <div class="treasury-illustration" aria-hidden="true">
+        <i class="treasury-halo"></i><i class="treasury-halo"></i>
+        <img class="treasury-loot" src="/assets/hud-native/v19/treasury-loot.png" alt="">
+        <b class="treasury-glint"></b><b class="treasury-glint"></b>
+        <b class="treasury-glint"></b><b class="treasury-glint"></b>
+      </div>
       <div>${rows.map(resourceRow).join('')}</div>
     </div>
     <p class="treasury-copy">${html(labels.TREASURY_DESCRIPTION)}</p>
     </div>
     <section class="treasury-summary">
       <b tabindex="-1" data-treasury-summary-heading>Town Hall <span data-treasury-townhall>${view.townhall}</span> · Clan Castle level <span data-treasury-castle-level>${castle.level}</span></b>
-      ${castle.upgradeEnd ? `<span>Upgrading · <span data-upgrade="${castle.id}">${time((castle.upgradeEnd - m.clock) / 1000)}</span> left</span>` : ''}
+      ${castle.upgradeEnd ? `<span>Upgrading · <span data-upgrade="${castle.id}">${time((buildingFinishAt(m, castle) - m.clock) / 1000)}</span> left</span>` : ''}
       ${view.townhall < TREASURY_DARK_TOWN_HALL && !rows.some((r) => r.kind === 'dark') ? `<span>Dark Elixir unlocks at Town Hall ${TREASURY_DARK_TOWN_HALL}.</span>` : ''}
       ${button('treasury-storage', 'View village storages', 'game-btn blue')}
     </section>`;
@@ -198,6 +203,23 @@ export function treasuryWindow(
     </footer>`;
 }
 
+// The three meter rows only depend on these quantities while the facility
+// and visible resources stay the same. Timers and the footer update separately.
+const displayedRows = new WeakMap<HTMLElement, View['rows']>();
+function unchanged(a: Row | undefined, b: Row) {
+  return (
+    a &&
+    a.kind === b.kind &&
+    a.held === b.held &&
+    a.capacity === b.capacity &&
+    a.storage === b.storage &&
+    a.storageCap === b.storageCap &&
+    a.bonus === b.bonus &&
+    a.bonusFit === b.bonusFit &&
+    a.bonusLost === b.bonusLost
+  );
+}
+
 /** Keep the focused control and any open transfer breakdown mounted across ticks.
  * Return false when the facility or available resource rows have changed. */
 export function patchTreasury(root: HTMLElement, m: GameModel, status: string) {
@@ -215,7 +237,9 @@ export function patchTreasury(root: HTMLElement, m: GameModel, status: string) {
   if (body.dataset.collectionState !== view.state) body.dataset.collectionState = view.state;
   setText(root.querySelector('[data-treasury-townhall]'), String(view.townhall));
   setText(root.querySelector('[data-treasury-castle-level]'), String(view.castle?.level ?? 0));
-  for (const row of view.rows) {
+  const previous = displayedRows.get(body);
+  for (const [index, row] of view.rows.entries()) {
+    if (unchanged(previous?.[index], row)) continue;
     const card = body.querySelector<HTMLElement>(`[data-treasury="${row.kind}"]`);
     if (card) {
       setText(card.querySelector('[data-treasury-balance]'), `${n(row.held)} / ${n(row.capacity)}`);
@@ -239,8 +263,7 @@ export function patchTreasury(root: HTMLElement, m: GameModel, status: string) {
         bar.setAttribute('aria-valuenow', String(Math.min(row.held, row.capacity)));
         bar.setAttribute('aria-valuetext', value);
         const fill = bar.querySelector<HTMLElement>('i');
-        const width = barWidth(row);
-        if (fill && fill.style.width !== width) fill.style.width = width;
+        if (fill) fill.style.transform = barFill(row);
       }
     }
     setText(body.querySelector(`[data-treasury-retained="${row.kind}"]`), n(row.held));
@@ -250,6 +273,7 @@ export function patchTreasury(root: HTMLElement, m: GameModel, status: string) {
     setText(bonus?.querySelector('[data-bonus-lost]'), n(row.bonusLost));
     bonus?.classList.toggle('loss', row.bonusLost > 0);
   }
+  displayedRows.set(body, view.rows);
   setText(body.querySelector('[data-treasury-bonus-status]'), bonusStatus(m, status));
   body.querySelector('[data-treasury-boost]')?.toggleAttribute('hidden', !view.boostLeft);
   setText(body.querySelector('[data-treasury-boost-time]'), time(view.boostLeft));

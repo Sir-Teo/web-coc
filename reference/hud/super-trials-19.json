@@ -72,6 +72,7 @@
       "ui_6.sctx": "14fd80d78e2f2e6e0ebc290b621471648f80be1d4514f302ce1fde4b870f18d8",
       "ui_0.sctx": "116593dceeb92a72ef9066e7ecee035dce6a2ce3373ae21af083d049ef9eee58",
       "ui_5.sctx": "5203e3f658d0acbafb43feffbe137cd5d71aae8480fa5f0f8558d2eb3838ed5c",
+      "ui_2.sctx": "d0e484bb227819b62f75e690a88993c4f66123d865c54f0492913726fc339129",
       "ui_7.sctx": "22ed827187c16e9024bafd8ec199a5d7f2e6c19588e2742ede18b02297fd6c25"
     },
     "assets": {
@@ -110,6 +111,62 @@
         ],
         "sha256": "d31f296ff5f877c4e8e0ca9b720da03f323fedf6e09923f06ec3e9dd5967ffc6"
       },
+      "rays": {
+        "source": {
+          "clip": 18868,
+          "layers": [
+            11598
+          ]
+        },
+        "path": "assets/hud-native/v19/super-rays.png",
+        "size": [
+          88,
+          88
+        ],
+        "sha256": "abb04519ad2606f23543b7c6df58f88b301b35d716561940fef9568fbdfd9f09"
+      },
+      "face": {
+        "source": {
+          "clip": 18868,
+          "layers": [
+            11599
+          ]
+        },
+        "path": "assets/hud-native/v19/super-face.png",
+        "size": [
+          46,
+          43
+        ],
+        "sha256": "1aec7078caa8a896a2092450bd755f7b747761812a8652df89904ac07985958d"
+      },
+      "shine": {
+        "source": {
+          "clip": 18868,
+          "layers": [
+            11600
+          ]
+        },
+        "path": "assets/hud-native/v19/super-shine.png",
+        "size": [
+          8,
+          18
+        ],
+        "sha256": "09982680586b5f036f578160475e51d627c7628d1a68d8040d19d983728098ec"
+      },
+      "spark": {
+        "source": {
+          "clip": 18868,
+          "layers": [
+            11601
+          ]
+        },
+        "path": "assets/hud-native/v19/super-spark.png",
+        "size": [
+          10,
+          10
+        ],
+        "sha256": "1facd3c7dad0c95b6bad5135d69a4710823df1ac2256d5f2bee968ed76bd81a5"
+      },
       "badge": {
         "source": {
           "clip": 17862,
@@ -124,6 +181,22 @@
         ],
         "sha256": "b1fbe2201098efd8661b910e9afaa07f7c359b8145c7cbb774a06f9cf103fa78"
       }
+    },
+    "bounds": [
+      -1,
+      -4,
+      384,
+      322
+    ],
+    "emblemBounds": [
+      162.65,
+      -8.1,
+      227.0231,
+      52.0748
+    ],
+    "motion": {
+      "frames": 360,
+      "fps": 60
     }
   },
   "matches": "<super> level matches <original> upgrade level.",

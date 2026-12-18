@@ -14,7 +14,33 @@ import { rosterIcon, siegeIcon } from './roster-art';
 import { boostControls, boostInventory, boostOptions, type BoostReview } from './super-boost';
 import { troopSummonsOnly } from './troop-combat-guide';
 
-export type ArmyFill = { room: number; description: string };
+export type ArmyFill = {
+  room: number;
+  name: string;
+  space: number;
+  group: 'siege' | 'spell' | 'housing';
+  locked: boolean;
+};
+
+export function patchFill(control: HTMLButtonElement, fill: ArmyFill, available?: number) {
+  const { group, name, space } = fill;
+  if (available !== undefined) {
+    if (fill.locked) return;
+    const room = unitsThatFit(available, space);
+    if (room === fill.room) return;
+    fill.room = room;
+  }
+  const { room } = fill;
+  const label = room ? `Fill +${room}` : 'Fill';
+  const cost = group === 'siege' ? '' : `, ${room * space} ${group} space${room * space === 1 ? '' : 's'}`;
+  const description = `Fill: add ${room} ${name}${cost}`;
+  if (control.textContent !== label) control.textContent = label;
+  if (control.disabled !== !room) control.disabled = !room;
+  if (control.getAttribute('aria-label') !== description) control.setAttribute('aria-label', description);
+  const five = control.previousElementSibling as HTMLButtonElement | null;
+  if (five && five.disabled !== (room < 5)) five.disabled = room < 5;
+}
+
 type Card = {
   type: 'spell' | 'troop' | 'squad';
   kind: SpellKind | TroopKind | SquadKind;
@@ -69,9 +95,8 @@ function trainingCard(card: Card, fills: Map<string, ArmyFill>) {
   );
   const label = reason ? `${name}: ${html(reason)}` : `Add one ${name}`;
   const fill = `${command}-fill:${kind}`;
-  const resource = spell ? 'spell' : 'housing';
-  const cost = siege ? '' : `, ${room * space} ${resource} space${room * space === 1 ? '' : 's'}`;
-  fills.set(fill, { room, description: `Fill: add ${room} ${card.name}${cost}` });
+  const group = siege ? 'siege' : spell ? 'spell' : 'housing';
+  fills.set(fill, { room, name: card.name, space, group, locked: !!issue });
   const controls = boostControls(boost);
   const face = siege ? 'siege' : spell ? 'spell' : boost ? 'super' : 'troop';
   const remove = (all: boolean) => {
@@ -79,7 +104,7 @@ function trainingCard(card: Card, fills: Map<string, ArmyFill>) {
     return button(
       `remove-${all ? 'all-' : ''}${type}:${kind}`,
       `${icon('Minus', 12)} ${all ? 'All' : '1'}`,
-      'army-remove',
+      'army-remove game-btn red',
       `aria-label="${title}" title="${title}" ${all ? '' : 'data-repeat'} ${prepared > (all ? 1 : 0) ? '' : 'disabled'}`,
     );
   };
@@ -102,7 +127,7 @@ function trainingCard(card: Card, fills: Map<string, ArmyFill>) {
     : button(
         `train-five:${kind}`,
         '×5',
-        'train-extra',
+        'train-extra game-btn green',
         `${room < 5 ? 'disabled' : ''} aria-label="Add five ${name}"`,
       );
   return `<article class="army-tile ${issue ? 'army-locked' : ''}" data-army-category="${type}s" data-army-super="${!!boost}" data-can-boost="${!!(boost?.potion || boost?.dark)}" data-army-prepared="${prepared > 0}" data-army-state="${state}" data-training="${face}">
@@ -117,7 +142,7 @@ function trainingCard(card: Card, fills: Map<string, ArmyFill>) {
     ${type === 'squad' && reason ? '' : `<small class="shop-count">${stats}</small>`}
     ${reason ? `<span class="training-reason">${html(reason)}</span>` : ''}
     ${controls.actions}
-    <span class="army-bulk add-row">${five}${button(fill, 'Fill', 'train-extra', 'data-army-fill')}</span>
+    <span class="army-bulk add-row">${five}${button(fill, 'Fill', 'train-extra game-btn green', 'data-army-fill')}</span>
     <span class="army-bulk remove-row">${remove(false)}${remove(true)}</span>
     ${controls.details}
   </article>`;

@@ -134,6 +134,55 @@ See [the source record and exact prompts](../art/source/hero-redesign-v1/README.
 Run `npm run test:heroes:art` to verify the reproducible image imports. Original native hero
 assets remain preserved as references; this change only replaces the presentation.
 
+### Hero size on the battlefield
+
+The [field size importer](../scripts/import-apk-hero-size.py) reads the supplied
+19.32.21 APK (content fingerprint 19.32.20). For each default hero skin, it
+applies the idle animation to the skinned mesh, projects the referenced
+vertices using the package's orthographic camera and viewport, then takes
+the median vertical span across sampled frames and eight headings.
+The [measurements](../reference/heroes/field-size-19.json) record geometry,
+sampled frames, input hashes and per-heading results.
+
+The [hero art script](../scripts/hero-redesign-assets.mjs) measures each
+custom pose at alpha 128 or higher. The median idle height matches the
+projected height times the same [1.2 world conversion](../src/game/world-scale.json) used for ordinary troops.
+A single uniform scale applies to movement, attacks, defense and replays.
+The [registration data](../reference/heroes/field-registration-19.json)
+also records the highest visible idle pixel above the feet, so the meter
+stays still through pose changes. All measurements happen before shipping.
+
+While the animated atlas loads, attacking and defending heroes use the
+existing roster portrait. The art script measures the portrait and its
+front-left idle pose at the same alpha threshold. It matches the height of
+the visible pixels and registers the horizontal center and bottom edge to
+the idle pose. This preserves the image proportions, including through
+Shrink and Giant Gauntlet growth. Defenders use the same idle height for
+their badge before and after the atlas arrives. The [field size browser
+test](../tests/browser/hero-field-size.spec.ts) holds the atlas request to
+exercise both stages of the six-hero lineup and a defending Queen.
+
+The median comparison, custom artwork, hover offset and world conversion
+are web choices. The default idle model does not establish Android screen
+size, individual attack poses or temporary ability scaling.
+
+Run the following checks from the project root.
+
+```sh
+PYTHONPATH=scripts python3 scripts/import-apk-hero-size.py "$APK" --check
+PYTHONPATH=scripts python3 scripts/import-apk-defender-bars.py "$APK" --check
+npm run test:heroes:art
+```
+
+The [battlefield meter importer](../scripts/import-apk-defender-bars.py)
+retains all 101 colors and widths of `hero_health_bar`, its level badge and
+the three completed charge states. The web game uses the hero's battle level
+and remaining equipment uses. The Shield Brooch and Phoenix lifetime each
+stay separate from actual health. The meter is hidden when culled, recalled
+or defeated. Charge-up particles, the heart and healing overlay are not
+reproduced. The [field comparison](../tests/browser/hero-field-size.spec.ts)
+places a Barbarian and Giant beside both lineups at the same camera zoom.
+
 Defending Hero attack clips normalize against the Hero's source interval, matching the interval
 used to reset its combat cooldown. The former one-second rendering constant delayed the King and
 Warden's windup and advanced the Queen's. Poison and frost advance the same cooldown more slowly,
@@ -2363,6 +2412,20 @@ default to Ground. The pinned 18.400.21 row sets `IsJumper` for the ground body,
 both target layers. The Air body uses the existing air movement and defense
 eligibility paths. The same Warden atlas is shown at air height.
 
+In the battle tray the switch changes just this attack's setup. It stays
+available until deployment in battles with an editable lineup. A recalled
+Warden keeps the mode he deployed with. The [deployment importer](../scripts/import-apk-deployment.py)
+measures the switch against the hero slot and the two mode emblems against
+the ordinary and ability portraits. The [generated rules](../src/ui/deployment-layout.css)
+place the arrows while the mode is editable and the boot or wing when
+locked. The locked badge follows the fitted portrait on two-row trays.
+
+The switch artwork moves with the selected card. Its separate button keeps
+a stable target so tapping the switch preserves the active deployment.
+Using one indicator at a time and extending the touch area into the row
+gap on short screens are web choices. The [tray tests](../tests/browser/hero-deployment.spec.ts)
+check the source rectangles, center tap, pet badge and live health at 85%.
+
 Replay version 249 records Air mode on the attacking Hero setup. Ground
 deployments retain the historical snapshot, including all older recordings.
 Defending Wardens and fixed-army Practice setups use their own settings.
@@ -2414,6 +2477,28 @@ to compare the [manifest](../reference/hud/hero-banners-19.json) and extracted P
   leaves recorded attacks unchanged. Older replays and the pinned [Practice lessons](PRACTICE-MODE.md)
   retain their recorded defender positions.
 
+### Inspecting a Hero Banner
+
+Open Hero Hall and choose Defending Heroes to compare alert radii. The picker
+marks a hero who is upgrading as off defense. Placing, moving or selecting a
+banner shows the alert circle centered on its 2×2 footprint. Select **Info**
+to inspect the hero's base level, health, damage, attack interval, targets
+and ranges. The stats exclude attack boosts. Closing Info keeps the post
+selected for a move or swap. The status updates when the upgrade finishes.
+
+The title and description come from the package's `INFO_SCREEN_TITLE_HERO_FLAG`
+and `HERO_FLAG_INFO` labels. The [defending hero rules](REPLAYS.md#defending-hero-timing-and-return-paths)
+explain the three different distances. The web game draws the outer alert
+radius on the village and the Practice scout map. Alert radius measures
+detection from the post. Attack range measures reach from the moving hero.
+The package establishes the distances. The circle, table and placement
+of the Info action are local presentation choices pending device comparison.
+
+[Banner tests](../tests/hero-banners.test.ts) compare each level with the
+hero table. [Phone checks](../tests/browser/hero-hall-iteration.spec.ts)
+cover the Minion Prince and Archer Queen, including the Queen's 13-tile
+radius and the transition from upgrading to defending at level two.
+
 ## Defending levels and health
 
 Run `scripts/import-apk-defender-bars.py <apk> --check` against the supplied 19.32.21
@@ -2427,3 +2512,33 @@ The web renderer maps the remaining health fraction to the nearest frame. It pos
 the bar above the tallest idle frame or banner and adjusts the scale at scouting zoom.
 Those placement, sampling and visibility rules are web choices. The package establishes
 the geometry within each clip. Live placement in the Android client is still unverified.
+
+## Version 335 proximity and untargetable allies
+
+The supplied `logic/special_abilities.csv` marks all three Home Village
+rage proximity abilities as detecting untargetable, invisible and dashing
+allies at the same altitude. The [importer](../scripts/import-apk-research.py)
+checks these fields and both radius columns. Baby Dragon and its squad
+use 4.5 tiles. Dragon Duke uses 6. The squad ignores members of the same
+command. The local simulation keeps the Duke's own pet exemption, excludes
+waiting Phoenix birds, and checks proximity each simulation step. The exact
+client sample timing and these two pet exceptions still need observation.
+
+A nearby attached Angry Jelly now suppresses rage without becoming a healing
+or enemy target. Recalled, ejected and future units still cannot participate.
+See [replay behavior](REPLAYS.md#friendly-proximity-for-rage-abilities).
+
+### Deployment health meters
+
+The [siege control importer](../scripts/import-apk-siege-controls.py) follows
+the shared health child in each siege release and hero ability icon. It
+renders the 194 tints of clip 9151 at full width into one strip, with a
+duplicate edge row on each side of every frame. Both kinds of card use the
+same image. The web tray chooses the nearest tint by remaining health and
+uses the live fraction for width. Phoenix revival keeps a separate pale
+timer. An unchanged fraction and timer mode skip the meter update.
+
+The [tray tests](../tests/browser/hero-deployment.spec.ts) sample rendered
+colors at full, half and one-fifth health. The [live battle test](../tests/browser/battle-live-iteration.spec.ts)
+also checks a damaged Battle Blimp and counts DOM changes during repeated
+refreshes. The shared image and track are cached with battle controls.

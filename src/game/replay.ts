@@ -1,3 +1,4 @@
+import openingRaid from '../../reference/campaign/opening-raid-19.json' with { type: 'json' };
 import attackControls from '../../reference/hud/battle-controls-19.json' with { type: 'json' };
 import { SQUAD_KEYS, isSquad, squadUnits, withSquadMembers, validSquadStock, validSquadLevels, type SquadLevels, type SquadKind } from './squads';
 import type { TroopKind } from './data';
@@ -101,7 +102,12 @@ const HERO_BANNER_VERSION = 329;
 const LESSON_BANNER_VERSION = 330;
 const SPELL_CAST_MARGIN_VERSION = 331;
 const DEPLOYMENT_SPELL_VERSION = 332;
-export const REPLAY_VERSION = DEPLOYMENT_SPELL_VERSION;
+const TUTORIAL_GOBLIN_VERSION = 333;
+const MITE_DAMAGE_VERSION = 334;
+const RAGE_PROXIMITY_VERSION = 335;
+const PUSH_RETARGET_VERSION = 336;
+const HERO_GUARD_VERSION = 337;
+export const REPLAY_VERSION = HERO_GUARD_VERSION;
 
 const spellCastMargin = (version: number) =>
   version >= SPELL_CAST_MARGIN_VERSION ? attackControls.spellCastMargin : 0;
@@ -441,6 +447,7 @@ export interface ReplaySetup {
   scenery?: CampaignScenery[];
   index: number;
   practice: boolean;
+  tutorialGoblins?: true;
   /** Version 54+: a ladder match (timed, trophies at stake, no loot). */
   ladder?: LadderMatch;
   /** A Practice Mode level, fought with the army it provides (the setup's army and levels). */
@@ -556,7 +563,13 @@ export function replayBattle(setup: ReplaySetup, version = REPLAY_VERSION): Batt
     ...(version >= BAT_SWARM_VERSION && s.spells.bat > 0
       ? { nativeBatSwarm19: true as const }
       : {}),
+    ...(version >= HERO_GUARD_VERSION && s.defendingHeroes?.length
+      ? { nativeHeroGuard: true as const }
+      : {}),
     // Heroes and siege reinforcements can introduce units outside the initial army.
+    ...(version >= PUSH_RETARGET_VERSION ? { nativePushRetarget: true as const } : {}),
+    ...(version >= RAGE_PROXIMITY_VERSION ? { nativeRageProximity: true as const } : {}),
+    ...(version >= MITE_DAMAGE_VERSION ? { nativeMiteDamage19: true as const } : {}),
     ...(version >= TROOP_BALANCE_VERSION ? { nativeTroopBalance19: true as const } : {}),
     // Keep historical snapshots byte-identical when there is no equipment to resolve.
     ...(version >= NATIVE_HERO_VERSION && version < 305 && s.heroes?.some(h => h.items.length)
@@ -1293,6 +1306,7 @@ export function replayBattle(setup: ReplaySetup, version = REPLAY_VERSION): Batt
     ...(s.scenery ? { scenery: structuredClone(s.scenery) } : {}),
     index: s.index,
     practice: s.practice,
+    ...(version >= TUTORIAL_GOBLIN_VERSION && s.tutorialGoblins ? { tutorialGoblins: true as const } : {}),
     ...(s.ladder ? { ladder: { ...s.ladder } } : {}),
     ...(s.fixedArmy ? { fixedArmy: true } : {}),
     buildings: structuredClone(s.buildings),
@@ -1393,6 +1407,10 @@ export function validateReplay(value: unknown): value is ReplayData {
     typeof s.practice !== 'boolean' ||
     !integer(s.nextId, 1, Number.MAX_SAFE_INTEGER - 10000) ||
     !counts(s.army, troopKeys, 0, 9999) ||
+    (s.tutorialGoblins !== undefined &&
+      (value.version < TUTORIAL_GOBLIN_VERSION || s.tutorialGoblins !== true ||
+        !s.practice || s.index !== 0 || s.army.goblin !== openingRaid.count ||
+        troopKeys.some((kind) => kind !== 'goblin' && s.army[kind] !== 0))) ||
     !validSquadStock(s.army) ||
     (s.squadLevels !== undefined && (value.version < SQUAD_RESEARCH_VERSION || !validSquadLevels(s.squadLevels))) ||
     (value.version < SQUADS_VERSION && SQUAD_KEYS.some(k => s.army[k] !== undefined)) ||

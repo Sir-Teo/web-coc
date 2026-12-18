@@ -17,7 +17,11 @@ The 60 challenges are worth 5,600 points, as the wiki states. The tiers run from
 
 Run `python3 scripts/import-apk-starter-pass.py "$APK" --check` to verify the
 [19.32.20 display records and hashes](../reference/starter-challenges/ui-19.json).
-Omit `--check` to regenerate the images and the record.
+Omit `--check` to regenerate the images and the record. For this importer,
+Python 3.12 with the macOS Pillow 11.3.0 wheel and the remaining dependencies
+from `scripts/native_art/requirements.txt` reproduced all 21 PNGs and the
+manifest byte for byte. Use an isolated environment for this version.
+PNG compression can change the hashes even when all pixels match.
 
 - The package places `button_battle_pass` beside Battle in `ui_bottom_left_02`.
   The web village uses the silver frame of `hud_button_seasonpass` for the free
@@ -84,6 +88,33 @@ The Awards button's badge counts claimable tiers with the achievements, and the 
 ## Saves
 
 `starter` holds the counted progress by challenge, the claimed tier indices and, once Town Hall 7 is reached, `ended`. Validation rejects unknown challenges, negative or fractional counts, unknown or repeated tiers.
+
+## First visit and reward review
+
+The [mission export](../reference/campaign/opening-raid-19.json) records a
+downward arrow at the village pass launcher, followed by an upward arrow at
+`UI:Popup.tab1` in the battle pass screen. Run
+`python3 scripts/import-apk-opening-raid.py "$APK" --check` to verify both.
+The APK calls the second mission `starter challenge rewards`.
+
+New guided villages see the launcher hint after the Builder prompt clears.
+Opening the pass from either entry shows Challenges and highlights Rewards.
+Closing before selecting Rewards keeps that hint for the next visit, even
+after reload. Later visits open Rewards. This ordering and dismissal policy
+are local choices. The offline village has no live season activation flag.
+Skipped and existing villages retain direct access to Rewards. At Town Hall
+7 the hints expire and the automatic grant receipt replaces the tabs.
+
+When the Town Hall upgrade finishes offline, automatic rewards use storage
+available at its deadline. Earlier jobs and jobs finishing at the same
+instant count before payout. Later jobs cannot recover overflow. The tie
+rule is a local choice. Reordering buildings in a save leaves the receipt
+unchanged. Every grant uses the actual balance after the preceding grant.
+
+The keyboard arrows switch tabs. Ordinary tab switches retain the task and
+reward controls and the horizontal reward position. Idle ticks skip the
+challenge and reward calculations. A claim always checks current points,
+storage space and item conversion again.
 
 ## Tests
 

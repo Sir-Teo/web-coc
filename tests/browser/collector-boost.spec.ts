@@ -267,3 +267,48 @@ test('the Hammer asks before ending a boost and consumes nothing on cancel', asy
   await expect(decision).toBeHidden();
   expect(await status()).toEqual([6, false, 0]);
 });
+
+test('a first-level mine shows potion time and live production until its reservoir fills', async ({
+  page,
+}) => {
+  await prepare(page);
+  const start = await page.evaluate(() => {
+    const { model: m, hud } = window.__game;
+    const mine = m.state.buildings.find((b) => b.id === m.selected)!;
+    mine.level = 1;
+    mine.stored = 900;
+    m.state.boosts = { resources: { start: m.clock, applied: m.clock, end: m.clock + 3600000 } };
+    m.changed();
+    hud.render();
+    return m.clock;
+  });
+  await expect(page.locator('[data-collector-boost="active"]')).toContainText('1h');
+  await expect(page.locator('[data-collector-boost="single"]')).toHaveCount(0);
+  await page.locator('.building-menu [data-action="info"]').tap();
+  const panel = page.locator('[data-collector-details]');
+  await expect(panel).toContainText('Production Rate: 400 per hour');
+  await expect(panel).toContainText('Capacity: 900 / 1,000');
+  await expect(panel).toContainText('Boost left: 1h');
+  await expect(page.locator('.info-table')).toContainText('200 / hour');
+  for (const [width, height] of [
+    [320, 568],
+    [568, 320],
+    [390, 844],
+    [1024, 768],
+  ]) {
+    await page.setViewportSize({ width, height });
+    await panel.scrollIntoViewIfNeeded();
+    expect(await panel.evaluate((el) => el.scrollWidth <= el.clientWidth + 1)).toBe(true);
+    await page.screenshot({ path: `${proof}/production-${width}.png` });
+  }
+  await page.clock.setFixedTime(start + 900000);
+  await expect(panel).toContainText('Full');
+  await expect(panel).toContainText('Production Rate: 0 per hour');
+  await expect(panel.locator('progress')).toHaveAttribute('value', '100');
+  await expect(panel).toContainText('Boost left: 45m');
+  await page.clock.setFixedTime(start + 3600000);
+  await expect(panel).not.toContainText('Boost left');
+  await expect(panel).toContainText('Full');
+  await page.getByRole('button', { name: 'Close dialog' }).tap();
+  await expect(page.locator('[data-collector-boost]')).toHaveCount(0);
+});

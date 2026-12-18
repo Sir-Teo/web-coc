@@ -71,6 +71,17 @@ export function cancelNativeAttackWindup(unit: Unit) {
   unit.attacking = false;
 }
 
+/** Reacquire from the landing point. Preserve recovery and any shots already in flight. */
+export function finishPushTargeting(battle: Battle, unit: Unit) {
+  if (!battle.nativePushRetarget) return;
+  if (unit.kind !== 'lavapup' && unit.kind !== 'icehoundpup' && unit.kind !== 'gwlavaloonpup') return;
+  if (nativeUnitRow(unit.kind).PickNewTargetAfterPushback !== 'TRUE') return;
+  cancelNativeAttackWindup(unit);
+  unit.attacking = false;
+  unit.target = null;
+  delete unit.defenderTarget;
+}
+
 function resolveBuilding(ctx: NativeTroopContext, id: number): Building | undefined {
   const building = ctx.buildingsById.get(id);
   if (!building || building.hp <= 0) return undefined;

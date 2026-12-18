@@ -45,9 +45,9 @@ test('two row deployment defaults to off and only accepts a saved boolean', () =
 
 test('deployment size is an optional integer percentage bounded for touch screens', () => {
   const save = JSON.parse(JSON.stringify(new GameModel().state));
-  for (const value of [85, 100, 115, 84, 116, 90.1, '92', null]) {
+  for (const value of [59, 60, 80, 85, 100, 115, 135, 150, 151, 90.1, '92', null]) {
     save.settings.deploymentSize = value;
-    expect(validateSave(save)).toBe(typeof value === 'number' && [85, 100, 115].includes(value));
+    expect(validateSave(save)).toBe(typeof value === 'number' && [60, 80, 85, 100, 115, 135, 150].includes(value));
   }
 });
 

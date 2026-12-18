@@ -310,14 +310,16 @@
       "source": {
         "clip": 9151,
         "layer": 9150,
-        "frame": 193
+        "frames": 194,
+        "frameHeight": 18,
+        "padding": 1
       },
       "path": "assets/hud-native/v19/siege-fill.png",
       "size": [
         143,
-        18
+        3880
       ],
-      "sha256": "bce2e3884eb3bb39c8d50052a5acafb1c328883457a9a3f355ac6dd593132f30"
+      "sha256": "fe68dbdba590df850d00e9e844b2d63b817301b8be0f601723ff21a2cff9d708"
     }
   },
   "machines": {

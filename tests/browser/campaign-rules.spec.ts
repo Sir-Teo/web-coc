@@ -139,7 +139,7 @@ test('campaigns depleted of loot stay attackable and show a clean zero-loot resu
   await openCampaignList(page);
   await page.locator('[data-action="attack:0"]').click();
   await expect(page.locator('[data-loot="gold"]')).toHaveText('0');
-  await expect(page.locator('.loot-capacity-note')).toHaveCount(0);
+  await expect(page.locator('.loot-capacity-note')).toBeHidden();
   await page.evaluate(() => window.__game.model.finishBattle());
   await expect(page.locator('.result-loot')).toContainText('Gold received');
   await expect(page.locator('.loot-overflow-note')).toHaveCount(0);

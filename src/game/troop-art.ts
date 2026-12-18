@@ -1,4 +1,8 @@
+import world from './world-scale.json' with { type: 'json' };
 import type { TroopKind, UnitKind } from './data';
+
+/** Source clip coordinates to village world pixels, including baked camp poses. */
+export const TROOP_CLIP_SCALE = world.pixelsPerSourceUnit;
 
 const normal = {
   nativeFacing: -1,

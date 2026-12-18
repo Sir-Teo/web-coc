@@ -64,6 +64,22 @@ describe('Practice Mode guide', () => {
     expect(hog.find((s) => s.name === 'TH7_Hog_Wait_For_Heal')!.waitFor).toEqual({ x: 37, y: 22 });
   });
 
+  it('ends a rapid deployment at the current objective without trying the next step', () => {
+    const m = village();
+    m.startCampaign(GIANT_SMASH);
+    const messages: string[] = [];
+    m.onToast = (message) => messages.push(message);
+    const { x, y } = m.practiceGuide!.spot!;
+    expect(m.deployMany(x, y, 4)).toBe(1);
+    expect(m.guideStep!.name).toBe('Wait_500ms');
+    expect(messages).toEqual([]);
+    for (let i = 0; i < 12; i++) m.step(0.05);
+    const spot = m.practiceGuide!.spot!;
+    expect(m.deployMany(spot.x, spot.y, 4)).toBe(2);
+    expect(m.battle!.units.map(u => u.kind)).toEqual(['giant', 'wallbreaker', 'wallbreaker']);
+    expect(messages).toEqual([]);
+  });
+
   it('guides a first attempt, holds the battle for its steps and enforces what they ask', () => {
     const m = village();
     const toasts: string[] = [];

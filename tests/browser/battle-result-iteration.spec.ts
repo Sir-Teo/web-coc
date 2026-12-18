@@ -1,4 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
+import resultData from '../../reference/hud/battle-result-19.json' with { type: 'json' };
+
 test.use({
   viewport: { width: 390, height: 844 },
   hasTouch: true,
@@ -146,6 +148,19 @@ test('Practice training actions put Next Level below Return Home and launch the 
       const { x, y, width, height } = button.getBoundingClientRect();
       return { x, y, width, height };
     }));
+    const labels = await actions.locator('span').evaluateAll((nodes) =>
+      nodes.map((node) => node.getBoundingClientRect().toJSON()),
+    );
+    const faces = resultData.actions;
+    for (const [i, face] of [faces.retry, faces.home, faces.replay, faces.next].entries()) {
+      const { x, y, width: w, height: h } = boxes[i];
+      const [l, t, r, b] = face.bounds;
+      const label = labels[i];
+      expect(label.x).toBeCloseTo(x + w * (face.text[0] - l) / (r - l), 0);
+      expect(label.y).toBeCloseTo(y + h * (face.text[1] - t) / (b - t), 0);
+      expect(label.right).toBeCloseTo(x + w * (face.text[2] - l) / (r - l), 0);
+      expect(label.bottom).toBeCloseTo(y + h * (face.text[3] - t) / (b - t), 0);
+    }
     const [retry, home, replay, next] = boxes;
     expect(retry.x).toBeLessThan(home.x);
     expect(home.x).toBeLessThan(replay.x);
@@ -256,18 +271,51 @@ test('result changes keep exact credited values, focus, and scroll after the ini
     m.refreshBattleScore();
     m.finishBattle();
     hud.render();
-    const rolls = document.getAnimations().filter(
+    window.__game.game.loop.wake();
+    const heading = document.querySelector('.result-heading')!;
+    const animations = heading.getAnimations({ subtree: true });
+    const rolls = animations.filter(
       (animation) => animation instanceof CSSAnimation && animation.animationName === 'result-roll',
     );
-    return { elixir: b.result!.elixir, rolls: rolls.length };
+    const glints = animations.filter(
+      (a) => a instanceof CSSAnimation && a.animationName === 'result-glint',
+    );
+    const rays = [...document.querySelectorAll('.result-rays')].flatMap((el) => el.getAnimations());
+    for (const a of animations) {
+      a.pause();
+      a.currentTime = 305;
+    }
+    return {
+      iconX: document.querySelector('[data-result-loot="elixir"] img')!.getBoundingClientRect().x,
+      elixir: b.result!.elixir,
+      rolls: rolls.length,
+      glints: glints.map((a) => a.effect!.getTiming().duration),
+      turns: rays.map((a) => a.effect!.getTiming().duration),
+    };
   });
   const loot = result(page).locator('[data-result-loot="elixir"] b');
   expect(fixture.rolls).toBe(3);
+  expect(fixture.glints).toHaveLength(3);
+  for (const duration of fixture.glints)
+    expect(duration).toBeCloseTo(1000 * resultData.glint.frames / resultData.spin.fps, 1);
+  const cycle = 1000 * resultData.rays.frames / resultData.rays.fps;
+  expect(fixture.turns).toEqual([cycle, cycle]);
+  await expect(page.locator('.cloud-veil')).toBeHidden();
+  const star = result(page).locator('.result-star.earned').first();
+  await captureResult(page, 'star-glint');
+  expect(await star.evaluate((el) => getComputedStyle(el, '::after').visibility)).toBe('visible');
+  await page.evaluate(() => {
+    const heading = document.querySelector('.result-heading')!;
+    for (const a of heading.getAnimations({ subtree: true })) a.play();
+  });
   expect(fixture.elixir).toBeGreaterThan(0);
   await expect(loot).toHaveText(fixture.elixir.toLocaleString('en-US'));
+  const icon = result(page).locator('[data-result-loot="elixir"] img');
+  expect((await icon.boundingBox())!.x).toBeCloseTo(fixture.iconX, 1);
   await expect(result(page).locator('.result-star.earned img').last()).toBeVisible();
+  await expect.poll(() => star.evaluate((el) => getComputedStyle(el, '::after').visibility)).toBe('hidden');
   await expect(result(page).getByRole('button', { name: 'Scout Goblin Outpost' })).toBeVisible();
-  const home = result(page).getByRole('button', { name: 'Return to village' });
+  const home = result(page).getByRole('button', { name: 'Return Home' });
   await home.focus();
   const initialScroll = await result(page)
     .locator('#result-details')
@@ -377,6 +425,7 @@ test('Ladder result shows the actual post-promotion payout and overflow, a stabl
     await page.setViewportSize({ width, height });
     await expect(result(page).locator('.loot-overflow-note')).toBeInViewport({ ratio: 1 });
     await expect(result(page).locator('.result-army')).toBeInViewport({ ratio: 1 });
+    await expect(result(page).locator('.result-star').nth(1)).toBeInViewport({ ratio: 1 });
     await captureResult(page, `ladder-${width}`);
   }
   await action(page, 'result-breakdown').tap();
@@ -388,7 +437,7 @@ test('Ladder result shows the actual post-promotion payout and overflow, a stabl
       ),
     ),
   );
-  await result(page).getByRole('button', { name: 'Return to village' }).tap();
+  await result(page).getByRole('button', { name: 'Return Home' }).tap();
   await expect(result(page)).toHaveCount(0);
   expect(
     await page.evaluate(() =>
@@ -447,7 +496,7 @@ test('cargo Practice again preserves the local garrison and explains an unavaila
     'exceeded the recording limit',
   );
   await expect(result(page).getByRole('button', { name: 'Watch replay' })).toHaveCount(0);
-  await result(page).getByRole('button', { name: 'Return to village' }).tap();
+  await result(page).getByRole('button', { name: 'Return Home' }).tap();
   expect(await page.evaluate(() => window.__game.model.state.army)).toEqual(fixture.army);
 });
 
@@ -479,6 +528,8 @@ test('APK result layout fits the score, rewards, troop levels and controls befor
   await expect(screen.locator('.result-unit')).toHaveAttribute('aria-label', /level [1-9]/);
   await expect(screen.locator('.result-star')).toHaveCount(3);
   await expect(screen.locator('.result-arrival')).toHaveCount(0);
+  await expect(screen.locator('.result-rays')).toHaveCount(1);
+  expect(await screen.locator('.result-rays').evaluate((el) => el.getAnimations().length)).toBe(0);
   await expect(screen.locator('.result-damage b')).toHaveText('100%');
   for (const [width, height] of [
     [1280, 800],
@@ -489,6 +540,37 @@ test('APK result layout fits the score, rewards, troop levels and controls befor
   ]) {
     await page.setViewportSize({ width, height });
     await captureResult(page, `raid-${width}`);
+    if (width === 1280) {
+      const { fields, slots, amounts } = resultData;
+      const stage = slots.end_of_battle_screen;
+      const header = (await screen.locator('.result-heading').boundingBox())!;
+      const unit = header.width / resultData.assets.banner.size[0];
+      for (const [selector, field] of [
+        ['#result-title', fields.TID_VICTORY],
+        ['.result-damage', fields.TID_TOTAL_DAMAGE],
+        ['.result-damage b', fields.damage],
+        ['.result-army h2', fields.TID_TROOPS_USED],
+        ['.result-earned h2', fields.TID_WHAT_YOU_GOT],
+      ] as const) {
+        const style = await screen.locator(selector).evaluate((el) => {
+          const css = getComputedStyle(el);
+          return { size: parseFloat(css.fontSize), font: css.fontFamily, color: css.color };
+        });
+        expect(style.size / unit, selector).toBeCloseTo(field.size, 1);
+        expect(style.font).toContain(field.font === 'CCBackBeat Light' ? 'Clash Text' : 'Clash Headline');
+        const rgb = field.color.slice(1).match(/../g)!.map((pair) => parseInt(pair, 16));
+        expect(style.color).toBe(`rgb(${rgb.join(', ')})`);
+      }
+      for (const kind of ['gold', 'elixir'] as const) {
+        const row = screen.locator(`[data-result-loot="${kind}"]`);
+        const amount = (await row.locator('b').boundingBox())!;
+        const edge = (amount.x + amount.width - width / 2) / unit;
+        const slot = kind === 'gold' ? stage.loot_gold : stage.loot_elixir;
+        expect(edge).toBeCloseTo(slot.x + amounts[kind].bounds[2], 1);
+        const size = await row.evaluate((el) => parseFloat(getComputedStyle(el).fontSize));
+        expect(size / unit).toBeCloseTo(amounts[kind].size, 1);
+      }
+    }
     const failures = await screen.evaluate((root) => {
       const issues: string[] = [];
       const scroller = root.querySelector('#result-details')!.getBoundingClientRect();

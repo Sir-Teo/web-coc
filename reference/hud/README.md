@@ -17,6 +17,12 @@ when centering it inside the square button. Small screens keep an 11 CSS pixel
 minimum headline size and a 16 pixel minimum badge diameter. The web model
 decides when a badge is visible.
 
+The [production build](../../scripts/vite-hud-assets.mjs) checks the SHA-256
+of each imported HUD image against the original PNG or WebP before omitting
+its extraction hashes from the JavaScript bundle. The source manifests retain
+these fields for audits. The service worker hashes the final assets separately
+after image conversion.
+
 ## Main village positions
 
 The HUD importer checks the first frame of two groups in `sc/ui.sc`
@@ -37,7 +43,23 @@ edges, row spacing, square dimensions and tap targets after rotation.
 
 `python3 scripts/import-apk-buttons.py "$APK" --check` verifies eight [button grids and the animation timeline](buttons-19.json). Each image is sampled at twice the source dimensions to preserve half-pixel cuts. The shared green action uses the 140 × 50 `button_generic` layout with a 14 px headline. CSS keeps the side caps fixed and adapts vertical slices to the available height. The fallback navigation uses the Settings back arrow and the Treasury close control. The latter is byte-identical to the upgrade close image. Windows with dedicated controls retain their own artwork.
 
-The shared player reads the 60 fps `Down` and `Clicked` segments from `button_animation`. It uses the source scale and additive color values, omits subpixel translation and skips playback with reduced motion. Color assignments and use of this timeline across the web controls are presentation choices. The package does not establish which controls the native executable binds to this animation.
+The shared player reads the 60 fps `Down` and `Clicked` segments from
+`button_animation`. Pressing takes three frames (50 ms) and holds the last
+pose until release. The click plays seven frames (about 117 ms). The repeated
+endpoint holds the last sample for one frame without adding another frame.
+Pointer cancellation, loss of focus, hiding the page and resizing clear held
+poses. The [button checks](../../tests/browser/button-faces.spec.ts) sample
+the scale at the center of each frame. The player uses the source scale
+and additive color values, omits subpixel translation and skips playback
+with reduced motion. In that mode enabled menu buttons use the held frame’s
++40 RGB offset as stationary press feedback. Deployment slots have their own player.
+Menu styles leave the press transform to the shared player so that a second
+scale or vertical shift cannot move a confirmation away from the pointer.
+The Settings switch extends its pressed hit area across both 12px border caps.
+The browser checks press the edges of the switch, upgrade and Cancel controls
+after the window has finished opening.
+
+Color assignments and use of this timeline across the web controls are presentation choices. The package does not establish which controls the native executable binds to this animation.
 
 ## Window frames
 
@@ -47,14 +69,28 @@ The shared player reads the 60 fps `Down` and `Clicked` segments from `button_an
 
 | Source export | Clip | Web use |
 | --- | ---: | --- |
-| `popup_template_buildingblocks` | 22802 | Shared title strip, Back and Close faces |
+| `popup_template_buildingblocks` | 22802 | Shared popup frame, Back and Close faces |
 | `window_achievements` | 18490 | Profile frame |
 | `window_faq` | 19230 | Help frame |
 
 The [panel catalog](../../src/ui/panel-catalog.ts) assigns a frame to each
-window. The template places Back and Close on opposite sides of a centered
-title. Equal side columns keep that alignment when Back is absent. The
-profile and guide images already contain their title bars. The dedicated
+window. The 900 × 450 template begins at (−450, −293). Its container
+starts at (−437.3, −215.35), about 13 px inside and 78 px below the top.
+The outer frame uses the complete image with a clear center for the web
+content. The title, Back and Close sit on the same gloss. At full size,
+Back is 94 × 50 centered at (60, 35.5) and Close is 51 × 51 centered at
+(861.05, 37.3) relative to the upper left. Equal side columns keep the
+title centered while navigating. Static instructions remain accessible
+through the dialog description. The market and reward windows retain
+additional status text.
+
+The [title fields](../fonts/hud-19.json) specify 20 px for the template
+and Help, and 22 px for Profile. Profile shares its 50 × 50 Close face
+with upgrades. Help uses its own 50 × 52 image and keeps the bottom
+96 px of its source frame aligned with the footer divider. Narrow windows
+adapt the side insets and font sizes, with at least 44 px per tap target.
+These browser choices are covered by the [frame measurements](../../tests/browser/window-frames.spec.ts)
+and [responsive checks](../../tests/browser/game-theme.spec.ts). The dedicated
 frames for the Laboratory, Army, attack tabs and other facilities retain
 their own layout rules.
 
@@ -380,7 +416,17 @@ The editable frames from `overview_item_troop_2024` and
 portrait, with minus at top right and level at lower left. Heroes use
 `overview_item_hero_no_sleep`, including the upgrade badge. We chose
 these variants, the silver siege frame, breakpoints and hero equipment
-spacing for the browser. The package contains alternate poses too.
+spacing for the browser. When the hero area has room for columns, the
+browser uses the backplates and shading from `hero_item_small` (22570)
+and `hero_item_medium` (22571), with equipment beneath the portraits.
+The compact layout keeps horizontal rows. Both use static portraits and
+show equipped items during upgrades. This layout choice and the portrait
+placements are browser adaptations.
+
+Both Army layouts use 13-unit Supercell-Magic for “Tap to edit” and
+16-unit CCBackBeat Light for the spell and siege unlock hints. The
+importer checks these fields and reads the English labels. The Spell
+Factory prompt switches at the first construction gate in the shop data.
 
 A group heading opens its training controls. Its trash button clears
 only that group. **Edit Army** restores the catalog search and scroll
@@ -398,7 +444,10 @@ uses a taller 180 × 204 frame. The web game adapts button sizes, chooses
 blue for troops, purple for spells, red for eligible Super Troops and silver
 for locked cards. The package supplies the layers. It does not specify every
 runtime color choice. The web game also adds prepared counts, statistics,
-bulk controls and a second row when space permits.
+bulk controls and a second row when space permits. Those extra controls
+reuse the [generic button faces](buttons-19.json). Green adds units, red
+removes them and grey marks unavailable actions. Holding a portrait updates
+Fill and ×5 as space changes without replacing the pressed portrait.
 
 The [Army panel](army-19.json) also records `training_screen_2025` (22592). Its 1261 × 690
 window contains three tabs in order, Army (22584), Saved Recipes (22586)
@@ -441,6 +490,21 @@ compares troop housing with the village's completed Clan Castle. Spell
 housing and Siege Machine slots appear separately in the row. This mapping
 is a browser choice. The APK has a single amount field next to the icon.
 
+The Cookbook uses `army_preset_item_community` (22320). All 37 source rows
+have ArmyType Event. We use the creator header (22311) for named authors
+and the event header (22314) otherwise. Both have a timer field. We leave
+it out because the local catalog has no live event schedule. The Guide
+face (4414) uses the same vertical fitting as the saved recipe buttons.
+The roster scrolls as one strip above heroes and Castle requests. On
+phones the actions sit below the header. Filters, overwrite choices and
+substitution details are browser additions.
+
+The confirmation uses `TID_POPUP_CONFIRM_USE_RECIPE_TITLE` and the same
+recipe header and hero artwork. The scrollable comparison is a browser
+addition. It lists substitutions first, followed by the current and
+resulting hero setups, troop changes and optional Castle requests. A
+recipe with no substitutions still applies directly from the Cookbook.
+
 The importer checks every Castle troop and spell ID in all 37 Cookbook
 codes against the supplied APK. It also checks all 14 supported Castle
 levels against the three housing fields in `buildings.csv`. The source
@@ -453,6 +517,13 @@ piece of gear to the right of the first and sits below both. Clip 22333
 supplies the portrait frame and layer 5284 supplies the pet backing.
 The web maps common and epic equipment to the first two colored poses of
 22341 and leaves its animated effects out.
+
+Saved Recipes, the Cookbook and the editor share the frames used for
+army links. The importer reads the portrait, count and level positions
+from `army_preset_troop` and `army_preset_spell` relative to their
+individual crops. The displayed level comes from the current village.
+The editor's responsive grid, tap and hold controls, and compact landscape
+header are web adaptations. The minus control uses the Army overview icon.
 
 The web editor changes names and unit counts in a working
 copy. It preserves existing hero selections. New recipes take the current
@@ -580,6 +651,18 @@ The [collection manifest](collection-19.json) records six static exports from `s
 python3 scripts/import-apk-collection.py "/path/to/Clash of Clans 19.32.21.apk" --check
 ```
 
+The same importer packs `icon_gold1_fly_to_hud` (24299),
+`icon_elixir1_fly_to_hud` (24302) and `icon_dark_elixir1_fly_to_hud`
+(24307) into three 52-pixel cells. The center of each cell corresponds
+to the clip origin. The camera projects each producer into screen space
+once, so the icons stay on course during a pan or zoom. They land on
+the matching wallet symbol, which pulses once per collection.
+
+The exports provide the images. The arc, timing and number of flying
+icons are web choices. The first producer sends seven icons and others
+of the same kind send two each. A group shares one destination measurement
+per resource. Reduced motion skips both the flight and the pulse.
+
 The [production table](../shop/construction-19.json) supplies each level’s `ResourceIconLimit`. The web game uses that amount to show the indicator and the producer’s capacity to switch to the full frame. Position, motion and timing are web interpretations. The touch test in `tests/browser/village-collection.spec.ts` checks the two frames, partial amounts, reuse of a single sprite and collection from one producer.
 
 ## Selected building actions
@@ -588,19 +671,57 @@ The [building menu manifest](building-menu-19.json) records the package fingerpr
 source hashes, named slots and frame-zero layers from `sc/ui.sc`. The standard
 `building_menu` places `selected_name` above a centered 800 × 117 `button_area`.
 Its Upgrade face has the price and currency above the hammer and the caption below.
-The 500 × 800 [sprite sheet](../../public/assets/hud-native/v19/building-menu.png)
-contains 33 static button faces and six adaptations. A plain frame supports web
+The 500 × 900 [sprite sheet](../../public/assets/hud-native/v19/building-menu.png)
+contains 36 static button faces, six adaptations and three helper badges. A plain frame supports web
 shortcuts, Move combines the four placement arrows, and the three guardian
 portraits use the switch control. The separate `buildingbutton_guardians`
 launcher groups the three portraits in its empty icon slot.
 Dynamic text, costs and eligibility come from
 the selected building. Magic items reuse the inventory images.
 
+The importer groups the 14 plain action captions by text bounds and font
+size on each sheet. The generated CSS switches between the two groups at
+the same breakpoint as the artwork. The Train and Pet House buttons use
+“Edit Army” and “Hero Pets” from the English localization. Each army
+shortcut still opens the relevant catalog and has a facility-specific
+accessible name. Move uses the Info caption field. The Journey, Spell Tower
+and Clan Castle controls use their named text fields with dynamic labels.
+
+The four Helper Hut actions use `buildingbutton_villager` and its `_lab`,
+`_alchemist` and `_prospector` variants. Both sheets include the first frame
+of the ready check, cooldown clock and Gold Pass badge. The importer packs
+each badge eight source pixels inward to preserve the complete symbol.
+The generated CSS reverses that shift on both sheets, with space between
+portraits for adjacent badges. Each name uses its own `text` field. The
+floating world label hides while it overlaps the fixed action menu, which
+already displays the same title.
+
+The cooldown child has 40 frames from `clock_active` at 60 fps followed
+by one `clock_inactive` pose. The importer renders just the active interval
+at each sheet’s placement. Each parent clip places the clock in its `ready`
+frame. The web menu shows the named portrait on press or keyboard focus.
+It loops the clock on a resting helper’s named portrait, with the first
+frame on the shared sheet for reduced motion.
+
+The timer frames share a dark background and smaller portraits. The menu
+uses `cooldown` (“Available in”) during rest and `inactive` (“Boost left”)
+during a work session. Their text positions, sizes and countdown colors
+come from the respective frames. A short assignment counts down to its
+forecast finish even when time remains in the daily session. The runtime
+choice of frame and how to reveal a name are web decisions pending live
+observation. The [Helper Hut checks](../../tests/browser/helper-hut-iteration.spec.ts)
+exercise the four destinations, clock timing, motion preference changes
+and seasonal state changes.
+
 Wall and editor actions use the standard and iPhone exports for
 `buildingbutton_select_more`, `buildingbutton_rotaterow`,
 `buildingbutton_upgrade_multi` and `buildingbutton_edit_remove`.
 A multi-wall purchase shows the two hammers when more than one eligible wall
-will upgrade. The row selector also serves as a return to a single wall. The
+will upgrade. The amount field and currency follow the chosen single
+or double hammer clip. The multi-wall clip has a single amount field
+so the web client reduces its font for long totals. Both currency offers
+share the same eligible walls and total for that render. Confirming an
+upgrade computes a fresh quote. The row selector also serves as a return to a single wall. The
 quantity stepper and the arrangement of these controls are web adaptations.
 
 The Clan Castle control selects either `icon_patrol` or `icon_zzz` in
@@ -613,15 +734,27 @@ the resolved levels and Guard or Sleep mode. New practice attacks use
 the current village. Clan donations and online challenges remain outside
 this local mode.
 
-The centered caption uses `TID_ITEM_LEVEL`. The web layout keeps the portrait
+The centered caption uses `TID_ITEM_LEVEL` and the 22-unit pale yellow
+`selected_name` field. The importer generates the
+[upgrade field positions](../../src/ui/building-upgrade-layout.css) from
+the standard and phone button cells. It keeps the currency fixed while
+the amount changes and records [the type sizes and icon crops](action-prices-19.json).
+The web client uses `amountbig` for eight-digit prices and enlarges small
+text within the field on compact screens. The cutoff and legibility
+adjustments are inferred. Duration and builder counts sit below the face.
+
+The web layout keeps the portrait
 and Close button and moves hitpoints into the portrait description and Info.
 The bottom anchor is inferred from the negative local Y coordinates. The APK
 does not establish the runtime order or spacing. The web layout wraps actions
 when the safe width runs out.
 
 The village uses the same row for obstacles and decorations. The importer
-selects one of three resource layers in `buildingbutton_clear` and preserves
-the different tree positions in `buildingbutton_deco_vfx` and its toggle.
+selects one of three resource layers in `buildingbutton_clear`. The price and
+Remove caption use the [amount and TID_BUTTON_CLEAR fields](action-prices-19.json)
+for each screen layout. The web menu keeps the duration and any shortage
+below the square and enlarges small captions for readability.
+The importer preserves the different tree positions in `buildingbutton_deco_vfx` and its toggle.
 Stash uses `buildingbutton_store`. The Shovel uses the inventory image over
 the magic item frame. The English prompts come from the package. Reusing
 `pop_up_window_small` for these decisions and retaining Move are web choices.
@@ -791,6 +924,15 @@ upgrades and Supercharging. The web game uses those prompts and the same
 The frame assignment is inferred. The original app exited before its first
 village screen in the emulator.
 
+Building and obstacle actions share the `buildingbutton_speed_up` face
+and its iPhone variant. The [field measurements](action-prices-19.json)
+place the 20-unit gem price above the icon and the `TID_BUTTON_SPEEDUP`
+caption beneath it. The [generated layout](../../src/ui/building-upgrade-layout.css)
+uses the square face as the reference even when a countdown or shortfall
+extends the button. Compact caption sizing and these extra lines are web
+choices. A live update skips the price fields while the price and missing
+gem count are unchanged.
+
 Finish Now opens a review from a building, its details, or a running crafting
 module. The web review checks the job, price and wallet again on confirmation.
 A builder boost can move both timer endpoints earlier. A changed price needs
@@ -948,8 +1090,8 @@ are inferred from the shared window and localized labels. No live Android
 capture was available to confirm their runtime visibility.
 
 The importer checks the Treasury capacities and boost hours for every playable
-Town Hall, plus the Star Bonus count, cooldown and multiplier. The APK contains
-a further level 19 row beyond the web construction catalog. Collection still
+Town Hall, plus the Star Bonus count, cooldown and multiplier. The [browser test](../../tests/browser/treasury-iteration.spec.ts)
+checks previews and partial collection receipts through Town Hall 19. Collection
 uses the web model's whole-unit storage transfer. Clan Perks appear in the
 package description but the web game uses the base capacities.
 
@@ -971,12 +1113,41 @@ proportions. The price and unlock level come from the construction catalog.
 ## Battle results
 
 Run `python scripts/import-apk-battle-result.py "$APK" --check` to verify
-[battle-result-19.json](battle-result-19.json) and the 19 result images.
+[battle-result-19.json](battle-result-19.json) and the 20 result images.
 The extractor reads `end_of_battle_screen` and `end_of_battle_screen_training`
 in `sc/ui.sc`. Both share the star, damage and banner positions. Training moves
 the troop strip and home button higher and omits the raid rewards. The star
 sheet uses the first 31 frames of clip 6288 at 60 fps. The last eight frames
-hold the final pose. Additive glints are omitted and the rays are static.
+hold the final pose. A second sheet carries the blend-8 highlights on
+frames 12 through 37, including the five nested sparks from 6287.
+The importer sums premultiplied light and exports straight alpha for
+`plus-lighter` compositing. The browser plays the two sheets once per
+earned star. The 115 ms spacing between stars is a web timing choice.
+Both sheets load on demand and stay out of the first-raid warm-up.
+
+The result screen uses the exported Victory and Defeat strings, nominal
+type sizes and field colors. The browser applies its shared glyph scaling
+and minimum sizes on small screens. The `amounts` entries record each
+right-aligned payout field. Its right edge is nine units past the center
+of the raid stage, which keeps icons still during counting. The 780 ms
+count and the two-column arrangement for four Ladder rewards on short
+landscape screens are web choices. The
+[result checks](../../tests/browser/battle-result-iteration.spec.ts)
+measure the text, counter edges and icon stability through settlement.
+
+The background clip (5945) lasts 1,260 frames at 60 fps. The first layer
+turns once every 21 seconds. The browser reuses its image for a fainter
+counter-rotating layer, interpolating sampled transforms and opacity
+from frames 16 through 1172. This approximates the second layer between
+samples. Reduced motion uses one static layer and the final star poses.
+
+The `actions` entries pair each cropped button with the bounds and
+size of its text field. Replay reserves more space on the left for
+its eye than Next does for its arrow. The browser scales each field
+with its own button and keeps type at least 10 pixels high on small
+phones. Campaign uses Next Level to scout the next accessible base.
+The accessible name includes the destination. Trial keeps Back to
+details because that action returns to the troop screen.
 
 For supplied-army Practice, the training export places Play Again (6076),
 Return Home (6028) and Watch Replay (6077) near y = 173. Next Level (6078)
@@ -994,6 +1165,13 @@ inferred. Battle details opens the local receipt, including any overflow,
 campaign progress and replay availability, without settling the raid again.
 
 ## Settings and deployment
+
+The roster importer keeps the package origin for asymmetrical troop and pet
+portraits. When a crop reaches three sides of the common 170 or 304 pixel
+square (including the render gutter), it restores the fourth margin with
+transparent pixels. The manifest records the original crop in `cropBounds`.
+This frame is inferred from sibling exports. Live Android card fit remains
+unverified.
 
 Run `python3 scripts/import-apk-settings.py "$APK" --check` to compare
 [the Settings manifest](settings-19.json) and 22 small images with the supplied package.
@@ -1034,8 +1212,20 @@ The Settings importer checks four values in `assets/csv/client_globals.csv`.
 
 These numeric fields have no unit column. The timeline does not establish
 how the client selects a device class or maps the 60 frames to those values.
-The web slider still uses 85–115% so a 52-pixel card remains at least 44
-pixels high. Reset restores 100% and leaves the row preference unchanged.
+The web slider treats those values as integer percentages. Both viewport
+edges must reach 600 CSS pixels to use the tablet range. A saved size
+outside the current range is clamped for display and restored when the
+viewport permits it again. Reset restores 100% and leaves the row
+preference unchanged. The preview and live tray share their sizing rules.
+Buttons have extra horizontal padding at small sizes to preserve a 44px
+touch target. Each row in a two-row tray stops growing at 20% of viewport
+height to keep the battlefield accessible. These are browser decisions.
+
+At full size the popup uses its original painted plates. The
+[deployment checks](../../tests/browser/two-row-deployment.spec.ts)
+compare the slider width and position, Reset button, two-row switch and
+type sizes with the package. They also exercise both extremes across
+resizing and check touch access to both ranks.
 
 ## Attack modes and Practice
 
@@ -1110,7 +1300,7 @@ share progression, remaining loot and the scout and attack handlers.
 ## Attack tray
 
 Run `python3 scripts/import-apk-deployment.py "$APK" --check` to verify
-[the slot and motion data](deployment-19.json) and 39 images from
+[the slot and motion data](deployment-19.json) and 40 images from
 `sc/ui.sc`. The three strips share the same texture coordinates and
 mirrored indicators. Each gradient covers x = −28 to 1 and y = 2 to 123
 from the upper right corner. Frame 1 of `scroll_right` (highlight)
@@ -1149,6 +1339,12 @@ placement of `hero` and `pet_icon`. Both font files match the APK byte for
 byte. The level uses CCBackBeat Light. Counts and keyboard shortcuts use
 Supercell Magic. Full-size cards use the package's field sizes. The web
 game hides shortcut text on phones and clips portraits to the rounded face.
+The battle tray and Settings preview scale ordinary faces uniformly from
+80 × 106, including both rows on short screens. At the minimum 85% setting
+the button still measures at least 44 CSS pixels on each axis. Extra width
+sits outside the artwork and its selection shadow. The web game identifies
+flying troops in the selection hint and accessible name. The source
+`unit_slot` has no separate AIR label over the portrait.
 
 The importer generates [card motion](../../src/ui/deployment-motion.css)
 from the 10 selection and 5 deselection poses in `unit_slot_anim` at
@@ -1158,8 +1354,21 @@ restarting the bounce. Layer 5193 sits behind the moving face. Its opacity
 and horizontal scale follow the same 15 frames. Reduced motion skips both
 transitions. The package also has an `appear_start` sequence at frame 15.
 Its runtime trigger remains unverified and the web game leaves it unused.
-Temporary, maxed and ordinary level badges use the first static layers
-without additive particles.
+The general button press animation skips deployment cards so the slot
+animation does not also scale the touch target. Spending the last troop
+plays the five deselection poses once, even when deployment replaces
+the scouting HUD. The depleted card can remain selected for the hint.
+Selecting the next card leaves the spent one still. This trigger is a
+web interpretation of the clip. Live tray updates skip unchanged counts,
+levels, availability and selection, with a fresh pass after a rebuild or
+replacement of the Recall face.
+
+Maxed troop and hero badges and temporarily boosted troop badges place
+clip 5294 beneath the rank. The three states share an 83-frame alpha
+strip at 60 fps. Their additive tints come from frames 1, 3 and 4 of
+clip 5299. The browser loops the effect while the card has stock, with
+a static badge for reduced motion. Loop timing between cards and the
+decision to stop on depletion remain web choices.
 
 The web version keeps the action and health indicators for heroes and
 active siege machines and the AIR marker. Spells occupy the shared deployment
@@ -1167,6 +1376,11 @@ strip. The preview uses the same card renderer with example stock.
 The chosen highlight tint, compact sizes, portrait fit and overflow
 thresholds are inferred. Swiping, scrolling with a mouse and moving
 keyboard focus within the tray leave the current selection untouched.
+The web pager accounts for the 32-unit arrow inset, its 24-pixel touch
+target and six pixels of clearance. Each page starts with the first
+partly hidden column, measuring both rows when equipment widens a card.
+Keyboard navigation updates the edge controls immediately. Manual swipes
+only update overflow flags and never measure the card list.
 
 Each Main Village hero has a separate `AbilityIcon` in `logic/heroes.csv`.
 The importer resolves those six exports, keeps the ordinary layers from
@@ -1214,7 +1428,7 @@ Multiple types retain separate cards, heroes retain their own controls, and
 unused spells remain selectable. Deployment still consumes the ordinary
 queue and records a troop action. No extra spell or unit is created.
 
-The service worker loads the 39 deployment textures and both health-bar
+The service worker loads the 40 deployment textures and both health-bar
 layers after boot. `npm run test:production` decodes those 41 WebPs
 offline. `npm run test:heroes:production` checks the King's ability
 portrait during a live practice raid and plays the recording back.
@@ -1252,16 +1466,28 @@ The `fast_forward_item` clip places `fast_forward_button` (6325) at
 (−45.35, −272.95) in local coordinates. Its 73 × 79 face has one `Text`
 field (5921) at font size 23. The package does not establish the screen
 anchor, speed sequence or a cooldown duration. The browser uses the right
-rail and its existing 1×, 2× and 4× choices. Hiding the button forces 1×
+rail and its existing 1×, 2× and 4× choices. At full size it interprets
+the clip relative to the lower right of the standard 123-pixel tray.
+That leaves 9.35 pixels to the right and 110.95 pixels above the tray.
+These gaps follow the tray when card size or row count changes. Compact
+layouts keep speed inline and center the prompt between equal margins.
+Hiding the button forces 1×
 without clearing the previous speed. Scouting and replays keep independent
 timing.
+
+The full-size scouting and combat clocks use the 16 and 24 pixel
+text sizes and 23 and 34 pixel line heights from the timer fields.
+The live timer omits the duplicate speed readout. Untimed attacks
+still report elapsed time and loading pauses still show their reason.
 
 In `sc/ui.sc`, `tutorial_item` places purple `enable_tutorial` (6104)
 and gold `disable_tutorial` (6107) in the same slot. Each face measures
 135 × 50 pixels. The English labels are **Play Tutorial** and **Exit Tutorial**.
 The separate `hud_hint` export has a centered 560 × 131 text area using
 22-unit Supercell Magic. The web version uses that text treatment for the
-Practice prompt. Placing the button alongside it and stacking it below
+Practice prompt and full-size deployment message. The latter sits
+56.5 pixels above the tray, using the midpoint of the exported field.
+Placing the button alongside it and stacking it below
 the prompt on short phones are web adaptations.
 
 The same export file contains `tutorial_arrow` (22744). The importer
@@ -1287,9 +1513,15 @@ byte for byte. The red `end_button` (6340) has one dynamic text field.
 The English labels and both confirmation prompts come from the package.
 Using Surrender until the first star and End Battle afterwards follows
 the local victory rule. The binding to `pop_up_window_small` is inferred.
-Its frame and two actions reuse the construction decision artwork. The
-web game retains descriptive action labels, a close control and expandable
-settlement details because combat continues during review.
+Its frame and two actions reuse the construction decision artwork.
+The [small popup measurements](building-cancellation-19.json) include
+the crop bounds and the four text fields. At 450 × 280, the left action
+starts at (36, 176) and the right action at (237, 175) relative to the
+frame. Narrow portrait screens use a taller body and smaller buttons.
+The web game retains descriptive action labels, a close control and expandable
+settlement details. The confirm button tracks the same first-star
+change as the title and prompt. When loading suspends the simulation,
+the review shows the loading or reconnection message until play resumes.
 
 ## Available loot and storage during an attack
 
@@ -1332,6 +1564,15 @@ define an attack tab and rows with explicit placement for the army,
 outcome, loot, stars, Replay, Stats and Share. The separate
 `battle_log_2026` shell defines an area with paging controls.
 Live selection among these variants remains unverified.
+
+The importer records the crop origin for each face and the text fields for
+the tab, name, percentage, time and replay button. At full width the
+[Attack Log layout check](../../tests/browser/attack-log.spec.ts) measures
+the second tab, close button, 871 × 201 record, Replay and Stats buttons and
+three star centers against those coordinates. The browser uses the spare
+header space for the record count and replay import, moving them below the
+header on narrow screens. The localized date and elapsed time share the
+time slot. These controls and compact layouts are web choices.
 
 Local history includes attacks only. The web view combines the troop
 and featured slots into a scrollable lineup, uses neutral colors for
@@ -1520,3 +1761,14 @@ the player flow. Local saves record the slot being edited, the home grid
 and the held building IDs. The simulation reserves home tiles against
 regrowth until the player leaves the draft. This lets an inactive layout
 keep an entirely empty field while the home village remains playable.
+
+### Helper confirmations
+
+Run `python3 scripts/import-apk-helper-prompts.py "$APK" --check` to compare
+the [prompt inventory](helper-prompts-19.json) and eight images against the
+supplied package. The importer reads the assign, cancel and convert popup
+exports, their English labels, both checkbox states and the exchange graphic.
+The assign and convert buttons share an image after a pixel comparison.
+The [web dialogs](../../src/ui/helper-review.ts) use the source frames and
+adapt the content to available space. A client capture is still needed to
+verify placement, transition timing and the exact text shown for each job.

@@ -1,6 +1,6 @@
 import { worldOrigin, worldPortrait, VILLAGE_SCALE, villageOffset } from './world-portraits';
 import { ARMY_KEYS } from './army';
-import { armyBodies, withSquadMembers } from './squads';
+import { armyBodies } from './squads';
 import { BuildingTimer, preloadBuildingTimer } from './building-timer';
 import { assets as editorArt } from '../../reference/hud/editor-views-19.json' with { type: 'json' };
 import indicators from '../../reference/hud/collection-19.json' with { type: 'json' };
@@ -38,7 +38,7 @@ import {
   craftedTexture,
 } from './crafted-defenses';
 import { HERO_KINDS, heroPortraitImage, type HeroKind } from './native-hero-data';
-import { heroUnitKind, petUnitKind } from './native-heroes';
+import { heroOf, heroUnitKind, petUnitKind } from './native-heroes';
 import { troopArtKey, troopArtKeys } from './laboratory-art';
 import { TroopNativePresentation } from './troop-native-scene';
 import { DecorationNativePresentation } from './decoration-native-scene';
@@ -60,7 +60,7 @@ import {
 import { NativeArtPacks, type NativeArtPack } from './native-art-pack';
 import { NativeProjectilePresentation } from './native-projectile-scene';
 import { airBombProjectileName, airDefenseProjectileName } from './native-projectile-poses';
-import { nativeUnitStats } from './native-units';
+import { nativeUnitStats, TROOP_SOURCE } from './native-units';
 import { superMinionLongShot } from './native-super-minion';
 import { heroProjectileNames } from './hero-projectile-prefetch';
 import { SUPER_HOG_LANDING_EFFECT, superHogSplitStats } from './native-super-hog';
@@ -197,7 +197,8 @@ import {
 } from './skeleton-art';
 import { skeletonStats } from './skeleton-stats';
 import { isGarrisonDefender } from './defenders';
-import { DefenderBar, defenderBarReady } from './defender-bar';
+import { repeatItem } from '../ui/hero-activation';
+import { HeroBar, heroBarReady } from './defender-bar';
 import { defenderOpacity } from './defender-opacity';
 import { TESLA_ART } from './tesla-art';
 import { preloadTeslas, TeslaPresentation } from './tesla-scene';
@@ -233,6 +234,7 @@ import { OBSTACLES, obstacleArtPlacement } from './obstacles';
 import {
   PLACED_OBJECTS,
   bannerKey,
+  bannerRadius,
   BANNER_SIZE,
   DECORATION_GROUND,
   DECORATION_SCALE,
@@ -250,14 +252,11 @@ import {
   isTrap,
   SPELLS,
   TROOPS,
-  PRE_EXPANSION_TROOP_KEYS,
-  TROOP_KEYS,
   buildingTexture,
   asset,
-  walkAsset,
   type BuildingKind,
 } from './data';
-import { GameModel, makeBuilding, type Battle, type Building, type FX } from './model';
+import { DEPLOYMENT_BOUNDARY_WARNING, GameModel, makeBuilding, type Battle, type Building, type FX, type Unit } from './model';
 import { cueAudible, registerCachedSample, type SampleCue } from './sample-audio';
 import { BarBatcher, ShapeAtlas, ShapePool, applyShape, type BakedShape } from './shape-atlas';
 import { RenderInterpolation } from './render-interpolation';
@@ -266,8 +265,9 @@ import { ResourceFlights } from '../ui/resource-flight';
 import { CombatEffects } from './combat-effects';
 import { projectileEffect } from './projectiles';
 import { unitPose } from './unit-pose';
+import { campSheet, unitSheet, CAMP_FRAMES, type CampSheet } from './camp-sheets';
 import { troopArt } from './troop-art';
-import { KING_ART, KING_DIRECTIONS, kingAtlas, kingTexture, kingPose } from './king-art';
+import { heroPortraitLayout, heroRise, KING_ART, KING_DIRECTIONS, kingAtlas, kingTexture, kingPose } from './king-art';
 import { campPlan, campPose, type CampActor } from './camp-presentation';
 import { holdFilterContexts } from './native-group-color';
 import { useFastDepthSort, useFastVisibleChildren } from './display-sort';
@@ -329,9 +329,9 @@ const RUIN_DECAL_SCALE = 0.5;
 const DOT_RADIUS = 8;
 const NO_CUES: SampleCue[] = [];
 const ZERO = Object.freeze({ x: 0, y: 0 });
-const LOADING_LATE_ART = 'Loading village art…';
+const LOADING_LATE_ART = 'Loading village…';
 export const BATTLE_READY_RETRY = 'Battle ready. Tap the battlefield again.';
-const OFFLINE_LATE_ART = 'Reconnect to download this village’s art.';
+const OFFLINE_LATE_ART = 'Reconnect to load this village.';
 /** Press and hold: the first troop drops after this still press, the stream then speeds up. */
 export const HOLD_DEPLOY_DELAY_MS = 260;
 const HOLD_DEPLOY_FIRST_MS = 180;
@@ -684,17 +684,6 @@ export const uniso = (x: number, y: number) => ({
   x: ((x - WORLD.ox) / 32 + (y - WORLD.oy) / 16) / 2,
   y: ((y - WORLD.oy) / 16 - (x - WORLD.ox) / 32) / 2,
 });
-/**
- * Classic troops draw walk sheets (128 px cells); the rest draw native art or a stand-in.
- * Only they have one: spawned units, heroes and pets share the troop table but no sheet, and
- * asking for theirs fetched a page that does not decode as an image.
- */
-const WALK_FRAMES = { frameWidth: 128, frameHeight: 128 };
-const WALK_SHEET_KINDS: ReadonlySet<string> = new Set(PRE_EXPANSION_TROOP_KEYS);
-const hasWalkSheet = (kind: string) => WALK_SHEET_KINDS.has(kind);
-const walkSheetUrl = (kind: string) =>
-  walkAsset(kind).replace('.webp', `${troopArt(kind as TroopKind).version}.webp`);
-
 export class VillageScene extends Phaser.Scene {
   model: GameModel;
   audio: AudioManager;
@@ -746,6 +735,7 @@ export class VillageScene extends Phaser.Scene {
     cy: number;
     t: number;
     building?: { id: number; offsetX: number; offsetY: number };
+    boundaryWarned?: boolean;
     artBlocked: boolean;
     guideStep: GameModel['guideStep'];
     touchId?: number;
@@ -827,7 +817,7 @@ export class VillageScene extends Phaser.Scene {
   private scoutCamera?: { x: number; y: number; zoom: number };
   private get canFrameScout() {
     const b = this.model.battle;
-    return b?.catalog === 'goblin-v1' && !b.started && !b.finished &&
+    return !!b && (b.catalog === 'goblin-v1' || b.practice) && !b.started && !b.finished &&
       !this.model.replay && !this.model.practiceGuide;
   }
   private atOpeningView(x: number, y: number, zoom: number) {
@@ -854,6 +844,9 @@ export class VillageScene extends Phaser.Scene {
   /** Pooled world-space nameplate centered above the selected building. */
   private nameplate?: Phaser.GameObjects.Text;
   private nameplateText = '';
+  /** CSS pixels, supplied by the HUD on menu replacement and resize. */
+  buildingMenuBounds: DOMRectReadOnly | null = null;
+  private readonly nameplatePoint = new Phaser.Math.Vector2();
   /** Pooled world-space upgrade countdown labels keyed by building id. */
   private upgradeTimers = new Map<number, BuildingTimer>();
   /** Recent invalid-deploy world tap marker + timestamp for red X & border flash. */
@@ -935,10 +928,15 @@ export class VillageScene extends Phaser.Scene {
   private infernoPresentation!: InfernoPresentation;
   private castlePresentation!: CastlePresentation;
   private cannonPresentation!: CannonPresentation;
-  private defenderBars = new Map<number, DefenderBar>();
+  private defenderBars = new Map<number, HeroBar>();
+  private attackerBars = new Map<number, HeroBar>();
   private defenderSprites = new Map<number, Phaser.GameObjects.Image>();
   private ambientUnits: Phaser.GameObjects.Image[] = [];
   private campActors: CampActor[] = [];
+  private campKinds = new Set<TroopKind>();
+  private campSheets = new Map<TroopKind, CampSheet>();
+  private pendingCampSheets = new Map<TroopKind, CampSheet>();
+  private readonly campPoint = { x: 0, y: 0, facing: 0, moving: false };
   private campViews = new Map<string, Phaser.GameObjects.Image>();
   private campShadows!: Phaser.GameObjects.Graphics;
   private campSignature = '';
@@ -1085,19 +1083,6 @@ export class VillageScene extends Phaser.Scene {
       const tier = craftedArtTier(building.crafted, building.craftedModules?.[building.crafted]);
       this.load.image(craftedTexture(building.crafted, tier), craftedArt(building.crafted, tier));
     }
-    // Walk sheets of the classic troops the village's army holds: they walk around its camps.
-    // The others load when a camp or a battle first shows one (see walkSheet); the dev server
-    // loads them all, as it does every art family.
-    const occupants = withSquadMembers(this.model.state.army);
-    for (const k of TROOP_KEYS)
-      if (hasWalkSheet(k) && (EAGER_FAMILIES || occupants[k] > 0))
-        this.load.spritesheet(`${k}-walk`, walkSheetUrl(k), WALK_FRAMES);
-    // Extra / siege / super troops have no walk spritesheet and no scene texture: battle and
-    // camp sprites fall back to the transparent `troop-fallback` texture (plus a ground marker)
-    // until the native mesh is ready, and the HUD shows their roster portraits as plain images.
-    // Loading those 62 portraits here cost 4.4 MB of boot download that nothing drew. Nor does
-    // the scene draw the classic troops' portraits, the spell icons or the King's portrait (the
-    // HUD shows them as images), so they are not scene textures either.
     // The client's obstacle portraits for the kinds the village has; regrown kinds load later.
     for (const d of new Set(this.model.obstacles.map((o) => OBSTACLES[o.kind])))
       this.load.image(d.texture, '/' + d.art.path);
@@ -1232,8 +1217,7 @@ export class VillageScene extends Phaser.Scene {
       this.game.events.off('prestep', frameStart);
       this.game.events.off('postrender', frameEnd);
     });
-    // Transparent 1x1 fallback for troops without a walk sheet (TH8+ / siege /
-    // super). Keeps the sprite pipeline alive without ever showing a roster card.
+    // Transparent stand-in while artwork loads and for units without a sheet.
     if (!this.textures.exists('troop-fallback')) {
       const canvas = this.textures.createCanvas('troop-fallback', 2, 2);
       if (canvas) {
@@ -1434,7 +1418,7 @@ export class VillageScene extends Phaser.Scene {
       this.villageNativePresentation.clear();
       this.troopNativePresentation.clear();
       this.heroNativePresentation.clear();
-      this.clearDefenderBars();
+      this.clearHeroBars();
       this.villageArcherTowers.clear();
       this.archerTowerProjectiles.clear();
       this.cannonPresentation.destroy();
@@ -1636,14 +1620,17 @@ export class VillageScene extends Phaser.Scene {
         const placed = this.model.buildings.find((v) => v.id === draggedId);
         if (placed) this.audio.playBuilding(placed.kind, 'place');
       }
-      if (cancelled || !droppedOnMap) return;
+      if (cancelled || !droppedOnMap) {
+        this.lastTap = undefined;
+        return;
+      }
       // A new Practice objective can select a different unit while this pointer is down.
       if (down.guideStep !== this.model.guideStep) {
         this.lastTap = undefined;
         return;
       }
       if (this.dragged || gesture !== 'none') {
-        if (gesture === 'pan') this.lastTap = undefined;
+        this.lastTap = undefined;
         return;
       }
       // The art gate opening must not turn an earlier press into a deployment.
@@ -2713,7 +2700,7 @@ export class VillageScene extends Phaser.Scene {
       else this.setZoom(fit);
       this.cameras.main.centerOn((left + right) / 2 + offsetX / this.viewZoom,
         (top + bottom) / 2 + (height - fieldTop - fieldBottom) / (2 * this.viewZoom));
-    } else if (battle?.catalog === 'goblin-v1') {
+    } else if (battle && (battle.catalog === 'goblin-v1' || this.canFrameScout)) {
       // Concealed placements cannot influence the camera's center or scale.
       const points = battle.buildings
         .filter((b) => b.kind !== 'tesla' && !isTrap(b.kind))
@@ -3047,7 +3034,10 @@ export class VillageScene extends Phaser.Scene {
     const c = this.cameras.main,
       vw = c.width / c.zoomX,
       vh = c.height / c.zoomY;
-    const bounds = cameraBounds(this.worldBounds, vw, vh, !!this.model.practiceGuide);
+    // Practice layouts can reach the bottom corner behind the deployment tray.
+    // Keep the same painted margin after the first drop to avoid a camera jump.
+    const useSurround = !!this.model.practiceGuide || (!!this.model.battle?.practice && !this.model.replay);
+    const bounds = cameraBounds(this.worldBounds, vw, vh, useSurround);
     c.centerOn(
       Phaser.Math.Clamp(c.scrollX + c.width / 2, bounds.left, bounds.right),
       Phaser.Math.Clamp(c.scrollY + c.height / 2, bounds.top, bounds.bottom),
@@ -3057,7 +3047,8 @@ export class VillageScene extends Phaser.Scene {
    * the line. Only recover that center if it projects to the same CSS pixel
    * and passes the unchanged placement check. Never move an already legal hit. */
   private deploymentPoint(pointer: Phaser.Input.Pointer, grid = this.gridAtPointer(pointer)) {
-    if (!pointer.wasTouch || !this.model.deployBlocked(grid.x, grid.y)) return grid;
+    const blocked = this.model.deployBlocked(grid.x, grid.y);
+    if (!pointer.wasTouch || !blocked) return { ...grid, blocked };
     const x = Math.round(grid.x * 2) / 2;
     const y = Math.round(grid.y * 2) / 2;
     const dx = x - grid.x;
@@ -3065,8 +3056,8 @@ export class VillageScene extends Phaser.Scene {
     const screenX = Math.abs(dx - dy) * (WORLD.tw / 2) * this.viewZoom;
     const screenY = Math.abs(dx + dy) * (WORLD.th / 2) * this.viewZoom;
     return Math.max(screenX, screenY) <= 0.501 && !this.model.deployBlocked(x, y)
-      ? { x, y }
-      : grid;
+      ? { x, y, blocked: false }
+      : { ...grid, blocked: true };
   }
   /** Decides once per gesture whether a drag pans, deploys, or moves a building. */
   private classifyDrag(p: Phaser.Input.Pointer): 'pan' | 'deploy' | 'drag-building' | 'drag-wall' {
@@ -3075,8 +3066,7 @@ export class VillageScene extends Phaser.Scene {
     if (this.canHoldDeploy()) {
       // A deliberate press then drag paints troops; a quick flick still pans.
       const deliberate = performance.now() - (this.down?.t ?? 0) >= 160;
-      const grid = this.deploymentPoint(p);
-      if (deliberate && !this.model.deployBlocked(grid.x, grid.y)) return 'deploy';
+      if (deliberate && !this.deploymentPoint(p).blocked) return 'deploy';
     }
     return 'pan';
   }
@@ -3106,39 +3096,54 @@ export class VillageScene extends Phaser.Scene {
   private stepHoldDeploy(now: number) {
     const down = this.down;
     if (!down || this.uiBlocked || (this.gesture !== 'none' && this.gesture !== 'deploy')) return;
-    if (this.input.manager.pointers.filter((v) => v.isDown).length !== 1) return;
-    if (now - down.t < HOLD_DEPLOY_DELAY_MS || !this.canHoldDeploy()) return;
+    if (now - down.t < HOLD_DEPLOY_DELAY_MS || now < this.holdNext || !this.canHoldDeploy()) return;
+    let pressed = 0;
+    for (const pointer of this.input.manager.pointers) if (pointer.isDown) pressed++;
+    if (pressed !== 1) return;
     if (this.gesture === 'none') {
       // The release must not also count as a tap.
       this.gesture = 'deploy';
       this.dragged = true;
-      this.holdNext = now;
+      this.lastTap = undefined;
     }
-    if (now < this.holdNext) return;
     const pointer = this.input.activePointer;
     const held = now - down.t - HOLD_DEPLOY_DELAY_MS;
     this.holdNext =
       now + Math.max(HOLD_DEPLOY_FASTEST_MS, HOLD_DEPLOY_FIRST_MS - held * HOLD_DEPLOY_RAMP);
     if (!this.pointerOverCanvas(pointer)) return;
-    const grid = this.deploymentPoint(pointer);
-    if (this.model.deployBlocked(grid.x, grid.y)) return;
-    if (this.model.deploy(grid.x, grid.y)) {
-      this.lastDeploy = { x: grid.x, y: grid.y };
+    this.streamDeploy(pointer, false);
+  }
+  private dragDeploy(p: Phaser.Input.Pointer) {
+    if (!this.canHoldDeploy() || !this.pointerOverCanvas(p)) return;
+    this.streamDeploy(p, true);
+  }
+  private streamDeploy(p: Phaser.Input.Pointer, moving: boolean) {
+    const down = this.down;
+    if (!down) return;
+    const { x, y, blocked } = this.deploymentPoint(p);
+    if (blocked) {
+      // One warning on entry. The finger can slide back onto open ground
+      // without releasing, and a long hold must not repeat the sound.
+      if (!down.boundaryWarned) {
+        down.boundaryWarned = true;
+        this.model.notify(DEPLOYMENT_BOUNDARY_WARNING);
+        this.invalidDeployment(x, y);
+      }
+      return;
+    }
+    down.boundaryWarned = false;
+    if (moving && Math.hypot(x - this.lastDeploy.x, y - this.lastDeploy.y) < 0.75) return;
+    if (this.model.deploy(x, y)) {
+      this.lastDeploy = { x, y };
       this.model.selected = null;
-      this.recordDeployRipple(grid.x, grid.y);
+      this.recordDeployRipple(x, y);
       this.deployFeedback();
     }
   }
-  private dragDeploy(p: Phaser.Input.Pointer) {
-    if (this.down?.guideStep !== this.model.guideStep || !this.pointerOverCanvas(p)) return;
-    const grid = this.deploymentPoint(p);
-    if (Math.hypot(grid.x - this.lastDeploy.x, grid.y - this.lastDeploy.y) < 0.75) return;
-    if (this.model.deployBlocked(grid.x, grid.y)) return;
-    if (this.model.deploy(grid.x, grid.y)) {
-      this.lastDeploy = { x: grid.x, y: grid.y };
-      this.recordDeployRipple(grid.x, grid.y);
-      this.deployFeedback();
-    }
+  private invalidDeployment(x: number, y: number) {
+    this.lastTap = undefined;
+    this.invalidDrop = { x, y, at: performance.now() };
+    this.audio.playInvalid();
   }
   private dragBuilding(p: Phaser.Input.Pointer) {
     const held = this.down?.building;
@@ -3193,14 +3198,20 @@ export class VillageScene extends Phaser.Scene {
         if (this.model.castSpell(grid.x, grid.y)) this.castFeedback();
         return;
       }
-      if (this.model.deploymentSelected) grid = this.deploymentPoint(p, grid);
-      const hit = this.pickBuilding(world.x, world.y, grid);
-      if (this.model.deployBlocked(grid.x, grid.y) && this.inspectBattleDefense(hit)) return;
+      const point = this.model.deploymentSelected
+        ? this.deploymentPoint(p, grid)
+        : { ...grid, blocked: this.model.deployBlocked(grid.x, grid.y) };
+      grid = point;
+      if (point.blocked && this.inspectBattleDefense(this.pickBuilding(world.x, world.y, grid))) {
+        this.lastTap = undefined;
+        return;
+      }
       if (!this.model.deploymentSelected) return;
       // Rapid taps batch individual troops. A squad tap already deploys a full formation.
       const now = performance.now();
       const kind =
         this.model.activeHero || this.model.activeHeroKind ? null : this.model.activeSquad ?? this.model.activeTroop;
+      const step = this.model.guideStep;
       const lastTap = this.lastTap;
       const repeat =
         !this.model.activeSquad &&
@@ -3212,12 +3223,14 @@ export class VillageScene extends Phaser.Scene {
         : Number(this.model.deploy(grid.x, grid.y));
       if (placed) {
         this.model.selected = null;
-        this.lastTap = kind ? { kind, x: grid.x, y: grid.y, t: now } : undefined;
+        this.lastTap = kind && step === this.model.guideStep
+          ? { kind, x: grid.x, y: grid.y, t: now }
+          : undefined;
         this.recordDeployRipple(grid.x, grid.y);
         this.deployFeedback();
-      } else if (this.model.deployBlocked(grid.x, grid.y)) {
-        this.invalidDrop = { x: grid.x, y: grid.y, at: now };
-        this.audio.playInvalid();
+      } else {
+        this.lastTap = undefined;
+        if (point.blocked) this.invalidDeployment(grid.x, grid.y);
       }
       return;
     }
@@ -3487,9 +3500,16 @@ export class VillageScene extends Phaser.Scene {
     }
     return ground;
   }
+  // Home presentation uses the next raid's boosted tiers. Once a raid starts,
+  // keep its recorded levels even after a potion expires or during replay.
+  private armyArtLevel(kind: TroopKind) {
+    return this.model.battle || !Object.hasOwn(TROOP_SOURCE, kind)
+      ? this.model.troopLevel(kind)
+      : this.model.armyLevel(kind);
+  }
   private heroSummonArt() {
     return heroSummonLevels(this.model.battle?.nativeHeroes ?? this.model.heroSetups(), (kind) =>
-      this.model.troopLevel(kind as TroopKind),
+      this.armyArtLevel(kind as TroopKind),
     );
   }
   /** Army and active Puppet tiers, including source secondary/summoned descendants. */
@@ -3508,39 +3528,31 @@ export class VillageScene extends Phaser.Scene {
     )
       wanted.add('frostmite');
     for (const child of carriedMiteArt(this.model.battle)) wanted.add(child);
-    for (const kind of summons.keys()) wanted.add(kind);
     if (
       (!this.model.battle || this.model.battle.nativeSuperHogSplit) &&
-      wanted.has('superhogrider')
+      (wanted.has('superhogrider') || summons.has('superhogrider'))
     ) {
       wanted.add('superhog');
       wanted.add('superrider');
     }
-    return spawnedTroopArtLevels(
-      new Map(
-        [...wanted].map((kind) => {
-          const summoned = summons.get(kind) ?? [];
-          const carried =
-            this.model.state.army[kind as TroopKind] ||
-            this.model.battle?.carriedArmy?.[kind as TroopKind];
-          const parent =
-            kind === 'superhog' || kind === 'superrider'
-              ? 'superhogrider'
-              : Object.hasOwn(MITE_SPAWN_PARENTS, kind)
-                ? MITE_SPAWN_PARENTS[kind as keyof typeof MITE_SPAWN_PARENTS]
-                : kind;
-          const levels = [
-            ...(!summoned.length || carried ? [this.model.troopLevel(parent as TroopKind)] : []),
-            ...summoned,
-          ];
-          return [kind, levels];
-        }),
-      ),
-      {
-        researchedLevel: (kind) => this.model.troopLevel(kind),
-        siegeBarracksTroops: !this.model.battle || !!this.model.battle.nativeSiegeBarracksTroops,
-      },
-    );
+    // Include the carried tier even when the only copies are inside squads
+    // and a Puppet or siege cargo supplies a different level of the same troop.
+    for (const kind of wanted) {
+      const parent =
+        kind === 'superhog' || kind === 'superrider'
+          ? 'superhogrider'
+          : Object.hasOwn(MITE_SPAWN_PARENTS, kind)
+            ? MITE_SPAWN_PARENTS[kind as keyof typeof MITE_SPAWN_PARENTS]
+            : kind;
+      const level = this.armyArtLevel(parent as TroopKind);
+      const tiers = summons.get(kind);
+      if (tiers) tiers.push(level);
+      else summons.set(kind, [level]);
+    }
+    return spawnedTroopArtLevels(summons, {
+      researchedLevel: (kind) => this.armyArtLevel(kind),
+      siegeBarracksTroops: !this.model.battle || !!this.model.battle.nativeSiegeBarracksTroops,
+    });
   }
   /** Baked character atlases the home lineup or current battle needs. */
   private wantedHeroArt() {
@@ -3777,11 +3789,17 @@ export class VillageScene extends Phaser.Scene {
           this.recallPresentation.prefetchPortal();
       }
       if (this.model.battle?.carried.heroic) prefetchHeroicField(this.deferredArt);
-      // The army's walk sheets, while scouting, so deployed troops never wait on them.
-      for (const kind of armyBodies(this.model.battle?.remaining ?? {})) this.walkSheet(kind);
+      // Reuse village sheets. A replay or a supplied army may need other tiers.
+      const scouting = this.model.battle;
+      if (scouting) this.unitBarBatch?.prepareTroops();
+      if (scouting?.nativeHeroes?.length || scouting?.hero) heroBarReady(this.deferredArt);
+      if (scouting) for (const kind of armyBodies(scouting.remaining)) {
+        const sheet = unitSheet(kind, scouting.troopLevels?.[kind as TroopKind] ?? 1);
+        if (sheet) this.deferredArt.has(sheet.key, sheet.url, CAMP_FRAMES);
+      }
       this.troopNativePresentation.clear();
       this.heroNativePresentation.clear();
-      this.clearDefenderBars();
+      this.clearHeroBars();
       // Battle art accumulates forever otherwise: drop packs the new mode
       // cannot use (prefetch re-warms the rest before first deploy).
       {
@@ -4252,10 +4270,17 @@ export class VillageScene extends Phaser.Scene {
       return asset(kind, level, undefined, texture.endsWith('-both') ? 'both' : 'ground');
     return worldPortrait(kind, level) ?? asset(kind, texture === kind ? 1 : level);
   }
-  /** Whether a troop's walk sheet is loaded; one that is not starts loading. */
-  private walkSheet(kind: string) {
-    if (!hasWalkSheet(kind)) return false;
-    return this.deferredArt.has(`${kind}-walk`, walkSheetUrl(kind), WALK_FRAMES);
+  /** Late camp decodes and the first raid can both miss the boot timing list. */
+  offlineArmyArt() {
+    const urls: string[] = [];
+    for (const kind of this.campKinds) {
+      const current = campSheet(kind, this.armyArtLevel(kind)).url;
+      urls.push(current);
+      // A temporary boost can expire during offline play.
+      const permanent = campSheet(kind, this.model.troopLevel(kind)).url;
+      if (current !== permanent) urls.push(permanent);
+    }
+    return urls;
   }
   /** Whether a building's fallback sprite is loaded; a deferred one that is not starts loading. */
   private deferredTexture(
@@ -4521,73 +4546,74 @@ export class VillageScene extends Phaser.Scene {
           im.destroy();
           this.campViews.delete(id);
         }
+      this.campKinds.clear();
       this.ambientUnits = this.campActors.map((actor) => {
+        this.campKinds.add(actor.kind);
         let im = this.campViews.get(actor.id);
         if (!im) {
-          const art = troopArt(actor.kind),
-            size = TROOPS[actor.kind].width * art.displayScale * 0.7;
-          const walkKey = `${actor.kind}-walk`,
-            walk = this.walkSheet(actor.kind);
-          const texKey = walk ? walkKey : 'troop-fallback';
-          const frame = walk ? art.idleFrame : undefined;
           im = this.add
-            .image(0, 0, texKey, frame)
-            .setOrigin(0.5, 122 / 128)
-            .setDisplaySize(size, size)
+            .image(0, 0, 'troop-fallback')
             .setData('campActor', actor.id)
             .setData('kind', actor.kind)
-            .setData('isFallback', texKey === 'troop-fallback');
+            .setData('isFallback', true);
           this.campViews.set(actor.id, im);
         }
         return im.setData('campId', actor.campId);
       });
+    }
+    // Research can change a costume without changing the roster or its routes.
+    // A later revision supersedes any earlier request, including on a save import.
+    this.pendingCampSheets.clear();
+    for (const kind of this.campKinds) {
+      const next = campSheet(kind, this.armyArtLevel(kind));
+      if (this.campSheets.get(kind) !== next) this.pendingCampSheets.set(kind, next);
     }
     this.drawCampUnits();
   }
   private drawCampUnits() {
     this.campShadows.clear();
     if (this.model.battle || this.model.editWallsOnly || this.model.moveAll) return;
+    // One request per kind, including retries. Keep the old pose until the new one decodes.
+    if (this.pendingCampSheets.size) {
+      for (const [kind, next] of this.pendingCampSheets) {
+        if (!this.deferredArt.has(next.key, next.url, CAMP_FRAMES)) continue;
+        this.campSheets.set(kind, next);
+        this.pendingCampSheets.delete(kind);
+      }
+    }
     const reduced = this.model.reducedMotion;
     this.campShadows.fillStyle(0x1f2a16, 0.26);
     for (let i = 0; i < this.campActors.length; i++) {
       const actor = this.campActors[i],
         im = this.ambientUnits[i];
-      const pose = campPose(actor, this.campTime);
+      const pose = campPose(actor, this.campTime, this.campPoint);
       const px = WORLD.ox + (pose.x - pose.y) * 32,
         py = WORLD.oy + (pose.x + pose.y) * 16;
-      const art = troopArt(actor.kind),
-        flying = !!TROOPS[actor.kind].flying;
-      // A walk sheet that arrived after the actor was made replaces its stand-in.
-      if (im.getData('isFallback') && this.walkSheet(actor.kind)) {
-        const size = TROOPS[actor.kind].width * art.displayScale * 0.7;
-        im.setTexture(`${actor.kind}-walk`, art.idleFrame)
-          .setDisplaySize(size, size)
-          .setData('isFallback', false);
-      }
-      const previousFacing = im.getData('facing');
-      const facing = pose.facing || previousFacing || art.nativeFacing;
-      const moving = pose.moving && !reduced;
-      const bob = !reduced && flying ? Math.sin(this.campTime * 1.7 + actor.phase) * 2 : 0;
-      const depth = flying ? 6500 : py + 1;
-      const frame =
-        moving || (flying && !reduced)
-          ? Math.floor((this.campTime * 550) / art.frameMs + actor.phase * 4) % 4
-          : art.idleFrame;
+      const art = this.campSheets.get(actor.kind);
       if (!im.displayList) im.addToDisplayList();
-      im.setVisible(true).setPosition(px, py - (flying ? AIR_LIFT : 0) + bob);
-      if (im.depth !== depth) im.setDepth(depth);
-      // Avoid rebuilding identical frame geometry and dispatching data events each frame.
-      if (Number(im.frame.name) !== frame && im.texture.has(String(frame))) im.setFrame(frame);
-      if (previousFacing !== facing)
-        im.setFlipX(art.nativeFacing > 0 ? facing < 0 : facing > 0).setData('facing', facing);
-      if (flying) this.campShadows.fillEllipse(px, py, 22, 11);
-      if (im.getData('isFallback')) {
-        // Transparent fallback + marker reads as a unit, never a roster card.
+      if (!art) {
+        im.setVisible(false);
         this.campShadows.fillEllipse(px, py, 20, 10);
         this.campShadows.fillStyle(0xf3e9d2, 0.9);
         this.campShadows.fillCircle(px, py - 10, 3.5);
         this.campShadows.fillStyle(0x1f2a16, 0.26);
+        continue;
       }
+      const frame = !reduced && pose.moving
+        ? Math.floor((this.campTime * 550) / art.frameMs + actor.phase * art.walkFrames) % art.walkFrames
+        : art.idleFrame;
+      if (im.getData('campSheet') !== art) {
+        im.setTexture(art.key, frame)
+          .setData('campSheet', art)
+          .setOrigin(0.5, art.origin)
+          .setDisplaySize(art.size, art.size)
+          .setData('isFallback', false);
+      } else if (Number(im.frame.name) !== frame) im.setFrame(frame);
+      // Flight height, shadows and any vertical movement are in the source pose.
+      im.setVisible(true).setPosition(px, py);
+      const depth = TROOPS[actor.kind].flying ? 6500 : py + 1;
+      if (im.depth !== depth) im.setDepth(depth);
+      if (pose.facing) im.setFlipX(pose.facing < 0);
     }
   }
   private renderRuin(b: Building, im: Phaser.GameObjects.Image) {
@@ -5324,6 +5350,7 @@ export class VillageScene extends Phaser.Scene {
   }
   /** A cast's own sounds play through the battle cues once decoded; the tone stands in. */
   private castFeedback() {
+    this.invalidDrop = undefined;
     const kind = this.model.activeSpell;
     if (kind && this.spellReady(kind)) this.audio.feedback('deploy');
     else this.audio.play('deploy');
@@ -5334,6 +5361,7 @@ export class VillageScene extends Phaser.Scene {
   }
   /** A troop's deploy sound plays through the battle cues once decoded; the tone stands in. */
   private deployFeedback() {
+    this.invalidDrop = undefined;
     const battle = this.model.battle,
       u = battle?.units.at(-1),
       // Input feedback runs before the next frame drains queued battle effects.
@@ -5838,6 +5866,22 @@ export class VillageScene extends Phaser.Scene {
     g.lineStyle(2, color, 0.85);
     g.strokePoints(pts, true);
   }
+  private readonly rangeCenter = new Phaser.Math.Vector2();
+
+  private drawRadius(x: number, y: number, radius: number) {
+    const width = radius * 64 * Math.SQRT2;
+    this.overlay.fillStyle(0xffffff, 0.07).fillEllipse(x, y, width, width / 2);
+    this.overlay.lineStyle(2, 0xffffff, 0.78).strokeEllipse(x, y, width, width / 2);
+  }
+
+  private drawBannerRadius(kind: DecorationKind, x: number, y: number) {
+    const hero = PLACED_OBJECTS[kind].defender;
+    if (!hero) return;
+    const p = this.rangeCenter;
+    isoInto(p, x + BANNER_SIZE / 2, y + BANNER_SIZE / 2);
+    this.drawRadius(p.x, p.y, bannerRadius(hero));
+  }
+
   /** Selection, ranges, the edit grid and the placement footprint on the overlay layer. */
   private drawSelection() {
     const g = this.overlay;
@@ -5853,8 +5897,11 @@ export class VillageScene extends Phaser.Scene {
     const obstacle = this.model.selectedObstacle;
     if (obstacle) this.diamond(g, obstacle.x, obstacle.y, OBSTACLES[obstacle.kind].size, 0xffe8a0);
     const decoration = this.model.selectedDecoration;
-    if (decoration)
+    if (decoration) {
+      if (!this.model.decorationPlacement)
+        this.drawBannerRadius(decoration.kind, decoration.x, decoration.y);
       this.diamond(g, decoration.x, decoration.y, PLACED_OBJECTS[decoration.kind].size, 0xffe8a0);
+    }
     if (b && !this.model.wallMove && b.hp > 0 && this.model.visibleBuilding(b)) {
       const now = performance.now();
       if (b.id !== this.lastSelectedId) {
@@ -5885,7 +5932,8 @@ export class VillageScene extends Phaser.Scene {
       }
       const range = d.trap?.trigger ?? buildingRange(b);
       if (range) {
-        const p = iso(b.x + d.size / 2, b.y + d.size / 2);
+        const p = this.rangeCenter;
+        isoInto(p, b.x + d.size / 2, b.y + d.size / 2);
         g.lineStyle(1, 0xffffff, 0.35);
         const cone =
           b.kind === 'airsweeper'
@@ -5911,10 +5959,7 @@ export class VillageScene extends Phaser.Scene {
           const arrow = iso(x + Math.cos(angle) * 3, y + Math.sin(angle) * 3);
           g.lineStyle(3, 0xffffff, 0.9).lineBetween(p.x, p.y, arrow.x, arrow.y);
         } else {
-          g.fillStyle(0xffffff, 0.07);
-          g.fillEllipse(p.x, p.y, range * 64 * Math.SQRT2, range * 32 * Math.SQRT2);
-          g.lineStyle(2, 0xffffff, 0.78);
-          g.strokeEllipse(p.x, p.y, range * 64 * Math.SQRT2, range * 32 * Math.SQRT2);
+          this.drawRadius(p.x, p.y, range);
         }
         if (d.minRange) {
           g.fillStyle(0xff9f40, 0.1);
@@ -5951,6 +5996,8 @@ export class VillageScene extends Phaser.Scene {
       // Resolve it once per frame for both the sprite and its placement footprint.
       const preview = this.updatePlacementPreview(this.pointerScreen());
       if (preview) {
+        if (this.model.decorationPlacement && preview.issue !== 'hud')
+          this.drawBannerRadius(this.model.decorationPlacement, preview.x, preview.y);
         const color = preview.valid ? 0x8fff73 : 0xff6464;
         this.diamond(g, preview.x, preview.y, preview.size, color, 0.28);
         this.drawPlacementArrows(preview.x, preview.y, preview.size, preview.valid);
@@ -6285,8 +6332,7 @@ export class VillageScene extends Phaser.Scene {
             timer = new BuildingTimer(this);
             this.upgradeTimers.set(v.id, timer);
           }
-          const start = v.upgradeStart ?? v.upgradeEnd - 15000;
-          timer.update(im.x, barY, v.upgradeEnd - this.model.clock, v.upgradeEnd - start);
+          timer.update(im.x, barY, this.model, v);
           if (!reduced && this.detailLevel === 0) {
             // Subtle warm wooden-gold builder hammer sparks pulsing over active build sites.
             const phase = ((performance.now() * 0.0024 + v.id * 0.37) % 1 + 1) % 1;
@@ -6446,7 +6492,7 @@ export class VillageScene extends Phaser.Scene {
     this.brooch.hide();
     this.unitBarBatch?.clear();
     this.fallbackMarks.length = 0;
-    if (battle) this.drawBattleUnits(battle, reduced);
+    if (battle) this.drawBattleUnits(battle, reduced, interpolatedOnly);
     this.troopNativePresentation.render(
       battle,
       reduced,
@@ -6499,7 +6545,7 @@ export class VillageScene extends Phaser.Scene {
   private unitMap(battle: NonNullable<GameModel['battle']>) {
     return unitIndex(battle);
   }
-  private drawBattleUnits(battle: NonNullable<GameModel['battle']>, reduced: boolean) {
+  private drawBattleUnits(battle: NonNullable<GameModel['battle']>, reduced: boolean, interpolatedOnly: boolean) {
     const buildingById = this.buildingMap(battle.buildings);
     const defenderById = defenderIndex(battle);
     const unitById = this.unitMap(battle);
@@ -6508,6 +6554,7 @@ export class VillageScene extends Phaser.Scene {
     const marks = this.unitMarks;
     const shadow = this.ellipseShape();
     const p = this.unitPoint;
+    for (const bar of this.attackerBars.values()) bar.seen = false;
     for (const u of battle.units) {
       // Recalled units leave the battle at once; drop their sprite here instead
       // of waiting for a mode change, or a frozen frame is left behind.
@@ -6520,15 +6567,29 @@ export class VillageScene extends Phaser.Scene {
         }
         continue;
       }
+      const hasNativeView = !u.hero && u.hp > 0 && this.troopNativePresentation.hasView(u.id);
+      // Between simulation steps the native view follows the interpolated point.
+      // A healthy unit needs no bar and its hidden sprite has no changes to apply.
+      if (interpolatedOnly && hasNativeView && u.hp >= u.maxHp && !u.springUntil) continue;
       const art = troopArt(u.kind);
+      const sheet = u.hero ? undefined :
+        unitSheet(u.kind, u.level ?? battle.troopLevels?.[u.kind as TroopKind] ?? 1);
+      const layout = u.hero && !battle.hero ? heroPortraitLayout(u.hero) : undefined;
+      const size = u.hero
+        ? layout?.width ?? KING_ART.width
+        : sheet?.size ?? TROOPS[u.kind].width * art.displayScale;
       const phoenixLife = phoenixLifeFraction(u, battle.elapsed);
       const flying = !!TROOPS[u.kind].flying;
       this.interpolation.projectInto(p, u.x, u.y);
       let im = this.unitSprites.get(u.id);
+      // Evolution can change the kind while keeping the same simulation id.
+      if (im && im.data.list.battleSheet !== sheet) {
+        im.destroy();
+        this.unitSprites.delete(u.id);
+        im = undefined;
+      }
       if (!im) {
-        const d = TROOPS[u.kind];
-        const walkKey = `${u.kind}-walk`;
-        const hasWalk = !!u.hero || this.walkSheet(u.kind);
+        const hasWalk = sheet && this.deferredArt.has(sheet.key, sheet.url, CAMP_FRAMES);
         // Legacy battles animate the procedural King; native heroes fall back to their own
         // roster portrait until (and unless) the baked atlas arrives.
         const legacyKing = !!u.hero && !!battle.hero;
@@ -6543,20 +6604,20 @@ export class VillageScene extends Phaser.Scene {
               ? heroKey(u.hero)
               : 'troop-fallback'
             : hasWalk
-              ? walkKey
+              ? sheet.key
               : 'troop-fallback';
-        const frame = legacyKing || (!u.hero && hasWalk) ? 0 : undefined;
+        const frame = legacyKing ? 0 : hasWalk ? sheet.idleFrame : undefined;
         im = this.add
           .image(0, 0, texKey, frame)
-          .setOrigin(0.5, u.hero ? KING_ART.baseline / KING_ART.cell : 122 / 128);
-        if (u.hero) im.setDisplaySize(KING_ART.width, KING_ART.width);
-        else im.setDisplaySize(d.width * art.displayScale, d.width * art.displayScale);
+          .setOrigin(0.5, u.hero ? KING_ART.baseline / KING_ART.cell : (sheet?.origin ?? 122 / 128));
+        if (layout) im.setOrigin(layout.originX, layout.originY);
+        im.setDisplaySize(size, layout?.height ?? size);
         im.setData('isFallback', !hasWalk && !u.hero);
         im.setData('nativeTroop', u.id);
+        if (sheet) im.setData('battleSheet', sheet);
         this.unitSprites.set(u.id, im);
-        im.setPosition(p.x, p.y - (flying ? AIR_LIFT : 0));
+        im.setPosition(p.x, p.y - (flying && !sheet ? AIR_LIFT : 0));
       }
-      const hasNativeView = !u.hero && u.hp > 0 && this.troopNativePresentation.hasView(u.id);
       // Viewport cull: skip off-screen units entirely (mesh layer culls itself).
       // Cull against sprite extents, not the feet: flyers ride AIR_LIFT above
       // their position, and tall sprites otherwise pop at the bottom edge.
@@ -6578,14 +6639,14 @@ export class VillageScene extends Phaser.Scene {
       // Local visual half-scale; health, collision space and projectile speed are unchanged.
       const shrinkScale = isShrunk(u, statusTime) ? 0.5 : 1;
       const bodyScale = shrinkScale * heroGrowthScale(battle, u);
-      const width = (u.hero ? KING_ART.width : TROOPS[u.kind].width * art.displayScale) * bodyScale;
-      if (Math.abs(im.displayWidth - width) > 1e-4 || Math.abs(im.displayHeight - width) > 1e-4)
-        im.setDisplaySize(width, width);
+      const width = size * bodyScale;
+      const height = layout ? layout.height * bodyScale : width;
+      if (Math.abs(im.displayWidth - width) > 1e-4 || Math.abs(im.displayHeight - height) > 1e-4)
+        im.setDisplaySize(width, height);
       const imData = im.data?.list as Record<string, unknown> | undefined;
       if (imData?.shrinkScale !== shrinkScale) im.setData('shrinkScale', shrinkScale);
-      // A native view stands in for this unit and hides its sprite every frame: only the
-      // shadow, the health bar (which the sprite pass owns) and the sprite's status tint
-      // (read as the unit's status by tools and specs) are kept up while it lasts.
+      // Native views own their ground shadows. Keep the bar and inspectable status
+      // on this pass, without drawing a second body or airborne shadow.
       if (hasNativeView) {
         if (im.visible) im.setVisible(false);
         const status = unitStatusTint(u, battle);
@@ -6597,9 +6658,8 @@ export class VillageScene extends Phaser.Scene {
         const tintMode = (status?.mode ?? Phaser.TintModes.MULTIPLY) as Phaser.TintModes;
         if (im.tintMode !== tintMode) im.setTintMode(tintMode);
         const sprung = (u.springUntil ?? 0) > battle.elapsed;
-        const lift = flying
-          ? AIR_LIFT
-          : sprung && !reduced
+        const lift =
+          sprung && !reduced
             ? Math.sin(
                 (1 -
                   Math.min(SPRING_AIRTIME, Math.max(0, (u.springUntil ?? 0) - battle.elapsed)) /
@@ -6607,7 +6667,7 @@ export class VillageScene extends Phaser.Scene {
                   Math.PI,
               ) * 45
             : 0;
-        if ((flying || sprung) && u.kind !== 'skywagon')
+        if (sprung && !flying)
           marks.put(
             shadow,
             p.x,
@@ -6617,15 +6677,10 @@ export class VillageScene extends Phaser.Scene {
             0x1f2a16,
             0.28,
           );
-        if (u.hp < u.maxHp)
-          this.bar(
-            p.x,
-            p.y - lift - width,
-            22,
-            phoenixLife ?? u.hp / u.maxHp,
-            phoenixLife === undefined ? 0x8dea68 : 0xfff2bf,
-            this.unitBars,
-          );
+        if (u.hp < u.maxHp) {
+          const bottom = p.y - lift - (this.troopNativePresentation.barHeight(u.id) ?? size) * bodyScale;
+          this.attackerBar(u, p.x, bottom, phoenixLife);
+        }
         continue;
       }
       const defenderTarget =
@@ -6638,8 +6693,8 @@ export class VillageScene extends Phaser.Scene {
       // Fallback sprites are invisible by design; a ground marker stands in (after the
       // native pass, only if no mesh drew the unit).
       // A walk sheet that arrived after the unit was made replaces its stand-in.
-      if (!u.hero && imData?.isFallback && this.walkSheet(u.kind))
-        im.setTexture(`${u.kind}-walk`, 0)
+      if (sheet && imData?.isFallback && this.deferredArt.has(sheet.key, sheet.url, CAMP_FRAMES))
+        im.setTexture(sheet.key, sheet.idleFrame)
           .setDisplaySize(width, width)
           .setData('isFallback', false);
       if (
@@ -6654,7 +6709,7 @@ export class VillageScene extends Phaser.Scene {
       const isFallback = !!imData?.isFallback;
       if (u.hero && !battle.hero && im.texture.key === 'troop-fallback') {
         if (this.deferredArt.has(heroKey(u.hero), heroPortraitImage(u.hero)))
-          im.setTexture(heroKey(u.hero)).setDisplaySize(width, width);
+          im.setTexture(heroKey(u.hero)).setDisplaySize(width, height);
       }
       if (u.hero && battle.hero) {
         const king = kingPose(
@@ -6701,7 +6756,7 @@ export class VillageScene extends Phaser.Scene {
           im.setTint(u.ejected ? 0xffe9ae : 0xa09482).setTintMode(Phaser.TintModes.MULTIPLY);
         }
         const corpseX = p.x + pose.x,
-          corpseY = p.y - (flying ? AIR_LIFT : 0) + pose.y,
+          corpseY = p.y - (flying && !sheet ? AIR_LIFT : 0) + pose.y,
           corpseDepth = unitDepth(p.y, u.id, flying || !!u.ejected, 1);
         if (im.x !== corpseX || im.y !== corpseY) im.setPosition(corpseX, corpseY);
         if (im.depth !== corpseDepth) im.setDepth(corpseDepth);
@@ -6716,7 +6771,7 @@ export class VillageScene extends Phaser.Scene {
         Math.min(SPRING_AIRTIME, Math.max(0, (u.springUntil ?? 0) - battle.elapsed)) /
           SPRING_AIRTIME;
       const springLift = sprung && !reduced ? Math.sin(springProgress * Math.PI) * 45 : 0;
-      const pose = unitPose(u, target, im.getData('facing') ?? -1);
+      const pose = unitPose(u, target, im.getData('facing'));
       if (!u.hero) {
         if (im.getData('facing') !== pose.facing) im.setData('facing', pose.facing);
         if (im.flipX !== pose.flipX) im.setFlipX(pose.flipX);
@@ -6727,13 +6782,11 @@ export class VillageScene extends Phaser.Scene {
         (battle.elapsed - (u.shrink?.timeLost ?? 0) - lateUnitTimeLost(u, battle.elapsed)) * 1000;
       // Guard every frame selection with a texture lookup: a miss would
       // otherwise draw the entire baked atlas page / portrait card.
-      if (!u.hero && !isFallback && im.texture.frameTotal > 2) {
-        const frame = String(
-          sprung || (!pose.moving && !flying) || reduced
-            ? art.idleFrame
-            : Math.floor(animationTime / art.frameMs + u.id) % 4,
-        );
-        if (im.frame.name !== frame && im.texture.has(frame)) im.setFrame(frame);
+      if (sheet && !isFallback) {
+        const frame = sprung || !pose.moving || reduced
+          ? sheet.idleFrame
+          : Math.floor(animationTime / sheet.frameMs + u.id) % sheet.walkFrames;
+        if (Number(im.frame.name) !== frame && im.texture.has(String(frame))) im.setFrame(frame);
       }
       // Shared status tint order with the native meshes (unit-status-tint.ts).
       const status = unitStatusTint(u, battle);
@@ -6751,20 +6804,20 @@ export class VillageScene extends Phaser.Scene {
       const alpha = (u.native?.effects?.invisibleUntil ?? 0) > battle.elapsed ? 0.35 : 1;
       if (im.alpha !== alpha) im.setAlpha(alpha);
       const motion =
-        sprung || u.hero || reduced
+        sprung || sheet || u.hero || reduced
           ? 0
           : flying
             ? Math.sin(animationTime / 600 + u.id) * 2.2
             : pose.moving
               ? Math.sin(animationTime / 80 + u.id) * art.bob
               : 0;
-      const lift = flying ? AIR_LIFT : springLift;
+      const lift = flying && !sheet ? AIR_LIFT : springLift;
       // Air troops draw above every rooftop, with a shadow left on the ground.
       // Guard depth writes: Phaser queues a full display-list sort on any assignment.
       const wantDepth = unitDepth(p.y, u.id, flying || sprung, 1);
       if (im.depth !== wantDepth) im.setDepth(wantDepth);
       if (im.getData('springLift') !== springLift) im.setData('springLift', springLift);
-      if (flying || sprung)
+      if ((flying && !sheet) || sprung)
         marks.put(
           shadow,
           p.x,
@@ -6789,20 +6842,41 @@ export class VillageScene extends Phaser.Scene {
       const angle = flying ? impulse * 4 : facing * impulse * 9;
       if (im.angle !== angle) im.setAngle(angle);
       const barrier = u.native?.effects?.brooch;
+      if (!u.hero && !barrier && u.hp >= u.maxHp) continue;
+      const barHeight = (this.heroNativePresentation.attackerHeight(battle, u) ??
+        (u.hero ? KING_ART.healthHeight : sheet ? sheet.top + 4 : size)) * bodyScale;
+      const anchor = p.y - lift - barHeight;
+      let bar: HeroBar | undefined;
+      if (u.hero) {
+        bar = this.attackerBars.get(u.id);
+        const hero = heroOf(battle, u);
+        if (!bar && heroBarReady(this.deferredArt)) {
+          const item = hero && repeatItem(hero, battle.equipmentVersion);
+          bar = new HeroBar(this, 'attacker', item?.uses);
+          this.attackerBars.set(u.id, bar);
+        }
+        bar?.update(p.x, anchor, this.viewZoom, u.level ?? battle.hero?.level ?? 1,
+          u.hp / u.maxHp, hero?.repeat?.remaining);
+      }
+      // Phoenix time and Shield Brooch protection are separate from the hero's HP.
+      let extraY = bar ? anchor - (bar.charges ? 47 : 40) * bar.group.scaleY - 10 : anchor;
+      if (bar && phoenixLife !== undefined) {
+        this.bar(p.x, extraY, 22, phoenixLife, 0xfff2bf, this.unitBars);
+        extraY -= 11;
+      }
       if (barrier && u.hp > 0) {
         this.brooch.draw(this, this.deferredArt, p.x, y - 27, barrier, battle.elapsed, reduced);
-        this.bar(p.x, y - KING_ART.healthHeight * bodyScale - 10, 22,
+        this.bar(p.x, bar ? extraY : anchor - 10, 22,
           barrier.remaining / barrier.capacity, 0xffbd38, this.unitBars);
       }
-      if (u.hp < u.maxHp)
-        this.bar(
-          p.x,
-          p.y - lift - (u.hero ? KING_ART.healthHeight * bodyScale : im.displayHeight),
-          22,
-          phoenixLife ?? u.hp / u.maxHp,
-          phoenixLife === undefined ? 0x8dea68 : 0xfff2bf,
-          this.unitBars,
-        );
+      if (!bar && u.hp < u.maxHp) this.attackerBar(u, p.x, anchor, phoenixLife);
+    }
+    for (const [id, bar] of this.attackerBars) {
+      if (bar.seen) continue;
+      if (!unitById.has(id)) {
+        bar.group.destroy();
+        this.attackerBars.delete(id);
+      } else if (bar.group.visible) bar.group.setVisible(false);
     }
     // Units that left the battle (recall removes them outright) must not leave a frozen sprite.
     if (this.unitSprites.size > unitById.size)
@@ -6812,7 +6886,9 @@ export class VillageScene extends Phaser.Scene {
           this.unitSprites.delete(id);
         }
   }
-  private clearDefenderBars() {
+  private clearHeroBars() {
+    for (const bar of this.attackerBars.values()) bar.group.destroy();
+    this.attackerBars.clear();
     for (const bar of this.defenderBars.values()) bar.group.destroy();
     this.defenderBars.clear();
   }
@@ -6851,44 +6927,37 @@ export class VillageScene extends Phaser.Scene {
     for (const d of defenders) {
       if (isPreviewGuard(d.kind)) {
         let sprite = this.defenderSprites.get(d.id);
-        if (d.hp <= 0 || battle.elapsed < d.spawnedAt || !this.walkSheet(d.kind)) {
+        const sheet = campSheet(d.kind, 'level' in d ? d.level : 1);
+        if (d.hp <= 0 || battle.elapsed < d.spawnedAt ||
+            !this.deferredArt.has(sheet.key, sheet.url, CAMP_FRAMES)) {
           sprite?.setVisible(false);
           continue;
         }
-        const art = troopArt(d.kind);
-        const width = TROOPS[d.kind].width * art.displayScale;
         if (!sprite) {
-          sprite = this.add.image(0, 0, `${d.kind}-walk`, art.idleFrame)
-            .setOrigin(0.5, 122 / 128).setDisplaySize(width, width).setData('defender', d.id);
+          sprite = this.add.image(0, 0, sheet.key, sheet.idleFrame)
+            .setOrigin(0.5, sheet.origin).setDisplaySize(sheet.size, sheet.size).setData('defender', d.id);
           this.defenderSprites.set(d.id, sprite);
         }
         this.interpolation.projectInto(p, d.x, d.y);
         const target = d.path[0] ?? units.get(d.target ?? -1);
-        const frame = reduced || battle.finished || !d.path.length ? art.idleFrame
-          : Math.floor(battle.elapsed * 1000 / art.frameMs + Math.abs(d.id)) % 4;
-        if (target) sprite.setFlipX((target.x - d.x - target.y + d.y) * art.nativeFacing < 0);
+        const frame = reduced || battle.finished || !d.path.length ? sheet.idleFrame
+          : Math.floor(battle.elapsed * 1000 / sheet.frameMs + Math.abs(d.id)) % sheet.walkFrames;
+        if (target) sprite.setFlipX(target.x - d.x - target.y + d.y < 0);
         if (Number(sprite.frame.name) !== frame) sprite.setFrame(frame);
         sprite.setPosition(p.x, p.y).setVisible(true);
         if (sprite.depth !== p.y + 1) sprite.setDepth(p.y + 1);
         const status = defenderStatusTint(d, battle.elapsed);
         if (status) sprite.setTint(status.color);
         else if (sprite.tintTopLeft !== 0xffffff) sprite.clearTint();
-        this.bar(p.x, p.y - width, 28, d.hp / d.maxHp, 0xea654d, markers);
+        this.enemyTroopBar(p.x, p.y - sheet.top - 4, d.hp / d.maxHp, 28);
         continue;
       }
       if (isGarrisonDefender(d)) {
         if (battle.elapsed >= d.spawnedAt && d.hp > 0) {
           this.interpolation.projectInto(p, d.x, d.y);
-          // Garrison families: source-graph bar height; air lift only for flying troops.
+          // The source graph includes the height of flight above the ground.
           const stats = garrisonStats(d.kind, d.level);
-          this.bar(
-            p.x,
-            p.y - (stats.flying ? AIR_LIFT : 0) - characterBarHeight(stats.animation),
-            28,
-            d.hp / d.maxHp,
-            0xea654d,
-            markers,
-          );
+          this.enemyTroopBar(p.x, p.y - characterBarHeight(stats.animation), d.hp / d.maxHp, 28);
         }
         continue;
       }
@@ -6910,8 +6979,11 @@ export class VillageScene extends Phaser.Scene {
           const url = d.kind === 'hero' ? heroPortraitImage(d.hero)
             : `/assets/hud-native/v19/roster/${d.guardian}.webp`;
           if (this.deferredArt.has(key, url)) {
-            portrait = this.add.image(0, 0, key).setOrigin(0.5, 0.9)
-              .setDisplaySize(54, 54).setData('defender', d.id);
+            portrait = this.add.image(0, 0, key).setData('defender', d.id);
+            if (d.kind === 'hero') {
+              const layout = heroPortraitLayout(d.hero);
+              portrait.setOrigin(layout.originX, layout.originY).setDisplaySize(layout.width, layout.height);
+            } else portrait.setOrigin(0.5, 0.9).setDisplaySize(54, 54);
             this.defenderSprites.set(d.id, portrait);
           }
         }
@@ -6921,13 +6993,13 @@ export class VillageScene extends Phaser.Scene {
           if (portrait.depth !== depth) portrait.setDepth(depth);
         }
         // Clear the entire banner at rest. Keep a constant offset as the defender moves.
-        let height = idleHeight ?? KING_ART.healthHeight;
+        let height = idleHeight ?? (d.kind === 'hero' ? heroRise(d.hero) : KING_ART.healthHeight);
         if (d.kind === 'hero' && battle.heroBanners?.length) {
           const { art } = PLACED_OBJECTS[bannerKey(d.hero)];
           height = Math.max(height, (art.originY * art.height + DECORATION_GROUND) * DECORATION_SCALE);
         }
-        if (!bar && defenderBarReady(this.deferredArt)) {
-          bar = new DefenderBar(this, d.kind);
+        if (!bar && heroBarReady(this.deferredArt)) {
+          bar = new HeroBar(this, d.kind);
           this.defenderBars.set(d.id, bar);
         }
         if (bar) bar.update(p.x, y - height, this.viewZoom, d.level, d.hp / d.maxHp);
@@ -7012,7 +7084,7 @@ export class VillageScene extends Phaser.Scene {
         sprite.setFrame(frame);
       if (sprite.x !== p.x || sprite.y !== p.y - lift) sprite.setPosition(p.x, p.y - lift);
       if (flying) this.unitMarks.put(shadow, p.x, p.y, 16 / 64, 8 / 32, 0x1f2a16, 0.25);
-      this.bar(p.x, p.y - lift - width * 0.9, 22, d.hp / d.maxHp, 0xea654d, markers);
+      this.enemyTroopBar(p.x, p.y - lift - width * 0.9, d.hp / d.maxHp, 22);
       const sy = p.y - lift - width * 0.9;
       // Skull badge: baked dots instead of three triangulated circles per skeleton.
       dots.put(dot, p.x - 17, sy - 1, 3 / DOT_RADIUS, undefined, 0xfff0d0, 1);
@@ -7187,6 +7259,17 @@ export class VillageScene extends Phaser.Scene {
     }
     label.destroy();
   }
+  private attackerBar(u: Unit, x: number, bottom: number, life: number | undefined) {
+    const fraction = life ?? u.hp / u.maxHp;
+    if (!u.hero && life === undefined && this.unitBarBatch?.addTroop(x, bottom, fraction, false)) return;
+    this.bar(x, bottom, 22, fraction, life === undefined ? 0x8dea68 : 0xfff2bf, this.unitBars);
+  }
+
+  private enemyTroopBar(x: number, bottom: number, fraction: number, width: number) {
+    if (!this.defenderBarBatch?.addTroop(x, bottom, fraction, true))
+      this.bar(x, bottom, width, fraction, 0xea654d, this.defenderMarkers);
+  }
+
   bar(x: number, y: number, w: number, p: number, color: number, graphics = this.detail) {
     const batch =
       graphics === this.detail
@@ -7631,8 +7714,12 @@ export class VillageScene extends Phaser.Scene {
       return;
     }
     if (fx.type === 'collect') {
-      const resource = fx.color === 0xffd34b ? 'gold' : fx.color === 0x514076 ? 'dark' : 'elixir';
-      this.flyToHud(p.x, p.y - 40, resource);
+      const resource = fx.resource!;
+      if (!this.model.reducedMotion) {
+        // A resize or zoom can precede collection in the same frame.
+        if (!this.resourceFlights.collecting) this.cameras.main.preRender();
+        this.resourceFlights.emit(this.projectWorld(p.x, p.y - 40), resource);
+      }
       this.audio.effect(
         resource === 'gold'
           ? 'Collect Gold'
@@ -7984,7 +8071,10 @@ export class VillageScene extends Phaser.Scene {
         this.model.reducedMotion,
       )
     ) {
-      this.sparks(p.x, p.y - 8, fx.type === 'spawn' ? 0xefffc5 : 0xffe1a0, 5);
+      // Keep the deployment flash on the ground. In the first frame the five
+      // particles coincide and would cover a Barbarian's face above the mesh.
+      if (fx.type === 'spawn') this.sparks(p.x, p.y, 0xefffc5, 5, p.y);
+      else this.sparks(p.x, p.y - 8, 0xffe1a0, 5);
       if (fx.type === 'spawn' && !this.model.reducedMotion) {
         const ring = this.acquireEffectImage(
           this.ringShape('spawn', 26, 13, 2.5),
@@ -7992,7 +8082,7 @@ export class VillageScene extends Phaser.Scene {
           p.y,
           0xefffc5,
           0.85,
-          7150,
+          p.y,
         );
         this.animateEffect({
           targets: ring,
@@ -8014,33 +8104,8 @@ export class VillageScene extends Phaser.Scene {
     if (!this.model.screenShake) return;
     this.cameraShake.shake(duration, intensity * this.scale.canvasBounds.width * this.viewZoom);
   }
-  /**
-   * Sends collected resources into the HUD counter that receives them. The dots
-   * are pinned to the screen, so panning mid-flight cannot pull them off course.
-   */
-  flyToHud(sx: number, sy: number, resource: 'gold' | 'elixir' | 'dark') {
-    if (this.model.reducedMotion) return;
-    const target = document.querySelector<HTMLElement>(`[data-resource="${resource}"]`);
-    if (!target) return;
-    const box = target.getBoundingClientRect(),
-      canvas = this.game.canvas.getBoundingClientRect();
-    const c = this.cameras.main;
-    this.resourceFlights.emit(
-      {
-        x:
-          canvas.left +
-          (((sx - c.scrollX - c.width / 2) * c.zoomX + c.width / 2) * canvas.width) /
-            this.scale.width,
-        y:
-          canvas.top +
-          (((sy - c.scrollY - c.height / 2) * c.zoomY + c.height / 2) * canvas.height) /
-            this.scale.height,
-      },
-      { x: box.left + box.width / 2, y: box.top + box.height / 2 },
-      resource,
-    );
-  }
-  sparks(x: number, y: number, color: number, count: number) {
+
+  sparks(x: number, y: number, color: number, count: number, depth = 8100) {
     if (this.model.reducedMotion) return;
     // Off-screen impacts never need dots; the battle layer already culled them.
     const camView = this.cameras.main.worldView;
@@ -8083,8 +8148,8 @@ export class VillageScene extends Phaser.Scene {
           .setScale(scale)
           .setTint(color)
           .setAlpha(0.9)
-          .setDepth(8100);
-      if (dot.depth !== 8100) dot.setDepth(8100);
+          .setDepth(depth);
+      if (dot.depth !== depth) dot.setDepth(depth);
       this.liveSparks.add(dot);
       const target = dot;
       this.animateEffect({
@@ -8126,6 +8191,11 @@ export class VillageScene extends Phaser.Scene {
           : fx.targetBuilding
             ? this.sprites.get(fx.targetId)
             : this.unitSprites.get(fx.targetId);
+    // Walk cells and the native bodies they stand in for share a registration.
+    // Anchor effects to that body even when its fallback image is hidden.
+    const targetSheet = target && !fx.targetBuilding && !fx.targetDefender
+      ? target.getData('battleSheet') as CampSheet | undefined
+      : undefined;
     const fromY =
       p.y -
       (fx.fromAir
@@ -8137,12 +8207,14 @@ export class VillageScene extends Phaser.Scene {
       q.y -
       (fx.weapon === 'bomb'
         ? 3
-        : (fx.toAir ? AIR_LIFT : 0) +
-          (target
-            ? fx.targetBuilding
-              ? (target.getData('intactHeight') ?? target.displayHeight) * 0.38
-              : target.displayHeight * (fx.targetDefender && fx.toAir ? 0.24 : 0.48)
-            : 15));
+        : target && targetSheet
+          ? targetSheet.center * target.displayHeight / targetSheet.size
+          : (fx.toAir ? AIR_LIFT : 0) +
+            (target
+              ? fx.targetBuilding
+                ? (target.getData('intactHeight') ?? target.displayHeight) * 0.38
+                : target.displayHeight * (fx.targetDefender && fx.toAir ? 0.24 : 0.48)
+              : 15));
     const bodyMuzzle =
       fx.type === 'breath'
         ? { forward: 0.32, height: 0.27 }
@@ -8150,11 +8222,15 @@ export class VillageScene extends Phaser.Scene {
           ? { forward: 0.25, height: 0.37 }
           : null;
     const facing = Math.sign(q.x - p.x) || source?.getData('facing') || 1;
+    const sheet = source?.getData('battleSheet') as CampSheet | undefined;
+    const scale = source && sheet ? source.displayHeight / sheet.size : 1;
     const from =
       source && bodyMuzzle
         ? {
-            x: p.x + facing * source.displayWidth * bodyMuzzle.forward,
-            y: p.y - AIR_LIFT - source.displayHeight * bodyMuzzle.height,
+            x: p.x + facing * (sheet ? sheet.bodyWidth * scale : source.displayWidth) * bodyMuzzle.forward,
+            y: p.y - (sheet
+              ? (sheet.bottom + (sheet.top - sheet.bottom) * bodyMuzzle.height) * scale
+              : AIR_LIFT + source.displayHeight * bodyMuzzle.height),
           }
         : { x: p.x, y: fromY };
     return { from, to: { x: q.x, y: toY } };
@@ -8603,7 +8679,22 @@ export class VillageScene extends Phaser.Scene {
         ? Math.sin(Math.min(1, (performance.now() - this.selectAt) / 180) * Math.PI) * 7
         : 0;
     const timer = this.upgradeTimers.get(b.id);
-    this.nameplate.setPosition(im.x, topY - bounce - (timer?.height ?? 0)).setVisible(true);
+    const plate = this.nameplate.setPosition(im.x, topY - bounce - (timer?.height ?? 0));
+    const menu = this.buildingMenuBounds;
+    if (!menu) {
+      plate.setVisible(true);
+      return;
+    }
+    // The fixed strip already carries the title. Avoid a second title showing
+    // through its translucent faces while panning the building underneath.
+    const camera = this.cameras.main;
+    const p = camera.matrixCombined.transformPoint(plate.x, plate.y, this.nameplatePoint);
+    const { canvasBounds, displayScale } = this.scale;
+    const x = canvasBounds.left + p.x / displayScale.x;
+    const y = canvasBounds.top + p.y / displayScale.y;
+    const w = plate.displayWidth * camera.zoomX / displayScale.x / 2;
+    const h = plate.displayHeight * camera.zoomY / displayScale.y;
+    plate.setVisible(y <= menu.top || y - h >= menu.bottom || x + w <= menu.left || x - w >= menu.right);
   }
   /** Dramatic golden-crimson shockwave & world banner when the enemy Town Hall falls. */
   private showTownHallDestroyed(p: { x: number; y: number }) {
@@ -8766,10 +8857,12 @@ export class VillageScene extends Phaser.Scene {
     return this.projectScreen(x, y);
   }
   private projectScreen(x: number, y: number) {
-    const p = iso(x, y),
-      c = this.cameras.main,
-      rect = this.scale.canvasBounds;
-    const projected = c.matrixCombined.transformPoint(p.x, p.y);
+    const p = iso(x, y);
+    return this.projectWorld(p.x, p.y);
+  }
+  private projectWorld(x: number, y: number) {
+    const rect = this.scale.canvasBounds;
+    const projected = this.cameras.main.matrixCombined.transformPoint(x, y);
     return {
       x: rect.left + projected.x / this.scale.displayScale.x,
       y: rect.top + projected.y / this.scale.displayScale.y,

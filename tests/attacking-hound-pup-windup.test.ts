@@ -222,3 +222,32 @@ it('only carried Hound armies enable Pup windup', () => {
   r.data.initial.army.icehound = 1;
   expect(replayBattle(r.data.initial, 214).nativeHoundPupWindup).toBe(true);
 });
+
+for (const ice of [true, false]) {
+  it.each([335, 336])(
+    `reselects from the landing point after pushback (ice=${ice}, replay %i)`,
+    (version) => {
+      const r = attackingHoundPupBattle(1, version, ice);
+      while (!r.unit.attacking) r.step();
+      const pup = r.unit;
+      expect(pup.target).toBe(2);
+      expect(pup.native!.attackWindup?.engaged).toBe(true);
+      // Both buildings remain alive. Only the landing point makes the second closer.
+      pup.x = 17;
+      pup.y = 11;
+      r.battle.buildings.push(makeBuilding(33, 'goldmine', 20, 10, 1));
+      pup.airPush = { x: 8, y: 0, remaining: 0.25 };
+      for (let tick = 0; tick < 4; tick++) r.step();
+      expect(pup.target).toBe(2);
+      r.step();
+      expect(pup.airPush).toBeUndefined();
+      expect(pup.target).toBe(version === 335 ? 2 : null);
+      if (version >= 336) {
+        expect(pup.native!.attackWindup?.engaged).toBeUndefined();
+        expect(pup.native!.attackWindup?.target).toBeUndefined();
+        r.untilAttacks(1);
+        expect(r.battle.projectiles?.find((p) => p.sourceId === pup.id)?.targetId).toBe(33);
+      }
+    },
+  );
+}

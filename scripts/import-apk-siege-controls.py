@@ -5,6 +5,8 @@ import json
 import re
 from zipfile import ZipFile
 
+from PIL import Image
+
 from native_art.apk import attachment_source
 from native_art.bundle import ROOT, digest
 from native_art.layout import placements
@@ -52,10 +54,29 @@ def generate(archive):
             yield asset(key, draw(frame_layers(ui, key, clip, layers)),
                         dict(export=export, clip=clip, layers=layers))
     require(len(meta['machines']) == 9, 'Review Workshop roster')
+    yield asset('track', draw(frame_layers(ui, 'track', 9151, [8738])),
+                dict(clip=9151, layer=8738, frame=0))
+    # Siege releases and hero abilities share the same health timeline. Keep
+    # continuous live widths and sample every tint at the full registration.
     frames = len(ui.clip(9151)['frames'])
-    for key, child, frame in [('track', 8738, 0), ('fill', 9150, frames-1)]:
-        yield asset(key, draw(frame_layers(ui, key, 9151, [child], frame)),
-                    dict(clip=9151, layer=child, frame=frame))
+    full, = frame_layers(ui, 'fill', 9151, [9150], frames-1)
+    width, height = draw([full]).size
+    require((frames, width, height) == (194, 143, 18), 'Review deployment health strip')
+    strip = Image.new('RGBA', (width, (height+2)*frames))
+    previous = 0
+    for i in range(frames):
+        layer, = frame_layers(ui, 'fill', 9151, [9150], i)
+        scale = layer[2][0, 0]
+        require(layer[0] == full[0] and scale > previous, 'Review health timeline')
+        previous = scale
+        image = draw([(*full[:3], layer[3])])
+        y = i*(height+2)
+        # Duplicate edge rows for subpixel sampling at small tray sizes.
+        strip.paste(image.crop((0, 0, width, 1)), (0, y))
+        strip.paste(image, (0, y+1))
+        strip.paste(image.crop((0, height-1, width, height)), (0, y+height+1))
+    yield asset('fill', strip, dict(clip=9151, layer=9150, frames=frames,
+                                    frameHeight=height, padding=1))
     yield ROOT/'reference/hud/siege-controls-19.json', (json.dumps(meta, indent=2)+'\n').encode()
 
 

@@ -1,3 +1,5 @@
+import offer from '../../reference/gem-costs/offer-19.json' with { type: 'json' };
+import source from '../../reference/hud/trader-19.json' with { type: 'json' };
 import { expect, test, type Page } from '@playwright/test';
 import {
   FREE_OFFER,
@@ -62,6 +64,8 @@ async function setup(page: Page, clock: number) {
     const { model: m, hud } = window.__game;
     m.clock = clock;
     m.state.lastTick = clock;
+    // Settle obstacle growth and hero unlocks after jumping weeks, before tracking a live button.
+    m.tick(clock);
     m.state.magicItems = {};
     m.state.ores = { shiny: 0, glowy: 0, starry: 0 };
     m.state.gems = 100000;
@@ -110,6 +114,11 @@ test('all 20 weekly offers purchase every listed bundle through sold-out stock',
     for (let n = 0; n < deal.quantity; n++) {
       const before = await read(page, deal);
       await action.tap();
+      if (deal.gems) {
+        await expect(panel(page).locator('.weekly-review')).toContainText('Buy Deal?');
+        expect(await read(page, deal)).toEqual(before);
+        await panel(page).locator('[data-action="trader-confirm"]').tap();
+      }
       expect(await read(page, deal)).toEqual({
         held: before.held + deal.amount,
         gems: before.gems - deal.gems,
@@ -178,6 +187,7 @@ test('every weekly offer live shortage and exact room/price, without replacing t
     expect(await handle.evaluate((el) => el.isConnected)).toBe(true);
     await expect(view.locator('[data-deal-room]')).toHaveText(deal.amount.toLocaleString('en-US'));
     await action.tap();
+    if (deal.gems) await panel(page).locator('[data-action="trader-confirm"]').tap();
     expect(await read(page, deal)).toEqual({ held: capacity, gems: 0, bought: 1 });
   }
 });
@@ -347,4 +357,181 @@ test('Weekly Deals gates, storage routes, inventory return, Epic navigation and 
   }
   await page.getByRole('button', { name: 'Close dialog' }).tap();
   await expect(panel(page)).toHaveCount(0);
+});
+
+test('paid review cancels, rejects an expired week and charges once across reload', async ({ page }) => {
+  // Keep the real starting layout so the village passes the same save validation as a player.
+  await page.clock.setFixedTime(new Date(EPOCH));
+  await page.goto('/?lazyart');
+  await page.waitForFunction(() => window.__game?.scene.artSettled);
+  await page.locator('[data-action="skip-tutorial"]').tap();
+  await page.evaluate(() => {
+    const { model: m, hud, game } = window.__game;
+    game.loop.sleep();
+    m.townhall!.level = 8;
+    hud.show('trader');
+  });
+  await setup(page, EPOCH);
+  const deal = weeklyDeals(traderWeek(EPOCH))[1];
+  const action = buy(page, deal.id);
+  const before = await read(page, deal);
+  await action.tap();
+  await expect(panel(page).locator('[data-action="trader-cancel"]')).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(action).toBeFocused();
+  expect(await read(page, deal)).toEqual(before);
+  await action.tap();
+  await page.evaluate((clock) => {
+    window.__game.model.clock = clock;
+    document.querySelector<HTMLButtonElement>('[data-action="trader-confirm"]')!.click();
+  }, EPOCH + WEEK);
+  expect(await read(page, deal)).toEqual(before);
+  await setup(page, EPOCH);
+  await action.tap();
+  await page.evaluate(() => {
+    const confirm = document.querySelector<HTMLButtonElement>('[data-action="trader-confirm"]')!;
+    confirm.click();
+    confirm.click();
+  });
+  const after = { held: deal.amount, gems: before.gems - deal.gems, bought: 1 };
+  expect(await read(page, deal)).toEqual(after);
+  await page.reload();
+  await page.waitForFunction(() => window.__game?.scene.artSettled);
+  expect(await read(page, deal)).toEqual(after);
+});
+
+test('Trader faces show bundle terms and disclose details without spending or moving the price', async ({ page }, info) => {
+  await boot(page);
+  await setup(page, weekFor('shiny-ore'));
+  const offer = TRADER_OFFERS.find((deal) => deal.id === 'shiny-ore')!;
+  const row = card(page, offer.id);
+  const initial = await read(page, offer);
+  for (const [width, height] of [[1200, 880], [390, 844], [320, 480], [568, 320]]) {
+    await page.setViewportSize({width,height});
+    await page.locator('.weekly-deals-body').evaluate(el => el.scrollTop = 0);
+    const free = card(page, FREE_OFFER.id);
+    await expect(buy(page,FREE_OFFER.id)).toBeInViewport({ratio:1});
+    await expect(free.locator('.weekly-face')).toHaveCSS('background-image',new RegExp(source.assets.card.path));
+    await expect(free.locator('.weekly-deal-art img')).toHaveAttribute('src','/'+source.assets.glowy.path);
+    if (width === 1200) {
+      const face = (await free.locator('.weekly-face').boundingBox())!;
+      const price = (await buy(page, FREE_OFFER.id).boundingBox())!;
+      const [w,h] = source.assets.card.size;
+      expect(face.width).toBeCloseTo(w,0);
+      expect(face.height).toBeCloseTo(h,0);
+      const [x,y] = source.assets.card.source.origin;
+      const [left,top,right,bottom] = source.faces.trader_item.slots.price.bounds;
+      expect(price.x + price.width/2 - face.x + x).toBeCloseTo((left+right)/2,-1);
+      expect(Math.abs(price.y + price.height/2 - face.y + y - (top+bottom)/2)).toBeLessThan(2);
+    }
+    await page.screenshot({path: info.outputPath('offers-' + width + '.png')});
+    const price = buy(page, offer.id);
+    const summary = row.locator('summary');
+    await summary.scrollIntoViewIfNeeded();
+    const before = await price.boundingBox();
+    await summary.tap();
+    await expect(row.locator('.weekly-description')).toBeVisible();
+    await expect(row.locator('[data-deal-note]')).toContainText('After purchase');
+    expect((await price.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+    expect(await price.boundingBox()).toEqual(before);
+    expect(await row.evaluate(el => {
+      window.__game.hud.updateLive();
+      const observer = new MutationObserver(() => {});
+      observer.observe(el, {subtree:true,childList:true,attributes:true,characterData:true});
+      for(let i=0;i<10;i++) window.__game.hud.updateLive();
+      const count=observer.takeRecords().length;
+      observer.disconnect();
+      return count;
+    })).toBe(0);
+    await row.screenshot({path: info.outputPath('details-' + width + '.png')});
+    await summary.tap();
+    await expect(row.locator('.weekly-description')).toBeHidden();
+    expect(await read(page,offer)).toEqual(initial);
+  }
+});
+
+test('paid Trader popup retains the live card, blocks stale purchases and restores the scrolled list', async ({
+  page,
+}, info) => {
+  await boot(page);
+  const clock = weekFor('rune-of-dark-elixir');
+  await setup(page, clock);
+  const deal = TRADER_OFFERS.find((d) => d.id === 'rune-of-dark-elixir')!;
+  const row = card(page, deal.id);
+  const price = buy(page, deal.id);
+  const list = panel(page).locator('.weekly-deals-body');
+  const original = await price.elementHandle();
+  const before = await read(page, deal);
+  const prompt = page.getByRole('dialog', {
+    name: source.confirmation.title,
+    exact: true,
+  });
+  for (const [width, height] of [
+    [320, 480],
+    [568, 320],
+    [390, 844],
+    [1200, 800],
+  ]) {
+    await page.setViewportSize({ width, height });
+    await row.locator('summary').tap();
+    await price.scrollIntoViewIfNeeded();
+    const scroll = await list.evaluate((el) => el.scrollTop);
+    await price.tap();
+    await expect(prompt).toBeVisible();
+    await expect(prompt.locator('[data-action="trader-cancel"]')).toBeFocused();
+    await expect(prompt.locator('#deal-question')).toHaveText(
+      source.confirmation.question.replace('<num>', '1').replace('<item>', 'Rune of Dark Elixir'),
+    );
+    await expect(prompt).toHaveCSS('border-image-source', new RegExp(offer.assets.frame.path));
+    if (width >= 568) {
+      const frame = (await prompt.boundingBox())!;
+      const primary = (await prompt.locator('[data-trader-primary]').boundingBox())!;
+      expect([frame.width, frame.height]).toEqual(offer.assets.frame.size);
+      expect([primary.width, primary.height]).toEqual(offer.assets.buy.size);
+    }
+    await expect(prompt.locator('#deal-wallet')).toContainText('100,000 → 99,000');
+    await expect(prompt.locator('[data-trader-primary]')).toBeInViewport({
+      ratio: 1,
+    });
+    await expect(prompt.locator('[data-action=gem-details]')).toBeInViewport({
+      ratio: 1,
+    });
+    await page.screenshot({ path: info.outputPath('buy-' + width + '.png') });
+    await prompt.locator('[data-action=gem-details]').tap();
+    await expect(prompt.locator('#offer-details')).toContainText('Weekly stock');
+    await expect(prompt.locator('#offer-details')).toBeInViewport({ ratio: 1 });
+    await expect(prompt.locator('#deal-question')).toBeInViewport({ ratio: 1 });
+    await expect(prompt.locator('#deal-wallet')).toBeInViewport({ ratio: 1 });
+    await expect(prompt.locator('[data-trader-primary]')).toBeInViewport({
+      ratio: 1,
+    });
+    await page.screenshot({
+      path: info.outputPath('breakdown-' + width + '.png'),
+    });
+    await page.keyboard.press('Tab');
+    await expect(prompt.locator('.close-btn')).toBeFocused();
+    if (width === 320) await prompt.locator('.close-btn').tap();
+    else if (width === 568) await page.keyboard.press('Escape');
+    else await prompt.locator('[data-action=trader-cancel]').tap();
+    await expect(prompt).toHaveCount(0);
+    await expect(price).toBeFocused();
+    expect(await original!.evaluate((el) => el.isConnected)).toBe(true);
+    expect(await list.evaluate((el) => el.scrollTop)).toBe(scroll);
+    await expect(row.locator('.weekly-description')).toBeVisible();
+    expect(await read(page, deal)).toEqual(before);
+    await row.locator('summary').tap();
+  }
+  await price.tap();
+  await page.evaluate(() => {
+    const { model: m, hud } = window.__game;
+    m.state.gems--;
+    hud.updateLive();
+    m.state.gems++;
+    hud.render();
+  });
+  await expect(prompt.locator('#offer-status')).toContainText('No gems spent');
+  await expect(prompt.locator('[data-trader-primary]')).toHaveText('Back to deals');
+  await prompt.locator('[data-trader-primary]').tap();
+  await expect(price).toBeFocused();
+  expect(await read(page, deal)).toEqual(before);
 });

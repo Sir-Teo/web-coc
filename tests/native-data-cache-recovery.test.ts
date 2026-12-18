@@ -58,6 +58,11 @@ it('preserves every pinned inherited row, frozen identity and level clamp across
         Object.assign(inherited, declared[i], changes?.[i]);
         return { ...inherited };
       });
+      if (table === 'buildings' && name === 'Air Defense') {
+        // The v19 rebalance must leave the archived combat source untouched.
+        expect(source.buildings['Air Defense'][15].Hitpoints).toBe('2000');
+        expected[15].Hitpoints = '2050';
+      }
       const actual = nativeLevels(table, name);
       expect(actual, `${table}/${name}`).toEqual(expected);
       expect(Object.isFrozen(actual)).toBe(true);

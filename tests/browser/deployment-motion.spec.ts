@@ -136,17 +136,22 @@ test('deployment faces follow all selection poses without moving adjacent tap ta
     .toBe(0);
 });
 
-async function openTray(page: Page) {
+async function openTray(page: Page, badges = false) {
   await openVillage(page);
-  await page.evaluate(async () => {
+  await page.evaluate(async (badges) => {
     const { emptyArmy } = await import('/src/game/army.ts');
     const { model, scene } = window.__game;
     scene.paused = true;
     model.state.army = { ...emptyArmy(), swordsman: 5, archer: 3, giant: 2 };
+    if (badges) {
+      const { maxTroopLevel } = await import('/src/game/data.ts');
+      model.state.troopLevels = { ...model.state.troopLevels, archer: maxTroopLevel('archer') };
+    }
     model.startBattle(0, true);
+    if (badges) model.battle!.troopLevels!.swordsman = 3;
     model.changed();
     scene.sync();
-  });
+  }, badges);
   const tray = page.locator('#deployment-cards');
   await expect(tray.locator('.troop-card.selected')).toHaveCount(1);
   await expect(page.locator('#loading')).toBeHidden();
@@ -198,3 +203,94 @@ test.describe('desktop controls', () => {
     );
   });
 });
+
+test('maxed and boosted badges share the sparkle timeline beneath the rank', async ({
+  page,
+}, info) => {
+  const tray = await openTray(page, true);
+  const { fps, frames } = deployment.assets['level-sparkles'].source;
+  for (const [kind, color] of [
+    ['maxed', 'rgb(232, 151, 0)'],
+    ['boosted', 'rgb(0, 204, 255)'],
+  ]) {
+    const badge = tray.locator('.troop-level.' + kind);
+    await expect(badge).toBeVisible();
+    const result = await badge.evaluate(
+      (el, { fps, frames }) => {
+        const effect = el
+          .getAnimations({ subtree: true })
+          .find((a) => a instanceof CSSAnimation && a.animationName === 'deployment-sparkles')!;
+        effect.pause();
+        const style = getComputedStyle(el, '::before');
+        const positions = [0, 82, 83, 32].map((i) => {
+          effect.currentTime = ((i + 0.5) * 1000) / fps;
+          return Math.round((parseFloat(style.maskPosition.split(' ')[1]) * (frames - 1)) / 100);
+        });
+        return { positions, color: style.backgroundColor, image: style.maskImage };
+      },
+      { fps, frames },
+    );
+    expect(result.positions).toEqual([0, 82, 0, 32]);
+    expect(result.color).toBe(color);
+    expect(result.image).toContain('deployment-level-sparkles.png');
+  }
+  await tray.screenshot({ path: info.outputPath('ranks.png'), animations: 'allow' });
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await expect
+    .poll(() =>
+      tray.evaluate(
+        (el) =>
+          el
+            .getAnimations({ subtree: true })
+            .filter((a) => a instanceof CSSAnimation && a.animationName === 'deployment-sparkles')
+            .length,
+      ),
+    )
+    .toBe(0);
+});
+
+for (const opening of [true, false]) {
+  test(`last troop settles once ${opening ? 'during the scouting transition' : 'mid-battle'}`, async ({
+    page,
+  }) => {
+    const tray = await openTray(page);
+    const first = tray.locator('[data-action="troop:swordsman"]');
+    if (!opening) {
+      expect(await page.evaluate(() => window.__game.model.deploy(8, 8))).toBe(true);
+      await expect(first.locator('.troop-count')).toHaveText('x4');
+    }
+    await page.evaluate(
+      (remaining) => {
+        document.addEventListener('animationstart', (event) => {
+          if (event.animationName !== 'deployment-deselect') return;
+          const button = (event.target as Element).closest<HTMLElement>(
+            '[data-action="troop:swordsman"]',
+          );
+          if (button) button.dataset.settles = String(Number(button.dataset.settles ?? 0) + 1);
+        });
+        for (let i = 0; i < remaining; i++) {
+          if (!window.__game.model.deploy(8, 8)) throw Error('Expected a legal troop deployment');
+        }
+      },
+      opening ? 5 : 4,
+    );
+    await expect(first).toBeDisabled();
+    await expect(first).toHaveAttribute('aria-pressed', 'true');
+    await expect(first).toHaveAttribute('data-settles', '1');
+    await expect(first.locator('.troop-count')).toHaveText('x0');
+    await expect(page.locator('.deploy-label')).toContainText('All deployed');
+    await expect(first.locator('.deployment-face')).toHaveCSS('transform', 'none');
+    const next = tray.locator('[data-action="troop:archer"]');
+    await next.click();
+    await expect(first).toHaveAttribute('aria-pressed', 'false');
+    await next.evaluate(async (button) => {
+      await Promise.all(
+        button
+          .querySelector('.deployment-face')!
+          .getAnimations()
+          .map((a) => a.finished),
+      );
+    });
+    await expect(first).toHaveAttribute('data-settles', '1');
+  });
+}

@@ -58,9 +58,6 @@
   .army-category:hover {
     filter: brightness(1.05);
   }
-  .army-category:active {
-    translate: 0 1px;
-  }
   .army-category::after {
     content: '';
     position: absolute;
@@ -154,49 +151,71 @@
   .army-chip.hero {
     background-image: url('/assets/hud-native/v19/deployment-hero.png');
   }
+  .army-chip:not(.hero) {
+    display: grid;
+    place-items: center;
+    background-size: contain;
+  }
+  /* Keep the button at least 44px wide even when the frame is narrower. */
+  .army-chip-art {
+    position: relative;
+    display: block;
+    height: 100%;
+    aspect-ratio: var(--art-ratio);
+    pointer-events: none;
+  }
   .army-chip img {
     position: absolute;
-    inset: 2px;
-    width: calc(100% - 4px);
-    height: calc(100% - 4px);
     object-fit: contain;
     pointer-events: none;
   }
   .army-chip b,
   .army-chip small {
     position: absolute;
-    left: 2px;
-    bottom: 1px;
-    font: 12px var(--heading);
+    font: 12px/1 var(--heading);
     -webkit-text-stroke: 2.5px #2e1d12;
     paint-order: stroke fill;
     text-shadow: 0 1px 1px #211307;
   }
-  /* The training clip puts the level above the count on the opposite side. */
+  .army-chip b {
+    translate: 0 -50%;
+    white-space: nowrap;
+  }
   .army-chip small {
-    inset: 0 0 auto auto;
     display: grid;
     place-items: center;
-    width: 40%;
+    aspect-ratio: 1;
     min-width: 18px;
-    height: 40%;
-    min-height: 18px;
+    translate: -50% -50%;
     background: url('/assets/hud-native/v19/army-level.png') center / contain no-repeat;
     font-size: 10px;
     -webkit-text-stroke: 0;
   }
+  .army-chip.hero img {
+    inset: 2px;
+    width: calc(100% - 4px);
+    height: calc(100% - 4px);
+  }
   .army-chip.hero small {
+    inset: 0 0 auto auto;
+    translate: none;
     width: 52%;
     height: 50%;
     background-image: url('/assets/hud-native/v19/army-hero-level.png');
   }
   .army-chip-minus {
     position: absolute;
+    background: url('/assets/hud-native/v19/army-minus.png') center / contain no-repeat;
+  }
+  .army-overview-bar .army-chip-minus {
     left: -2px;
     top: -2px;
     width: 19px;
     height: 19px;
-    background: url('/assets/hud-native/v19/army-minus.png') center / contain no-repeat;
+  }
+  .army-overview-bar .spell .army-chip-minus {
+    left: auto;
+    right: -2px;
   }
   .army-scout-return {
     display: flex;
@@ -217,10 +236,6 @@
   :is(.army-chip, .army-scout-return):focus-visible {
     outline: 3px solid white;
     outline-offset: -3px;
-  }
-  :is(.army-chip, .army-scout-return):active {
-    translate: 0 1px;
-    filter: brightness(0.89);
   }
   .modern-army-actions {
     min-width: clamp(174px, 21vw, 224px);
@@ -376,9 +391,13 @@
       height: 16px;
     }
   }
-  /* The troop strip already pans sideways. Keep all six shortcuts in that
-     same scroll direction when a second row would sit beneath the footer. */
+  /* Use the remaining space after notices, coaching and safe insets. Two
+     rows free up the next portrait when both rows fit above the footer. */
   @media (max-height: 350px) {
+    .army-strip {
+      container-type: size;
+      container-name: training;
+    }
     .modern-army-actions {
       grid-template-columns: repeat(6, 48px);
       width: max-content;
@@ -391,6 +410,11 @@
       .game-btn {
         min-height: 44px;
         padding: 2px 0;
+      }
+    }
+    @container training (min-height: 96px) {
+      .modern-army-actions {
+        grid-template-columns: repeat(3, 48px);
       }
     }
   }
@@ -429,6 +453,20 @@
   box-shadow:
     0 0 0 3px #7b3a16,
     0 0 9px 4px #ffdc0077;
+}
+.scout-alert {
+  display: none;
+  position: absolute;
+  transform: translate(-50%, -50%);
+  box-sizing: border-box;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  background: #ffffff1c;
+  box-shadow: 0 0 3px #243d0a;
+  pointer-events: none;
+}
+.scout-marker.located + .scout-alert {
+  display: block;
 }
 .scout-marker.located[data-scout-post] {
   transform: scale(1.6);

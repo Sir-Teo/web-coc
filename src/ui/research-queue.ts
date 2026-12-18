@@ -1,13 +1,16 @@
+import { specialAbility } from './unit-window';
+import { TROOP_SOURCE } from '../game/native-units';
+import { laboratoryFinishAt } from '../game/work-forecast';
 import queue from '../../reference/builder-menu/queue-19.json';
 import { isSpellKind, type LabKind } from '../game/data';
 import type { GameModel } from '../game/model';
 import { superOriginal } from '../game/special-troops';
-import { isSquad, SQUAD_KEYS } from '../game/squads';
+import { isSquad, squadSpace, SQUAD_KEYS } from '../game/squads';
 import { researchName, researchMaximum } from '../game/laboratory';
 import { SPELL_ORDER, TROOP_ORDER } from './army-roster';
 import { button, html, n } from './menu-controls';
 import { projectTime, remainingTime } from './project-time';
-import { boostedFinish, queuePotion } from './work-potions';
+import { queuePotion } from './work-potions';
 import { statArt } from './unit-stat-art';
 import { rosterIcon } from './roster-art';
 import { queueArt, queueSection } from './builder-queue';
@@ -33,7 +36,13 @@ export function prepareResearchReview() {
   }
 }
 
-export function researchQuote(m: GameModel, kind: LabKind) {
+// A single catalog render can quote 72 upgrades. Read shared building values
+// once for that pass and discard them before any player action.
+export function researchLimits(m: GameModel) {
+  return { lab: m.laboratory?.level ?? 0, dark: m.resourceCap('dark'), elixir: m.resourceCap('elixir') };
+}
+
+export function researchQuote(m: GameModel, kind: LabKind, limits?: ReturnType<typeof researchLimits>) {
   const spell = isSpellKind(kind);
   const level = m.researchLevel(kind);
   const maximum = researchMaximum(kind);
@@ -41,14 +50,14 @@ export function researchQuote(m: GameModel, kind: LabKind) {
   const nextLevel = Math.min(level + 1, maximum);
   const unlockIssue = m.researchUnlockIssue(kind);
   const requiredLab = m.researchLaboratory(kind);
-  const lab = m.laboratory;
-  const gated = !!unlockIssue || !lab || lab.level < requiredLab;
+  const lab = limits?.lab ?? m.laboratory?.level ?? 0;
+  const gated = !!unlockIssue || !lab || lab < requiredLab;
   const researchResource = m.researchResource(kind);
   const currency = researchResource === 'dark' ? 'Dark elixir' : 'Elixir';
   const cost = m.researchCost(kind);
   const missing = Math.max(0, cost - m.state[researchResource]);
   const short = missing > 0;
-  const storage = short && cost > m.resourceCap(researchResource);
+  const storage = short && cost > (limits?.[researchResource] ?? m.resourceCap(researchResource));
   const active = m.state.research?.kind === kind;
   const state = active
     ? 'active'
@@ -117,7 +126,7 @@ function researchRow(m: GameModel, kind: LabKind, q: ReturnType<typeof researchQ
       : '';
   const facts =
     q.active && m.state.research
-      ? `<em data-research>${remainingTime((m.state.research.end - m.clock) / 1000)}</em>`
+      ? `<em data-research>${remainingTime((laboratoryFinishAt(m) - m.clock) / 1000)}</em>`
       : `<em class="${q.short ? 'short' : ''}">${queueArt(q.researchResource === 'dark' ? 'dark_elixir' : 'elixir')}${n(q.cost)}<span class="visually-hidden"> ${q.currency}</span></em>`;
   return `<li>${button(
     'research-review:' + kind,
@@ -132,13 +141,15 @@ function researchRow(m: GameModel, kind: LabKind, q: ReturnType<typeof researchQ
 
 export function researchQueue(m: GameModel) {
   const labels = queue.research;
+  const limits = researchLimits(m);
+  const hasSquads = !!m.squadBarracksLevel;
   const jobs: string[] = [],
     suggested: string[] = [],
     other: string[] = [];
   let locked = false;
   for (const kind of kinds) {
-    if (isSquad(kind) && !m.squadBarracksLevel && m.state.research?.kind !== kind) continue;
-    const q = researchQuote(m, kind);
+    if (isSquad(kind) && !hasSquads && m.state.research?.kind !== kind) continue;
+    const q = researchQuote(m, kind, limits);
     if (q.max) continue;
     if (!q.active && q.gated) {
       locked = true;
@@ -153,7 +164,7 @@ export function researchQueue(m: GameModel) {
   return `<div class="modal-body work-queue research-queue">
     <div class="builder-overview" data-builder-availability="${jobs.length ? 'busy' : 'free'}">
       <span>Researcher <b>${jobs.length ? 0 : 1} / 1</b></span>
-      <small>Laboratory level ${m.laboratory?.level ?? 0}</small>
+      <small>Laboratory level ${limits.lab}</small>
     </div>
     ${queuePotion(m, 'laboratory', !!jobs.length)}
     ${queueSection('jobs', labels.inProgress, jobs, 'The Laboratory is free.')}
@@ -174,22 +185,34 @@ export function researchReview(
   const name = researchName(kind);
   const duration =
     q.active && m.state.research
-      ? `<strong data-research>${remainingTime((m.state.research.end - m.clock) / 1000)}</strong>`
+      ? `<strong data-research>${remainingTime((laboratoryFinishAt(m) - m.clock) / 1000)}</strong>`
       : q.max
         ? ''
         : projectTime(m.researchSeconds(kind));
+  const ability = !isSpellKind(kind)
+    ? specialAbility({ kind, level: q.nextLevel, abilitySource: isSquad(kind) ? undefined : TROOP_SOURCE[kind] })
+    : '';
+  const savings = isSquad(kind) ? squadSpace(kind, q.level) - squadSpace(kind, q.nextLevel) : 0;
+  const count = isSquad(kind) ? m.state.army[kind] ?? 0 : 0;
+  const space = savings > 0
+    ? `<strong class="lab-squad-space">Frees ${savings} spaces per squad${count ? ` · ${count * savings} in your army` : ''}</strong>`
+    : '';
   const wallet = q.active ? 'gems' : q.researchResource;
   return `<article class="modal-body research-review" data-research-kind="${kind}" data-research-state="${q.state}">
     <div class="lab-portrait">
       <h3 tabindex="-1">${html(name)}</h3>
       <b>Level ${q.level}${q.max ? '' : ' → ' + q.nextLevel}</b>
-      <img src="${portrait}" fetchpriority="high" alt="">
+      <img src="${portrait}" fetchpriority="high" alt=""${isSpellKind(kind) ? ' class="lab-spell"' : ''}>
     </div>
+    <div class="lab-review-content">
     <div class="lab-benefits">
       <h2>${html(queue.research.benefits)}</h2>
       <div class="lab-stats">${stats}</div>
-      <p><span data-research-reason>${html(q.reason)}</span>${q.active ? boostedFinish(m, 'laboratory') : ''}</p>
+      ${space}
+      <p><span data-research-reason>${html(q.reason)}</span></p>
       <div class="lab-balance">${q.active ? 'Gems' : q.currency} <b data-resource="${wallet}">${n(m.state[wallet])}</b></div>
+    </div>
+    ${ability}
     </div>
     <footer class="lab-controls">${duration ? `<span class="lab-dial">${duration}</span>` : ''}${actions}</footer>
   </article>`;

@@ -1951,14 +1951,6 @@ h3 {
   border-radius: 8px;
   font-size: 12px;
 }
-.recipe-card {
-  padding: 20px;
-  border: 1px solid #d2c298;
-  border-bottom: 3px solid #c4b18a;
-  border-radius: 12px;
-  margin-bottom: 14px;
-  background: #f3e8c9;
-}
 .composition-level {
   position: absolute;
   right: 2px;
@@ -1985,18 +1977,6 @@ h3 {
 .preset-actions .game-btn {
   padding: 9px 14px;
   font-size: 12px;
-}
-.recipe-head h3 {
-  margin: 0;
-  font: 22px var(--heading);
-  color: #4c4029;
-}
-.recipe-head small {
-  font-size: 11px;
-  color: #807150;
-}
-.recipe-card a.game-btn {
-  text-decoration: none;
 }
 .recipe-slots {
   display: flex;
@@ -2082,16 +2062,6 @@ h3 {
   font-size: 15px;
 }
 @media (max-width: 700px) {
-  .recipe-card {
-    padding: 12px;
-  }
-  .recipe-head h3 {
-    font-size: 19px;
-  }
-  .recipe-card .preset-actions .game-btn {
-    flex: 1;
-    min-height: 44px;
-  }
   .preset-current {
     font-size: 10px;
   }
@@ -2319,23 +2289,11 @@ h3 {
 .resource-flight {
   position: fixed;
   z-index: 150;
-  width: 10px;
-  height: 10px;
+  width: clamp(18px, 3.6vmin, 28px);
+  aspect-ratio: 1;
+  translate: -50% -50%;
   pointer-events: none;
-  border: 2px solid #b07a12;
-  border-radius: 50%;
-  background: radial-gradient(circle at 30% 25%, #fff5bc, #ffd34b 45%, #e1a529);
-  box-shadow: 0 1px 3px #36280b66;
-  will-change: transform;
-}
-.resource-flight.elixir {
-  border-color: #7f2f9e;
-  border-radius: 55% 55% 50% 50%;
-  background: radial-gradient(circle at 30% 25%, #f6bdff, #d567ff 45%, #9b32c0);
-}
-.resource-flight.dark {
-  border-color: #291d3e;
-  background: radial-gradient(circle at 30% 25%, #a08cbd, #514076 45%, #302240);
+  background: url('/assets/hud-native/v19/collection-flight.png') left center / 300% 100% no-repeat;
 }
 .reduce-motion .resource-flight {
   display: none;
@@ -3508,7 +3466,7 @@ body:has(#ui.drawer-open, #ui .battle-enemy, #ui .modal-backdrop) #update-ready 
   background: #e9dfc9;
   overflow: hidden;
 }
-:is(.quick-armies-body, .cookbook-body) .quick-composition-strip > span img {
+:is(.quick-armies-body, .cookbook-body) .quick-composition-strip > span > img {
   display: block;
   width: 100%;
   height: 54px;
@@ -3582,9 +3540,10 @@ body:has(#ui.drawer-open, #ui .battle-enemy, #ui .modal-backdrop) #update-ready 
 }
 .cookbook-filter label {
   min-width: 0;
-  display: grid;
-  gap: 3px;
-  font-size: 11px;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 12px;
   font-weight: 700;
 }
 .cookbook-filter select {
@@ -3606,48 +3565,8 @@ body:has(#ui.drawer-open, #ui .battle-enemy, #ui .modal-backdrop) #update-ready 
 .cookbook-body {
   min-height: 0;
 }
-.cookbook-overview {
-  background: #e6ead8;
-  border: 1px solid #a9b698;
-  padding: 12px;
-  color: #544735;
-}
-.cookbook-overview h3 {
-  margin: 0 0 6px;
-  font-size: 18px;
-}
-.cookbook-overview h4 {
-  margin: 9px 0 2px;
-  font-size: 12px;
-}
-.cookbook-overview p {
-  margin: 5px 0;
-  font-size: 12px;
-  line-height: 1.4;
-  overflow-wrap: anywhere;
-}
-.cookbook-body .recipe-card {
-  min-width: 0;
-}
-.cookbook-body .recipe-card[hidden],
 .cookbook-filter-empty[hidden] {
   display: none;
-}
-.cookbook-body .recipe-head {
-  min-width: 0;
-  overflow-wrap: anywhere;
-}
-.cookbook-body .recipe-head h3 {
-  line-height: 1.2;
-}
-.recipe-state-row {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  margin-top: 9px;
-  color: #65573f;
-  font-size: 11px;
-  line-height: 1.3;
 }
 .recipe-state-label,
 .recipe-saved-note {
@@ -3671,25 +3590,6 @@ body:has(#ui.drawer-open, #ui .battle-enemy, #ui .modal-backdrop) #update-ready 
 .recipe-saved-note {
   color: #3d6544;
   background: #e4ead8;
-}
-.cookbook-body .cookbook-card-actions {
-  display: grid;
-  grid-template-columns: repeat(2,minmax(0,1fr));
-  align-items: stretch;
-  gap: 8px;
-}
-.cookbook-body .cookbook-card-actions .game-btn {
-  min-width: 44px;
-  min-height: 44px;
-  padding: 7px;
-  white-space: normal;
-  overflow-wrap: anywhere;
-  font-size: 12px;
-  line-height: 1.2;
-  gap: 5px;
-}
-.cookbook-card-actions .game-btn svg {
-  flex-shrink: 0;
 }
 .recipe-save-choice {
   display: grid;
@@ -3759,313 +3659,6 @@ body:has(#ui.drawer-open, #ui .battle-enemy, #ui .modal-backdrop) #update-ready 
     padding: 5px;
   }
 }
-/* Recipe confirmation: an authored, scrollable comparison with a fixed decision bar. */
-.recipe-review-body {
-  min-height: 0;
-  color: #4e4130;
-}
-.recipe-review-intro {
-  padding: 12px;
-  border: 1px solid #cabc9f;
-  border-radius: 9px;
-  background: #ece3d1;
-  overflow-wrap: anywhere;
-}
-.recipe-review-intro .eyebrow {
-  color: #796a50;
-  text-shadow: none;
-  font-size: 10px;
-}
-.recipe-review-intro h2 {
-  margin: 5px 0 7px;
-  font-size: 22px;
-  line-height: 1.2;
-}
-.recipe-review-intro p,
-.recipe-review-caption,
-.recipe-review-queue {
-  margin: 5px 0;
-  color: #66563e;
-  line-height: 1.45;
-  font-size: 12px;
-}
-.recipe-review-blocked,
-.recipe-review-queue {
-  padding: 9px 11px;
-  border: 1px solid #d1ac8e;
-  border-radius: 7px;
-  background: #f4e4d2;
-  color: #87472d;
-  font-size: 12px;
-  line-height: 1.4;
-  overflow-wrap: anywhere;
-}
-.recipe-review-blocked {
-  margin: 12px 0;
-  font-weight: 700;
-}
-.recipe-review-section {
-  margin: 14px 0;
-  min-width: 0;
-}
-.recipe-review-section h3 {
-  margin: 0 0 6px;
-  color: #463b2d;
-  font-size: 18px;
-}
-.recipe-review-capacities {
-  display: grid;
-  grid-template-columns: repeat(3,minmax(0,1fr));
-  min-width: 0;
-  gap: 7px;
-  margin: 9px 0;
-}
-.recipe-review-capacities .quick-capacity b {
-  font-size: 14px;
-}
-.recipe-review-unit-group {
-  min-width: 0;
-  margin: 9px 0;
-}
-.recipe-review-unit-group h4,
-.recipe-review-lineup h4,
-.recipe-review-notes h4 {
-  margin: 0 0 6px;
-  font-size: 12px;
-  color: #6a5a44;
-}
-.recipe-review-unit {
-  display: grid;
-  grid-template-columns: 43px minmax(0,1fr) auto;
-  align-items: center;
-  gap: 8px;
-  padding: 6px 9px;
-  border: 1px solid #cabc9f;
-  border-radius: 7px;
-  background: #fff9ed;
-  margin: 5px 0;
-  min-width: 0;
-}
-.recipe-review-unit > img {
-  width: 43px;
-  height: 43px;
-  object-fit: contain;
-}
-.recipe-review-unit > strong {
-  min-width: 0;
-  overflow-wrap: anywhere;
-  font-size: 13px;
-}
-.recipe-review-count {
-  min-width: 0;
-  display: grid;
-  gap: 3px;
-  text-align: right;
-  font-variant-numeric: tabular-nums;
-}
-.recipe-review-count b {
-  font-size: 13px;
-  white-space: normal;
-  overflow-wrap: anywhere;
-}
-.recipe-review-count small {
-  color: #78694f;
-  font-size: 10px;
-  font-weight: 700;
-}
-.recipe-review-count small[data-delta='added'] {
-  color: #416941;
-}
-.recipe-review-count small[data-delta='removed'] {
-  color: #915337;
-}
-.recipe-review-hero-grid {
-  display: grid;
-  grid-template-columns: repeat(2,minmax(0,1fr));
-  align-items: start;
-  gap: 9px;
-}
-.recipe-review-lineup {
-  min-width: 0;
-  padding: 9px;
-  background: #efe6d5;
-  border: 1px solid #cabc9f;
-  border-radius: 8px;
-}
-.recipe-review-lineup p {
-  font-size: 12px;
-  line-height: 1.4;
-  color: #695b44;
-}
-.recipe-review-hero {
-  display: grid;
-  grid-template-columns: 42px minmax(0,1fr);
-  align-items: start;
-  gap: 7px;
-  padding: 7px;
-  margin-top: 6px;
-  border: 1px solid #d4c6ad;
-  background: #fff9ed;
-  border-radius: 6px;
-  min-width: 0;
-}
-.recipe-review-hero img {
-  width: 42px;
-  height: 48px;
-  object-fit: contain;
-}
-.recipe-review-hero > div {
-  display: grid;
-  min-width: 0;
-  gap: 4px;
-  overflow-wrap: anywhere;
-}
-.recipe-review-hero strong {
-  font-size: 12px;
-  line-height: 1.3;
-}
-.recipe-review-hero small {
-  color: #695b45;
-  font-size: 11px;
-  line-height: 1.35;
-}
-.recipe-review-warning {
-  color: #85472c !important;
-  font-weight: 800;
-}
-.recipe-review-notes {
-  margin: 12px 0;
-  padding: 10px 12px;
-  border: 1px solid #cabc9f;
-  border-radius: 8px;
-  background: #ede2ce;
-  overflow-wrap: anywhere;
-}
-.recipe-review-notes ul {
-  margin: 4px 0 0;
-  padding-left: 18px;
-  list-style: disc;
-}
-.recipe-review-notes li,
-.recipe-review-notes p {
-  font-size: 12px;
-  line-height: 1.45;
-  margin: 4px 0;
-}
-.recipe-review-body .recipe-castle {
-  min-width: 0;
-  max-width: 100%;
-}
-.recipe-review-body .quick-composition-strip {
-  display: flex;
-  flex-wrap: nowrap;
-  align-items: stretch;
-  min-width: 0;
-  overflow-x: auto;
-  overflow-y: hidden;
-  overscroll-behavior-inline: contain;
-  scrollbar-width: thin;
-  padding: 3px 1px 6px;
-  gap: 6px;
-  margin: 0;
-  opacity: 1;
-}
-.recipe-review-body .quick-composition-strip > span {
-  flex: 0 0 82px;
-  width: 82px;
-  height: auto;
-  min-height: 95px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 3px;
-  padding: 4px;
-  background: #e9dfc9;
-}
-.recipe-review-body .quick-composition-strip > span img {
-  width: 100%;
-  height: 54px;
-  object-fit: contain;
-}
-.recipe-review-body .quick-composition-strip > span small {
-  font-size: 10px;
-  text-align: center;
-  line-height: 1.14;
-  font-weight: 700;
-  color: #57482f;
-  overflow-wrap: anywhere;
-}
-.recipe-review-body .recipe-castle summary {
-  min-height: 44px;
-}
-.recipe-review-footer {
-  flex-shrink: 0;
-  padding: 8px 24px 12px;
-  background: #e8dec9;
-  border-top: 1px solid #cabc9f;
-  min-width: 0;
-}
-.recipe-review-footer > small {
-  display: block;
-  color: #65583f;
-  font-size: 11px;
-  line-height: 1.3;
-  margin: 0 0 6px;
-  overflow-wrap: anywhere;
-}
-.recipe-review-footer .recipe-review-actions {
-  display: grid;
-  grid-template-columns: repeat(2,minmax(0,1fr));
-  gap: 8px;
-  margin: 0;
-}
-.recipe-review-footer .recipe-review-actions .game-btn {
-  min-height: 44px;
-  min-width: 44px;
-  padding: 8px;
-  font-size: 13px;
-}
-@media (max-width: 700px) {
-  .recipe-review-footer {
-    padding: 8px 16px;
-  }
-  .recipe-review-hero-grid {
-    grid-template-columns: minmax(0,1fr);
-  }
-  .recipe-review-capacities .quick-capacity b {
-    font-size: 12px;
-  }
-}
-@media (max-height: 500px) and (orientation: landscape) {
-  .recipe-review-body {
-    padding: 10px 16px;
-  }
-  .recipe-review-intro {
-    padding: 8px 10px;
-  }
-  .recipe-review-intro h2 {
-    margin: 3px 0 4px;
-    font-size: 18px;
-  }
-  .recipe-review-intro p {
-    margin: 3px 0;
-    font-size: 11px;
-  }
-  .recipe-review-blocked {
-    margin: 7px 0;
-    padding: 7px 9px;
-  }
-  .recipe-review-section {
-    margin: 9px 0;
-  }
-  .recipe-review-footer {
-    padding: 6px 16px;
-  }
-  .recipe-review-hero-grid {
-    grid-template-columns: repeat(2,minmax(0,1fr));
-  }
-}
-
 /* Merge details: actual input readiness, resource quote and compact result preview. */
 .merge-details-body {
   min-height: 0;
@@ -5699,10 +5292,37 @@ body:has(#ui.drawer-open, #ui .battle-enemy, #ui .modal-backdrop) #update-ready 
   align-items: center;
   gap: 4px;
 }
+.prospector .alchemy-choice img {
+  width: 24px;
+  height: 24px;
+  object-fit: contain;
+}
+.prospector .alchemy-choice b {
+  display: block;
+  font-variant-numeric: tabular-nums;
+}
+.prospector .alchemy-form > .game-btn {
+  min-height: 44px;
+}
 .helper-toolbar nav {
+  container-type: inline-size;
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 6px;
+}
+.helper-toolbar .game-btn img {
+  display: none;
+  width: 34px;
+  height: 34px;
+  object-fit: contain;
+}
+@container (max-width: 420px) {
+  .helper-toolbar .game-btn img {
+    display: block;
+  }
+  .helper-toolbar .game-btn span {
+    display: none;
+  }
 }
 .helper-toolbar .game-btn {
   min-width: 0;
@@ -6365,158 +5985,6 @@ body:has(#ui.drawer-open, #ui .battle-enemy, #ui .modal-backdrop) #update-ready 
   min-height: 44px;
   justify-self: start;
 }
-.weekly-deals-body .magic-item-grid {
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 315px), 1fr));
-  align-items: start;
-}
-.weekly-deals-body .weekly-deal {
-  grid-template-columns: 56px minmax(0, 1fr);
-  gap: 8px;
-  min-width: 0;
-  padding: 10px;
-  overflow-wrap: anywhere;
-}
-.weekly-deal[data-deal-state='sold'] {
-  background: #e9e2d2;
-}
-.weekly-deal[data-deal-state='ready']:first-child {
-  border-color: #86a45b;
-  background: #f4f6e1;
-}
-.weekly-deal-art {
-  display: grid;
-  place-items: center;
-  width: 56px;
-  min-height: 56px;
-  background: #ded2b5;
-  border-radius: 9px;
-}
-.weekly-deals-body .weekly-deal-art img {
-  width: 49px;
-  height: 49px;
-  object-fit: contain;
-}
-.weekly-deal-content {
-  min-width: 0;
-}
-.weekly-deals-body .weekly-deal h3 {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 4px 8px;
-  font-size: 16px;
-}
-.weekly-deal h3 b {
-  white-space: nowrap;
-}
-.weekly-deal h3:focus-visible {
-  outline: 2px solid #9b7026;
-  outline-offset: 3px;
-  border-radius: 3px;
-}
-.weekly-deals-body .weekly-deal-content p {
-  margin: 4px 0;
-}
-.weekly-deal-status {
-  display: inline-block;
-  border: 1px solid #b8a47b;
-  background: #e6d9ba;
-  border-radius: 6px;
-  padding: 3px 6px;
-  font-size: 11px;
-  font-weight: 800;
-  color: #675438;
-}
-.weekly-deal[data-deal-state='ready'] .weekly-deal-status {
-  background: #e1ebc4;
-  border-color: #a4b77b;
-  color: #476324;
-}
-.weekly-deal[data-deal-state='gems'] .weekly-deal-status,
-.weekly-deal[data-deal-state='storage'] .weekly-deal-status {
-  background: #f7e1c6;
-  border-color: #cda878;
-  color: #884627;
-}
-.weekly-deal-details {
-  display: grid;
-  grid-column: 1/-1;
-  gap: 6px;
-  min-width: 0;
-  border-top: 1px solid #d3c49c;
-  padding-top: 8px;
-}
-.weekly-stock {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  gap: 8px;
-  align-items: center;
-  font-size: 11px;
-  color: #655438;
-}
-.weekly-stock progress {
-  width: 100%;
-  min-width: 0;
-  height: 9px;
-  accent-color: #608d43;
-}
-.weekly-storage {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 4px 10px;
-  font-size: 12px;
-  color: #51432d;
-}
-.weekly-price {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(86px, auto);
-  gap: 8px;
-  align-items: center;
-}
-.weekly-price > div {
-  display: grid;
-  gap: 4px;
-  min-width: 0;
-}
-.weekly-price > div small {
-  color: #655438;
-  font-size: 11px;
-}
-.weekly-price > div b {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 4px;
-}
-.weekly-deals-body .weekly-deal .game-btn {
-  min-height: 44px;
-  min-width: 44px;
-  font-size: 13px;
-  white-space: normal;
-  overflow-wrap: anywhere;
-}
-.weekly-price .game-btn {
-  min-width: 86px;
-}
-.weekly-deals-body .weekly-note {
-  font-size: 12px;
-  color: #655438;
-  margin: 0;
-  overflow-wrap: anywhere;
-}
-.weekly-deal[data-deal-state='gems'] .weekly-note,
-.weekly-deal[data-deal-state='storage'] .weekly-note {
-  color: #884627;
-}
-.weekly-deal [data-deal-manage]:empty {
-  display: none;
-}
-.weekly-deal [data-deal-manage] .game-btn {
-  width: 100%;
-}
 .weekly-deals-footer {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -6546,18 +6014,6 @@ body:has(#ui.drawer-open, #ui .battle-enemy, #ui .modal-backdrop) #update-ready 
   }
 }
 @media (max-width: 380px) {
-  .weekly-deals-body .weekly-deal {
-    grid-template-columns: 48px minmax(0, 1fr);
-    padding: 9px;
-  }
-  .weekly-deal-art {
-    width: 48px;
-    min-height: 48px;
-  }
-  .weekly-deals-body .weekly-deal-art img {
-    width: 42px;
-    height: 42px;
-  }
   .weekly-deals-footer .game-btn {
     font-size: 12px;
     padding: 5px 7px;
@@ -6583,66 +6039,87 @@ body:has(#ui.drawer-open, #ui .battle-enemy, #ui .modal-backdrop) #update-ready 
 .epic-shop-toolbar {
   flex-shrink: 0;
   min-width: 0;
-  padding: 8px 14px 5px;
-  background: #e8dec9;
-  border-bottom: 1px solid #cabc9f;
-  display: grid;
-  gap: 6px;
-  color: #51432d;
+  padding: 4px 5px 0;
+  background: #574b40;
+  color: white;
+  container-type: inline-size;
 }
 .epic-shop-summary {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
-  font-size: 12px;
-  min-width: 0;
-}
-.epic-shop-summary > div:first-child {
-  display: grid;
-  gap: 2px;
-  min-width: 0;
-}
-.epic-shop-summary > div:first-child > b {
-  display: inline;
-  font-size: 15px;
-}
-.epic-shop-summary small {
-  color: #655438;
-  font-size: 11px;
+  gap: 6px;
+  padding: 0 5px 4px;
+  font: 13px/1 var(--heading);
+  text-shadow: 0 2px #261a14;
 }
 .epic-shop-summary .trader-wallet {
-  min-width: 0;
-  flex-wrap: wrap;
-  white-space: normal;
+  padding: 2px 9px;
+  background: #281f1999;
+  border-radius: 8px;
 }
 .epic-shop-toolbar .epic-shop-tabs {
-  display: flex;
-  flex-wrap: nowrap;
-  width: 100%;
-  max-width: 100%;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(44px, 1fr);
   min-width: 0;
   margin: 0;
-  padding: 0 0 5px;
-  gap: 6px;
+  padding: 0;
+  gap: 1px;
   overflow-x: auto;
-  overflow-y: hidden;
-  scrollbar-width: thin;
+  align-items: end;
 }
 .epic-shop-toolbar .epic-shop-tabs .tab {
   display: grid;
-  gap: 3px;
-  align-content: center;
-  flex: 0 0 auto;
-  min-height: 44px;
-  min-width: 80px;
-  white-space: nowrap;
-  padding: 6px 10px;
-  font-size: 12px;
+  justify-items: center;
+  align-content: end;
+  gap: 1px;
+  min-height: 54px;
+  min-width: 44px;
+  padding: 3px 0 5px;
+  border: 0;
+  box-shadow: none;
+  background: url('/assets/hud-native/v19/hall-tab.png') center / 100% 100% no-repeat;
+  font: 12px/1 var(--heading);
+  color: white;
+  text-shadow: 0 1px 2px #21170f;
+  -webkit-text-stroke: 0.15em #21170f;
+  paint-order: stroke fill;
+}
+.epic-shop-toolbar .epic-shop-tabs .tab.active {
+  min-height: 60px;
+  background-image: url('/assets/hud-native/v19/hall-tab-current.png');
+}
+.epic-shop-tabs .tab img {
+  width: 36px;
+  height: 34px;
+  object-fit: contain;
+}
+.epic-shop-tabs .tab.active img {
+  height: 40px;
+  width: 40px;
 }
 .epic-shop-tabs .tab small {
-  font-size: 10px;
-  color: inherit;
+  font-size: 11px;
+  paint-order: stroke fill;
+}
+.epic-shop-tabs .tab span {
+  display: none;
+}
+@container (min-width: 754px) {
+  .epic-shop-toolbar .epic-shop-tabs .tab {
+    grid-template-columns: auto auto;
+    align-content: center;
+    justify-content: center;
+    gap: 4px;
+  }
+  .epic-shop-tabs .tab img {
+    grid-row: span 2;
+  }
+  .epic-shop-tabs .tab span {
+    display: inline;
+    paint-order: stroke fill;
+  }
 }
 .epic-shop-body {
   min-width: 0;
@@ -6663,30 +6140,27 @@ body:has(#ui.drawer-open, #ui .battle-enemy, #ui .modal-backdrop) #update-ready 
 }
 .epic-shop-body .magic-item-grid {
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 315px), 1fr));
-  align-items: start;
+  align-items: stretch;
 }
 .epic-shop-body .epic-shop-card {
+  grid-template-rows: auto 1fr;
   min-width: 0;
-  grid-template-columns: 56px minmax(0, 1fr);
+  grid-template-columns: 78px minmax(0, 1fr);
   gap: 8px;
   padding: 10px;
   overflow-wrap: anywhere;
+  background: #fffbef;
+  border-color: #bcae9b;
+  box-shadow:
+    inset 0 -4px #e2d8c6,
+    0 2px #75655355;
 }
 .epic-shop-card[data-epic-state='owned'] {
   border-color: #9dac78;
 }
-.epic-shop-art {
-  display: grid;
-  place-items: center;
-  width: 56px;
-  min-height: 56px;
-  background: #ded2b5;
-  border-radius: 9px;
-}
-.epic-shop-body .epic-shop-art img {
-  width: 49px;
-  height: 49px;
-  object-fit: contain;
+.epic-shop-body .epic-shop-art {
+  width: 100%;
+  align-self: center;
 }
 .epic-shop-title {
   min-width: 0;
@@ -6702,7 +6176,8 @@ body:has(#ui.drawer-open, #ui .battle-enemy, #ui .modal-backdrop) #update-ready 
   gap: 3px 8px;
   font-size: 16px;
 }
-.epic-shop-title h3 b {
+.epic-shop-card .epic-shop-title h3 b {
+  color: #8623b8;
   white-space: nowrap;
 }
 .epic-shop-title h3:focus-visible {
@@ -6722,6 +6197,8 @@ body:has(#ui.drawer-open, #ui .battle-enemy, #ui .modal-backdrop) #update-ready 
   color: #476324;
 }
 .epic-shop-card-details {
+  align-self: stretch;
+  grid-template-rows: 1fr;
   grid-column: 1/-1;
   display: grid;
   gap: 7px;
@@ -6826,41 +6303,65 @@ body:has(#ui.drawer-open, #ui .battle-enemy, #ui .modal-backdrop) #update-ready 
   overflow-wrap: anywhere;
 }
 @media (max-width: 380px) {
-  .epic-shop-toolbar {
-    padding: 6px 8px 3px;
-  }
   .epic-shop-body .epic-shop-card {
-    padding: 9px;
-    grid-template-columns: 48px minmax(0, 1fr);
-  }
-  .epic-shop-art {
-    width: 48px;
-    min-height: 48px;
-  }
-  .epic-shop-body .epic-shop-art img {
-    width: 42px;
-    height: 42px;
+    padding: 8px;
+    grid-template-columns: 64px minmax(0, 1fr);
   }
   .epic-shop-attributes {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
-@media (max-height: 420px) and (orientation: landscape) {
-  .epic-shop-toolbar {
-    padding: 4px 8px 2px;
-    gap: 4px;
+@media (orientation: landscape) and (max-height: 450px) and (min-width: 540px) {
+  #modal-root .modal[data-panel='trader-equipment'] {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 154px;
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    height: 100%;
+    .modal-header {
+      grid-column: 1 / -1;
+    }
+    .epic-shop-toolbar {
+      grid-area: 2 / 2;
+      overflow: auto;
+      display: grid;
+      align-content: safe center;
+    }
+    .epic-shop-summary {
+      flex-direction: column-reverse;
+      gap: 3px;
+      font-size: 11px;
+    }
+    .epic-shop-tabs {
+      grid-template-columns: repeat(3, minmax(44px, 1fr));
+      grid-auto-flow: row;
+      .tab {
+        min-height: 50px;
+        img {
+          width: 30px;
+          height: 30px;
+        }
+      }
+    }
+    .epic-shop-footer {
+      grid-area: 3 / 2;
+      grid-template-columns: 1fr;
+      padding: 4px;
+      > span {
+        display: none;
+      }
+    }
+    .epic-shop-body {
+      grid-area: 2 / 1 / 4;
+      min-height: 0;
+      padding: 6px 8px;
+    }
+    .epic-shop-card-details {
+      grid-template-rows: auto 1fr;
+    }
+    .epic-shop-actions {
+      grid-row: 1;
+    }
   }
-  .epic-shop-toolbar .epic-shop-tabs {
-    padding-bottom: 2px;
-  }
-  .epic-shop-footer {
-    padding: 4px 10px;
-  }
-}
-.epic-shop-summary .trader-wallet {
-  flex-shrink: 0;
-  flex-wrap: nowrap;
-  white-space: nowrap;
 }
 @media (max-width: 700px) {
   .epic-shop-footer {
@@ -6891,7 +6392,8 @@ body:has(#ui.drawer-open, #ui .battle-enemy, #ui .modal-backdrop) #update-ready 
   overflow-wrap: anywhere;
 }
 .achievements-body .star-bonus {
-  gap: 9px;
+  container: bonus-card / inline-size;
+  gap: 7px;
   min-width: 0;
   padding: 14px;
 }
@@ -6905,16 +6407,45 @@ body:has(#ui.drawer-open, #ui .battle-enemy, #ui .modal-backdrop) #update-ready 
   gap: 5px;
 }
 .star-bonus-stars {
-  display: flex;
-  gap: 6px;
-  flex-wrap: wrap;
-  font-size: 26px;
-  color: #c8b99a;
-  line-height: 1;
+  display: grid;
+  grid-template-columns: 50px minmax(0, 275px) 50px;
+  justify-content: center;
+  align-items: center;
+  background: linear-gradient(#51362788, #512d1b66), url('/assets/hud-native/v19/hall-wood.png') center / cover;
+  border-radius: 9px;
+  box-shadow: inset 0 2px 4px #27150daa, 0 1px white;
+  padding: 4px;
+  color: white;
+  font: 10px/1.2 var(--heading);
+  text-shadow: 0 1px 2px #27150d;
 }
-.star-bonus-stars .filled {
-  color: #efb330;
-  text-shadow: 0 1px #91601d;
+.star-bonus-stars > span {
+  display: grid;
+  justify-items: center;
+  position: relative;
+}
+.star-bonus-stars img {
+  width: 42px;
+  height: 40px;
+  object-fit: contain;
+}
+.star-bonus-stars [data-pack-earned] {
+  position: absolute;
+  top: 0;
+  right: 0;
+  color: #adff45;
+  font-size: 18px;
+}
+.star-bonus-stars i,
+.star-bonus-stars i::before {
+  display: block;
+  aspect-ratio: 365 / 85;
+  background: url('/assets/hud-native/v19/star-bonus-progress.png') top / 100% 200% no-repeat;
+}
+.star-bonus-stars i::before {
+  content: '';
+  background-position: bottom;
+  clip-path: inset(0 calc(100% - var(--earned)) 0 0);
 }
 .star-bonus-progress > b {
   font-size: 13px;
@@ -6982,7 +6513,10 @@ body:has(#ui.drawer-open, #ui .battle-enemy, #ui .modal-backdrop) #update-ready 
 }
 .star-bonus-reward td:last-child {
   border-radius: 0 5px 5px 0;
-  color: #8b4b29;
+}
+.star-bonus-reward td.loss {
+  color: #9a3518;
+  background: #ffdcc0;
 }
 .star-bonus-actions {
   display: flex;
@@ -7045,50 +6579,26 @@ body:has(#ui.drawer-open, #ui .battle-enemy, #ui .modal-backdrop) #update-ready 
   .achievements-body .star-bonus {
     padding: 10px;
   }
-  .achievements-body .star-bonus-reward,
-  .star-bonus-reward tbody {
-    display: block;
+}
+@container bonus-quote (max-width: 420px) {
+  .star-bonus-reward thead th:first-child {
+    width: 32px;
   }
-  .star-bonus-reward caption {
-    display: block;
-    width: 100%;
-  }
-  .star-bonus-reward thead {
+  .achievements-body .star-bonus-reward tbody th span:not(.resource-icon) {
     position: absolute;
+    clip-path: inset(50%);
     width: 1px;
     height: 1px;
     overflow: hidden;
-    clip-path: inset(50%);
-  }
-  .star-bonus-reward tbody tr {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 3px;
-    margin-top: 5px;
   }
   .star-bonus-reward tbody th {
-    grid-column: 1/-1;
-    border-radius: 5px;
+    text-align: center;
+    padding: 3px 0;
   }
   .star-bonus-reward td {
-    display: grid;
-    gap: 2px;
-    text-align: left;
-    border-radius: 5px;
-  }
-  .star-bonus-reward td::before {
-    font-size: 10px;
-    color: #685639;
-    font-weight: 600;
-  }
-  .star-bonus-reward td[data-star-bonus-reward]::before {
-    content: 'Reward';
-  }
-  .star-bonus-reward td[data-star-bonus-fits]::before {
-    content: 'Fits';
-  }
-  .star-bonus-reward td[data-star-bonus-lost]::before {
-    content: 'Lost';
+    font-size: clamp(10px, 3.65cqi, 13px);
+    padding-inline: 2px 4px;
+    white-space: nowrap;
   }
 }
 @media (max-width: 380px) {
@@ -7729,7 +7239,9 @@ body:has(#ui.drawer-open, #ui .battle-enemy, #ui .modal-backdrop) #update-ready 
 body:has(#loading, #ui .editor-header, #ui .placement-banner, #ui .building-context, #ui .wall-context, #ui .obstacle-context, #ui .coach-banner, #ui .decoration-context) #update-ready { display:none; }
 body:has(#ui .bottom-center .army-tray) #update-ready { bottom: calc(190px + env(safe-area-inset-bottom)); }
 @media (orientation: portrait) and (max-width: 700px) {
-  body:has(#ui .bottom-center .army-tray) #update-ready { bottom: calc(145px + env(safe-area-inset-bottom)); }
+  body:has(#ui .bottom-center .army-tray) #update-ready {
+    bottom: calc(197px + env(safe-area-inset-bottom));
+  }
 }
 @media (max-width: 360px) and (max-height: 650px) and (orientation: portrait) {
   body:has(#ui .bottom-center .army-tray) #update-ready { bottom: calc(197px + env(safe-area-inset-bottom)); width: 96px; padding: 5px 6px; font-size: 11px; }
@@ -7750,8 +7262,12 @@ body:has(#ui .bottom-center .army-tray) #update-ready { bottom: calc(190px + env
 body:has(#update-ready) #ui:has(.bottom-center .army-tray):not(.drawer-open):not(:has(.modal-backdrop)) #save-state:not(:empty) {
   bottom: calc(var(--save-note-bottom) + 52px + env(safe-area-inset-bottom));
 }
-@media (orientation:portrait) and (max-width:700px) {
-  #ui:has(.bottom-center .army-tray):not(.drawer-open):not(:has(.modal-backdrop)) #save-state:not(:empty) { --save-note-bottom:145px; --save-note-width:180px; }
+@media (orientation: portrait) and (max-width: 700px) {
+  #ui:has(.bottom-center .army-tray):not(.drawer-open):not(:has(.modal-backdrop))
+    #save-state:not(:empty) {
+    --save-note-bottom: 197px;
+    --save-note-width: 180px;
+  }
 }
 @media (orientation:portrait) and (max-width:360px) and (max-height:650px) {
   #ui:has(.bottom-center .army-tray):not(.drawer-open):not(:has(.modal-backdrop)) #save-state:not(:empty) { --save-note-bottom:197px; --save-note-width:96px; padding: 4px; font-size:11px; }

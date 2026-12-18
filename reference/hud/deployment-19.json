@@ -373,6 +373,25 @@
       ],
       "sha256": "73239f175f54ffd28bd83c436bb1c3cafffa1c99baa7e2eb5bea13a9ced15c2a"
     },
+    "level-sparkles": {
+      "source": {
+        "clip": 5294,
+        "fps": 60,
+        "frames": 83,
+        "crop": [
+          -21,
+          -30,
+          26,
+          15
+        ]
+      },
+      "path": "assets/hud-native/v19/deployment-level-sparkles.png",
+      "size": [
+        47,
+        3735
+      ],
+      "sha256": "34a923958a0904bc5baef7393bcffbf037f1015a1c2732e0c09d57a7246ffb74"
+    },
     "ability-king": {
       "source": {
         "clip": 9290,
@@ -517,7 +536,13 @@
         "layers": [
           8857
         ],
-        "frame": 0
+        "frame": 0,
+        "crop": [
+          -34,
+          -26,
+          35,
+          24
+        ]
       },
       "path": "assets/hud-native/v19/deployment-stance-ground.png",
       "size": [
@@ -533,7 +558,13 @@
           5200,
           5201
         ],
-        "frame": 0
+        "frame": 0,
+        "crop": [
+          -22,
+          -14,
+          25,
+          16
+        ]
       },
       "path": "assets/hud-native/v19/deployment-swap-ground.png",
       "size": [
@@ -548,7 +579,13 @@
         "layers": [
           8858
         ],
-        "frame": 1
+        "frame": 1,
+        "crop": [
+          -34,
+          -26,
+          35,
+          24
+        ]
       },
       "path": "assets/hud-native/v19/deployment-stance-air.png",
       "size": [
@@ -564,7 +601,13 @@
           5200,
           5202
         ],
-        "frame": 1
+        "frame": 1,
+        "crop": [
+          -22,
+          -14,
+          25,
+          16
+        ]
       },
       "path": "assets/hud-native/v19/deployment-swap-air.png",
       "size": [
@@ -1876,7 +1919,33 @@
       -51.0,
       39.0,
       49.0
-    ]
+    ],
+    "warden": {
+      "swap": [
+        -8.5,
+        18.3,
+        38.5,
+        48.3
+      ],
+      "art": [
+        -83,
+        -140,
+        83,
+        80
+      ],
+      "mode": [
+        11.0,
+        25.0,
+        80.0,
+        75.0
+      ],
+      "ability": [
+        13.0,
+        80.0,
+        82.0,
+        130.0
+      ]
+    }
   },
   "meters": {
     "track": [

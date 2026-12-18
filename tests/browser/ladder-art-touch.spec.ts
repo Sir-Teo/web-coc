@@ -52,7 +52,7 @@ test('a Ladder touch that begins while art is loading cannot deploy when it land
     await page.locator('[data-action="troop:swordsman"]').tap();
     expect(await page.evaluate(() => window.__game.scene.battleArtPending())).toBe(true);
     const readiness = page.locator('.prep-banner [role="status"]');
-    await expect(readiness).toHaveText('Loading village art…');
+    await expect(readiness).toHaveText('Loading village…');
     const initial = await stock();
     expect(initial).toMatchObject({ prep: 30, started: false, ladder: offer });
     const point = await page.evaluate(() => {
@@ -104,7 +104,7 @@ test('a Ladder touch that begins while art is loading cannot deploy when it land
     expect(recording?.stake).toEqual(offer);
     expect(recording?.deployments).toMatchObject([{ kind: 'swordsman' }]);
     const results = page.getByRole('dialog', { name: 'Defeat' });
-    const home = results.getByRole('button', { name: 'Return to village' });
+    const home = results.getByRole('button', { name: 'Return Home' });
     for (const viewport of [{ width: 568, height: 320 }, { width: 320, height: 568 }]) {
       await page.setViewportSize(viewport);
       await expect(results.getByRole('heading', { level: 1, name: 'Defeat' })).toBeInViewport({

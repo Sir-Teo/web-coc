@@ -77,11 +77,21 @@ test('phone obstacle removal works with all Builders busy, refunds and survives 
   await page.screenshot({
     path: `output/playtest/obstacle-removal-phone-${test.info().project.name}.png`,
   });
-  await page.locator(`[data-action="obstacle-finish:${setup.id}"]`).click();
+  const wallet = await page.evaluate(() => window.__game.model.state.gems);
+  const finish = page.locator(`[data-action="obstacle-finish:${setup.id}"]`);
+  await finish.tap();
+  await expect(page.locator('[data-speedup-time]')).toContainText('Removal time');
+  await expect(page.locator('[data-speedup-price]')).toHaveText('1');
+  await page.locator('.speedup-footer [data-action="close"]').tap();
+  expect(await page.evaluate(() => window.__game.model.state.gems)).toBe(wallet);
+  await expect(finish).toBeFocused();
+  await finish.tap();
+  await page.locator('[data-action="confirm-finish"]').click();
   await expect(page.locator('.obstacle-context')).toHaveCount(0);
-  expect(await page.evaluate((id) => window.__game.scene.obstacleSprites.has(id), setup.id)).toBe(
-    false,
-  );
+  await expect
+    .poll(() => page.evaluate((id) => window.__game.scene.obstacleSprites.has(id), setup.id))
+    .toBe(false);
+  expect(await page.evaluate(() => window.__game.model.state.gems)).toBe(wallet - 1 + 6);
   expect(await page.evaluate(() => window.__game.model.busy)).toBe(2);
   await page.evaluate(() => {
     const m = window.__game.model;
@@ -216,6 +226,7 @@ test('offline regrowth renders a persistent selectable tree with saved identity 
   await selectTree(page, setup.id);
   await page.locator(`[data-action="obstacle-remove:${setup.id}"]`).click();
   await page.locator(`[data-action="obstacle-finish:${setup.id}"]`).click();
+  await page.locator('[data-action="confirm-finish"]').click();
   await expect
     .poll(() => page.evaluate((id) => window.__game.scene.obstacleSprites.has(id), setup.id))
     .toBe(false);
@@ -375,4 +386,34 @@ test('clearing feedback leaves the obstacle card readable after rotation', async
   await card.locator(`[data-action="obstacle-cancel:${id}"]`).tap();
   await expect(toast).toContainText('refunded');
   await expect.poll(overlaps).toBe(false);
+});
+
+test('natural clearing while reviewing a gem charge settles once and disables payment', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 568, height: 320 });
+  await page.clock.setFixedTime(Date.now());
+  const { id, wallet } = await page.evaluate(() => {
+    const { model: m, hud } = window.__game;
+    const o = m.obstacles.find((o) => o.x === 24)!;
+    m.selected = -o.id;
+    m.removeObstacle(o.id);
+    hud.render();
+    return { id: o.id, wallet: m.state.gems };
+  });
+  await page.locator(`[data-action="obstacle-finish:${id}"]`).click();
+  const confirm = page.locator('[data-action="confirm-finish"]');
+  await expect(confirm).toBeEnabled();
+  await expect(confirm).toBeInViewport({ ratio: 1 });
+  await confirm.focus();
+  await page.evaluate(() => {
+    const { model: m, hud } = window.__game;
+    m.tick(m.selectedObstacle!.removeEnd!);
+    hud.updateLive();
+  });
+  await expect(confirm).toBeDisabled();
+  await expect(page.locator('[data-speedup-note]')).toHaveText('No gems will be charged.');
+  await page.locator('.speedup-footer [data-action="close"]').click();
+  await expect(page.locator('.obstacle-context')).toHaveCount(0);
+  expect(await page.evaluate(() => window.__game.model.state.gems)).toBe(wallet + 6);
 });

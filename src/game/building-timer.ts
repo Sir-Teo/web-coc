@@ -1,7 +1,8 @@
 import type Phaser from 'phaser';
 import timer from '../../reference/hud/building-timer-19.json' with { type: 'json' };
 import { HEADING_FONT } from '../ui/fonts';
-import { formatTime } from './model';
+import { formatTime, type Building, type GameModel } from './model';
+import { buildingFinishAt } from './work-forecast';
 
 const texture = 'building-timer';
 const { origin, frameWidth, frameHeight, fillSize, slots } = timer;
@@ -58,7 +59,22 @@ export class BuildingTimer {
     return frameHeight * this.group.scaleY;
   }
 
-  update(x: number, y: number, leftMs: number, durationMs: number) {
+  private forecastRevision = -1;
+  private forecastSecond = -1;
+  private finish = 0;
+
+  update(x: number, y: number, model: GameModel, building: Building) {
+    const end = building.upgradeEnd!;
+    const durationMs = end - (building.upgradeStart ?? end - 15000);
+    const leftMs = end - model.clock;
+    // A helper may work again tomorrow. Simulate that schedule at most once
+    // a second between village edits, never on every camera frame.
+    const second = Math.floor(model.clock / 1000);
+    if (second !== this.forecastSecond || model.structuralRevision !== this.forecastRevision) {
+      this.forecastSecond = second;
+      this.forecastRevision = model.structuralRevision;
+      this.finish = buildingFinishAt(model, building);
+    }
     this.seen = true;
     const zoom = this.group.scene.cameras.main.zoom;
     const scale = Math.max(0.76, Math.min(1.9, minScreenScale / zoom));
@@ -71,7 +87,7 @@ export class BuildingTimer {
       this.fill.scaleX = frame / (timer.frames - 1);
       this.frame = frame;
     }
-    const seconds = Math.max(0, Math.ceil(leftMs / 1000));
+    const seconds = Math.max(0, Math.ceil((this.finish - model.clock) / 1000));
     if (seconds !== this.seconds) {
       this.seconds = seconds;
       this.label.setText(constructionTime(seconds));

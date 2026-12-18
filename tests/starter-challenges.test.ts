@@ -310,3 +310,34 @@ describe('Starter Challenges', () => {
       expect(validateSave({ ...m.state, starter })).toBe(false);
   });
 });
+
+describe('offline Town Hall 7 payout uses the storage available at the upgrade deadline', () => {
+  for (const storageFirst of [false, true]) {
+    it.each([-1000, 0, 1000])('storage first in save = ' + storageFirst + ', storage finishes %i ms from Hall', (offset) => {
+      const run = (offline: boolean) => {
+        const m = village(6);
+        const end = m.clock + 10000;
+        const hall = m.townhall!;
+        const gold = m.state.buildings.find(b => b.kind === 'goldstorage')!;
+        const elixir = m.state.buildings.find(b => b.kind === 'elixirstorage')!;
+        hall.upgradeStart = gold.upgradeStart = elixir.upgradeStart = m.clock;
+        hall.upgradeEnd = end;
+        gold.upgradeEnd = elixir.upgradeEnd = end + offset;
+        // A new store contributes its first level. An upgrade contributes only the increment.
+        elixir.constructing = true;
+        if (storageFirst) m.state.buildings.reverse();
+        if (!offline) m.tick(Math.min(end, end + offset));
+        m.tick(end + 5000);
+        const receipt = m.starterFinalGrants!;
+        const balances = [m.state.gold, m.state.elixir];
+        m.tick(end + 6000);
+        expect([m.state.gold, m.state.elixir]).toEqual(balances);
+        expect(receipt).toHaveLength(26);
+        return { balances, receipt };
+      };
+      const actual = run(true);
+      expect(actual.balances).toEqual(offset <= 0 ? [503000, 501500] : [501500, 500000]);
+      expect(actual).toEqual(run(false));
+    });
+  }
+});

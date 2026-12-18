@@ -191,11 +191,16 @@ for (const cursorOn of [false, true])
     const dialog = page.getByRole('dialog');
     await expect(page.locator('#result-title')).toBeVisible();
     await page.setViewportSize({ width: 568, height: 320 });
-    await expect(dialog.getByRole('button', { name: 'Return to village' })).toBeInViewport({
+    await expect(dialog.getByRole('button', { name: 'Return Home' })).toBeInViewport({
       ratio: 1,
     });
-    await expect(dialog.getByText('Gold received')).toBeInViewport({ ratio: 1 });
-    await expect(dialog.getByText('Elixir received')).toBeInViewport({ ratio: 1 });
+    // The resource names are screen-reader text beside visible amounts and icons.
+    for (const kind of ['gold', 'elixir']) {
+      const loot = dialog.locator(`[data-result-loot="${kind}"]`);
+      await expect(loot.locator('small')).toHaveText(kind === 'gold' ? 'Gold received' : 'Elixir received');
+      await expect(loot.locator('[data-count]')).toBeInViewport({ ratio: 1 });
+      await expect(loot.locator('img')).toBeInViewport({ ratio: 1 });
+    }
     const snapshot = () =>
       page.evaluate(() => {
         const { scene } = window.__game;
@@ -214,7 +219,7 @@ for (const cursorOn of [false, true])
     await expect(dialog.getByRole('region', { name: 'Battle result details' })).toBeFocused();
     await page.keyboard.press('Tab');
     await expect(controls.first()).toBeFocused();
-    const home = dialog.getByRole('button', { name: 'Return to village', exact: true });
+    const home = dialog.getByRole('button', { name: 'Return Home', exact: true });
     await home.focus();
     await page.keyboard.press('Enter');
     await expect(dialog).toHaveCount(0);

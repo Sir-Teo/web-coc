@@ -1,3 +1,4 @@
+import { TROOP_CLIP_SCALE } from './troop-art';
 import type Phaser from 'phaser';
 import { cancelImageDecodes } from './cancel-image-decodes';
 import { BUILDINGS, TROOPS } from './data';
@@ -6,6 +7,7 @@ import { heroStatsFor } from './native-heroes';
 import { nativeUnitStats } from './native-units';
 import { heroAttackInterval } from './native-hero-abilities';
 import { sneezySpawner, sneezySummon, SNEEZY_SPAWNER_SCALE } from './native-sneezy';
+import { heroRise } from './king-art';
 import { heroGrowthScale, heroKnockoutFadeAt } from './hero-growth';
 import { unitAttackIntervalScale, unitFrozen } from './native-status';
 import type { Battle, Unit } from './model';
@@ -107,16 +109,30 @@ export class HeroNativePresentation {
   private idleHeights = new WeakMap<BakedState, number>();
   /** Stay above every idle direction without moving the badge on each animation frame. */
   defenderHeight(d: HeroDefender | GuardianDefender) {
-    const pack = this.packs.get(defenderArtKey(d));
+    if (d.kind === 'hero' && this.packs.has(defenderArtKey(d))) return heroRise(d.hero);
+    return this.idleHeight(defenderArtKey(d), d.mode === 'air');
+  }
+  attackerHeight(battle: Battle, u: Unit) {
+    // A custom hero's anchor includes transparent headroom. Measure the body
+    // once at import so loading the animated pack cannot move its badge.
+    if (u.hero) return heroRise(u.hero) + 4;
+    const key = KEYS[u.kind];
+    if (!key) return;
+    const height = this.idleHeight(`heroes-native/${key}`, !!TROOPS[u.kind].flying);
+    if (height === undefined) return;
+    return (sneezySpawner(battle, u) ? height * SNEEZY_SPAWNER_SCALE : height) + 4;
+  }
+  private idleHeight(key: string, flying: boolean) {
+    const pack = this.packs.get(key);
     if (!pack) return;
-    const idle = (d.mode === 'air' && pack.states.alt_idle) || pack.states.idle;
+    const idle = (flying && pack.states.alt_idle) || pack.states.idle;
     if (!idle) return;
     let height = this.idleHeights.get(idle);
     if (height === undefined) {
       height = 0;
       for (const row of idle.frames)
         for (const frame of row) height = Math.max(height, frame.anchorY);
-      height *= pack.scale ?? 0.6;
+      height *= pack.scale ?? TROOP_CLIP_SCALE;
       this.idleHeights.set(idle, height);
     }
     return height;
@@ -412,11 +428,13 @@ export class HeroNativePresentation {
       if (!state) continue;
       fallback?.setVisible(false);
       if (body.hp <= 0 && fadeAge > 1.5) continue;
-      const rate = u
-        ? this.rate(battle, u)
-        : d?.kind === 'hero'
-          ? nativeUnitStats(HERO_UNIT[d.hero], d.level).rate
-          : 1;
+      const rate = !attacking || reduced || body.hp <= 0
+        ? 1
+        : u
+          ? this.rate(battle, u)
+          : d?.kind === 'hero'
+            ? nativeUnitStats(HERO_UNIT[d.hero], d.level).rate
+            : 1;
       let seconds = reduced
         ? 0
         : body.hp <= 0
@@ -462,11 +480,14 @@ export class HeroNativePresentation {
       // frame into the same collapse used by its portrait fallback while held.
       const angle = gauntletKnockout ? -70 : 0;
       if (sprite.angle !== angle) sprite.setAngle(angle);
-      sprite
-        .setOrigin(frame.anchorX / frame.w, frame.anchorY / frame.h)
-        .setPosition(point.x, point.y - (actor.flying ? lift : 0))
-        .setScale((pack.scale ?? 0.6) * scale)
-        .setAlpha(body.hp <= 0 ? Math.min(1, Math.max(0, 1 - fadeAge / 1.5)) : livingAlpha);
+      const ox = frame.anchorX / frame.w, oy = frame.anchorY / frame.h;
+      const y = point.y - (actor.flying ? lift : 0);
+      const size = (pack.scale ?? TROOP_CLIP_SCALE) * scale;
+      const alpha = body.hp <= 0 ? Math.min(1, Math.max(0, 1 - fadeAge / 1.5)) : livingAlpha;
+      if (sprite.originX !== ox || sprite.originY !== oy) sprite.setOrigin(ox, oy);
+      if (sprite.x !== point.x || sprite.y !== y) sprite.setPosition(point.x, y);
+      if (sprite.scaleX !== size || sprite.scaleY !== size) sprite.setScale(size);
+      if (sprite.alpha !== alpha) sprite.setAlpha(alpha);
       // Attackers keep their shared status priority; defenders share the living Poison cue.
       const status =
         u && u.hp > 0

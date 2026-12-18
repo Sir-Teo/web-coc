@@ -35,16 +35,20 @@ for (const [width, height] of [
     expect(
       await slider.evaluate((el) => {
         const a = el.getBoundingClientRect();
+        const toast = document.querySelector('#toast.show')?.getBoundingClientRect();
         return Array.from(document.querySelectorAll('#hud button, #toast.show'))
           .filter((b) => {
             const r = b.getBoundingClientRect();
             return (
               r.width &&
               r.height &&
-              r.right > a.left &&
-              r.left < a.right &&
-              r.top < a.bottom &&
-              r.bottom > a.top
+              [a, ...(toast && b.id !== 'toast' ? [toast] : [])].some(
+                (box) =>
+                  r.right > box.left &&
+                  r.left < box.right &&
+                  r.top < box.bottom &&
+                  r.bottom > box.top,
+              )
             );
           })
           .map((b) => b.getAttribute('data-action') ?? b.id);
@@ -140,18 +144,70 @@ test('a third tier uses the package timing and stops when the profile opens', as
     m.state.achievements.counts.clear_obstacles++;
     hud.render();
     const notice = document.querySelector('[data-award-notice="clear_obstacles"]')!;
+    const animations = notice.getAnimations({ subtree: true });
+    function seek(frame: number) {
+      for (const a of animations) {
+        a.pause();
+        a.currentTime = (frame * 1000) / 60;
+      }
+    }
+    const stars = [...notice.querySelectorAll('i')];
+    seek(28);
+    const entry = stars.map(
+      (el) => el.getBoundingClientRect().top - notice.getBoundingClientRect().top,
+    );
+    seek(42);
+    const panel = notice.getBoundingClientRect();
+    const held = stars.map((el) => {
+      const box = el.getBoundingClientRect();
+      return [(box.left - panel.left) / panel.width, (box.top - panel.top) / panel.height];
+    });
+    const opacity = Number(getComputedStyle(notice.querySelector('.award-shine')!).opacity);
     return {
+      entry,
+      held,
+      opacity,
       stars: notice.querySelectorAll('i').length,
       duration: notice.getAnimations()[0].effect!.getTiming().duration,
       animations: notice.getAnimations({ subtree: true }).length,
     };
   });
-  expect(timing).toEqual({
+  expect(timing).toMatchObject({
     stars: 3,
     duration: (1000 * profile.slider.frames) / profile.slider.fps,
-    animations: 4,
+    animations: 5,
   });
+  expect(timing.entry[0]).toBeGreaterThan(0);
+  expect(timing.entry[1]).toBeGreaterThan(0);
+  expect(timing.entry[2]).toBeLessThan(0);
+  const { hold, shine } = profile.slider;
+  for (const [i, slot] of [hold.star_1, hold.star_2, hold.star_3].entries()) {
+    expect(timing.held[i][0]).toBeCloseTo((slot.x - hold.slider.x) / -hold.slider.x, 2);
+    expect(timing.held[i][1]).toBeCloseTo((slot.y - hold.slider.y + 5) / 104, 2);
+  }
+  expect(timing.opacity).toBeCloseTo(shine.find(([frame]) => frame === 42)![1], 2);
+  await page.screenshot({ path: test.info().outputPath('three-stars.png') });
   await page.locator('.left-tools [data-action="achievements"]').tap();
   await expect(page.locator('[data-award-notice]')).toHaveCount(0);
   await expect(page.locator('[data-achievement="clear_obstacles"] .quest-claim')).toBeEnabled();
+});
+
+test('a two-star notice honors reduced motion chosen in game', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await openVillage(page, 'tap');
+  const snapshot = await page.evaluate(() => {
+    const { model: m, hud } = window.__game;
+    m.state.settings.reducedMotion = true;
+    m.state.achievements = { counts: { clear_obstacles: 49 }, claimed: { clear_obstacles: 1 } };
+    hud.render();
+    m.state.achievements.counts.clear_obstacles++;
+    hud.render();
+    const panel = document.querySelector('[data-award-notice="clear_obstacles"]')!;
+    return [
+      panel.querySelectorAll('i').length,
+      panel.getAnimations({ subtree: true }).length,
+      panel.querySelectorAll('.award-shine').length,
+    ];
+  });
+  expect(snapshot).toEqual([2, 0, 0]);
 });

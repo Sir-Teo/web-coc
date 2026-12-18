@@ -166,12 +166,23 @@ test('live storage and item conversion recheck mounted controls and reject stale
         characterData: true,
         subtree: true,
       });
-      for (let i = 0; i < 5; i++) window.__game.hud.updateLive();
+      const { model, hud } = window.__game;
+      const original = model.starterProgress;
+      let reads = 0;
+      model.starterProgress = (c) => {
+        reads++;
+        return original.call(model, c);
+      };
+      try {
+        for (let i = 0; i < 5; i++) hud.updateLive();
+      } finally {
+        model.starterProgress = original;
+      }
       const writes = observer.takeRecords().length;
       observer.disconnect();
-      return writes;
+      return { writes, reads };
     });
-  expect(idleWrites).toBe(0);
+  expect(idleWrites).toEqual({ writes: 0, reads: 0 });
   await expect(first).toHaveAttribute('data-starter-tier-state', 'storage');
   await expect(first.locator('[data-starter-tier-status]')).toContainText('Need 1 more room');
   await expect(control).toBeDisabled();
@@ -235,6 +246,7 @@ test('every revealed Town Hall group, challenge and navigation control remains r
 }, info) => {
   await boot(page, 2, false);
   await open(page);
+  await panel(page).getByRole('tab', { name: 'Challenges' }).tap();
   for (let th = 2; th <= 6; th++) {
     const expected = await page.evaluate(async (th) => {
       const { model: m, hud } = window.__game;
@@ -263,6 +275,7 @@ test('every revealed Town Hall group, challenge and navigation control remains r
   });
   await expect(c).toHaveAttribute('data-starter-challenge-state', 'done');
   await expect(c).toContainText('Campaign loot counts');
+  await panel(page).getByRole('tab', { name: 'Rewards' }).tap();
   for (const [width, height] of [
     [320, 568],
     [390, 844],
@@ -360,6 +373,14 @@ test('pass arrows follow the visible tiers, live storage and rotation without ch
   await expect(jump).toHaveValue('25');
   await expect(left).toBeEnabled();
   await left.tap();
+  await expect(jump).toHaveValue('24');
+  const mountedTrack = await track.elementHandle();
+  const scroll = await track.evaluate(el => el.scrollLeft);
+  await pass.getByRole('tab', { name: 'Challenges' }).tap();
+  await expect(track).toBeHidden();
+  await pass.getByRole('tab', { name: 'Rewards' }).tap();
+  expect(await mountedTrack!.evaluate(el => el.isConnected)).toBe(true);
+  await expect.poll(() => track.evaluate(el => el.scrollLeft)).toBeCloseTo(scroll, 0);
   await expect(jump).toHaveValue('24');
   for (const [width, height] of [
     [568, 320],

@@ -4,6 +4,12 @@ Once a Laboratory finishes construction, the researcher counter sits left of the
 
 Each row opens a single upgrade review. Compare the level, stats, currency, balance and duration before starting research. If storage can hold the price and the balance falls short, the game offers to buy the difference with gems. Back restores the queue. The Open Laboratory button leads to the full searchable catalog, including unlock requirements and derived troops. The catalog and the review use the same quote, stat changes and actions.
 
+## Finish now
+
+The catalog, research queue, review and troop or spell details show the estimated wait. The [forecast](../src/game/work-forecast.ts) includes the assigned Lab Assistant, Research Potion and Study Soup. For example, a level 4 assistant working throughout 30 minutes of research reduces the wait to six minutes. The gem quote uses the remaining research work. A job at its deadline costs zero.
+
+Selecting Finish opens the gem review with the unit, upgrade, time, cost and wallet. Changing the active job invalidates the review, even if the new job has the same price. Cancel returns to the original panel. The APK supplies the question and artwork. The interaction sequence and boosted gem pricing still need live verification.
+
 ## Browsing the Laboratory
 
 Select a portrait to compare levels without spending resources. Back returns to the same filter, position and portrait. Selecting a price starts research or opens the resource offer. The level badge shows the current level. A green project panel tracks the next level. The project timer and the building upgrade timer run independently.
@@ -21,6 +27,10 @@ responsive arrangement and choice of bar scale are local decisions.
 The [display manifest](../reference/builder-menu/queue-19.json) records content version 19.32.20, the slot coordinates, asset hashes and English labels. In `ui_top`, the centers of the researcher and worker are 143.9 units apart. The two 119-unit counters compress on small screens to preserve touch targets. The review uses the 786 × 593 frame from `new_research_screen_2`. Its `research_content_2` places a portrait on the left, benefits on the right and time and purchase controls below. The buy button matches the building upgrade button byte for byte.
 
 The [catalog extraction](../reference/hud/README.md#laboratory-catalog) records the idle and busy panels and the separate slot states. The APK supplies the menu headings and named controls. The shared builder bubble, availability fraction, five affordable suggestions in roster order, portrait stacking on narrow phones and use of existing roster artwork are web choices. The Android client did not reach the village for a live comparison.
+
+## Checking the runtime quotes
+
+Run `python3 scripts/check-apk-upgrades.py "$APK"` with the native art dependencies and Node on the path. The [checker](../scripts/check-upgrade-quotes.mjs) compares runtime model values with the inherited APK rows. It checks 343 troop and siege upgrades, 123 spell upgrades and 24 squad upgrades, including the destination Laboratory level. It also compares 504 hero upgrades and 148 pet upgrades. The comparison covers the mapped Home Village roster. It cannot verify server discounts or live events.
 
 ## Research costs and deadlines
 

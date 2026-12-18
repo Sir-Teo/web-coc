@@ -10,6 +10,7 @@ import { GameModel, makeBuilding } from '../src/game/model';
 import { MERGED_KINDS } from '../src/game/native-merges';
 import { validateSave } from '../src/game/save';
 import { validateReplay, replayBattle } from '../src/game/replay';
+import { nativeRow } from '../src/game/native-data';
 import { emptyArmy } from '../src/game/army';
 
 const roster = { longshot: 1, smasher: 2, logger: 3 };
@@ -285,6 +286,19 @@ it.each([
   m.returnHome();
   tower.level++;
   expect(validateSave(m.state)).toBe(false);
+});
+
+it('applies the APK health rebalance to new and damaged saved Air Defenses', () => {
+  const m = village();
+  const tower = makeBuilding(m.state.nextId++, 'airdefense', 30, 24, 16);
+  expect(tower).toMatchObject({ hp: 2050, maxHp: 2050 });
+  expect(nativeRow('buildings', 'Air Defense', 16).Hitpoints).toBe('2050');
+  expect(nativeRow('buildings', 'Air Defense', 17).Hitpoints).toBe('2150');
+  m.state.buildings.push({ ...tower, hp: 1000, maxHp: 2000 });
+  const restored = new GameModel(m.state, m.clock);
+  expect(restored.state.buildings.at(-1)).toMatchObject({ hp: 1025, maxHp: 2050 });
+  restored.tick(m.clock + 1000);
+  expect(restored.state.buildings.at(-1)).toMatchObject({ hp: 1025, maxHp: 2050 });
 });
 
 it('keeps charged Air Defense 16 saves and replays until the level 17 upgrade completes', () => {

@@ -39,6 +39,25 @@ def audit(archive, research):
         **research['sources'], buildings=digest(buildings), combat=digest(COMBAT.read_bytes()),
         wagon=digest(WAGON.read_bytes())), comparedColumns=cols, changes={},
         comparedSpellColumns=spell_cols, spellChanges={}, removedSpawnLevels={}, extraLevels={})
+    proximity = archive.read('assets/logic/special_abilities.csv')
+    result['sources']['specialAbilities'] = digest(proximity)
+    abilities = records(decoded_rows(proximity))
+    result['rageProximity'] = {}
+    for name in ('BabyDragonRageWhenAlone', 'DragonDukeRageWhenAlone', 'SquadBabyDragonRageAbility'):
+        rows = inherited_levels(abilities[name])
+        first = rows[0]
+        for row in rows:
+            require(row['ProximityTeam'] == 'Ally' and row['ProximityAltitude'] == 'SameAsSelf'
+                    and row['ProximityRadius'] == row['ProximityDeactivateRadius'] == first['ProximityRadius']
+                    and all(row['Proximity' + key] == 'TRUE' for key in
+                            ('ActivateOnAbsence', 'DetectsUntargetable', 'DetectsInvisible', 'DetectsDashing'))
+                    and (row.get('ProximityIgnoreSquadMembers') == 'TRUE') == name.startswith('Squad'),
+                    'Review friendly proximity for ' + name)
+        if name in pinned['abilities']:
+            old = pinned['abilities'][name][0]
+            require(first['ProximityRadius'] == old['ActiveWhileAloneRadius'],
+                    'Review rage radius for ' + name)
+        result['rageProximity'][name] = {k: v for k, v in first.items() if k.startswith('Proximity')}
     for table, names, baseline in [('characters', characters, characters),
                                    ('spells', roster['spells'], pinned['spells'])]:
         rows = records(decoded_rows(archive.read(f'assets/logic/{table}.csv')))
@@ -110,6 +129,12 @@ def laboratory(archive, gaps):
             # Compare the fully inherited new row to the *archived* maximum.
             # Existing rows still have their own replay-versioned balance overlays.
             last = current[-1]
+            # The current release uses the same damage threshold across all
+            # nine ability tiers. Keep the archived rows for older recordings.
+            if table == 'abilities' and name in ('YetiSpawnYetiMites', 'SuperYetiSpawnYetiMites'):
+                field = 'SpawnnedTroopsPerDamage'
+                require(all(row[field] == last[field] for row in current) and int(last[field]) > 0,
+                        'Review per-level damage thresholds for ' + name)
             delta = {}
             for k, value in old[-1].items():
                 if k.startswith('UpgradeTime') or k == 'UpgradeCost':

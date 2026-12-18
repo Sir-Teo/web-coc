@@ -6,6 +6,8 @@ describe('countdown formatting', () => {
   it('keeps long research quotes and active countdowns in sync through partial hours', () => {
     expect(projectTime(0)).toBe('Instant');
     expect(remainingTime(0)).toBe('0s');
+    expect(remainingTime(0.001)).toBe('1s');
+    expect(remainingTime(59 / 24)).toBe('3s');
     expect(projectTime(1168200)).toBe('13d 12h 30m');
     expect(remainingTime(1168199)).toBe('13d 12h 30m');
     expect(remainingTime(86460)).toBe('1d 1m');

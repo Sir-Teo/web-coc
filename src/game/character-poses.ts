@@ -1,3 +1,4 @@
+import { TROOP_CLIP_SCALE } from './troop-art';
 import { animationBlock } from './character-catalog';
 import { characterArt, characterArtLoaded, commonDeathArt } from './character-art';
 import { garrisonStats } from './garrison-kinds';
@@ -14,7 +15,7 @@ import type { Battle } from './model';
 import { unitIndex } from './battle-index';
 
 /** Local world size; all source vertices, colors and nested timelines remain unchanged. */
-export const CHARACTER_SCALE = 0.6;
+export const CHARACTER_SCALE = TROOP_CLIP_SCALE;
 type Row = Record<string, string>;
 const DEATH_EXPORT = 'barbarian_death_1';
 

@@ -30,6 +30,13 @@ def generate(archive):
         return fields
 
     window = record('window', ui.exports['new_research_screen_2'])
+    review = placements(ui, window['research']['id'])
+    left, top, right, bottom = review['spell_big']['bounds']
+    require((round(right - left), round(bottom - top)) == (208, 225),
+            'Review Laboratory spell portrait dimensions')
+    troop_info = placements(ui, ui.exports['troop_info'])
+    require(review['ability_unlocked']['id'] == troop_info['ability_unlocked']['id'],
+            'Check Laboratory ability artwork against troop info')
     entry = ui.exports['upgrade_troops']
     require(window['upgrade_entry']['id'] == entry, 'Review Laboratory entry')
     panel = record('catalog', entry)

@@ -611,6 +611,9 @@
     "already": "This building is already being boosted!",
     "end": "End Boost?",
     "warning": "Upgrading the building will end the boost. Are you sure?",
-    "hint": "You can Boost the production rate of Gold Mines and Elixir Collectors with Gems once they are upgraded to level 5."
+    "hint": "You can Boost the production rate of Gold Mines and Elixir Collectors with Gems once they are upgraded to level 5.",
+    "potion": "Double the production of all <number> collectors for <time>?",
+    "rate": "Production Rate: <number> per hour",
+    "capacity": "Capacity: <number>"
   }
 }

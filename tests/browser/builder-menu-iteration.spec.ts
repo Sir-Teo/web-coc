@@ -33,7 +33,7 @@ test('Builder jobs and options have readable full names, prices, states and reac
       scene.paused = true;
       const base = structuredClone(m.state),
         samples = [];
-      for (const tier of [1, 5, 9, 13, 17, 18])
+      for (const tier of [1, 5, 9, 13, 17, 18, 19])
         for (const profile of ['funded', 'short', 'busy', 'maximum']) {
           m.state = structuredClone(base);
           m.state.buildings = [makeBuilding(1000, 'townhall', 20, 20, tier)];
@@ -170,7 +170,7 @@ test('Builder jobs and options have readable full names, prices, states and reac
       scene.paused = false;
       return samples;
     });
-    expect(cases).toHaveLength(24);
+    expect(cases).toHaveLength(28);
     expect(
       cases.filter(
         (c) =>
@@ -210,7 +210,7 @@ test('each current upgrade and new building shortcut activates the matching map 
     const base = structuredClone(m.state);
     const rows = [];
     m.state.buildings = [
-      makeBuilding(1000, 'townhall', 20, 20, 18),
+      makeBuilding(1000, 'townhall', 20, 20, 19),
       makeBuilding(1001, 'builder', 2, 2, 1),
       makeBuilding(1002, 'builder', 4, 2, 1),
     ];
@@ -262,7 +262,7 @@ test('each current upgrade and new building shortcut activates the matching map 
       (o) => o.kind === 'eagleartillery' && !o.level,
     )!;
     locateNew(eagleNew);
-    m.townhall!.level = 18;
+    m.townhall!.level = 19;
     let i = 0;
     for (const kind of Object.keys(BUILDINGS))
       if (
@@ -317,8 +317,14 @@ test('each current upgrade and new building shortcut activates the matching map 
     return rows;
   });
   expect(verified.filter((r) => !r.correct || !r.focused)).toEqual([]);
-  expect(verified.filter((r) => r.type === 'new').length).toBe(32);
-  expect(verified.filter((r) => r.type === 'upgrade').length).toBe(47);
+  const kinds = (type: string) => verified.filter((r) => r.type === type).map((r) => r.kind);
+  const builds = kinds('new');
+  const upgrades = kinds('upgrade');
+  expect(new Set(builds).size).toBe(34);
+  expect(new Set(upgrades).size).toBe(50);
+  expect(builds).toEqual(expect.arrayContaining(['squadbarracks', 'spikytower']));
+  expect(builds).not.toContain('firecrackertower');
+  expect(upgrades).toEqual(expect.arrayContaining(['squadbarracks', 'spikytower', 'firecrackertower']));
   mkdirSync(evidence, { recursive: true });
   writeFileSync(`${evidence}/verified-shortcuts.json`, JSON.stringify(verified, null, 2));
 });
@@ -561,7 +567,7 @@ test.describe('Builder menu touch navigation', () => {
         const { makeBuilding } = await import('/src/game/model.ts');
         const { model: m, hud, scene } = window.__game;
         scene.paused = true;
-        m.state.buildings = [makeBuilding(1000, 'townhall', 20, 20, 18)];
+        m.state.buildings = [makeBuilding(1000, 'townhall', 20, 20, 19)];
         m.state.king = undefined;
         m.state.heroes = {};
         m.state.obstacles = [];

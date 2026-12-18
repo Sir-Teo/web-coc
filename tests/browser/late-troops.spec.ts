@@ -67,6 +67,7 @@ for (const [width, height] of [
     await page.locator('[data-action="research-start:healer"]').click();
     expect(await page.evaluate(() => window.__game.model.state.research.kind)).toBe('healer');
     await page.locator('[data-action="research-finish"]').click();
+    await page.locator('[data-action="confirm-finish"]').click();
     await expect(page.locator('[data-research-kind="healer"] .research-stats')).toHaveText(
       /Healing\/s 48 → 60/,
     );
@@ -95,9 +96,13 @@ for (const [width, height] of [
       await expect(card).toHaveClass(/selected/);
       await expect(card).toBeInViewport({ ratio: 1 });
       await expect(card.locator('kbd')).toHaveText(key.toUpperCase());
+      if (kind !== 'pekka') {
+        await expect(card).toHaveAccessibleName(/air unit/);
+        await expect(page.locator('.deploy-label')).toContainText(/\bair\b/i);
+      }
     }
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
-    expect(await badgesClearCounts()).toBe(true);
+    await expect(page.locator('#deployment-cards .air-tag')).toHaveCount(0);
     expect(errors).toEqual([]);
     await page.screenshot({ path: `output/playtest/late-troops-tray-${width}-${browserName}.png` });
   });
@@ -126,6 +131,10 @@ test('air animation, friendly healing and Dragon breath share the battle clock a
     Object.assign(dragon, { x: 10, y: 8, cooldown: 0, target: 9000 });
     Object.assign(pekka, { x: 9.5, y: 13.4, cooldown: 100, target: 9000 });
     scene.sync();
+    const { campSheet } = await import('/src/game/camp-sheets.ts');
+    const art = (u) => campSheet(u.kind, u.level ?? 1);
+    scene.drawOverlay(0);
+    await Promise.all(b.units.map(u => scene.deferredArt.whenSettled(art(u).key)));
     scene.drawOverlay(0);
     // This is a current practice attack. Both troops have a windup.
     for (let tick = 0; tick < 3; tick++) m.step(0.05);
@@ -144,7 +153,8 @@ test('air animation, friendly healing and Dragon breath share the battle clock a
         texture: im.texture.key,
         width: im.displayWidth,
         height: im.displayHeight,
-        frames: scene.textures.get(`${u.kind}-walk`).frameTotal,
+        frames: im.texture.frameTotal,
+        expected: art(u),
       };
     });
     const fireAnchors = scene.projectileAnchors({
@@ -184,11 +194,12 @@ test('air animation, friendly healing and Dragon breath share the battle clock a
   expect(result.breath).toBe(false);
   expect(result.shot).toBe('healing');
   expect(result.health).toBe(100);
-  expect(result.fireLift).toBeCloseTo(46 + 102.4 * 0.27);
-  expect(result.healingLift).toBeCloseTo(46 + 67.2 * 0.37);
+  const [healer, dragon] = result.sprites.map(s => s.expected);
+  expect(result.fireLift).toBeCloseTo(dragon.bottom + (dragon.top - dragon.bottom) * 0.27);
+  expect(result.healingLift).toBeCloseTo(healer.bottom + (healer.top - healer.bottom) * 0.37);
   for (const s of result.sprites) {
-    expect(s.texture).toBe(`${s.kind}-walk`);
-    expect(s.frames).toBe(5); // Four cells and Phaser's base frame.
+    expect(s.texture).toBe(s.expected.key);
+    expect(s.frames).toBe(s.expected.walkFrames + 2); // Walking, resting and base frames.
     expect(s.width).toBe(s.height);
   }
   await expect

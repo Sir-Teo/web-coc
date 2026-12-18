@@ -9,8 +9,9 @@ export const oreImage = (kind: OreKind) =>
 /** Native hero roster portraits in HUD panels; King retains the pinned v1 portrait contract. */
 export const heroPortrait = (kind: HeroKind, mode?: 'ground' | 'air') =>
   kind === 'king' ? heroPortraitImage('king') : heroRosterIcon(kind, mode);
+export const nativeItemIcon = (slug: string) => `/assets/catalog-native/roster/equipment-${slug}.png`;
 export const nativeItemImage = (slug: string, cls = '') =>
-  `<img class="${cls}" src="/assets/catalog-native/roster/equipment-${slug}.png" alt="">`;
+  `<img class="${cls}" src="${nativeItemIcon(slug)}" alt="">`;
 
 // The stat_icon field is populated at runtime. Share the unit and spell
 // artwork for equivalent attributes and keep a generic ability icon for others.

@@ -4,10 +4,11 @@ import { logLauncherStats } from '../game/native-log-launcher';
 import { barrelStats } from '../game/barrel-stats';
 import { stoneSlammerSecondaryStats } from '../game/native-stone-slammer';
 import { superDragonBurstStats } from '../game/native-super-dragon';
+import type { Battle } from '../game/model';
 import type { TroopKind } from '../game/data';
 import type { TroopRules } from '../game/troop-balance';
 import { combatUnitStats, nativeUnitRow, nativeUnitStats, type NativeUnitStats } from '../game/native-units';
-import { nativeGlobalArray, nativeRow, num, seconds, text, tiles } from '../game/native-data';
+import { damagePerSpawn, nativeGlobalArray, nativeRow, num, seconds, text, tiles } from '../game/native-data';
 import { superHogSplitStats } from '../game/native-super-hog';
 import { superMinionLongShot } from '../game/native-super-minion';
 import { rageModifiers } from '../game/native-rage';
@@ -16,6 +17,40 @@ import { nativeHitPoison } from '../game/defender-hit-poison';
 /** These units use their summon controller instead of their placeholder attack columns. */
 export function troopSummonsOnly(stats: NativeUnitStats) {
   return !!(stats.bunker || stats.consumeDebris);
+}
+
+// Use the same attack units in the Laboratory, unit details and archived battles.
+export function troopAttackProfile(
+  kind: TroopKind,
+  level: number,
+  healer: boolean,
+  battle?: Battle | null,
+) {
+  const launcher = kind === 'trooplauncher' && (!battle || !!battle.nativeTroopLauncherFriendly);
+  const burst =
+    kind === 'superdragon' && (!battle || battle.nativeSuperDragonBurst)
+      ? superDragonBurstStats(level)
+      : kind === 'flameflinger' && (!battle || battle.nativeFlameFlingerBursts)
+        ? flameFlingerBurstStats(level)
+        : undefined;
+  const base = { launcher, burst };
+  if (healer)
+    return {
+      ...base,
+      rateLabel: 'Healing per second',
+      hitLabel: launcher ? 'Healing per barrel' : 'Healing per pulse',
+    };
+  if (burst && kind === 'flameflinger')
+    return { ...base, rateLabel: 'Direct damage per second', hitLabel: 'Damage per projectile' };
+  if (kind === 'stoneslammer' && (!battle || battle.nativeStoneSlammerAttacks))
+    return { ...base, rateLabel: 'Primary damage per second', hitLabel: 'Primary damage per hit' };
+  if (kind === 'loglauncher' && (!battle || battle.nativeLogLauncherPiercing))
+    return { ...base, rateLabel: 'Log damage per second', hitLabel: 'Log damage per hit' };
+  return {
+    ...base,
+    rateLabel: 'Damage per second',
+    hitLabel: burst ? 'Damage per flame' : 'Damage per hit',
+  };
 }
 
 /** Favorite targets use the combat source, including native troops without legacy UI flags. */
@@ -388,7 +423,7 @@ export function troopCombatGuide(
       [`${name} stock`, `${num(ability, 'TroopCount')}`],
       [
         'Damage taken per release',
-        `${num(ability, 'SpawnnedTroopsPerDamage') || stats.spawnWhenDamaged}`,
+        `${damagePerSpawn(ability, stats.spawnWhenDamaged, rules.battle)}`,
       ],
       [`${name} targets`, troopAttackTargets(mite)],
     );
@@ -584,7 +619,7 @@ export function troopCombatGuide(
       ['Tantrum attack rate', `+${num(ability, 'BoostAttackSpeedPercentage')}%`],
       ['Tantrum ally radius', `${radius} tiles`],
     );
-    tactic = `Keep flying allies more than ${radius} tiles away to activate Tantrum. Ground allies do not suppress it.`;
+    tactic = `Keep flying allies more than ${radius} tiles away to activate Tantrum. Ground allies do not suppress it. An attached Angry Jelly counts as a flying ally.`;
   } else if (kind === 'balloon') {
     facts.push(['Death blast delay', `${stats.deathDelay} s`]);
     tactic =

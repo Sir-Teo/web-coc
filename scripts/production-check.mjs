@@ -351,7 +351,7 @@ async function checkArmyOverview(page) {
   const summary = page.locator('.army-summary');
   await expect(summary.locator('.summary-lane')).toHaveCount(5);
   const count = await checkArmyArtwork(
-    summary, assets, '.summary-lane, .summary-attack, .army-chip, .army-chip-minus',
+    summary, assets, '.summary-lane:not([data-heroes]), [data-heroes="0"], .summary-hero, .summary-attack, .army-chip, .army-chip-minus, .summary-portrait, .summary-gear, .summary-pet',
   );
   expect(count).toBeGreaterThanOrEqual(6);
   await summary.locator('img').evaluateAll((images) => Promise.all(images.map((img) => img.decode())));
@@ -603,10 +603,10 @@ for (const [name, engine] of Object.entries(engines)) {
       ),
     ),
     ...['ground', 'air'].map((s) => `/assets/characters/skeleton-v1/${s}.webp`),
-    ...['healer', 'dragon', 'pekka'].flatMap((kind) => [
-      `/assets/characters/${kind}-v1.webp`,
-      `/assets/characters/walk/${kind}-v1.webp`,
-    ]),
+    ...['healer', 'dragon', 'pekka'].map((kind) => `/assets/characters/${kind}-v1.webp`),
+    ...['swordsman', 'goblin', 'hogrider-5', 'electrodragon'].map(
+      (name) => `/assets/camp-troops/${name}.webp`,
+    ),
     ...['lightning', 'heal', 'rage'].map((kind) => `/assets/spells/${kind}-v2.webp`),
     ...Array.from({ length: 14 }, (_, i) => `/assets/catalog-native/army-camp/level-${i + 1}.png`),
     ...Array.from({ length: 20 }, (_, i) => `/assets/catalog-native/wall/level-${i + 1}.png`),
@@ -625,10 +625,6 @@ for (const [name, engine] of Object.entries(engines)) {
     ),
     '/assets/characters/balloon-v2.webp',
     '/assets/characters/barbarian-v1.webp',
-    '/assets/characters/walk/barbarian-v1.webp',
-    '/assets/characters/walk/balloon-v2.webp',
-    '/assets/characters/walk/goblin-v1.webp',
-    '/assets/characters/walk/wallbreaker-v1.webp',
     '/assets/environment/ruins-stone.webp',
     '/assets/environment/ruins-wood.webp',
   ]);
@@ -679,7 +675,14 @@ for (const [name, engine] of Object.entries(engines)) {
   for (const button of await page.locator('[data-action^="layout-import:"]').all())
     await expect(button).toBeDisabled();
   await page.locator('.modal [data-action="close"]').click();
-  await page.locator('[data-action="collect"]').last().click();
+  // The guided village has no stored production or practice army yet. Exercise
+  // the compact Skip control before collecting from the established starter.
+  await page.setViewportSize({ width: 844, height: 390 });
+  await page.locator('[data-action="skip-tutorial"]').click();
+  await page.setViewportSize({ width: 1440, height: 960 });
+  const collect = page.locator('[data-action="collect"]').last();
+  await expect(collect).toHaveAttribute('data-collect-state', 'ready');
+  await collect.click();
   await page.locator('.resource-flight').first().waitFor({ state: 'attached' });
   await page.locator('.resource-flight').last().waitFor({ state: 'detached' });
   await page.locator('.shop-btn').click();
@@ -710,10 +713,9 @@ for (const [name, engine] of Object.entries(engines)) {
   await expect
     .poll(
       async () => {
-        const [minutes, seconds] = (await page.locator('#battle-timer').innerText())
-          .split(':')
-          .map(Number);
-        return minutes * 60 + seconds;
+        const text = await page.locator('#battle-timer').innerText();
+        const match = /^(?:(\d+)m )?(\d+)s$/.exec(text);
+        return match ? Number(match[1] ?? 0) * 60 + Number(match[2]) : Infinity;
       },
       { timeout: 15000 },
     )
@@ -766,9 +768,6 @@ for (const [name, engine] of Object.entries(engines)) {
       })),
     )
     .toEqual({ css: [844, 390], inBudget: true, proportional: true });
-  // At short phone widths, the base HUD can cover this button if the
-  // packaged stylesheets lose the order of the compact overrides.
-  await page.locator('[data-action="skip-tutorial"]').click();
   await page.setViewportSize({ width: 568, height: 320 });
   await page.locator('[data-action="battle-log"]').click();
   await page.getByRole('button', { name: 'Watch replay', exact: true }).click();

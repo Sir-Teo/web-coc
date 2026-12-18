@@ -1,6 +1,6 @@
 import { NATIVE_CAMPAIGN, NATIVE_COMBAT, nativeBuildings } from '../game/native-campaign';
 import { BUILD_MIN } from '../game/grid';
-import { BANNER_SIZE, bannerAtCenter, bannerKey, PLACED_OBJECTS } from '../game/decorations';
+import { BANNER_SIZE, bannerAtCenter, bannerKey, bannerRadius, PLACED_OBJECTS } from '../game/decorations';
 import { practiceLevelAt } from '../game/practice-mode';
 import { HERO_SOURCE } from '../game/native-hero-data';
 import { html } from './menu-controls';
@@ -88,9 +88,11 @@ export function scoutMap(
     .join('');
   const banners = posts.map(({ kind, x, y, size }) => {
     const art = PLACED_OBJECTS[bannerKey(kind)].art;
+    const diameter = percent(2 * bannerRadius(kind));
     return `<img class="scout-marker" data-scout-post="${kind}" data-defense-group="hero-${kind}"
       alt="${html(HERO_SOURCE[kind])} Hero Banner" draggable="false" src="/${art.path}"
-      style="left:${percent(x - left)};top:${percent(y - top)};width:${percent(size)};height:${percent(size)}">`;
+      style="left:${percent(x - left)};top:${percent(y - top)};width:${percent(size)};height:${percent(size)}">
+      <span aria-hidden="true" class="scout-alert" style="left:${percent(x + size / 2 - left)};top:${percent(y + size / 2 - top)};width:${diameter};height:${diameter}"></span>`;
   }).join('');
   return `<div class="scout-board"><img class="campaign-scout-map" src="${campaignMapSource(index)}" alt="${escapedName} base layout" width="320" height="320">${markers}${banners}</div>
     <small role="status" data-map-caption>${posts.length ? 'Tap a defense or hero to locate it' : groups.length ? 'Tap a defense to locate it' : 'Layout overview'}</small>`;
@@ -104,7 +106,7 @@ export function scoutDefenders(view: NonNullable<ReturnType<typeof scoutView>>) 
       return `<li>${name} · Level ${level}</li>`;
     const art = PLACED_OBJECTS[bannerKey(kind)].art;
     return `<li><button data-action="scout-highlight:hero-${kind}" aria-pressed="false"
-      aria-label="Locate ${name}, level ${level}">
+      aria-label="Locate ${name}, level ${level}" aria-description="Alert radius · ${bannerRadius(kind)} tiles">
       <img alt="" src="/${art.path}" width="30" height="34">
       <span data-scout-hero-heading>${name} · Level ${level}</span></button></li>`;
   });
@@ -125,7 +127,8 @@ export function highlightScoutGroup(root: HTMLElement, key: string) {
   for (const marker of Array.from(board.querySelectorAll<HTMLElement>('[data-defense-group]')))
     marker.classList.toggle('located', active && marker.dataset.defenseGroup === key);
   root.querySelector('[data-map-caption]')!.textContent = active
-    ? button.querySelector('[data-scout-defense-heading], [data-scout-hero-heading]')!.textContent
+    ? [button.querySelector('[data-scout-defense-heading], [data-scout-hero-heading]')!.textContent,
+       button.getAttribute('aria-description')].filter(Boolean).join(' · ')
     : board.querySelector('[data-scout-post]') ? 'Tap a defense or hero to locate it' : 'Tap a defense to locate it';
   if (active) board.parentElement!.scrollIntoView({ block: 'nearest', inline: 'nearest' });
 }

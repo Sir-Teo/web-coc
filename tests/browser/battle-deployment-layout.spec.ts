@@ -38,6 +38,7 @@ test('deployment hints stay clear of battle actions across compact layout bounda
     [700, 390],
     [701, 390],
     [844, 390],
+    [960, 561],
     [1440, 960],
   ]) {
     await page.setViewportSize({ width, height });
@@ -68,6 +69,25 @@ test('deployment hints stay clear of battle actions across compact layout bounda
             a.top < b.bottom - 0.5 &&
             a.bottom > b.top + 0.5;
           const result = [];
+          if (Math.abs(hint.x + hint.width / 2 - innerWidth / 2) > 1)
+            result.push('hint off center');
+          if (innerWidth >= 960 && innerHeight >= 561) {
+            const speed = document.querySelector('.battle-speed').getBoundingClientRect();
+            const near = (actual, expected, label) => {
+              if (Math.abs(actual - expected) > 1)
+                result.push(`${label}: ${actual} vs ${expected}`);
+            };
+            near(army.right - speed.right, 9.35, 'speed inset');
+            near(army.top - speed.bottom, 110.95, 'speed lift');
+            near(speed.width, 73, 'speed width');
+            near(speed.height, 79, 'speed height');
+            near(army.top - hint.y - hint.height / 2, 56.5, 'hint lift');
+            const status = document.querySelector(
+              '.battle-bottom :is(.next-match-btn, .destruction)',
+            );
+            if (status && overlaps(speed, status.getBoundingClientRect()))
+              result.push('speed overlaps status');
+          }
           for (const button of buttons) {
             const r = button.getBoundingClientRect();
             const action = button.getAttribute('data-action');

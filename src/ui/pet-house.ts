@@ -12,6 +12,7 @@ import {
 } from '../game/native-hero-data';
 import { petStatsFor } from '../game/native-heroes';
 import { nativeRow, num, seconds, text } from '../game/native-data';
+import { forecastWork } from '../game/work-forecast';
 import { resourceGems } from '../game/gem-costs';
 
 export const PET_DESCRIPTIONS: Record<PetKind, string> = {
@@ -258,6 +259,7 @@ export function petHouseView(model: GameModel, kind: PetKind) {
     canReview,
     reviewGems: quote ? resourceGems(quote.resource, missing) : 0,
     canHammer,
+    finishAt: upgrading ? forecastWork(model, 'pets', research.end).end : 0,
     finishCost,
     canFinish: upgrading && !model.battle && model.state.gems >= finishCost,
     books: upgrading ? model.booksFor({ pet: true }) : [],

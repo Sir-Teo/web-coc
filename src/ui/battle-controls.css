@@ -54,6 +54,41 @@
 @media (min-width: 960px) and (min-height: 561px) {
   #ui .battle-bottom {
     row-gap: 0;
+    grid-template-columns: minmax(188px, 1fr) minmax(0, 560px) minmax(188px, 1fr);
+    grid-template-areas: 'exit hint status' 'tray tray tray';
+    .battle-speed {
+      position: absolute;
+      grid-area: tray;
+      width: 73px;
+      right: calc(var(--speed-right) + env(safe-area-inset-right) - var(--hud-right));
+      bottom: calc(100% + var(--speed-lift));
+    }
+    /* Center hud_hint (-245 to -114) independently of the side actions and keyboard help. */
+    .deployment-message {
+      position: absolute;
+      grid-area: hint;
+      width: 100%;
+      bottom: 56.5px;
+      transform: translateY(50%);
+    }
+    .deploy-label {
+      font-size: 22px;
+    }
+    .battle-tip {
+      position: absolute;
+      top: calc(100% + 4px);
+      @media (pointer: coarse) {
+        display: none;
+      }
+      width: 100%;
+      pointer-events: none;
+      background: none;
+      border: none;
+      box-shadow: none;
+      text-shadow:
+        0 1px 2px #17100f,
+        0 0 4px #17100f;
+    }
     .end-battle,
     .next-match-btn,
     .destruction {
@@ -92,16 +127,22 @@
       font-size: var(--label-size);
     }
     .destruction {
+      justify-self: end;
       width: 181px;
-    }
-    .destruction-milestones {
-      height: 13px;
+      /* The plate ends at -137, the strip starts at -123. */
+      margin-bottom: 14px;
     }
   }
 }
 
 #modal-root [data-panel='surrender'] {
-  height: min(310px, 100%);
+  height: min(280px, 100%);
+  @media (max-width: 465px) {
+    height: min(310px, 100%);
+  }
+  &:has(.surrender-guide:not([hidden])) {
+    height: min(328px, 100%);
+  }
   &:has(details[open]) {
     height: min(580px, 100%);
   }
@@ -147,10 +188,16 @@
     color: #35597a;
     font-size: clamp(12px, 3.6cqi, 15px);
   }
+  .surrender-body > [data-surrender-prompt] {
+    max-width: 398px;
+    line-height: 1.1;
+  }
   .surrender-actions button {
-    height: clamp(52px, min(20cqi, 18dvh), 80px);
+    @media (max-width: 465px), (max-height: 295px) {
+      height: clamp(52px, min(20cqi, 18dvh), 80px);
+    }
     min-width: 0;
-    font-size: clamp(12px, 3.6cqi, 16px);
+    font-size: clamp(12px, 4.2cqi, 18px);
   }
 }
 .surrender-report {
@@ -265,10 +312,14 @@
     touch-action: none;
     background: radial-gradient(ellipse at center, #130d0980, transparent 75%);
     font: clamp(11px, 1.3vw, 22px)/1.35 var(--heading);
-    text-shadow: 0 0.12em #241717, 0 2px 5px #160f0a;
+    text-shadow:
+      0 0.12em #241717,
+      0 2px 5px #160f0a;
     -webkit-text-stroke: 0.21em #241717;
   }
-  p, b, small {
+  p,
+  b,
+  small {
     margin: 0;
     paint-order: stroke fill;
     font-weight: inherit;

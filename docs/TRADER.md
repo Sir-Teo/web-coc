@@ -39,6 +39,23 @@ Hall progression. The live page refreshes its catalogue at the scheduled
 rotation, and a purchase from an older displayed week is rejected before
 any debit. See the [page-level audit](UI-PAGE-ITERATIONS.md#28--weekly-deals).
 
+The supplied version 19.32.20 localization includes `TID_TRADER_CONFIRM_TITLE`
+and `TID_TRADER_CONFIRM_TEXT`. Paid bundles use those strings with the
+[gem purchase frame](../reference/gem-costs/offer-19.json) and its 175 × 83
+purchase button. The 446 × 271 window adapts to the available screen and
+expands for Details. The package does not establish which frame the live Trader
+uses or which offers require confirmation. The web game keeps free claims
+to one tap.
+
+The [review](../src/ui/trader-review.ts) opens in a modal HTML dialog over the
+mounted offers. The initial view shows the bundle, price and gem balance before
+and after purchase. Details shows the inventory or ore storage and remaining
+stock. Cancel, Close and Escape return to the same offer and preserve open
+information and scroll position within the same rotation. The live check
+withdraws the Buy action if the week, balance, stock or storage changes.
+That review stays expired even if the balance recovers. The final purchase
+checks the offer and wallet again before spending.
+
 ## Epic equipment
 
 The **Epic Equipment** button opens a separate catalog for heroes in the village. Its hero
@@ -47,7 +64,13 @@ ownership level, price and a Details link to the existing equipment screen. Purc
 existing `buyEpicItem` command: 1,500 gems, a completed Blacksmith, a level 1 unlock, no duplicate
 purchases and no purchase during a battle. Buying an item leaves the current loadout intact.
 
-The catalogue lists all 18 playable Epic items for the recruited roster, per-hero ownership counts, current or level-one effect previews, forge caps and equipped slots. It uses the Blacksmith’s actual purchase eligibility, live gem balance and the same detailed equipment route; returning preserves the selected hero and card. Missing facilities and the empty roster have navigation routes. See the [Epic Equipment page audit](UI-PAGE-ITERATIONS.md#29--epic-equipment).
+All six hero portraits fit across a 320px phone. On short landscape screens the portraits
+and Weekly Deals move to the right so the purchase and Details buttons stay in view.
+The tabs use Hero Hall artwork. Equipment uses the Blacksmith Epic frame, level and equipped
+badge placements. The layout is an adaptation because no dedicated Epic shop layout was
+identified in the supplied APK.
+
+The catalogue lists all 20 playable Epic items for the recruited roster, per-hero ownership counts, current or level-one effect previews, forge caps and equipped slots. It uses the Blacksmith’s actual purchase eligibility, live gem balance and the same detailed equipment route; returning preserves the selected hero and card. Missing facilities and the empty roster have navigation routes. See the [Epic Equipment page audit](UI-PAGE-ITERATIONS.md#29--epic-equipment).
 
 This catalog is separate from weekly quantities and rotation. Opening it or buying equipment
 does not change this week's deals or purchase record; ownership is saved in the existing hero
@@ -66,3 +89,25 @@ and saved ownership after reconstruction. It also checks missing Blacksmiths, in
 gems, hero availability, item details, native icons and footer bounds at compact breakpoints.
 
 `tests/trader.test.ts` checks the Tuesday 08:00 UTC week boundary, that a week's deals are fixed and the free one comes first, that every deal appears within half a year, the Town Hall 6 and 8 gates, weekly quantities, "Storage Full", gem shortage, the weekly restock and save validation. `tests/browser/magic-items.spec.ts` opens the Weekly Deals from the Town Hall at phone size and claims the free Glowy Ore. `tests/browser/village-objects.spec.ts` opens them from the tent.
+
+### Offer cards
+
+The [shop.sc measurements](../reference/hud/trader-19.json) come from the
+supplied APK. All three `trader_item` exports share the same display list,
+as do the three `trader_item_info` exports. The web cards use the 212 × 286
+face, two glow layers, separate price strip and gem, a quantity badge with
+a −15° label, and the shop's own grouped ore images. Check the files with
+`python3 scripts/import-apk-trader.py "$APK" --check`.
+
+Info reveals the description, storage room and purchase outcome in the same
+card. Stock and blockers appear on the front. The price stays in place across
+both views. The summary moves beside the cards on short landscape screens.
+These interaction and responsive layout choices are local. The clips alone
+do not establish the live server's selection, rotation or purchase flow.
+
+The countdown can update without touching the cards. The mounted list tracks
+its last week, Town Hall level, gems, purchases, held items and ore limits.
+A changed input refreshes the quotes. Payment still checks the live model.
+[Browser checks](../tests/browser/weekly-deals-iteration.spec.ts) exercise
+all 20 offers, the reset boundary, stock and storage, compact targets and
+the number of DOM mutations on an idle offer.

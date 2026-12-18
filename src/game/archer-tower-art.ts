@@ -1,15 +1,11 @@
+import { readTowerGraph } from './tower-meshes';
 import definitions from '../../reference/archer-tower/native.json' with { type: 'json' };
 import body from '../../reference/archer-tower/buildings-runtime.json' with { type: 'json' };
 import actors from '../../reference/archer-tower/defenders-runtime.json' with { type: 'json' };
 import animations from '../../reference/archer-tower/defenders-source.json' with { type: 'json' };
-import {
-  nativeScenePoses,
-  NATIVE_IDENTITY,
-  type NativeMatrix,
-  type NativeMeshGraph,
-} from './native-mesh';
-export const ARCHER_TOWER_GRAPH = body as unknown as NativeMeshGraph;
-export const TOWER_ARCHER_GRAPH = actors as unknown as NativeMeshGraph;
+import { nativeScenePoses, NATIVE_IDENTITY, type NativeMatrix } from './native-mesh';
+export const ARCHER_TOWER_GRAPH = readTowerGraph(body);
+export const TOWER_ARCHER_GRAPH = readTowerGraph(actors);
 export type TowerArcherAction = { action: 'idle' | 'attack'; time: number };
 export type TowerArcherFacing = { direction: 1 | 2 | 3; flip: boolean };
 export type ArcherTowerState = 'ready' | 'constructing' | 'upgrading' | 'ruin';

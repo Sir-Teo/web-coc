@@ -148,8 +148,25 @@
     &:disabled {
       filter: grayscale(1);
     }
-    &:active:enabled {
-      scale: 0.96;
-    }
   }
+}
+
+.info-hero .collector-details {
+  display: grid;
+  gap: 3px;
+  margin-top: 8px;
+  padding: 7px 9px;
+  background: #fffaf0;
+  color: #42352b;
+  border-radius: 8px;
+  font-size: clamp(12px, 1.8cqi, 15px);
+  line-height: 1.25;
+  progress {
+    height: 9px;
+    width: 100%;
+    min-width: 0;
+    accent-color: #54880d;
+  }
+  b { color: #376000; }
+  b:empty { display: none; }
 }

@@ -14,8 +14,8 @@ it('uses the original empty source locator for each view and mirrors it with the
   ]) {
     const name = `dragon7_fly1_${view}`;
     expect(dragonFacing(dx, dy).name).toBe(name);
-    expect(dragonAttackOffset(dx, dy)).toEqual({ x: x * 0.6, y: y * 0.6 });
-    expect(dragonAttackOffset(dy, dx)).toEqual({ x: -x * 0.6, y: y * 0.6 });
+    expect(dragonAttackOffset(dx, dy)).toEqual({ x: x * 1.2, y: y * 1.2 });
+    expect(dragonAttackOffset(dy, dx)).toEqual({ x: -x * 1.2, y: y * 1.2 });
     const graph = GARRISON_GRAPHS.dragon;
     const clip = graph.clips[graph.exports[name]];
     expect(clip.timeline).toHaveLength(1);

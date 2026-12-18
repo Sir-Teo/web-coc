@@ -58,7 +58,7 @@ for (const hero of [false, true])
       await page.route(
         hero
           ? '**/assets/characters/king-v1/atlas.json'
-          : '**/assets/troops-native/giant/graph.json',
+          : /\/assets\/troops-native\/giant\/(?:lab17\/)?graph\.json$/,
         async (route) => {
           await held;
           await route.continue();
@@ -85,7 +85,9 @@ for (const hero of [false, true])
           const sprite = scene.unitSprites.get(window.__attackerPoison.unitId);
           return (
             sprite?.visible &&
-            (hero ? sprite.texture.key !== 'troop-fallback' : sprite.texture.key === 'giant-walk')
+            (hero
+              ? sprite.texture.key !== 'troop-fallback'
+              : /^camp-giant(-[0-9]+)?-walk$/.test(sprite.texture.key))
           );
         }, hero);
         const fallback = await report(page, hero);

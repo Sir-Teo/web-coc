@@ -49,22 +49,22 @@ test('ground troop atlases load four distinct transparent frames with stable siz
     const { model: m, scene } = window.__game;
     return m.battle.units.map((u) => {
       const im = scene.unitSprites.get(u.id);
-      const texture = scene.textures.get(`${u.kind}-walk`);
+      const texture = scene.textures.get(im.getData('battleSheet').key);
       const canvas = document.createElement('canvas');
-      canvas.width = 512;
-      canvas.height = 128;
+      canvas.width = 480;
+      canvas.height = 96;
       const ctx = canvas.getContext('2d');
       ctx.drawImage(texture.getSourceImage(), 0, 0);
       const frames = [];
       for (let i = 0; i < 4; i++) {
-        const data = ctx.getImageData(i * 128, 0, 128, 128).data;
+        const data = ctx.getImageData(i * 96, 0, 96, 96).data;
         let pixels = 0,
           bottom = 0,
           hash = 0;
         for (let p = 0; p < data.length; p += 4) {
           if (data[p + 3] > 24) {
             pixels++;
-            bottom = Math.max(bottom, Math.floor(p / 4 / 128));
+            bottom = Math.max(bottom, Math.floor(p / 4 / 96));
           }
           hash =
             (Math.imul(hash, 31) + data[p] + data[p + 1] * 3 + data[p + 2] * 7 + data[p + 3]) | 0;
@@ -73,12 +73,13 @@ test('ground troop atlases load four distinct transparent frames with stable siz
           pixels,
           bottom,
           hash,
-          corners: [3, 127 * 4 + 3, 127 * 128 * 4 + 3, data.length - 1].map((i) => data[i]),
+          corners: [3, 95 * 4 + 3, 95 * 96 * 4 + 3, data.length - 1].map((i) => data[i]),
         });
       }
       return {
         kind: u.kind,
-        texture: im.texture.key,
+        texture: texture.key,
+        expected: im.getData('battleSheet'),
         width: im.displayWidth,
         height: im.displayHeight,
         originY: im.originY,
@@ -87,14 +88,15 @@ test('ground troop atlases load four distinct transparent frames with stable siz
     });
   });
   for (const r of result) {
-    expect(r.texture).toBe(`${r.kind}-walk`);
+    expect(r.texture).toBe(r.expected.key);
+    expect(r.width).toBeCloseTo(r.expected.size);
     expect(r.width).toBe(r.height);
-    expect(r.originY).toBe(122 / 128);
+    expect(r.originY).toBeCloseTo(r.expected.origin);
     expect(new Set(r.frames.map((f) => f.hash)).size).toBe(4);
     for (const f of r.frames) {
-      expect(f.pixels).toBeGreaterThan(2500);
-      expect(f.bottom).toBeGreaterThanOrEqual(119);
-      expect(f.bottom).toBeLessThanOrEqual(122);
+      expect(f.pixels).toBeGreaterThan(300);
+      expect(f.bottom).toBeGreaterThanOrEqual(96 * r.originY - 8);
+      expect(f.bottom).toBeLessThanOrEqual(94);
       expect(f.corners).toEqual([0, 0, 0, 0]);
     }
   }

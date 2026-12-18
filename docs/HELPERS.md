@@ -2,7 +2,15 @@
 
 One 3×3 building per village from Town Hall 9. It costs 1,000,000 Elixir and is finished on placement, without a builder; it has one level, 500 hitpoints and no upgrades. The art is the client's own (`villager_house_lvl1_active` on `fireplace_lvl1_base`), drawn at source scale and anchored where its four tent poles meet the ground.
 
-Its helpers are bought with gems in the hut's panel. The Builder's Apprentice and the Lab Assistant work on the village's running jobs; the Alchemist converts resources. The Prospector, which converts ores and comes from the Gold Pass, is not in.
+Three permanent helpers can be hired in the hut. The Builder's Apprentice and the Lab Assistant speed up jobs. The Alchemist converts resources. The fourth card previews the seasonal Prospector.
+
+## Prospector
+
+The supplied package's `TID_PROSPECTOR_LEVEL_DESC` and `TID_VILLAGER_PROSPECTOR_INFO_ITEM3` describe a Gold Pass perk that expires with the season. The web game has no live Gold Pass service. Ordinary villages can inspect all six ore exchanges. They cannot buy access with gems. The hired count covers the three permanent helpers.
+
+The [ore exchange](../src/game/prospector.ts) requires a completed hut, Town Hall 10 and an unexpired season record. A local record represents gameplay state only. It cannot authenticate a purchase. The [browser test](../tests/browser/helper-hut-iteration.spec.ts) supplies one to check the preview, cancellation, confirmation, cooldown and expiry. The [unit tests](../tests/helpers.test.ts) cover all seven levels and all ore pairs.
+
+The APK gives maximums of 2,000 Shiny, 120 Glowy and 2 Starry Ore at every level. The web game uses the largest exact exchange that fits both balances. For example, with room for five Glowy Ore, 50 Shiny buys three Glowy. A changed balance or expired claim invalidates the confirmation. As with the Alchemist, the local model settles immediately and adds the four seconds of work to the 82,800-second rest. Exchange sizing, rounding and settlement timing still need a live comparison. The portrait comes from `icon_select_prospector` in the supplied package.
 
 ## Source
 
@@ -42,9 +50,13 @@ extra rate. A 10× Builder Potion and level-4 Apprentice therefore give 14×, so
 hours of remaining work finish in 30 minutes. The previous sequential calculation
 could report 8.4 minutes in one offline tick while frequent ticks approached 30 minutes.
 
-The integrator splits time at potion and helper work/rest boundaries, caps both progress
-streams at the same completion instant, and retains the existing helper cooldown and
-recurrence rules. Other builders/heroes still receive their potion once. Completing a
+The simulation and potion review split time at potion, snack and helper boundaries.
+Builder Bite adds one second of building or hero work per second. Study Soup adds
+three seconds of Laboratory and Pet House work. Automatic snack uses count from
+their scheduled time even if the village is offline. The web game adds these
+rates to the extra potion and helper work and stops them all when the job finishes.
+The package specifies the individual rates. Their combination still needs a live
+client comparison. Other builders/heroes still receive their potion once. Completing a
 collector upgrade credits only income after that corrected instant. JSON restoration
 continues from both stored progress cursors without awarding the same interval twice.
 
@@ -57,7 +69,7 @@ native scheduling or the live game's millisecond rounding. Local completion roun
 to a millisecond, and the final capped extra progress is attributed in proportion to
 each active extra rate for the helper's saved-time counter.
 
-`tests/helper-potion-timing.test.ts` compares 378 staggered-window cases with an independent
+`tests/helper-potion-timing.test.ts` compares 2,268 staggered schedules with an independent
 remaining-work oracle and checks recurring jobs across potion expiry and multiple days.
 `tests/helper-potion-overlap.test.ts` covers building, hero and research integration,
 post-upgrade production, unaffected timers, XP and repeated JSON restoration. Combat,
@@ -65,7 +77,29 @@ replay rules, save schema and pinned data are unchanged.
 
 ## Interface
 
+Selecting a completed hut gives each helper a [building action](../reference/hud/README.md#selected-building-actions).
+Tapping a portrait opens the corresponding card. Closing the panel returns to
+the selected hut. A check means the helper is ready, even if no job is queued.
+A clock marks a resting helper, and the pass badge marks an unclaimed or
+expired season at Town Hall 10 or higher. The web game uses two rows of
+actions on narrow portrait screens.
+
+The Helper Hut and potion window share a [job forecast](../src/game/work-forecast.ts).
+Before assignment, the list shows when the job would finish with existing boosts
+and how much work the proposed helper could contribute. After assignment, the
+job clock includes recurring shifts. The session clock stops at the earlier of
+job completion and the current shift’s end. Future shifts do not count toward
+today’s progress. The [mobile tests](../tests/browser/helper-hut-iteration.spec.ts)
+check the two clocks, live progress and the Alchemist cooldown without replacing
+the timer element.
+
 The hut's building card has a **Helpers** button, with a badge when a rested helper has a job it could take. The panel shows each helper's status, its working time, cooldown, speed and total saved time, the jobs it can take with the time each would save, the recurrence toggle and the gem button for its next level. A disabled button says why. The Alchemist's card shows her caps and bonus, and once she is rested, the source and target resources, an amount slider that starts at the most she can take, the output and the storage warning. The stats adapt to the viewport and controls are at least 44 px tall. Each job includes its unique target and projected helper progress; conversion displays what actually fits in storage. The [Helper Hut UI iteration](UI-PAGE-ITERATIONS.md#25--helper-hut) records the five-size audit, all level purchases, assignment and conversion action sweeps. `tests/browser/helper-hut.spec.ts` unlocks and assigns the Apprentice at 390 px and 1440 px.
+
+## Confirming a helper action
+
+The [three prompts](../reference/hud/helper-prompts-19.json) use separate frames from the supplied APK. Assignment shows the job, estimated time and saved work. Changing the repeat checkbox inside the prompt affects only that approval. Closing it returns to the original control without starting work. Stopping a recurring assignment cancels future shifts and lets today's work finish.
+
+The Alchemist shows the amount spent, the amount that fits and any storage loss. Selecting the maximum locks the quoted input even if the player collects more while reading. A changed payout or a replacement job disables confirmation. The [review checks](../tests/helper-hut-ui.test.ts) also exercise repeated approvals. The estimates, warning copy and responsive layout are web choices pending a running-client comparison.
 
 ## Replays
 

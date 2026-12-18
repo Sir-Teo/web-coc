@@ -23,7 +23,7 @@ import {
   nativeSceneStats,
 } from './native-scene-flatten';
 import {
-  includeNativeVertices,
+  includeBounds,
   isSharedPoses,
   markSharedPoses,
   nativeMatrix,
@@ -103,21 +103,7 @@ function groupSignature(pose: NativeGroupPose, density: number, colored: boolean
 }
 
 const scratchBounds = [0, 0, 0, 0];
-function includeBounds(poses: readonly NativeScenePose[], bounds: number[]) {
-  for (let i = 0; i < poses.length; i++) {
-    const pose = poses[i];
-    if ('group' in pose) includeBounds(pose.group, bounds);
-    else includeNativeVertices(pose, bounds);
-  }
-}
-
-export function nativeSceneBounds(
-  poses: readonly NativeScenePose[],
-): [number, number, number, number] | undefined {
-  const bounds = [Infinity, Infinity, -Infinity, -Infinity];
-  includeBounds(poses, bounds);
-  return bounds[0] === Infinity ? undefined : [bounds[0], bounds[1], bounds[2], bounds[3]];
-}
+export { nativeSceneBounds } from './native-mesh';
 
 function transformed(poses: readonly NativeScenePose[], matrix: NativeMatrix): NativeScenePose[] {
   const n = poses.length;

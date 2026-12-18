@@ -82,6 +82,7 @@ test('roster lists every hero with gates, upgrades and lineup swaps', async ({ p
   await page.locator('[data-action="hero-upgrade:queen"]').click();
   await expect(page.locator('[data-hero-timer="queen"]')).toBeVisible();
   await page.locator('[data-action="hero-finish:queen"]').click();
+  await page.locator('[data-action="confirm-finish"]').click();
   expect(await page.evaluate(() => window.__game.model.heroProgress('queen').level)).toBe(2);
   expect(errors).toEqual([]);
 });
@@ -129,6 +130,7 @@ test('pets research once, finish with gems, assign and move between heroes', asy
   await page.locator('[data-action="pet-research:lassi"]').click();
   await expect(page.locator('[data-pet-timer]')).toBeVisible();
   await page.locator('[data-action="pet-finish"]').click();
+  await page.locator('[data-action="confirm-finish"]').click();
   expect(await page.evaluate(() => window.__game.model.petProgress.levels.lassi)).toBe(2);
   await page.locator('[data-action="pet-assign:lassi,king"]').click();
   expect(await page.evaluate(() => window.__game.model.petProgress.assigned)).toEqual({
@@ -259,6 +261,7 @@ test.describe('phone attack preparation', () => {
     await heroes(page);
     await page.locator('[data-action="pets"]').first().tap();
     await page.locator('[data-action="pet-finish"]').tap();
+    await page.locator('[data-action="confirm-finish"]').tap();
     await page.locator('.modal [data-action="close"]').tap();
     if (await closeArmy.isVisible()) await closeArmy.tap();
     expect(await attack()).toEqual({ kind: 'lassi', level: 2 });

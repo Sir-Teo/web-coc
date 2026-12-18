@@ -7,24 +7,31 @@
    Zoom the cards and leave the tray in CSS pixels for scrolling and hit testing. */
 #deployment-cards,
 .size-preview {
-  --slot-width: 80px;
+  --slot-width: calc(var(--slot-height) * 80 / 106);
+  /* Round up before zoom to protect a 44px target at both device minima. */
+  --slot-pad: max(0px, (45px / var(--deployment-scale, 1) - var(--slot-width)) / 2);
   --slot-height: 106px;
   @media (max-width: 700px), (max-height: 560px) {
-    --slot-width: 65px;
     --slot-height: 85px;
   }
   @media (max-height: 360px) {
     --slot-height: 74px;
   }
-  @media (max-height: 560px) {
-    &[data-rows='2'] {
-      --slot-height: clamp(52px, 16dvh, 82px);
+  &[data-rows='2'] {
+    /* Leave the center of the field playable at maximum enlargement. */
+    --row-limit: calc(20dvh / var(--deployment-scale, 1));
+    --slot-height: max(55px, min(106px, var(--row-limit)));
+    @media (max-width: 700px), (max-height: 560px) {
+      --slot-height: min(85px, var(--row-limit));
+    }
+    @media (max-height: 560px) {
+      --slot-height: min(clamp(56px, 16dvh, 82px), var(--row-limit));
     }
   }
   :is(.troop-card, .sample-card) {
     display: block;
     position: relative;
-    width: var(--slot-width);
+    width: calc(var(--slot-width) + 2 * var(--slot-pad));
     height: var(--slot-height);
     zoom: var(--deployment-scale, 1);
     padding: 0;
@@ -49,7 +56,7 @@
     /* Scale only the paint. Adjacent cards keep their original hit boxes. */
     pointer-events: none;
     position: absolute;
-    inset: 0;
+    inset: 0 var(--slot-pad);
     overflow: clip;
     border-radius: 8px;
     background: var(--face) center/100% 100% no-repeat;
@@ -164,14 +171,6 @@
         display: none;
       }
     }
-    .air-tag {
-      left: auto;
-      right: 4%;
-      top: 26%;
-      padding: 1px 2px;
-      font-size: 8px;
-      letter-spacing: 0;
-    }
     .slot-pet {
       position: absolute;
       background:
@@ -213,7 +212,11 @@
       i {
         position: absolute;
         transform-origin: left;
-        background: url('/assets/hud-native/v19/siege-fill.png') center/100% 100% no-repeat;
+        /* Each 18px fill has one duplicated edge row above and below. */
+        background-image: url('/assets/hud-native/v19/siege-fill.png');
+        background-size: 100% calc(100% * 3880 / 18);
+        background-position: center calc(100% * (var(--health-frame) * 20 + 1) / 3862);
+        background-repeat: no-repeat;
       }
     }
   }
@@ -221,7 +224,7 @@
      Keep health as a live meter even when the card is disabled. */
   :is([data-hero-state='ability-ready'], .siege-release-card) .deployment-face {
     container-type: size;
-    > img, .hero-health {
+    > img, .hero-health, .warden-stance {
       --unit: min(calc(var(--icon-w) / var(--content-w)), calc(var(--icon-h) / var(--content-h)));
       --x: calc(var(--center-x) - var(--content-w) * var(--unit) / 2);
       --y: calc(var(--center-y) - var(--content-h) * var(--unit) / 2);
@@ -241,7 +244,7 @@
   }
   /* Keep the original face and reserve the 42-unit equipment slot beside it. */
   .hero-card:has(.deployment-gear) {
-    width: calc(var(--slot-width) * 1.6);
+    width: calc(var(--slot-width) * 1.6 + 2 * var(--slot-pad));
     .deployment-face {
       width: var(--slot-width);
     }
@@ -249,7 +252,7 @@
   .deployment-gear {
     position: absolute;
     width: calc(var(--slot-width) * 0.525);
-    right: 0;
+    right: var(--slot-pad);
     top: 50%;
     translate: 0 -50%;
     pointer-events: none;
@@ -292,7 +295,7 @@
     visibility: hidden;
   }
   [data-hero-state='ready'] .troop-name,
-  [data-hero-state='ability-ready']:not(:has(.deployment-gear)) .troop-name {
+  [data-hero-state='ability-ready'] .troop-name {
     display: none;
   }
   .hero-card:not([data-hero-state='ability-ready']) .deployment-face:has(.slot-pet) .hero-health {
@@ -314,74 +317,63 @@
     place-self: center;
     .warden-stance {
       position: absolute;
-      right: 3%;
-      top: 34%;
-      width: 35%;
-      aspect-ratio: 69/50;
-      background: var(--stance) center / contain no-repeat;
+      background: var(--stance) center / 100% 100% no-repeat;
+    }
+    /* The painted switch follows the slot bounce. Its sibling button keeps
+       a steady, larger target through selection and both stance changes. */
+    &:has(.warden-swap:not([hidden])) .warden-stance {
+      background-image: var(--swap);
+    }
+    &:has(.warden-swap:active) .warden-stance {
+      filter: brightness(1.3);
     }
     .warden-swap {
       position: absolute;
       z-index: 4;
-      right: 1%;
-      bottom: 0;
-      width: 58%;
-      height: 42%;
+      /* Include the selected rim in the switch target. */
+      right: -2px;
+      /* On a short phone, use the row gap for the extra hit
+         area so a tap at the center always selects the hero. */
+      bottom: min(0px, 46% - 24px);
+      width: calc(62% + 2px);
+      height: max(24px, 42%);
       padding: 0;
       border: none;
-      background: var(--swap) center / contain no-repeat;
+      background: none;
+      box-shadow: none;
       &:focus-visible {
         outline: 2px solid white;
         outline-offset: -2px;
-      }
-      &:active {
-        filter: brightness(1.3);
       }
       &[hidden] {
         display: none;
       }
     }
-    &:has(.warden-swap:not([hidden])) .troop-key {
+    /* Reserve the bottom right for the mode in both states. */
+    .deployment-face .troop-key {
       top: auto;
-      bottom: 45%;
-      right: auto;
+      bottom: 34%;
       left: 5%;
-    }
-    &:has(.warden-swap[hidden]) .warden-stance {
-      top: auto;
-      bottom: 18%;
     }
   }
   [data-hero-state='revive-eligible'] .deployment-face {
     box-shadow: 0 0 0 2px #ffbcce;
   }
   @media (max-height: 440px) {
-    &[data-rows='2'] .warden-slot:has(.warden-swap:not([hidden])) {
-      .warden-stance {
-        top: 1px;
-        width: 30%;
-      }
-      .troop-name {
-        right: 33%;
-      }
-    }
     &[data-rows='2'] .deployment-face {
       .troop-level {
-        font-size: 10px;
+        font-size: max(9px, var(--level-size));
       }
       .troop-name {
         top: 32%;
         height: 18px;
         font-size: 8px;
       }
-      .slot-pet {
-        top: 18%;
-        width: min(28%, calc((var(--slot-height) - 38px) * 0.9));
-        height: auto;
-        aspect-ratio: 35/37;
-      }
-      .air-tag {
+      /* Keep the source pet badge full size. Leave its top row clear
+         when a spent ability shows a cooldown or effect duration. */
+      .slot-pet ~ .troop-name {
         top: 38%;
+        height: 30%;
       }
       .troop-count {
         font-size: 11px;
@@ -424,4 +416,36 @@
       }
     }
   }
+}
+
+/* Clip 5294 uses the same origin on 42-unit troop and 46-unit hero badges.
+   The rank paints above the particles. Keep the hit target and text still. */
+@media (prefers-reduced-motion: no-preference) {
+  #ui:not(.reduce-motion) #deployment-cards .troop-card:not(.empty) .deployment-face {
+    .troop-level:is(.maxed, .boosted)::before {
+      content: '';
+      position: absolute;
+      pointer-events: none;
+      left: 0;
+      top: calc(-9 / 42 * 100%);
+      width: calc(47 / 42 * 100%);
+      height: calc(45 / 42 * 100%);
+      background-color: #e89700;
+      mix-blend-mode: plus-lighter;
+      mask: url('/assets/hud-native/v19/deployment-level-sparkles.png') 0 0 / 100% 8300% no-repeat;
+      animation: deployment-sparkles calc(83s / 60) steps(83) infinite;
+    }
+    .troop-level.boosted::before {
+      background-color: #00ccff;
+    }
+    &[data-slot='hero'] .troop-level.maxed::before {
+      left: calc(2 / 46 * 100%);
+      width: calc(47 / 46 * 100%);
+    }
+  }
+}
+
+@keyframes deployment-sparkles {
+  /* Mask percentages measure the distance from first to last frame. */
+  to { mask-position: 0 calc(100% * 83 / 82); }
 }

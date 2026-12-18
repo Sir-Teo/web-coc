@@ -50,3 +50,21 @@ it('shows both recipe inputs at the required levels without arming a purchase', 
     ).toEqual(mergeInputs(kind).map((input) => input.kind + '-' + input.level));
   }
 });
+
+it('quotes all nine Treasure offers with one fresh storage pass', () => {
+  const m = new GameModel();
+  m.townhall!.level = 18;
+  m.state.gold = m.resourceCap('gold') - 20;
+  m.state.gems = 1000;
+  const all = vi.spyOn(m, 'resourceCaps');
+  const one = vi.spyOn(m, 'resourceCap');
+  const render = () => shopCards(m, 'Treasure', defaultBuildFilter, () => '');
+  const first = render();
+  expect(first).toHaveLength(9);
+  expect(first.filter(card => card.includes('Fill instead'))).toHaveLength(2);
+  expect(all).toHaveBeenCalledOnce();
+  expect(one).not.toHaveBeenCalled();
+  m.state.gold = 0;
+  expect(render().some(card => card.includes('Fill instead'))).toBe(false);
+  expect(all).toHaveBeenCalledTimes(2);
+});

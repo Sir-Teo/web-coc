@@ -188,6 +188,7 @@ test('filter, search, empty state, reset, passive quotes and Finish remain actio
   await expect(finish).toBeEnabled();
   await expect(dialog.locator('.research-wallet [data-resource="gems"]')).toHaveText('100');
   await finish.click();
+  await page.locator('[data-action="confirm-finish"]').click();
   await expect(dialog.locator('[data-action="research-finish"]')).toHaveCount(0);
   expect(await page.evaluate(() => window.__game.model.researchLevel('swordsman'))).toBe(2);
   await expect(search).toHaveValue('Barbarian');
@@ -425,4 +426,146 @@ test('paging opens a no-spend review and returns to the same column before and a
   await page.setViewportSize({ width: 390, height: 844 });
   await expect(catalog.locator('.lab-arrow').first()).toBeHidden();
   await shot('portrait');
+});
+
+test('ability panels and the active card timer follow the selected Laboratory project', async ({ page }, info) => {
+  await boot(page);
+  await prepare(page);
+  for (const [kind, title] of [['rootrider', 'Crush'], ['babydragon', 'Tantrum']]) {
+    await page.setViewportSize({ width: 1024, height: 768 });
+    const review = page.locator(`[data-action="research-review:${kind}"]`);
+    await review.click();
+    const dialog = page.locator('[data-panel="research-review"]');
+    const ability = dialog.getByRole('region', { name: 'Special Ability' });
+    await expect(ability.locator('strong')).toHaveText(title);
+    const start = dialog.locator(`[data-action="research-start:${kind}"]`);
+    for (const [width, height] of [[1024, 768], [320, 568], [568, 320], [844, 390]]) {
+      await page.setViewportSize({ width, height });
+      if (width === 1024) {
+        const portrait = await dialog.locator('.lab-portrait').boundingBox();
+        const box = await ability.boundingBox();
+        expect(Math.abs(box!.y - portrait!.y - portrait!.height)).toBeLessThan(1);
+      } else await ability.scrollIntoViewIfNeeded();
+      await expect(ability).toBeInViewport({ ratio: 1 });
+      await expect(start).toBeInViewport({ ratio: 1 });
+      await ability.locator('img').evaluate((img: HTMLImageElement) => img.decode());
+      await page.screenshot({ path: info.outputPath(kind + '-' + width + '.png') });
+    }
+    if (kind === 'babydragon') await start.click();
+    await dialog.locator('[data-action="panel-back"]').click();
+    await expect(review).toBeFocused();
+  }
+  const card = page.locator('[data-lab-countdown]');
+  const banner = page.locator('.research-banner [data-research]');
+  await expect(card).toBeInViewport({ ratio: 1 });
+  await expect(card).toHaveText(await banner.innerText());
+  const node = await card.elementHandle();
+  await page.evaluate(() => {
+    const m = window.__game.model;
+    m.state.research!.end = m.clock + 3 * 3600_000;
+  });
+  await expect(banner).toHaveText('3h');
+  await expect(card).toHaveText('3h');
+  expect(await node!.evaluate(el => el.isConnected)).toBe(true);
+  const portrait = page.locator('.research-banner .lab-illustration');
+  await expect(portrait).toBeInViewport({ ratio: 1 });
+  expect((await portrait.boundingBox())!.height).toBeGreaterThanOrEqual(60);
+  await page.screenshot({ path: info.outputPath('timer.png') });
+});
+
+test('spell review shows the actual gain above unchanged stats without spending', async ({ page }, info) => {
+  await boot(page);
+  await prepare(page);
+  await page.evaluate(() => {
+    const { model: m, hud } = window.__game;
+    m.state.spellLevels = { ...m.state.spellLevels, haste: 6, earthquake: 5, poison: 13 };
+    hud.render();
+  });
+  for (const [kind, gain, count] of [
+    ['haste', '4 tiles → 5 tiles', 1],
+    ['earthquake', '0% → 5%', 1],
+    ['poison', '400', 0],
+  ] as const) {
+    const open = page.locator(`[data-action="research-review:${kind}"]`);
+    await open.click();
+    const panel = page.locator('.research-review');
+    const first = panel.locator('.lab-stat').first();
+    await expect(first).toContainText(gain);
+    await expect(panel.locator('.stat-gain')).toHaveCount(count);
+    await panel.locator('img').evaluateAll(images => Promise.all(images.map(img => (img as HTMLImageElement).decode())));
+    for (const [width, height] of [[1024, 768], [320, 568], [568, 320], [844, 390]]) {
+      await page.setViewportSize({width, height});
+      const art = await panel.locator('.lab-spell').boundingBox();
+      expect(art!.width).toBeLessThanOrEqual(208);
+      expect(art!.height).toBeLessThanOrEqual(225);
+      await expect(first.locator('.stat-bar')).toBeInViewport({ratio: 1});
+      await expect(panel.locator('.lab-price')).toBeInViewport({ratio: 1});
+      expect(await panel.locator('.lab-stat').evaluateAll(rows => rows.every(el => el.scrollWidth <= el.clientWidth + 1))).toBe(true);
+      await page.screenshot({path:info.outputPath(kind + '-' + width + '.png')});
+    }
+    await page.locator('[data-action="panel-back"]').click();
+    await expect(open).toBeFocused();
+    await expect(open).toBeInViewport({ratio: 1});
+  }
+  expect(await page.evaluate(() => window.__game.model.state.dark)).toBe(1e9);
+});
+
+test('troop reviews distinguish damage rates, hits, healing and destruction on touch layouts', async ({
+  page,
+}, info) => {
+  await boot(page);
+  await prepare(page);
+  const dialog = page.locator('[data-panel="research-review"]');
+  for (const [kind, labels] of [
+    ['balloon', ['Damage per second', 'Damage per hit', 'Damage on destruction']],
+    ['healer', ['Healing per second', 'Hero healing per second', 'Healing per pulse']],
+    ['wallbreaker', ['Attack damage vs walls', 'Death damage vs walls']],
+    [
+      'flameflinger',
+      ['Direct damage per second', 'Damage per projectile', 'Maximum sustained burn DPS'],
+    ],
+    ['furnace', ['Direct attack', 'Firemite hitpoints']],
+  ] as const) {
+    const open = page.locator(`[data-action="research-review:${kind}"]`);
+    await open.click();
+    for (const label of labels) await expect(dialog.locator('.lab-stats')).toContainText(label);
+    if (kind === 'balloon') {
+      await expect(dialog.locator('.lab-stat b')).toHaveText([
+        '150 → 180',
+        '25 → 32',
+        '75 → 96',
+        '25 → 32',
+      ]);
+    }
+    await dialog
+      .locator('img')
+      .evaluateAll((images) =>
+        Promise.all(images.map((img) => (img as HTMLImageElement).decode())),
+      );
+    const start = dialog.locator('.lab-price');
+    for (const [width, height] of [
+      [1024, 768],
+      [320, 568],
+      [568, 320],
+      [844, 390],
+    ]) {
+      await page.setViewportSize({ width, height });
+      const content = dialog.locator('.lab-review-content');
+      await content.evaluate((el) => (el.scrollTop = 0));
+      await expect(start).toBeInViewport({ ratio: 1 });
+      await expect(dialog.locator('.stat-bar').first()).toBeInViewport({ ratio: 1 });
+      expect(await content.evaluate((el) => el.scrollWidth <= el.clientWidth + 1)).toBe(true);
+      if (kind === 'balloon')
+        await expect(dialog.locator('.lab-stat').last()).toBeInViewport({ ratio: 1 });
+      if (kind === 'balloon' || width === 844)
+        await page.screenshot({ path: info.outputPath(kind + '-' + width + '.png') });
+      const last = dialog.locator('.lab-stat').last();
+      await last.scrollIntoViewIfNeeded();
+      await expect(last).toBeInViewport({ ratio: 1 });
+      await expect(start).toBeInViewport({ ratio: 1 });
+    }
+    await dialog.locator('[data-action="panel-back"]').click();
+    await expect(open).toBeFocused();
+  }
+  expect(await page.evaluate(() => window.__game.model.state.research)).toBeUndefined();
 });

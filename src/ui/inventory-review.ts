@@ -1,5 +1,7 @@
 import inventory from '../../reference/hud/inventory-19.json';
 import work from '../../reference/hud/work-potions-19.json';
+import { collectorBoostTexts } from '../game/collector-boost';
+import { isCollector } from '../game/collector-production';
 import { GEM_TEXTS } from '../game/gem-costs';
 import { MAGIC_ITEMS, validMagicItem } from '../game/magic-items';
 import { formatTime, type Building, type GameModel } from '../game/model';
@@ -20,6 +22,7 @@ export interface InventoryReview {
   prompt: string;
   target?: InventoryBookTarget;
   boostEnd?: number;
+  producers?: Building[];
   fill?: number;
   capacity?: number;
 }
@@ -29,6 +32,7 @@ export function reviewItem(
   kind: string,
   action: string,
   bookKey?: string,
+  building?: Building,
 ): InventoryReview | undefined {
   if (m.battle || !validMagicItem(kind)) return;
   const d = MAGIC_ITEMS[kind];
@@ -39,7 +43,7 @@ export function reviewItem(
     book && bookKey ? undefined : [],
   );
   if (!held) return;
-  const base = { kind, held, action };
+  const base = { kind, held, action, building };
   if (action === `item-sell:${kind}` && d.gemValue)
     return { ...base, operation: 'sell', title: labels.POPUP_SELL_BOOSTER_TITLE, prompt: d.name };
   if (rune && action === `item-rune:${kind}` && rune.added > 0) {
@@ -60,6 +64,11 @@ export function reviewItem(
     };
   }
   if (boost && action === `item-potion:${kind}` && !boost.issue) {
+    // The selected producer has a dedicated all-collector Potion prompt.
+    // The inventory retains its own general description.
+    const producers = building && boost.kind === 'resources'
+      ? m.state.buildings.filter((b) => isCollector(b.kind) && !b.upgradeEnd && !b.constructing)
+      : undefined;
     const { title, prompt } =
       boost.kind === 'heroes'
         ? {
@@ -69,11 +78,17 @@ export function reviewItem(
         : boost.kind === 'army'
           ? { title: labels.POPUP_MAX_OUT_ARMY_TITLE, prompt: labels.POPUP_MAX_OUT_ARMY }
           : boost.kind === 'resources'
-            ? { title: d.name, prompt: labels.POPUP_BOOST_RESOURCES }
+            ? {
+                title: d.name,
+                prompt: producers
+                  ? collectorBoostTexts.potion.replace('<number>', n(producers.length))
+                  : labels.POPUP_BOOST_RESOURCES,
+              }
             : work.effects[boost.kind];
     return {
       ...base,
       operation: 'potion',
+      producers,
       boostEnd: boost.left ? boost.end : undefined,
       title,
       prompt: prompt
@@ -104,12 +119,14 @@ export function reviewItem(
 export function itemReviewCurrent(m: GameModel, review: InventoryReview) {
   const { building } = review;
   if (building && selectedItemBuilding(m, review.kind, building.id) !== building) return false;
-  const next = reviewItem(m, review.kind, review.action, review.target?.key);
+  const next = reviewItem(m, review.kind, review.action, review.target?.key, building);
   return (
     !!next &&
     next.operation === review.operation &&
     next.held === review.held &&
     next.boostEnd === review.boostEnd &&
+    next.producers?.length === review.producers?.length &&
+    (!review.producers || review.producers.every((b, i) => b === next.producers?.[i])) &&
     next.fill === review.fill &&
     next.capacity === review.capacity &&
     next.target?.detail === review.target?.detail

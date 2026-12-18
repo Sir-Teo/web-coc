@@ -1,3 +1,4 @@
+import { buildOpeningCannon } from './opening-missions';
 import { test, expect, type Page } from '@playwright/test';
 import { useDevelopedVillage } from './developed-village';
 
@@ -121,7 +122,8 @@ for (const developed of [false, true]) {
       if (height <= 700) {
         // A HUD redraw can detach a whole set of buttons between a locator
         // query and measurement. Read the current targets in one browser task.
-        const small = await page.evaluate(() => {
+        // Wait for the previous camera press animation to settle after a resize.
+        const small = () => page.evaluate(() => {
           const controls = document.querySelectorAll(
             '.right-tools button,.left-tools button,.roster-toggle',
           );
@@ -134,7 +136,7 @@ for (const developed of [false, true]) {
               : [];
           });
         });
-        expect(small, `${width}×${height} touch targets`).toEqual([]);
+        await expect.poll(small, { message: `${width}×${height} touch targets` }).toEqual([]);
       }
       const camera = page.getByRole('button', { name: 'Camera controls' });
       if (await camera.isVisible()) {
@@ -302,7 +304,7 @@ test.describe('short landscape onboarding', () => {
     await page.goto('/?lazyart');
     await expect(page.locator('#loading')).toBeHidden({ timeout: 30000 });
     const coach = page.locator('.coach-banner');
-    await expect(coach).toContainText('Goblins are raiding');
+    await expect(coach).toContainText('Build a Cannon');
     await page.getByRole('button', { name: 'Settings', exact: true }).tap();
     await expect(page.getByRole('dialog', { name: 'Settings' })).toBeVisible();
     await page.getByRole('button', { name: 'Close dialog' }).tap();
@@ -311,7 +313,8 @@ test.describe('short landscape onboarding', () => {
     await page.touchscreen.tap(box.x + box.width / 2, box.y + box.height / 2);
     await expect(page.locator('.battle-log-body')).toBeVisible();
     await page.getByRole('button', { name: 'Close dialog' }).tap();
-    await coach.getByRole('button', { name: 'Watch' }).tap();
+    await buildOpeningCannon(page);
+    await coach.getByRole('button', { name: 'Bring it on!' }).tap();
     await expect(page.getByRole('region', { name: 'Goblin raid' })).toBeVisible();
   });
 });
@@ -338,17 +341,17 @@ test.describe('small portrait onboarding', () => {
           content: '.coach-banner b { font-size: 22.5px } .coach-banner small { font-size: 15px }',
         });
       const coach = page.locator('.coach-banner');
-      await expect(coach).toContainText('Goblins are raiding');
+      await expect(coach).toContainText('Build a Cannon');
       const settings = page.getByRole('button', { name: 'Settings', exact: true });
       const box = (await settings.boundingBox())!;
       await page.touchscreen.tap(box.x + box.width / 2, box.y + box.height / 2);
       await expect(page.getByRole('dialog', { name: 'Settings' })).toBeVisible();
       await page.getByRole('button', { name: 'Close dialog' }).tap();
-      await coach.getByRole('button', { name: 'Watch' }).tap();
+      await buildOpeningCannon(page);
+      await coach.getByRole('button', { name: 'Bring it on!' }).tap();
       await expect(page.getByRole('region', { name: 'Goblin raid' })).toBeVisible();
       await page.getByRole('button', { name: 'Back to village' }).tap();
-      await page.locator('.collect-btn').tap();
-      await expect(coach).toContainText('Place a building');
+      await expect(coach).toContainText('Attack Payback');
       await settings.tap();
       await expect(page.getByRole('dialog', { name: 'Settings' })).toBeVisible();
       await page.getByRole('button', { name: 'Close dialog' }).tap();

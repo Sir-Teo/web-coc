@@ -34,10 +34,10 @@ for (const viewport of [
     await page.waitForTimeout(400);
     await page.screenshot({ path: `output/playtest/helper-hut-village-${viewport.width}.png` });
     const open = page.locator('.building-context [data-action="helpers"]');
-    await expect(open).toContainText('Helpers');
+    await expect(open).toContainText("Builder's Apprentice");
     await open.click();
     await expect(page.locator('#modal-title')).toHaveText('Helper Hut');
-    await expect(page.locator('.helper-card')).toHaveCount(3);
+    await expect(page.locator('.helper-card')).toHaveCount(4);
     await expect(page.locator('.helper-card').first()).toContainText('Locked');
     expect(
       await page.locator('.helpers-body').evaluate((el) => el.scrollWidth <= el.clientWidth + 1),
@@ -54,6 +54,7 @@ for (const viewport of [
     );
     await page.screenshot({ path: `output/playtest/helper-hut-panel-${viewport.width}.png` });
     await assign.click();
+    await page.locator('[data-action="confirm-helper"]').click();
     await expect(page.locator('.helper-card.working [data-helper-timer="builder"]')).toBeVisible();
     await expect(page.locator('.helper-card.working')).toContainText(
       'every day until it completes',
@@ -99,6 +100,7 @@ test('the Alchemist converts Gold into Elixir at phone width', async ({ page }) 
   await card.scrollIntoViewIfNeeded();
   await page.screenshot({ path: 'output/playtest/helper-hut-alchemist-390.png' });
   await card.locator('[data-action="alchemy-convert"]').click();
+  await page.locator('[data-action="confirm-helper"]').click();
   await expect(card).toContainText('Available in');
   const state = await page.evaluate(() => {
     const m = window.__game.model;
@@ -155,6 +157,7 @@ test('a Book of Building ends a recurring Apprentice assignment through reload',
     await page.locator('.building-context [data-action="helpers"]').tap();
     await page.locator('[data-action="helper-repeat:builder"]').tap();
     await page.locator('[data-action^="helper-assign:builder."]').tap();
+    await page.locator('[data-action="confirm-helper"]').tap();
     const assigned = await read();
     expect(assigned.helper?.job).toMatchObject({ repeat: true, target: { building: cannon } });
     expect(assigned).toMatchObject({ level: 12, count: 1, busy: 1 });

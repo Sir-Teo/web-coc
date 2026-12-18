@@ -21,9 +21,10 @@ async function seek(page: Page, at: number) {
       enabled: !!battle.nativeFriendlyEligibility,
       target: battle.units.find((u) => u.id === actor.healTarget)?.kind ?? null,
       alone: actor.native?.alone ?? null,
-      waiting: !!other.native?.phoenixWaiting,
-      immune: !!other.native?.noHealing,
-      damaged: other.hp < other.maxHp,
+      waiting: !!other?.native?.phoenixWaiting,
+      immune: !!other?.native?.noHealing,
+      damaged: !!other && other.hp < other.maxHp,
+      attached: other?.native?.jellyAttachedRange !== undefined,
       shots: (battle.projectiles ?? [])
         .filter((p) => p.weapon === 'healing')
         .map((p) => p.targetId),
@@ -36,7 +37,7 @@ async function seek(page: Page, at: number) {
   }, at);
 }
 
-for (const mode of ['healing', 'rage'] as const)
+for (const mode of ['healing', 'rage', 'jelly'] as const)
   for (const width of [390, 1440]) {
     test(`friendly ${mode} eligibility survives replay seeks at ${width}px`, async ({ page }) => {
       test.setTimeout(120000);
@@ -65,7 +66,8 @@ for (const mode of ['healing', 'rage'] as const)
         expect(initial.immune && initial.damaged).toBe(true);
         expect(initial.shots).toEqual([]);
       } else {
-        expect(initial.alone && initial.waiting).toBe(true);
+        expect(initial.alone).toBe(true);
+        expect(initial.waiting).toBe(mode === 'rage');
       }
       await page.screenshot({ path: `output/playtest/friendly-${mode}-${width}-initial.png` });
       const changed = await seek(page, r.changed);
@@ -73,7 +75,9 @@ for (const mode of ['healing', 'rage'] as const)
         expect(changed.target).toBe('giant');
         expect(changed.shots).toHaveLength(1);
       } else {
-        expect(changed.alone || changed.waiting).toBe(false);
+        expect(changed.alone).toBe(false);
+        expect(changed.waiting).toBe(false);
+        expect(changed.attached).toBe(mode === 'jelly');
       }
       expect(changed.visible && changed.unchanged).toBe(true);
       expect(changed.gl).toBe(0);
@@ -86,15 +90,15 @@ for (const mode of ['healing', 'rage'] as const)
         model.returnHome();
         const { makeReplayFile, parseReplayFile } = await import('/src/game/replay-file.ts');
         const older = structuredClone(window.__friendly.data);
-        older.version = 95;
+        older.version = window.__friendly.mode === 'jelly' ? 334 : 95;
         if (!model.openReplay(parseReplayFile(JSON.stringify(makeReplayFile(older)))))
           throw Error('Historical friendly replay rejected');
         scene.sync();
       });
-      const older = await seek(page, r.initial);
-      expect(older.enabled).toBe(false);
+      const older = await seek(page, mode === 'jelly' ? r.changed : r.initial);
+      expect(older.enabled).toBe(mode === 'jelly');
       if (mode === 'healing') expect(older.target).not.toBeNull();
-      else expect(older.alone).toBe(false);
+      else expect(older.alone).toBe(mode === 'jelly');
       expect(older.unchanged).toBe(true);
       expect(older.gl).toBe(0);
       expect(errors).toEqual([]);

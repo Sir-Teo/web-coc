@@ -1,3 +1,8 @@
+import squadInfo from '../../reference/hud/squad-info-19.json' with { type: 'json' };
+import { isSquad, squadAbility } from '../game/squads';
+import abilityData from '../../reference/hud/unit-abilities-19.json' with { type: 'json' };
+import { currentTroops } from '../game/troop-balance';
+import { validHero } from '../game/native-hero-data';
 import { fieldIcons, statArt, statIcons } from './unit-stat-art';
 import trials from '../../reference/hud/super-trials-19.json' with { type: 'json' };
 import order from '../../reference/hud/unit-stat-bars-19.json' with { type: 'json' };
@@ -9,7 +14,8 @@ import { formatTime, type GameModel } from '../game/model';
 import { PLAYGROUND, trialFor } from '../game/practice-mode';
 import { superOriginal, superMinimum } from '../game/special-troops';
 import { button, html, n } from './menu-controls';
-import { rosterIcon, unitPortrait } from './roster-art';
+import { heroRosterIcon, rosterIcon, unitPortrait } from './roster-art';
+import { slot } from './map-layout';
 import { fillScale } from './hud-state';
 import type { troopDetailAvailability } from './troop-details';
 import type { spellDetailAvailability } from './spell-details';
@@ -23,6 +29,7 @@ interface Details {
   aria: string;
   summary: string;
   actions: string;
+  abilitySource?: string;
   superUnit?: boolean;
   comparison?: string;
   facts: string;
@@ -125,7 +132,10 @@ export function statRows(
   ];
   return view.rows
     .map(([label, value], i) => {
-      const icon = spell && label === 'Housing space' ? 'capacity_spell' : statIcons[label] ?? fieldIcons[label];
+      const icon =
+        spell && label === 'Housing space'
+          ? 'capacity_spell'
+          : (statIcons[label] ?? fieldIcons[label]);
       const cargo = cargoIcons.get(label);
       const path = cargo ? rosterIcon(cargo) : icon && statArt(icon);
       const rank = cards.indexOf(label);
@@ -155,6 +165,14 @@ function availability(v: UnitView['availability'], type: string, clock: number) 
     <small>${n(v.prepared)} prepared${boost}</small></div>`;
 }
 
+const { bounds, fields, emblemBounds, assets } = trials.comparison;
+const comparisonSlots = {
+  emblem: slot(bounds, emblemBounds),
+  basic: slot(bounds, fields.basic_icon_bounds.bounds),
+  super: slot(bounds, fields.super_troop_icon_bounds.bounds),
+  text: slot(bounds, fields.super_troop_info_text.bounds),
+};
+
 function superComparison(m: GameModel, kind: TroopKind, base: TroopKind) {
   const trial = trialFor(kind)?.army[0];
   if (!trial) return '';
@@ -162,21 +180,24 @@ function superComparison(m: GameModel, kind: TroopKind, base: TroopKind) {
   const minimum = superMinimum(kind);
   const note =
     current < minimum
-      ? trials.unlock
-          .replace('<num>', String(minimum))
-          .replace('<troop>', TROOPS[base].name)
-          .replace(/\.$/, ' to boost.')
+      ? trials.unlock.replace('<num>', String(minimum)).replace('<troop>', TROOPS[base].name)
       : trials.matches
           .replace('<super>', TROOPS[kind].name)
           .replace('<original>', TROOPS[base].name);
-  const tile = (troop: TroopKind, level: number) => `<span class="super-tile">
+  const tile = (
+    troop: TroopKind,
+    level: number,
+    style: string,
+  ) => `<span class="super-tile" style="${style}">
     <img src="${rosterIcon(troop)}" alt="${html(TROOPS[troop].name)}">
     <b aria-label="Level ${level}">${level}</b>
   </span>`;
   return `<section class="super-comparison" aria-label="Super Troop levels">
-    <img class="super-emblem" src="/${trials.comparison.assets.emblem.path}" alt="">
-    ${tile(base, current)}${tile(kind, m.troopDisplayLevel(kind))}
-    <div><p>${html(note)}</p><strong>Free trial · ${trial.count} × Level ${trial.level}</strong></div>
+    <span class="super-emblem" style="${comparisonSlots.emblem}" aria-hidden="true">
+      <img src="/${assets.face.path}" alt=""><i class="super-glints"></i>
+    </span>
+    ${tile(base, current, comparisonSlots.basic)}${tile(kind, m.troopDisplayLevel(kind), comparisonSlots.super)}
+    <div style="${comparisonSlots.text}"><p>${html(note)}</p><strong>Free trial · ${trial.count} × Level ${trial.level}</strong></div>
     </section>`;
 }
 
@@ -198,6 +219,7 @@ export function unitWindow(m: GameModel, view: UnitView) {
     type,
     name,
     aria,
+    abilitySource: !spell && currentTroops(m.battle) ? TROOP_SOURCE[kind] : undefined,
     superUnit: !!base,
     comparison: !spell && base && !m.battle ? superComparison(m, kind, base) : undefined,
     portrait: unitPortrait(kind),
@@ -223,6 +245,26 @@ export function unitWindow(m: GameModel, view: UnitView) {
   });
 }
 
+const abilities: Readonly<Record<string, { family: string; name: string; description: string }>> =
+  abilityData.abilities;
+
+export function specialAbility({ kind, level, abilitySource }: Pick<Details, 'kind' | 'level' | 'abilitySource'>) {
+  const rank = isSquad(kind) && squadAbility(kind, level);
+  const ability = rank && isSquad(kind)
+    ? { family: 'troop', name: rank.name + ' · Lv ' + rank.rank, description: squadInfo[kind].ability }
+    : abilitySource && abilities[abilitySource];
+  if (!ability) return '';
+  const { family, name, description } = ability;
+  const icon = validHero(kind)
+    ? heroRosterIcon(kind)
+    : '/' + abilityData.assets[family as 'pet' | 'guardian' | 'troop'].path;
+  return `<section class="unit-ability" aria-label="${html(abilityData.title)}">
+    <img src="${icon}" loading="lazy" alt="" draggable="false">
+    <div><small>${html(abilityData.title)}</small><strong>${html(name)}</strong>
+    <p>${html(description)}</p></div>
+  </section>`;
+}
+
 export function detailWindow(details: Details) {
   const {
     type,
@@ -240,15 +282,24 @@ export function detailWindow(details: Details) {
     actions,
   } = details;
   const spell = type === 'spell';
+  const picture = `<img src="${portrait}" alt="${name}" draggable="false">`;
+  const art = details.preview
+    ? button(
+        `unit-preview:${kind}`,
+        picture,
+        'unit-portrait unit-preview',
+        `aria-label="Watch ${name} ${type === 'guardian' ? 'defend' : 'in action'}"`,
+      )
+    : `<span class="unit-portrait">${picture}</span>`;
   return `<div class="modal-body troop-info-body${spell ? ' spell-info-body' : ''}" data-${type}-kind="${kind}">
     <div class="troop-info-scroll" id="${type}-details-scroll" role="region" aria-label="${aria}" tabindex="0">
       <div class="unit-summary">
         <div class="troop-info-hero${superUnit ? ' super-unit' : ''}">
-          <img src="${portrait}" alt="${name}" draggable="false">
-          ${details.preview ? button(`unit-preview:${kind}`, '', 'unit-preview', `aria-label="Watch ${name} ${type === 'guardian' ? 'defend' : 'in action'}"`) : ''}
+          ${art}
           <div><span class="eyebrow">${html(role)} · LEVEL ${level}</span>
           <p>${html(description)}</p></div>
         </div>
+        ${specialAbility(details)}
         ${summary}
       </div>
       <div class="unit-facts">

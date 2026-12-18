@@ -1,4 +1,8 @@
+import { runtimeTables } from './scripts/vite-runtime-tables.mjs';
+import { towerMeshes } from './scripts/vite-tower-meshes.mjs';
 import { defineConfig } from 'vite';
+import { campaignTables } from './scripts/vite-campaign.mjs';
+import { hudAssets } from './scripts/vite-hud-assets.mjs';
 import { nativePages } from './scripts/vite-native-pages.mjs';
 import { importRetry } from './scripts/vite-import-retry.mjs';
 
@@ -29,7 +33,7 @@ const SCENE_GRAPH =
   /\/reference\/(?:.*\/(?:[\w-]*runtime|defender|castle|effect-art|defense-art|effects)\.json$|characters\/|garrison\/)/;
 
 export default defineConfig({
-  plugins: [nativePages(), importRetry()],
+  plugins: [campaignTables(), hudAssets(), nativePages(), towerMeshes(), runtimeTables(), importRetry()],
   build: {
     // scripts/build-sw.mjs reads the chunk graph to precache only what the entry imports
     // statically, then removes the manifest from dist.

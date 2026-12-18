@@ -1,3 +1,4 @@
+import controls from '../reference/hud/battle-controls-19.json' with { type: 'json' };
 import { openCampaignList } from './open-campaign-list.mjs';
 import { chromium, expect } from '@playwright/test';
 import { createServer, preview } from 'vite';
@@ -97,13 +98,23 @@ try {
     const remaining = () => page.evaluate(() => window.qa.model.battle.remaining.archer);
     const toast = page.locator('#toast.show');
     await page.touchscreen.tap(points[0].x, points[0].y);
-    await expect(toast).toContainText('outside the red boundary');
+    await expect(toast).toContainText(
+      baseline ? 'outside the red boundary' : controls.labels.INVALID_PLACEMENT,
+    );
     expect(await remaining()).toBe(70);
     await shot('rejected');
     await page.touchscreen.tap(points[1].x, points[1].y);
     expect(await remaining()).toBe(69);
     if (baseline) await expect(toast).toContainText('outside the red boundary');
-    else expect(await toast.count()).toBe(0);
+    else {
+      expect(await toast.count()).toBe(0);
+      expect(await page.evaluate(() => !!window.qa.scene.invalidDrop)).toBe(false);
+      // Exercise a fresh rapid pair and record each troop independently.
+      await page.waitForTimeout(400);
+      await page.touchscreen.tap(points[1].x, points[1].y);
+      await page.touchscreen.tap(points[1].x, points[1].y);
+      expect(await remaining()).toBe(64);
+    }
     await shot('accepted');
     await tap('surrender');
     await tap('end');
@@ -111,7 +122,7 @@ try {
     const recorded = await page.evaluate(() =>
       window.qa.model.state.raidLog[0].replay.actions.filter((a) => a.type === 'troop'),
     );
-    expect(recorded).toHaveLength(1);
+    expect(recorded).toHaveLength(baseline ? 1 : 6);
     await page.getByRole('button', { name: 'Watch replay', exact: true }).tap();
     const replay = page.getByRole('slider', { name: 'Replay position' });
     await expect(replay).toBeVisible();

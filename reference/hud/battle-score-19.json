@@ -254,12 +254,26 @@
         48
       ],
       "sha256": "17b56f2ffb53f2973daef394b41cdcf42fa242d3179d410b3a29ccb85c2eb781"
+    },
+    "glow": {
+      "source": [
+        6052,
+        5987
+      ],
+      "path": "assets/hud-native/v19/score-glow.png",
+      "size": [
+        1408,
+        64
+      ],
+      "sha256": "3bf3262a86a541722c661abda3d927d1ef1308bd14eb407ae4db5e28dd02d4c2"
     }
   },
   "clock": {
     "start": "Battle starts in:",
     "end": "Battle ends in:",
     "replay": "Replay ends in:",
+    "minutes": "m",
+    "seconds": "s",
     "slots": {
       "time": {
         "id": 5842,

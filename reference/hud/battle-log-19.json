@@ -25,7 +25,11 @@
         900,
         736
       ],
-      "sha256": "2120dbe74b60f212f6ab706723f498b9ba661acbdd6cf84244a4bfa1afc9b529"
+      "sha256": "2120dbe74b60f212f6ab706723f498b9ba661acbdd6cf84244a4bfa1afc9b529",
+      "origin": [
+        -450,
+        -368
+      ]
     },
     "close": {
       "source": {
@@ -41,7 +45,11 @@
         51,
         51
       ],
-      "sha256": "3a68e4816c5ac3c4284a42bdeb0e57be0bba5657931c9adec02c5688e6578580"
+      "sha256": "3a68e4816c5ac3c4284a42bdeb0e57be0bba5657931c9adec02c5688e6578580",
+      "origin": [
+        -23,
+        -23
+      ]
     },
     "tab": {
       "source": {
@@ -56,7 +64,11 @@
         250,
         59
       ],
-      "sha256": "07a88c67a3a1f558675d114d45d844026c52d5d9ad8a0cb5890b9f9a4e547885"
+      "sha256": "07a88c67a3a1f558675d114d45d844026c52d5d9ad8a0cb5890b9f9a4e547885",
+      "origin": [
+        -125,
+        -30
+      ]
     },
     "row": {
       "source": {
@@ -72,7 +84,11 @@
         871,
         201
       ],
-      "sha256": "c97529430780a5f8138e42495078f598a8badfa64e7416b3195d199b1a205e7d"
+      "sha256": "c97529430780a5f8138e42495078f598a8badfa64e7416b3195d199b1a205e7d",
+      "origin": [
+        -435,
+        -99
+      ]
     },
     "win": {
       "source": {
@@ -87,7 +103,11 @@
         293,
         197
       ],
-      "sha256": "1611be5b8d6962bafad72f99420a6c1a5ebd8d551201d1349446773a2e60fdd6"
+      "sha256": "1611be5b8d6962bafad72f99420a6c1a5ebd8d551201d1349446773a2e60fdd6",
+      "origin": [
+        -191,
+        -88
+      ]
     },
     "loss": {
       "source": {
@@ -102,7 +122,11 @@
         293,
         197
       ],
-      "sha256": "a26b28152eac951300127ecc34cf2a02c8a6be4b8b478d17ff3c4b5c73da0e32"
+      "sha256": "a26b28152eac951300127ecc34cf2a02c8a6be4b8b478d17ff3c4b5c73da0e32",
+      "origin": [
+        -193,
+        -88
+      ]
     },
     "button": {
       "source": {
@@ -117,7 +141,11 @@
         104,
         48
       ],
-      "sha256": "ef9e6d96eeb838f032c05ba38dab5165c54ebd1dfc5a07e0bb640c55ed9bdf14"
+      "sha256": "ef9e6d96eeb838f032c05ba38dab5165c54ebd1dfc5a07e0bb640c55ed9bdf14",
+      "origin": [
+        -52,
+        -24
+      ]
     },
     "share": {
       "source": {
@@ -132,7 +160,11 @@
         28,
         31
       ],
-      "sha256": "91d500ddcf36f54402b3ff560a5a30b5b1f53ef9a774722ed1259ad6fcd9aaac"
+      "sha256": "91d500ddcf36f54402b3ff560a5a30b5b1f53ef9a774722ed1259ad6fcd9aaac",
+      "origin": [
+        -14,
+        -13
+      ]
     },
     "empty": {
       "source": {
@@ -147,7 +179,11 @@
         28,
         26
       ],
-      "sha256": "17f484c517497d20fffa374cdb1f12e57858d510415777db0ca0617183e367d6"
+      "sha256": "17f484c517497d20fffa374cdb1f12e57858d510415777db0ca0617183e367d6",
+      "origin": [
+        -14,
+        -13
+      ]
     },
     "star": {
       "source": {
@@ -162,7 +198,11 @@
         28,
         27
       ],
-      "sha256": "12443b9ab19fbe6bbef5ca3b9db4bdcf38f5bb7fd867a6b3e8aa0c597d8597d1"
+      "sha256": "12443b9ab19fbe6bbef5ca3b9db4bdcf38f5bb7fd867a6b3e8aa0c597d8597d1",
+      "origin": [
+        -14,
+        -13
+      ]
     },
     "trophy": {
       "source": {
@@ -177,7 +217,11 @@
         26,
         28
       ],
-      "sha256": "247f9204e09bc44a003b0ffd815ad3cd19e57f9be1fba2b33a29d1b1eccebd49"
+      "sha256": "247f9204e09bc44a003b0ffd815ad3cd19e57f9be1fba2b33a29d1b1eccebd49",
+      "origin": [
+        -13,
+        -14
+      ]
     }
   },
   "window": 6817,
@@ -461,5 +505,97 @@
     "BATTLE_LOG_MISSING_ATTACK": "No attack performed.",
     "BUTTON_REPLAY": "Replay",
     "BUTTON_STATS": "Stats"
+  },
+  "text": {
+    "tab": {
+      "id": 6752,
+      "font": "Supercell-Magic",
+      "bounds": [
+        -16,
+        -10,
+        205,
+        11
+      ],
+      "fontColor": 4294967295,
+      "outlineColor": 4278190080,
+      "text": "",
+      "typography": "",
+      "styles": 98,
+      "align": 18,
+      "fontSize": 16,
+      "outlineAngle": 0
+    },
+    "enemy": {
+      "id": 2819,
+      "font": "Supercell-Magic",
+      "bounds": [
+        -2,
+        -2,
+        198,
+        19
+      ],
+      "fontColor": 4294967295,
+      "outlineColor": 4278190080,
+      "text": "",
+      "typography": "",
+      "styles": 98,
+      "align": 16,
+      "fontSize": 14,
+      "outlineAngle": 0
+    },
+    "percent": {
+      "id": 6733,
+      "font": "Supercell-Magic",
+      "bounds": [
+        -2,
+        -2,
+        81,
+        19
+      ],
+      "fontColor": 4294967295,
+      "outlineColor": 4278190080,
+      "text": "",
+      "typography": "",
+      "styles": 98,
+      "align": 18,
+      "fontSize": 16,
+      "outlineAngle": 0
+    },
+    "time": {
+      "id": 6730,
+      "font": "CCBackBeat Light",
+      "bounds": [
+        -50,
+        -2,
+        119,
+        18
+      ],
+      "fontColor": 4281873197,
+      "outlineColor": 0,
+      "text": "",
+      "typography": "",
+      "styles": 96,
+      "align": 33,
+      "fontSize": 15,
+      "outlineAngle": 0
+    },
+    "button": {
+      "id": 6727,
+      "font": "Supercell-Magic",
+      "bounds": [
+        -1,
+        -7,
+        96,
+        11
+      ],
+      "fontColor": 4294967295,
+      "outlineColor": 4278190080,
+      "text": "",
+      "typography": "",
+      "styles": 98,
+      "align": 18,
+      "fontSize": 13,
+      "outlineAngle": 0
+    }
   }
 }

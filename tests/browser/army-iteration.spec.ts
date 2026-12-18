@@ -295,6 +295,12 @@ test('held preparation updates housing live, stops at capacity and retains unava
   await page.mouse.down();
   await expect(header).toHaveAttribute('data-capacity-state', 'full');
   await expect(header).toHaveAttribute('aria-description', 'Housing full');
+  const fill = page.locator('[data-action="train-fill:swordsman"]');
+  await expect(fill).toHaveText('Fill');
+  await expect(fill).toHaveAccessibleName(/Fill: add 0 .*0 housing spaces/);
+  await expect(fill).toBeDisabled();
+  await expect(fill).toHaveCSS('border-image-source', /button-disabled.png/);
+  await expect(page.locator('[data-action="train-five:swordsman"]')).toBeDisabled();
   await page.waitForTimeout(350);
   expect(await page.evaluate(() => window.__game.model.armySize)).toBe(
     await page.evaluate(() => window.__game.model.capacity),
@@ -306,7 +312,11 @@ test('held preparation updates housing live, stops at capacity and retains unava
   await expect(tile).toHaveAttribute('data-army-prepared', 'true');
   await tile.locator('[data-action="remove-troop:swordsman"]').tap();
   await expect(add).toBeEnabled();
-  await tile.locator('[data-action="remove-all-troop:swordsman"]').tap();
+  await expect(fill).toHaveText('Fill +1');
+  await expect(fill).toHaveCSS('border-image-source', /button-green.png/);
+  const clear = tile.locator('[data-action="remove-all-troop:swordsman"]');
+  await expect(clear).toHaveCSS('border-image-source', /button-red.png/);
+  await clear.tap();
   await expect(tile).toHaveAttribute('data-army-prepared', 'false');
 
   await page.evaluate(() => {

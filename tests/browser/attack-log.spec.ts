@@ -1,3 +1,4 @@
+import source from '../../reference/hud/battle-log-19.json' with { type: 'json' };
 import { test, expect } from '@playwright/test';
 import { openVillage } from './open-village';
 test.use({ hasTouch: true, reducedMotion: 'reduce' });
@@ -84,6 +85,50 @@ test('attack rows retain their recorded levels, touch targets and stats across f
     await page.setViewportSize({ width, height });
     await body.evaluate((el) => (el.scrollTop = 0));
     await page.screenshot({ path: `${path}/rows-${width}.png` });
+    if (width === 1200) {
+      const modal = page.locator('[data-panel="battle-log"]');
+      const { assets, slots, text, labels } = source;
+      const box = (await modal.boundingBox())!;
+      const title = modal.locator('#modal-title');
+      await expect(title).toHaveText(labels.BATTLE_LOG_OFFENSE);
+      await expect(title).toHaveCSS('font-size', text.tab.fontSize + 'px');
+      for (const [selector, slot, art] of [
+        ['.panel-heading', slots.tab2, assets.tab],
+        ['.close-btn', slots.close_button, assets.close],
+      ] as const) {
+        const b = (await modal.locator(selector).boundingBox())!;
+        expect([b.width, b.height]).toEqual(art.size);
+        expect(b.x - box.x).toBeCloseTo(slot.x + art.origin[0] - assets.frame.origin[0], 0);
+        expect(b.y - box.y).toBeCloseTo(slot.y + art.origin[1] - assets.frame.origin[1], 0);
+      }
+      const practice = page.locator('.raid-record').nth(1);
+      const entry = (await practice.locator('.raid-entry').boundingBox())!;
+      expect([entry.width, entry.height]).toEqual(assets.row.size);
+      for (const [selector, slot] of [
+        ['[data-action^="replay:"]', source.row.button_replay],
+        ['[data-action^="log-stats:"]', source.row.button_stats],
+      ] as const) {
+        const b = (await practice.locator(selector).boundingBox())!;
+        expect([b.width, b.height]).toEqual(assets.button.size);
+        expect(b.x - entry.x + b.width / 2).toBeCloseTo(slot.x - assets.row.origin[0], 0);
+        expect(b.y - entry.y + b.height / 2).toBeCloseTo(slot.y - assets.row.origin[1], 0);
+      }
+      for (const [index, star] of Object.values(source.stars).entries()) {
+        const b = (await row.locator('.raid-score img').nth(index).boundingBox())!;
+        const origin = (await row.locator('.raid-entry').boundingBox())!;
+        expect(b.width).toBe(assets.star.size[0]);
+        expect(
+          Math.abs(
+            b.x - origin.x + b.width / 2 - source.row.stars.x - star.x + assets.row.origin[0],
+          ),
+        ).toBeLessThan(1);
+        expect(
+          Math.abs(
+            b.y - origin.y + b.height / 2 - source.row.stars.y - star.y + assets.row.origin[1],
+          ),
+        ).toBeLessThan(1);
+      }
+    }
     for (const el of await page.locator('[data-panel="battle-log"] button').all()) {
       await el.scrollIntoViewIfNeeded();
       expect(
@@ -109,4 +154,42 @@ test('attack rows retain their recorded levels, touch targets and stats across f
     await stats.tap();
     await expect(row.locator('.raid-stats')).toBeHidden();
   }
+});
+
+test('the attack history tab stays clear of Back and the file picker when opened from Battle', async ({
+  page,
+}) => {
+  await openVillage(page, 'tap');
+  await page.locator('.attack-btn').tap();
+  const log = page.locator('[data-action="campaign-log"]');
+  await log.tap();
+  const panel = page.locator('[data-panel="battle-log"]');
+  await expect(panel).toBeVisible();
+  for (const width of [320, 568, 771, 772, 844, 886, 1200]) {
+    await page.setViewportSize({ width, height: width === 1200 ? 820 : 390 });
+    const overlaps = await panel.evaluate((root) => {
+      const parts = [
+        ...root.querySelectorAll<HTMLElement>(
+          '.modal-header button, .panel-heading, .battle-log-toolbar > *',
+        ),
+      ];
+      const bounds = parts.map((el) => el.getBoundingClientRect());
+      return parts
+        .filter((el, i) => {
+          const a = bounds[i];
+          return (
+            el.scrollWidth > el.clientWidth + 1 ||
+            bounds
+              .slice(i + 1)
+              .some(
+                (b) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom,
+              )
+          );
+        })
+        .map((el) => el.className || el.tagName);
+    });
+    expect(overlaps, String(width)).toEqual([]);
+  }
+  await panel.locator('.panel-back-btn').tap();
+  await expect(log).toBeFocused();
 });

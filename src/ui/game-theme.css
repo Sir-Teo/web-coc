@@ -236,7 +236,6 @@
    indicators are left in place. */
 :is(
   .shop-tile,
-  .recipe-card,
   .magic-item,
   .building-list-item,
   .progression-tier,
@@ -317,12 +316,6 @@
 
 .campaign-scout-map {
   border-color: var(--ui-metal);
-}
-
-.army-remove {
-  color: var(--ui-muted);
-  background: var(--ui-paper);
-  border-color: var(--ui-line);
 }
 
 /* Boot and recovery screens lead into the same world-facing palette. */

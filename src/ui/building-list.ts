@@ -1,3 +1,4 @@
+import { buildingFinishAt } from '../game/work-forecast';
 import { BUILDINGS, producedResource } from '../game/data';
 import { formatTime, type Building, type GameModel } from '../game/model';
 import { requiredTownHall } from '../game/progression';
@@ -156,7 +157,7 @@ export function buildingStatusReader(m: GameModel) {
           : `Upgrade to level ${b.level + 1}`;
       return status(
         b.constructing ? 'construction' : 'running',
-        `${label}${b.upgradeEnd ? ` · ${formatTime((b.upgradeEnd - m.clock) / 1000)} left` : ''}`,
+        `${label}${b.upgradeEnd ? ` · ${formatTime((buildingFinishAt(m, b) - m.clock) / 1000)} left` : ''}`,
         `${label} in progress.`,
       );
     }

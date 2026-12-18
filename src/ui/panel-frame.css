@@ -272,25 +272,34 @@
 /* popup_template_buildingblocks puts the title between a Back slot and
    a Close slot. Keep the title centered even when the left slot is empty. */
 #modal-root .modal:is([data-frame='template'], [data-frame='profile'], [data-frame='guide']) {
-  --window-head: clamp(52px, 10dvh, 68px);
-  border-color: #594d47;
-  box-shadow: 0 5px 0 #241b1773;
-  background: #ebe9e2;
+  --window-head: clamp(54px, 11dvh, 78px);
+  --window-title: 20px;
+  --close-size: 51px;
+  --rim: clamp(8px, 2vw, 13px);
+  /* The container starts 77.65px down and 12.7px in. Paint the top
+     slice behind the header and leave the paper center clear. */
+  border: solid #594d47;
+  border-width: 0 var(--rim) clamp(12px, 3dvh, 20px);
+  border-image: url('/assets/hud-native/v19/popup-template.png') 78 13 20 /
+    var(--window-head) var(--rim) 1 stretch;
+  border-radius: 18px;
+  box-shadow: none;
+  background:
+    linear-gradient(#645751, #645751) top / 100% var(--window-head) no-repeat padding-box,
+    #ebe9e2 padding-box;
   .modal-header {
     min-height: var(--window-head);
     border: none;
     box-shadow: none;
-    padding: 3px 5px;
+    padding: 0 0 3px;
     gap: 4px;
     color: white;
-    background: #645751;
-    border-image: url('/assets/hud-native/v19/popup-template.png') 52 24 22 fill / 82% 22px 16%
-      stretch;
+    background: none;
     display: grid;
-    grid-template-columns: var(--slot, 46px) minmax(0, 1fr) var(--slot, 46px);
+    grid-template-columns: var(--slot, var(--close-size)) minmax(0, 1fr) var(--slot, var(--close-size));
     align-items: center;
     &:has(.panel-back-btn) {
-      --slot: clamp(54px, 12vw, 94px);
+      --slot: clamp(54px, 16cqi, 94px);
       .panel-badge {
         display: none;
       }
@@ -309,7 +318,8 @@
     }
     .panel-back-btn {
       width: 100%;
-      height: 46px;
+      height: 50px;
+      margin-top: -4px;
     }
     .panel-back-btn:has(svg)::before {
       background-image: url('/assets/hud-native/v19/popup-back.png');
@@ -318,7 +328,7 @@
       grid-area: 1 / 2;
       text-align: center;
       h1 {
-        font: clamp(14px, 4.2cqi, 24px)/1.12 var(--heading);
+        font: clamp(14px, 4.8cqi, var(--window-title))/1.12 var(--heading);
         text-wrap: balance;
         -webkit-text-stroke: 3px #281f1a;
       }
@@ -326,11 +336,8 @@
     .close-btn {
       grid-area: 1 / 3;
       justify-self: end;
-      width: clamp(44px, 8cqi, 51px);
-      height: clamp(44px, 8cqi, 51px);
-      &::after {
-        content: none;
-      }
+      width: clamp(44px, 9cqi, var(--close-size));
+      height: clamp(44px, 9cqi, var(--close-height, var(--close-size)));
     }
   }
   .modal-footer {
@@ -338,14 +345,25 @@
     border-top: 2px solid #bbb5a9;
   }
 }
-#modal-root .modal[data-frame='template'] .close-btn::before {
-  background-image: url('/assets/hud-native/v19/popup-close.png');
+#modal-root .modal[data-frame='template'] {
+  .close-btn::before {
+    background-image: url('/assets/hud-native/v19/popup-close.png');
+  }
+  /* Leave instructions available via aria-describedby. Keep live prices,
+     timers and the consequences of confirmation in the visible heading. */
+  &:is([data-panel='buildings'], [data-panel='crafting'], [data-panel='helpers'],
+    [data-panel='progression'], [data-panel='league-guide'], [data-panel='campaign-scout'],
+    [data-panel='build-filter'], [data-panel='merge-details']) .panel-heading p {
+    display: none;
+  }
 }
 
 /* The profile and FAQ exports already include a gloss and content inset.
    Keep the source edges intact as the body and footer scroll independently. */
 #modal-root .modal:is([data-frame='profile'], [data-frame='guide']) {
   --window-head: clamp(50px, 11dvh, 61px);
+  --window-title: 22px;
+  --close-size: 50px;
   border: solid transparent;
   border-width: var(--window-head) 12px 16px;
   border-image: url('/assets/hud-native/v19/popup-profile.png') 61 12 16 fill stretch;
@@ -354,7 +372,7 @@
   overflow: visible;
   .modal-header {
     margin-top: calc(-1 * var(--window-head));
-    padding-inline: 4px;
+    padding: clamp(0px, var(--window-head) - 52px, 7px) 2px 0;
     background: none;
     border-image: none;
     .panel-heading p {
@@ -363,36 +381,94 @@
   }
 }
 #modal-root .modal[data-frame='guide'] {
+  --window-head: clamp(52px, 11dvh, 60px);
+  --window-title: 20px;
+  --close-height: 52px;
+  .modal-header {
+    padding: calc(var(--window-head) - 52px) 0 0;
+    .close-btn::before {
+      background-image: url('/assets/hud-native/v19/popup-guide-close.png');
+    }
+  }
   border-width: var(--window-head) 11px 15px;
-  border-image: url('/assets/hud-native/v19/popup-guide.png') 60 11 15 fill stretch;
+  /* The divider is baked into the last 96px. Pin the entire bottom
+     section to the footer so it never runs through scrolling content. */
+  --guide-footer: clamp(54px, 10dvh, 81px);
+  border-image: url('/assets/hud-native/v19/popup-guide.png') 60 11 96 fill /
+    var(--window-head) 11px calc(var(--guide-footer) + 15px) stretch;
   .modal-footer {
-    background: #eae8e0;
+    height: var(--guide-footer);
+    padding-block: 3px 0;
+    background: none;
+    border: none;
   }
 }
 
-/* Balance an unpaired close or filter slot. Leave asymmetric source
-   layouts such as upgrade_window and the log tabs in their own positions. */
+/* Keep the title on the window axis as Back appears and disappears.
+   Tab strips and charge progress have their own header layouts. */
 #modal-root
   .modal:is(
+    [data-panel='builders'],
+    [data-panel='research-queue'],
+    [data-panel='blacksmith'],
+    [data-panel='castle-repair'],
+    [data-panel='building-upgrade']:not(:has(.charge-review)),
+    [data-panel='shortfall'],
+    [data-panel='speedup'],
+    [data-panel='treasure'],
+    [data-panel='heroes'],
+    [data-panel='journey'],
+    [data-panel='pets'],
+    [data-panel='research']:not(:has(.research-grid)),
     [data-panel='research-review'],
-    [data-panel='research']:has(.research-grid),
     [data-panel='bonus-tiers'],
     [data-panel='bonus-info'],
     [data-panel='deployment-size'],
+    [data-panel='helper-review'],
     [data-panel='work-potion'],
     [data-panel='guardian-guide'],
     [data-panel='practice-restart']
   )
-  .modal-header {
+  .modal-header:not(:has(.hall-tabs)) {
+  --side: clamp(44px, 8cqi, 50px);
+  display: grid;
+  grid-template-columns: var(--side) minmax(0, 1fr) var(--side);
+  .panel-badge {
+    grid-area: 1 / 1;
+    justify-self: center;
+  }
+  .panel-back-btn + .panel-badge {
+    display: none;
+  }
+  .panel-back-btn {
+    grid-area: 1 / 1;
+    width: 100%;
+  }
+  .panel-heading {
+    grid-area: 1 / 2;
+    text-align: center;
+  }
+  .close-btn {
+    grid-area: 1 / 3;
+    justify-self: end;
+  }
+}
+
+/* On compact screens the filter can use the empty Back slot. */
+#modal-root .modal[data-panel='research']:has(.research-grid) .modal-header {
   --end-slot: clamp(44px, 8cqi, 50px);
+  &:has(.research-filter-btn) {
+    --end-slot: calc(clamp(44px, 8cqi, 50px) + 46px);
+  }
+  .panel-back-btn,
   &:not(:has(.panel-back-btn))::before {
     content: '';
     flex: 0 0 var(--end-slot);
   }
-  &:has(.research-filter-btn):not(:has(.panel-back-btn))::before {
-    flex-basis: calc(var(--end-slot) + 46px);
-  }
   @container laboratory (width < 390px) {
+    &:has(.research-filter-btn) .panel-back-btn {
+      flex-basis: clamp(48px, 20cqi, 76px);
+    }
     &:has(.research-filter-btn):not(:has(.panel-back-btn)) {
       &::before {
         content: none;
@@ -402,8 +478,4 @@
       }
     }
   }
-}
-#modal-root .modal[data-panel='practice-restart'] .modal-header,
-#modal-root .modal[data-panel='guardian-guide'] .modal-header {
-  --end-slot: 44px;
 }

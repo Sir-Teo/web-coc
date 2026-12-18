@@ -1,3 +1,4 @@
+import { TROOP_CLIP_SCALE } from './troop-art';
 import { troopArtKey, troopArtLevel } from './laboratory-art';
 import { isPetUnitKind } from './native-units';
 import { nativeMiteJump } from './native-mite-jumps';
@@ -6,12 +7,12 @@ import { cancelImageDecodes } from './cancel-image-decodes';
 import type Phaser from 'phaser';
 import { TROOPS, type TroopKind } from './data';
 import type { Battle, Building, Unit } from './model';
-import { nativeScenePosesShared, nativeSceneLocator, type NativeMeshGraph } from './native-mesh';
+import { nativeSceneBounds, nativeScenePosesShared, nativeSceneLocator, type NativeMeshGraph } from './native-mesh';
 import { nativeTroopFacingTarget } from './native-troop-facing';
 import { nativeMeshTexture } from './native-mesh-scene';
 import { NativeSceneView } from './native-scene-view';
 import type { NativeScenePose } from './native-mesh';
-import { unitAttackIntervalScale } from './native-status';
+import { unitAttackIntervalScale, unitInvisible } from './native-status';
 import { isShrunk } from './shrink-trap';
 import { buildingIndex } from './battle-index';
 import { unitDepth } from './unit-depth';
@@ -47,6 +48,9 @@ interface TroopView {
   view: NativeSceneView;
   unit: Unit;
   air: boolean;
+  shrunk: boolean;
+  invisible: boolean;
+  status?: UnitStatusTint;
   /** Clip state drawn by the last full render: walk, idle, attack or die. */
   state: string;
   /** Kept poses are valid only for the motion preference they sampled. */
@@ -55,8 +59,8 @@ interface TroopView {
   x: number;
   y: number;
   depth: number;
-  /** Object count when the view was last tagged with its unit id. */
-  tagged: number;
+  level: Pack['levels'][number];
+  pack: Pack;
   /** The last shared sample drawn, so an unchanged source frame skips the shared-cache lookup. */
   sample?: {
     graph: NativeMeshGraph;
@@ -211,7 +215,7 @@ function windupOffsetFor(battle: Battle | null, u: Unit): number | undefined {
 
 export class TroopNativePresentation {
   private packs = new Map<string, Pack>();
-  private pending = new Map<string, AbortController>();
+  private pending = new Map<string, { controller: AbortController; levels: Set<number> }>();
   private packRetryAt = new Map<string, number>();
   /**
    * Levels whose textures are uploaded, by kind, and level loads in flight. A paged pack (see
@@ -246,16 +250,8 @@ export class TroopNativePresentation {
   prefetch(kinds: Iterable<string>, levelOf: (kind: string) => number | readonly number[]) {
     for (const kind of kinds) {
       const selected = levelOf(kind);
-      const pages = new Map<string, Set<number>>();
-      for (const level of typeof selected === 'number' ? [selected] : selected) {
-        const key = troopArtKey(kind, level);
-        if (!pages.has(key)) pages.set(key, new Set());
-        pages.get(key)!.add(troopArtLevel(kind, level));
-      }
-      for (const [key, levels] of pages)
-        void this.load(key).then(() => {
-          for (const level of levels) void this.loadLevel(key, level);
-        });
+      for (const level of typeof selected === 'number' ? [selected] : selected)
+        this.load(troopArtKey(kind, level), troopArtLevel(kind, level));
     }
   }
   private async decodeTexture(
@@ -280,21 +276,40 @@ export class TroopNativePresentation {
       images.delete(image);
     }
   }
-  private async load(kind: string) {
-    if (!this.alive || this.pending.has(kind) || this.packs.has(kind)) return;
+  private load(kind: string, level: number) {
+    if (!this.alive) return;
+    if (this.packs.has(kind)) {
+      void this.loadLevel(kind, level);
+      return;
+    }
+    // Army changes and first deployments can arrive before the graph does.
+    // Keep one request and decode each requested tier once, without per-frame promises.
+    const pending = this.pending.get(kind);
+    if (pending) {
+      pending.levels.add(level);
+      return;
+    }
     if ((this.packRetryAt.get(kind) ?? 0) > performance.now()) return;
-    const request = new AbortController();
+    void this.fetchPack(kind, level);
+  }
+  private async fetchPack(kind: string, level: number) {
+    const request = { controller: new AbortController(), levels: new Set([level]) };
     this.pending.set(kind, request);
     const current = () => this.alive && this.pending.get(kind) === request;
     try {
       const response = await fetch(`/assets/troops-native/${kind}/graph.json`, {
-        signal: request.signal,
+        signal: request.controller.signal,
       });
       if (!current()) return;
       if (!response.ok) throw Error(`HTTP ${response.status}`);
       const pack = (await response.json()) as Pack;
       if (current()) {
+        // In v19 all six Stone Slammer idle rows use the flight root.
+        // The older graph's hover root is reserved for the scaled parked pose.
+        if (kind === 'stoneslammer')
+          for (const { states } of pack.levels) states.idle = states.walk;
         this.packs.set(kind, pack);
+        for (const tier of request.levels) void this.loadLevel(kind, tier);
         this.packRetryAt.delete(kind);
         this.artRevision++;
       }
@@ -375,7 +390,7 @@ export class TroopNativePresentation {
     for (const [kind, request] of this.pending)
       if (!keep?.has(kind)) {
         this.pending.delete(kind);
-        request.abort();
+        request.controller.abort();
       }
     const retained = new Set<string>();
     for (const [kind, pack] of this.packs)
@@ -399,7 +414,7 @@ export class TroopNativePresentation {
   }
   destroy() {
     this.alive = false;
-    for (const request of this.pending.values()) request.abort();
+    for (const request of this.pending.values()) request.controller.abort();
     this.pending.clear();
     for (const [job, request] of this.pendingLevels) this.cancelLevel(job, request);
     this.clear();
@@ -417,6 +432,24 @@ export class TroopNativePresentation {
    */
   hasView(id: number) {
     return this.views.has(id);
+  }
+  // A stable level-specific height keeps the bar still through swings and wingbeats.
+  // Weak keys let released packs leave memory with their last view.
+  private readonly heights = new WeakMap<Pack['levels'][number], number>();
+  barHeight(id: number) {
+    const owned = this.views.get(id);
+    if (!owned) return;
+    const { level, pack } = owned;
+    const cached = this.heights.get(level);
+    if (cached !== undefined) return cached;
+    const state = level.states.idle ?? level.states.walk;
+    if (!state?.exports.length) return;
+    const name = state.exports[state.exports.length >> 1];
+    const bounds = nativeSceneBounds(nativeScenePosesShared(pack.scenes[state.scene], name, 0));
+    if (!bounds) return;
+    const height = Math.max(8, Math.ceil(-bounds[1] * TROOP_CLIP_SCALE * state.scale)) + 4;
+    this.heights.set(level, height);
+    return height;
   }
   /** World point of a named locator in the exact pose retained by this unit's body. */
   attachment(id: number, name: string) {
@@ -486,7 +519,7 @@ export class TroopNativePresentation {
           pt = scratch;
         } else pt = iso(u.x, u.y);
         const wantX = pt.x;
-        const wantY = pt.y - (owned.air && u.kind !== 'skywagon' ? lift : 0);
+        const wantY = pt.y;
         const wantDepth = unitDepth(pt.y, u.id, owned.air, 1);
         if (wantX !== owned.x || wantY !== owned.y || wantDepth !== owned.depth)
           follow(owned, wantX, wantY, wantDepth);
@@ -547,7 +580,7 @@ export class TroopNativePresentation {
           owned.view.retire();
           this.views.delete(u.id);
         }
-        sprites.get(u.id)?.setVisible(false);
+        hideSprite(sprites.get(u.id));
         continue;
       }
       present.add(u.id);
@@ -560,8 +593,10 @@ export class TroopNativePresentation {
       const unitLevel = u.level ?? battle!.troopLevels?.[u.kind as TroopKind] ?? 1;
       const packKey = troopArtKey(u.kind, unitLevel);
       const air = !!TROOPS[u.kind].flying;
-      // The Sky Wagon clip already includes altitude and a shadow at local ground.
-      const altitude = air && u.kind !== 'skywagon' ? lift : 0;
+      const shrunk = isShrunk(u, elapsed);
+      const invisible = unitInvisible(u, elapsed);
+      // A status transition must repaint even on a frame that would reuse the pose.
+      const status = u.hp > 0 ? unitStatusTint(u, battle!) : undefined;
       if (culling) {
         const kept = this.views.get(u.id);
         const margin = kept ? CULL_MARGIN_KEPT : CULL_MARGIN;
@@ -571,6 +606,7 @@ export class TroopNativePresentation {
         }
         if (
           lodActive && kept && kept.kind === packKey && kept.reduced === reduced &&
+          kept.shrunk === shrunk && kept.invisible === invisible && kept.status === status &&
           (kept.state === 'die') === (u.hp <= 0)
         ) {
           const dx = point.x - cx;
@@ -583,19 +619,21 @@ export class TroopNativePresentation {
             wanted.add(u.id);
             this.lodFrozen++;
             // The kept mesh stands in for the fallback sprite on these frames too.
-            sprites.get(u.id)?.setVisible(false);
+            hideSprite(sprites.get(u.id));
             const deathAge = elapsed - (u.defeatedAt ?? elapsed);
             if (u.hp <= 0 && deathAge >= deathDuration(kept.sample?.name)) {
               for (const object of kept.view.objects) if (object.visible) object.setVisible(false);
-            } else
-              follow(kept, point.x, point.y - altitude, unitDepth(point.y, u.id, air, 1));
+            } else {
+              const y = point.y - (air && kept.sample?.name === COMMON_DEATH_EXPORT ? lift : 0);
+              follow(kept, point.x, y, unitDepth(point.y, u.id, air, 1));
+            }
             continue;
           }
         }
       }
       const pack = this.packs.get(packKey);
       if (!pack) {
-        void this.load(packKey);
+        this.load(packKey, troopArtLevel(u.kind, unitLevel));
         // Keep the sprite pass's walk sheet or transparent stand-in until native art draws.
         // Artless troops already have a separate ground marker.
         continue;
@@ -682,7 +720,7 @@ export class TroopNativePresentation {
         graph = pack.scenes[state.scene],
         clip = graph.clips[graph.exports[name]];
       if (u.hp <= 0 && deathAge >= deathDuration(name)) {
-        sprites.get(u.id)?.setVisible(false);
+        hideSprite(sprites.get(u.id));
         continue;
       }
       let seconds: number;
@@ -711,7 +749,7 @@ export class TroopNativePresentation {
           unitAnimationClock(u, elapsed) +
           (state.loop && clip ? unitAnimationPhase(u.id, clipSeconds(clip)) : 0);
       if (!state.loop && clip) seconds = Math.min(seconds, (clip.timeline.length - 1) / clip.fps);
-      const scale = 0.6 * state.scale * (isShrunk(u, elapsed) ? 0.5 : 1);
+      const scale = TROOP_CLIP_SCALE * state.scale * (shrunk ? 0.5 : 1);
       const mirror = sx < 0 ? -1 : 1;
       let owned = this.views.get(u.id);
       if (owned && (owned.scene !== state.scene || owned.kind !== packKey)) {
@@ -766,25 +804,34 @@ export class TroopNativePresentation {
           view,
           unit: u,
           air,
+          shrunk,
+          invisible,
           state: requested,
           reduced,
           x: 0,
           y: 0,
           depth: 0,
-          tagged: -1,
+          level,
+          pack,
         };
         this.views.set(u.id, owned);
       }
       owned.unit = u;
+      owned.level = level;
+      owned.pack = pack;
       owned.air = air;
+      owned.shrunk = shrunk;
+      owned.invisible = invisible;
       owned.state = requested;
       owned.reduced = reduced;
       if (poses !== last?.poses) owned.sample = { graph, name, frame, scale, mirror, poses };
       owned.view.gpuSaturate = detail > 0;
       wanted.add(u.id);
-      sprites.get(u.id)?.setVisible(false);
+      hideSprite(sprites.get(u.id));
       owned.x = point.x;
-      owned.y = point.y - altitude;
+      // Flight clips include the ground shadow and the vertical offset of the body.
+      // Only the generic death puff lacks its own altitude.
+      owned.y = point.y - (air && name === COMMON_DEATH_EXPORT ? lift : 0);
       // Unique per-unit depth: parts of overlapping units never interleave.
       owned.depth = unitDepth(point.y, u.id, air, 1);
       owned.view.render(
@@ -795,9 +842,10 @@ export class TroopNativePresentation {
         (u.hp <= 0 && name !== COMMON_DEATH_EXPORT
           ? Math.max(0, 1 - deathAge / OTHER_DEATH_SECONDS)
           : 1) *
-          ((u.native?.effects?.invisibleUntil ?? 0) > elapsed ? 0.35 : 1),
+          (invisible ? 0.35 : 1),
       );
-      applyStatusTint(owned.view, u.hp > 0 ? unitStatusTint(u, battle!) : undefined);
+      applyStatusTint(owned.view, status);
+      owned.status = status;
       // Tag every drawn object: recycled meshes may arrive from another unit's view.
       const objects = owned.view.objects;
       for (let oi = 0; oi < objects.length; oi++) {
@@ -809,7 +857,6 @@ export class TroopNativePresentation {
           object.setData('nativeTroop', u.id);
         }
       }
-      owned.tagged = owned.view.objects.length;
     }
     // Views of units that left the screen or died park their meshes for the next view: a
     // camera pan across the army used to destroy and rebuild hundreds of meshes.
@@ -878,6 +925,10 @@ function movingSiegeAttackPhase(
  * Moves a kept (LOD) view to a new origin without resampling: every drawn object shifts by the
  * origin delta, depth included. The next full render reassigns exact values.
  */
+function hideSprite(sprite: Phaser.GameObjects.Image | undefined) {
+  if (sprite?.visible) sprite.setVisible(false);
+}
+
 function follow(owned: TroopView, x: number, y: number, depth: number) {
   const dx = x - owned.x,
     dy = y - owned.y,

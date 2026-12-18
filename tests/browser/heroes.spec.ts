@@ -104,6 +104,7 @@ test('hero upgrade charges once, persists through reload, and finishes through t
   await heroes(page);
   await expect(page.locator('[data-hero-timer]')).toBeVisible();
   await page.locator('[data-action="hero-finish:king"]').click();
+  await page.locator('[data-action="confirm-finish"]').click();
   await expect(page.locator('[data-hero="king"]')).toContainText('Level 2');
   expect(await page.evaluate(() => window.__game.model.heroReady)).toBe(true);
 });

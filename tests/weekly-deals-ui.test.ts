@@ -8,8 +8,10 @@ import {
   weeklyDeals,
 } from '../src/game/trader';
 import {
+  currentPaidDeal, paidDealReview,
   traderDealView,
   weeklyCountdown,
+  weeklyDealsUnchanged,
   weeklyDealsView,
   weeklyResetDate,
 } from '../src/ui/weekly-deals';
@@ -152,4 +154,54 @@ describe('Weekly Deals quote and actual transactions', () => {
     expect(weeklyResetDate(reset)).toContain('08:00');
     expect(weeklyResetDate(reset)).toContain('UTC');
   });
+});
+
+it('requires the reviewed weekly price, stock, inventory and wallet to remain current', () => {
+  const m = village();
+  m.clock = weekFor('wall-rings');
+  const week = traderWeek(m.clock);
+  expect(paidDealReview(m, FREE_OFFER.id, week)).toBeUndefined();
+  const review = paidDealReview(m, 'wall-rings', week)!;
+  expect(currentPaidDeal(m, review)).toBe(true);
+  expect(currentPaidDeal(m, { ...review, deal: { ...review.deal, gems: 1 } })).toBe(false);
+  m.state.gems--;
+  expect(currentPaidDeal(m, review)).toBe(false);
+  m.state.gems++;
+  m.state.magicItems = { 'wall-ring': 1 };
+  expect(currentPaidDeal(m, review)).toBe(false);
+  m.state.magicItems = {};
+  m.state.trader = { week, bought: { 'wall-rings': 1 } };
+  expect(currentPaidDeal(m, review)).toBe(false);
+  delete m.state.trader;
+  m.clock += WEEK;
+  expect(currentPaidDeal(m, review)).toBe(false);
+});
+
+it('reuses unchanged weekly cards only until a displayed input changes', () => {
+  const m = village();
+  m.clock = weekFor('wall-rings');
+  const view = weeklyDealsView(m);
+  m.clock += 1000;
+  expect(weeklyDealsUnchanged(m, view)).toBe(true);
+  m.state.magicItems = { 'wall-ring': 1 };
+  expect(weeklyDealsUnchanged(m, view)).toBe(false);
+  m.state.magicItems = {};
+  m.state.ores!.glowy++;
+  expect(weeklyDealsUnchanged(m, view)).toBe(false);
+  m.state.ores!.glowy--;
+  m.state.gems--;
+  expect(weeklyDealsUnchanged(m, view)).toBe(false);
+  m.state.gems++;
+  m.state.trader = { week: view.week, bought: { [FREE_OFFER.id]: 1 } };
+  expect(weeklyDealsUnchanged(m, view)).toBe(false);
+  delete m.state.trader;
+  m.townhall!.level = 7;
+  expect(weeklyDealsUnchanged(m, view)).toBe(false);
+  m.townhall!.level = 18;
+  expect(weeklyDealsUnchanged(m, view)).toBe(true);
+  m.blacksmith!.level = 1;
+  expect(weeklyDealsUnchanged(m, view)).toBe(false);
+  const changed = weeklyDealsView(m);
+  m.clock = view.reset;
+  expect(weeklyDealsUnchanged(m, changed)).toBe(false);
 });

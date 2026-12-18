@@ -1,3 +1,4 @@
+import camp from '../../reference/troops/camp-metrics-19.json' with { type: 'json' };
 import { openCampaignList } from '../../scripts/open-campaign-list.mjs';
 import { test, expect } from '@playwright/test';
 
@@ -57,6 +58,7 @@ test('camp Barbarians use the new atlas and rest on a fixed frame with reduced m
   await page.waitForFunction(() => window.__game?.scene.artSettled);
   await page.locator('[data-action="skip-tutorial"]').click();
   await page.locator('#loading').waitFor({ state: 'detached' });
+  await page.waitForFunction(() => window.__game.scene.textures.exists('camp-swordsman-walk'));
   const result = await page.evaluate(() => {
     const { model: m, scene } = window.__game;
     m.state.settings.reducedMotion = true;
@@ -76,27 +78,27 @@ test('camp Barbarians use the new atlas and rest on a fixed frame with reduced m
   });
   expect(result).toHaveLength(12);
   for (const r of result) {
-    expect(r.texture).toBe('swordsman-walk');
-    expect(r.frame).toBe(1);
-    expect(r.width).toBeCloseTo(29 * 1.6 * 0.7);
-    expect(r.originY).toBe(122 / 128);
+    expect(r.texture).toBe('camp-swordsman-walk');
+    expect(r.frame).toBe(camp.troops.swordsman.walkFrames);
+    expect(r.width).toBeCloseTo(camp.troops.swordsman.span * 1.2);
+    expect(r.originY).toBe(camp.troops.swordsman.origin);
   }
   // Phaser revokes its temporary blob URL after decoding. Compare loaded pixels
   // against the shipping atlas rather than relying on the image's source URL.
   expect(
     await page.evaluate(async () => {
       const canvas = document.createElement('canvas');
-      canvas.width = 512;
-      canvas.height = 128;
+      canvas.width = 480;
+      canvas.height = 96;
       const ctx = canvas.getContext('2d')!;
-      ctx.drawImage(window.__game.scene.textures.get('swordsman-walk').getSourceImage(), 0, 0);
-      const actual = ctx.getImageData(0, 0, 512, 128).data;
+      ctx.drawImage(window.__game.scene.textures.get('camp-swordsman-walk').getSourceImage(), 0, 0);
+      const actual = ctx.getImageData(0, 0, 480, 96).data;
       const image = new Image();
-      image.src = '/assets/characters/walk/barbarian-v1.webp';
+      image.src = '/assets/camp-troops/swordsman.webp';
       await image.decode();
-      ctx.clearRect(0, 0, 512, 128);
+      ctx.clearRect(0, 0, 480, 96);
       ctx.drawImage(image, 0, 0);
-      const expected = ctx.getImageData(0, 0, 512, 128).data;
+      const expected = ctx.getImageData(0, 0, 480, 96).data;
       return actual.length === expected.length && actual.every((v, i) => v === expected[i]);
     }),
   ).toBe(true);

@@ -61,6 +61,22 @@ test('resource details follow Treasury, collector availability, and the correct 
     data.rate.toLocaleString('en-US'),
     '120,000',
   ]);
+  const reads = await page.evaluate(() => {
+    const { model, hud } = window.__game;
+    const single = model.resourceCap;
+    const all = model.resourceCaps;
+    let separate = 0, shared = 0;
+    model.resourceCap = kind => { separate++; return single.call(model, kind); };
+    model.resourceCaps = () => { shared++; return all.call(model); };
+    try {
+      for (let i = 0; i < 4; i++) hud.updateLive();
+      return { separate, shared };
+    } finally {
+      model.resourceCap = single;
+      model.resourceCaps = all;
+    }
+  });
+  expect(reads).toEqual({ separate: 0, shared: 4 });
   await page.screenshot({
     path: 'output/menu-evidence/wallet/gold-844.png',
     animations: 'disabled',

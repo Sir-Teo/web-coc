@@ -1,5 +1,9 @@
 import { expect, test, type Page } from '@playwright/test';
 
+import standard from '../../reference/hud/building-menu-19.json' with { type: 'json' };
+import phone from '../../reference/hud/phone-building-menu-19.json' with { type: 'json' };
+import prices from '../../reference/hud/action-prices-19.json' with { type: 'json' };
+
 test.use({
   viewport: { width: 844, height: 390 },
   hasTouch: true,
@@ -161,4 +165,121 @@ test('a job that finishes during review releases its builder and cannot be charg
       return [m.state.gems, m.townhall!.level, m.busy];
     }),
   ).toEqual([100, 3, 0]);
+});
+
+test('Builder Potion updates map, queue, selection and review without discounting unworked time', async ({
+  page,
+}) => {
+  await boot(page);
+  const id = await page.evaluate(() => {
+    const { model: m, hud, scene } = window.__game;
+    m.addMagicItem('builder-potion');
+    if (!m.usePotion('builder-potion')) throw Error('Potion unavailable');
+    hud.render();
+    scene.drawBuildingDetail(null, true);
+    return m.townhall!.id;
+  });
+  await expect
+    .poll(() =>
+      page.evaluate((id) => {
+        const timer = window.__game.scene.upgradeTimers.get(id);
+        return [timer?.label.text, Math.round((timer?.fill.scaleX ?? 0) * 100)];
+      }, id),
+    )
+    .toEqual(['6m', 50]);
+  await expect(page.locator('#context [data-upgrade]')).toHaveText('6m');
+  await page.locator('.worker-count').tap();
+  const row = page.locator(`[data-builder-job="building:${id}"]`);
+  await expect(row.locator('[data-upgrade]')).toHaveText('6m');
+  await expect(row).toHaveAccessibleName(/6m left/);
+  await expect(row.locator('progress')).toHaveAttribute('value', '50');
+  await row.tap();
+  await finish(page).tap();
+  await expect(page.locator('[data-panel="speedup"]')).toContainText('6m');
+  await expect(buy(page)).toHaveText('20');
+});
+
+test('Finish Now keeps the gem price above the artwork for building and clearing jobs', async ({
+  page,
+}, info) => {
+  await boot(page);
+  for (const clearing of [false, true]) {
+    await page.evaluate((clearing) => {
+      const { model: m, hud } = window.__game;
+      m.state.gems = 0;
+      if (clearing) {
+        const o = {
+          id: 98765,
+          kind: 'bonus-gembox',
+          x: 0,
+          y: 20,
+          removeStart: m.clock,
+          removeEnd: m.clock + 3600000,
+        };
+        m.state.obstacles = [o];
+        m.selected = -o.id;
+      }
+      hud.render();
+    }, clearing);
+    const button = page.locator('#context [data-face="speed_up"]');
+    await expect(button).toBeDisabled();
+    await expect(button).toContainText('Finish Now');
+    await expect(button).toHaveAttribute('aria-description', 'Need 20 more gems');
+    await page.evaluate(() => {
+      const { model, hud } = window.__game;
+      model.state.gems = 19;
+      hud.updateLive();
+    });
+    await expect(button).toBeDisabled();
+    await expect(button).toHaveAttribute('aria-description', 'Need 1 more gem');
+    for (const [width, height] of [
+      [1440, 960],
+      [568, 320],
+      [320, 568],
+    ]) {
+      await page.setViewportSize({ width, height });
+      // The previous action strip can still be visible until Phaser finishes
+      // resizing the camera and the HUD positions the new strip.
+      await page.waitForFunction(([w, h]) => {
+        const camera = window.__game.scene.cameras.main;
+        return camera.width === Math.floor(w * devicePixelRatio) &&
+          camera.height === Math.floor(h * devicePixelRatio);
+      }, [width, height]);
+      await expect(button).toBeVisible();
+      const layout = await button.evaluate((el) => {
+        const b = el.getBoundingClientRect();
+        const fields = ['.finish-price', '.finish-caption'].map((s) => {
+          const field = el.querySelector<HTMLElement>(s)!;
+          const r = field.getBoundingClientRect();
+          return {
+            bounds: [r.left - b.left, r.top - b.top, r.right - b.left, r.bottom - b.top],
+            font: parseFloat(getComputedStyle(field).fontSize),
+          };
+        });
+        const lines = [...el.querySelectorAll('small')].map(
+          (n) => n.getBoundingClientRect().top - b.top,
+        );
+        return { width: b.width, fields, lines };
+      });
+      const sheet = width === 1440 ? standard : phone;
+      const face = sheet.faces.speed_up;
+      for (const [i, key] of (['amount', 'TID_BUTTON_SPEEDUP'] as const).entries()) {
+        const source = face.slots[key];
+        for (const [j, edge] of source.bounds.entries()) {
+          expect(
+            Math.abs(layout.fields[i].bounds[j] - layout.width * (0.5 + edge / sheet.cell)),
+          ).toBeLessThan(0.07);
+        }
+      }
+      const source = width === 1440 ? prices.fields.buildingbutton_speed_up : prices.fields.iphone_buildingbutton_speed_up;
+      expect(layout.fields[0].font).toBeCloseTo(
+        (layout.width * source.amount.fontSize) / sheet.cell,
+        2,
+      );
+      for (const top of layout.lines) expect(top).toBeGreaterThanOrEqual(layout.width - 0.1);
+      await page
+        .locator('#context .building-menu')
+        .screenshot({ path: info.outputPath(`finish-${width}-${clearing}.png`) });
+    }
+  }
 });

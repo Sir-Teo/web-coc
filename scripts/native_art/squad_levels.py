@@ -12,12 +12,18 @@ def research(current, target):
     return dict(resource=resource, cost=cost, seconds=seconds, laboratory=lab)
 
 
-def squad_ability(row, abilities, labels):
+def ability_row(row, abilities):
     name = row.get('SquadSpecialAbilities')
     if not name:
         return None
     level = row['SquadSpecialAbilitiesLevel']
-    ability = next(a for a in inherited_levels(abilities[name]) if a['Level'] == level)
+    return next(a for a in inherited_levels(abilities[name]) if a['Level'] == level)
+
+
+def squad_ability(row, abilities, labels):
+    ability = ability_row(row, abilities)
+    if not ability:
+        return None
     if 'SquadSplashDamageCap' in ability:
         mode, value = 'splash', int(ability['SquadSplashDamageCap'])
     elif 'TrapShieldProtectionPercent' in ability:
@@ -37,8 +43,8 @@ def squad_ability(row, abilities, labels):
                 and ability['ProximityActivateOnAbsence'] == 'TRUE', 'Review squad rage')
         mode, value = 'rage', int(ability['BoostDamagePercentage'])
     else:
-        raise ValueError('Review squad ability ' + name)
-    result = dict(name=labels[ability['TID']], rank=int(level), mode=mode, value=value)
+        raise ValueError('Review squad ability ' + row['SquadSpecialAbilities'])
+    result = dict(name=labels[ability['TID']], rank=int(ability['Level']), mode=mode, value=value)
     if mode == 'rage':
         result.update(radius=int(ability['ProximityRadius']) / 100,
                       attack=int(ability['BoostAttackSpeedPercentage']))

@@ -118,7 +118,7 @@ def generate(archive):
             'NPC_DEPLOY_STEPS_OFF_TITLE', 'NPC_DEPLOY_STEPS_OFF_TEXT',
             'NPC_DEPLOY_STEPS_ON_TITLE', 'NPC_DEPLOY_STEPS_ON_TEXT',
             'NPC_CHALLENGE_PROGRESS_WARNING_TITLE', 'NPC_CHALLENGE_PROGRESS_WARNING_TEXT',
-            'PLACEMENT_HINT', 'INVALID_PLACEMENT', 'BATTLE_FAST_FORWARD_COOLDOWN']
+            'PLACEMENT_HINT', 'ALL_TROOPS_USED', 'INVALID_PLACEMENT', 'BATTLE_FAST_FORWARD_COOLDOWN']
     meta = dict(version=json.loads(archive.read('assets/fingerprint.json'))['version'],
                 displaySha256=digest(display), textsSha256=digest(source), textures={}, assets={},
                 clientSha256=digest(client_csv), thresholds=thresholds,

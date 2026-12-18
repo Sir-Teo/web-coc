@@ -25,17 +25,50 @@
   cursor: not-allowed;
 }
 @media (hover: hover) {
-  .game-btn:enabled:hover {
+  .game-btn:enabled:hover:not(:active) {
     filter: brightness(1.05);
   }
 }
 
 /* Let the pointer release over the same edge it pressed at the smallest
    frame (0.919921875). Keep existing larger hit extensions and badges. */
-:where(.game-btn, .frame-button, .hud-art-button):where(:active:enabled)::after {
+:where(
+  .decision-no,
+  .decision-yes,
+  .upgrade-purchase,
+  .offer-buy,
+  .troop-info-actions button,
+  [data-panel='settings'] .toggle
+) {
+  position: relative;
+}
+:where(.full-motion)
+  :where(
+    .game-btn,
+    .frame-button,
+    .hud-art-button,
+    .decision-no,
+    .decision-yes,
+    .upgrade-purchase,
+    .offer-buy,
+    .troop-info-actions button,
+    .attack-footer button,
+    [data-panel='settings'] .toggle
+  ):where(:active:enabled)::after {
   content: '';
   position: absolute;
   inset: -4.36%;
+}
+
+/* Absolute insets start at the padding edge. Include the switch's two
+   12px border-image caps when restoring the unscaled hit area. */
+:where(.full-motion [data-panel='settings']) .toggle:active:enabled::after {
+  inset-inline: calc(-4.36% - 13.05px);
+}
+
+/* Stationary feedback uses the +40 RGB offset of the held Down frame. */
+.reduce-motion button:enabled:active:where(:not(#deployment-cards .troop-card)) {
+  filter: contrast(0.761194) brightness(1.313725);
 }
 
 @media (forced-colors: active) {

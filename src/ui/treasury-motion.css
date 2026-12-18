@@ -1,0 +1,99 @@
+/* Generated from treasury_resources_content by import-apk-treasury.py. */
+.treasury-halo {
+  width: 96.96970%; height: 175.40984%;
+  left: -48.48485%; top: -87.70492%;
+  background: white;
+  mask: url("/assets/hud-native/v19/treasury-halo.png") center / 100% 100%;
+}
+.treasury-halo:nth-of-type(1) { animation: treasury-halo-1 3.233333s linear infinite; }
+@keyframes treasury-halo-1 {
+  0.00000% { opacity: 0.6586; transform: translate(45.6093%, 11.3442%) matrix(-1.2395,0.11627,-0.21858,-0.65936,0,0); }
+  16.49485% { opacity: 0.6260; transform: translate(45.6093%, 11.3442%) matrix(-1.2395,0.11627,-0.21858,-0.65936,0,0); }
+  46.90722% { opacity: 0.3325; transform: translate(45.6093%, 11.3442%) matrix(-1.2395,0.11627,-0.21858,-0.65936,0,0); }
+  50.00000% { opacity: 0.3847; transform: translate(45.6093%, 11.3442%) matrix(-1.2395,0.11627,-0.21858,-0.65936,0,0); }
+  62.37113% { opacity: 0.6684; transform: translate(45.6093%, 11.3442%) matrix(-1.2395,0.11627,-0.21858,-0.65936,0,0); }
+  100.00000% { opacity: 0.6586; transform: translate(45.6093%, 11.3442%) matrix(-1.2395,0.11627,-0.21858,-0.65936,0,0); }
+}
+.treasury-halo:nth-of-type(2) { animation: treasury-halo-2 3.233333s linear infinite; }
+@keyframes treasury-halo-2 {
+  0.00000% { opacity: 0.0000; transform: translate(49.3148%, 11.3326%) matrix(-1.3834,-0.086235,0.1612,-0.73154,0,0); }
+  17.52577% { opacity: 0.0098; transform: translate(49.3148%, 11.3326%) matrix(-1.3834,-0.086235,0.1612,-0.73154,0,0); }
+  22.16495% { opacity: 0.0750; transform: translate(49.3148%, 11.3326%) matrix(-1.3461,-0.12596,0.22951,-0.69376,0,0); }
+  28.35052% { opacity: 0.1598; transform: translate(49.3148%, 11.3210%) matrix(-1.2896,-0.17586,0.30875,-0.64095,0,0); }
+  31.95876% { opacity: 0.2087; transform: translate(49.3148%, 11.3210%) matrix(-1.2541,-0.20299,0.34882,-0.60897,0,0); }
+  38.14433% { opacity: 0.2836; transform: translate(49.3148%, 11.3442%) matrix(-1.1885,-0.24708,0.4062,-0.55278,0,0); }
+  42.78351% { opacity: 0.3325; transform: translate(49.3148%, 11.3442%) matrix(-1.1357,-0.27711,0.4399,-0.51014,0,0); }
+  43.81443% { opacity: 0.3521; transform: translate(49.2940%, 11.3442%) matrix(-1.1239,-0.28341,0.44627,-0.50094,0,0); }
+  47.42268% { opacity: 0.3749; transform: translate(49.3148%, 11.3326%) matrix(-1.0811,-0.30473,0.4654,-0.46751,0,0); }
+  51.54639% { opacity: 0.3586; transform: translate(49.2940%, 11.3326%) matrix(-1.0301,-0.3275,0.4827,-0.42972,0,0); }
+  56.70103% { opacity: 0.2836; transform: translate(49.2940%, 11.3326%) matrix(-0.9654,-0.35318,0.49545,-0.38321,0,0); }
+  60.82474% { opacity: 0.1924; transform: translate(49.2732%, 11.3326%) matrix(-0.91167,-0.3711,0.49819,-0.34639,0,0); }
+  64.94845% { opacity: 0.0913; transform: translate(49.2732%, 11.3326%) matrix(-0.85885,-0.38709,0.57833,-0.36287,0,0); }
+  69.07216% { opacity: 0.0261; transform: translate(49.2732%, 11.3326%) matrix(-0.80511,-0.40065,0.66212,-0.37643,0,0); }
+  71.64948% { opacity: 0.0098; transform: translate(49.2732%, 11.3326%) matrix(-0.77141,-0.40841,0.71677,-0.38273,0,0); }
+  99.48454% { opacity: 0.0000; transform: translate(49.2732%, 11.3326%) matrix(-0.77141,-0.40841,0.71677,-0.38273,0,0); }
+  100.00000% { opacity: 0.0000; transform: translate(49.3148%, 11.3326%) matrix(-1.3834,-0.086235,0.1612,-0.73154,0,0); }
+}
+.treasury-glint {
+  width: 5.19481%; height: 9.83607%;
+  left: -2.59740%; top: -4.91803%;
+  background: white;
+  mask: url("/assets/hud-native/v19/treasury-glint.png") center / 100% 100%;
+}
+.treasury-glint:nth-of-type(1) { animation: treasury-glint-1 3.216667s linear infinite; }
+@keyframes treasury-glint-1 {
+  0.00000% { opacity: 0.0000; transform: translate(1273.7501%, 206.6667%) matrix(2.8721,-0.0078125,0.0019531,0.9873,0,0); }
+  1.03627% { opacity: 0.0118; transform: translate(1273.7501%, 206.6667%) matrix(2.8721,-0.0078125,0.0019531,0.9873,0,0); }
+  6.21762% { opacity: 0.0588; transform: translate(1238.3334%, 195.0000%) matrix(2.8721,0.0078125,-0.0029297,1.3721,0,0); }
+  8.29016% { opacity: 0.0392; transform: translate(1224.5833%, 198.7500%) matrix(2.8721,0.013672,-0.0068359,1.5264,0,0); }
+  9.32642% { opacity: 0.0902; transform: translate(1216.6667%, 200.4167%) matrix(2.8721,0.016602,-0.0087891,1.6025,0,0); }
+  10.36269% { opacity: 0.0902; transform: translate(1210.8334%, 201.6667%) matrix(2.8721,0.019531,-0.011719,1.6797,0,0); }
+  23.31606% { opacity: 0.1490; transform: translate(1130.4167%, 212.0833%) matrix(2.8711,0.05957,-0.033203,1.6064,0,0); }
+  25.90674% { opacity: 0.2118; transform: translate(1114.5833%, 214.1667%) matrix(2.8711,0.067383,-0.037109,1.5918,0,0); }
+  29.53368% { opacity: 0.1294; transform: translate(1092.5001%, 216.6667%) matrix(2.8711,0.078125,-0.042969,1.5713,0,0); }
+  32.64249% { opacity: 0.0392; transform: translate(1075.4167%, 217.9167%) matrix(2.6416,0.24316,-0.14355,1.5645,0,0); }
+  34.71503% { opacity: 0.1412; transform: translate(1064.1667%, 219.1667%) matrix(2.4844,0.33691,-0.21094,1.5566,0,0); }
+  43.00518% { opacity: 0.0706; transform: translate(1019.1667%, 221.6667%) matrix(1.834,0.58203,-0.47461,1.4961,0,0); }
+  51.81347% { opacity: 0.0118; transform: translate(971.6667%, 224.5833%) matrix(1.1504,0.61426,-0.73926,1.3848,0,0); }
+  52.33161% { opacity: 0.0000; transform: translate(971.6667%, 224.5833%) matrix(1.1504,0.61426,-0.73926,1.3848,0,0); }
+  99.48187% { opacity: 0.0000; transform: translate(971.6667%, 224.5833%) matrix(1.1504,0.61426,-0.73926,1.3848,0,0); }
+  100.00000% { opacity: 0.0000; transform: translate(1273.7501%, 206.6667%) matrix(2.8721,-0.0078125,0.0019531,0.9873,0,0); }
+}
+.treasury-glint:nth-of-type(2) { animation: treasury-glint-2 3.216667s linear infinite; }
+@keyframes treasury-glint-2 {
+  0.00000% { opacity: 0.0000; transform: translate(722.9167%, 162.5000%) matrix(2.5967,0,0,2.4492,0,0); }
+  4.14508% { opacity: 0.3412; transform: translate(722.9167%, 162.9167%) matrix(2.6719,0,0,2.5205,0,0); }
+  50.25907% { opacity: 0.0000; transform: translate(723.3334%, 162.5000%) matrix(3.6133,0,0,3.4092,0,0); }
+  62.69430% { opacity: 0.0000; transform: translate(723.3334%, 162.5000%) matrix(3.6133,0,0,3.4092,0,0); }
+  65.28497% { opacity: 0.0588; transform: translate(722.9167%, 162.9167%) matrix(3.6455,0,0,3.4395,0,0); }
+  73.57513% { opacity: 0.2902; transform: translate(722.9167%, 162.9167%) matrix(3.6455,0,0,3.4395,0,0); }
+  74.61140% { opacity: 0.2392; transform: translate(722.9167%, 162.9167%) matrix(3.6455,0,0,3.4395,0,0); }
+  78.75648% { opacity: 0.0902; transform: translate(722.9167%, 162.9167%) matrix(3.6455,0,0,3.4395,0,0); }
+  99.48187% { opacity: 0.0000; transform: translate(722.9167%, 162.9167%) matrix(3.6455,0,0,3.4395,0,0); }
+  100.00000% { opacity: 0.0000; transform: translate(722.9167%, 162.5000%) matrix(2.5967,0,0,2.4492,0,0); }
+}
+.treasury-glint:nth-of-type(3) { animation: treasury-glint-3 3.216667s linear infinite; }
+@keyframes treasury-glint-3 {
+  0.00000% { opacity: 0.0000; transform: translate(411.6667%, 862.9167%) matrix(1.0596,0,0,0.99902,0,0); }
+  26.42487% { opacity: 0.0000; transform: translate(411.6667%, 862.9167%) matrix(1.0596,0,0,0.99902,0,0); }
+  53.36788% { opacity: 0.4314; transform: translate(411.6667%, 857.0833%) matrix(1.0596,0,0,0.99902,0,0); }
+  64.76684% { opacity: 0.0000; transform: translate(411.6667%, 855.0000%) matrix(1.0596,0,0,0.99902,0,0); }
+  99.48187% { opacity: 0.0000; transform: translate(411.6667%, 855.0000%) matrix(1.0596,0,0,0.99902,0,0); }
+  100.00000% { opacity: 0.0000; transform: translate(411.6667%, 862.9167%) matrix(1.0596,0,0,0.99902,0,0); }
+}
+.treasury-glint:nth-of-type(4) { animation: treasury-glint-4 3.216667s linear infinite; }
+@keyframes treasury-glint-4 {
+  0.00000% { opacity: 0.0000; transform: translate(638.3333%, 87.9167%) matrix(2.8721,-0.0078125,0.0019531,0.92969,0,0); }
+  35.75130% { opacity: 0.0000; transform: translate(638.3333%, 87.9167%) matrix(2.8721,-0.0078125,0.0019531,0.92969,0,0); }
+  36.26943% { opacity: 0.0118; transform: translate(638.3333%, 87.9167%) matrix(2.8721,-0.0078125,0.0019531,0.92969,0,0); }
+  46.11399% { opacity: 0.1412; transform: translate(585.4167%, 88.3333%) matrix(2.8721,0.015625,-0.0058594,1.1094,0,0); }
+  46.63212% { opacity: 0.1294; transform: translate(582.9167%, 87.9167%) matrix(2.8721,0.016602,-0.0058594,1.1182,0,0); }
+  71.50259% { opacity: 0.1294; transform: translate(452.0833%, 79.5833%) matrix(2.8711,0.078125,-0.042969,1.5713,0,0); }
+  76.68394% { opacity: 0.1294; transform: translate(429.1667%, 66.2500%) matrix(2.543,0.30371,-0.18652,1.5596,0,0); }
+  77.20207% { opacity: 0.1412; transform: translate(426.2500%, 64.5833%) matrix(2.5098,0.32324,-0.2002,1.5576,0,0); }
+  83.93782% { opacity: 0.0902; transform: translate(396.2500%, 49.5833%) matrix(2.0615,0.52051,-0.38477,1.5225,0,0); }
+  91.19171% { opacity: 0.0510; transform: translate(363.7500%, 32.9167%) matrix(1.5732,0.62109,-0.57617,1.46,0,0); }
+  97.40933% { opacity: 0.0118; transform: translate(336.2500%, 18.3333%) matrix(1.166,0.61523,-0.73242,1.3877,0,0); }
+  99.48187% { opacity: 0.0000; transform: translate(336.2500%, 18.3333%) matrix(1.166,0.61523,-0.73242,1.3877,0,0); }
+  100.00000% { opacity: 0.0000; transform: translate(638.3333%, 87.9167%) matrix(2.8721,-0.0078125,0.0019531,0.92969,0,0); }
+}

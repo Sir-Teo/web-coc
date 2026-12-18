@@ -66,9 +66,33 @@
   "rule": "COLLECT_ALL_RESOURCES_AT_ONCE",
   "collectAll": true,
   "label": "Collect",
+  "storageFull": "Your <res> storage is already full.",
+  "partialPurchase": "Your storage cannot fit all of the <item>. Do you want to buy only <num> <item>?",
   "producers": {
     "goldmine": "Gold",
     "collector": "Elixir",
     "darkdrill": "DarkElixir"
+  },
+  "flight": {
+    "path": "assets/hud-native/v19/collection-flight.png",
+    "frames": {
+      "gold": {
+        "index": 0,
+        "export": "icon_gold1_fly_to_hud",
+        "id": 24299
+      },
+      "elixir": {
+        "index": 1,
+        "export": "icon_elixir1_fly_to_hud",
+        "id": 24302
+      },
+      "dark": {
+        "index": 2,
+        "export": "icon_dark_elixir1_fly_to_hud",
+        "id": 24307
+      }
+    },
+    "size": 52,
+    "sha256": "af61dc296d23132cf2b85fe9bf19df3d2b7c8a6ef812add454925998ed3dea9a"
   }
 }

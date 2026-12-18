@@ -1,9 +1,13 @@
 import Phaser from 'phaser';
+import troopBars from '../../reference/hud/troop-bars-19.json' with { type: 'json' };
 import {
   NATIVE_DEFAULT_RENDER_OPTIONS,
   nativeQuadTriangleBatcher,
   type PackedNativeQuads,
 } from './quad-renderer';
+
+// HUD strips stay compact over dense formations regardless of body size.
+const TROOP_BAR_SCALE = 0.6;
 
 /** A vector shape baked once into a shared canvas page. */
 export interface BakedShape {
@@ -357,8 +361,10 @@ export class ShapePool {
 }
 
 const BAR_PALETTE_KEY = '__bar-palette';
-const BAR_PALETTE_W = 16;
-const BAR_PALETTE_H = 16;
+const BAR_COLORS = 16;
+const STRIP_TOP = 16;
+const BAR_PALETTE_W = troopBars.columns * troopBars.frameWidth;
+const BAR_PALETTE_H = STRIP_TOP + (2 * troopBars.frames / troopBars.columns) * troopBars.frameHeight;
 const BAR_FILL_ROWS = 10;
 
 interface BarPaletteState {
@@ -367,6 +373,7 @@ interface BarPaletteState {
   texture: Phaser.Textures.CanvasTexture;
   colors: Map<number, number>;
   nextCol: number;
+  strips?: 'loading' | 'ready';
 }
 const barPalettes = new WeakMap<Phaser.Textures.TextureManager, BarPaletteState>();
 
@@ -388,16 +395,20 @@ function ensureBarPalette(scene: Phaser.Scene): BarPaletteState | undefined {
   ctx.fillStyle = 'rgba(45,43,34,0.96)';
   ctx.fillRect(2, 0, 1, 2);
   texture.setFilter(Phaser.Textures.FilterMode.NEAREST);
-  texture.refresh();
   state = { canvas, ctx, texture, colors: new Map(), nextCol: 3 };
+  // Seed the building, shield and fallback gradients before the first upload.
+  // A health threshold crossed in combat must not re-upload the troop atlas.
+  for (const color of [0x6ce03b, 0xf5b82e, 0xea4e3d, 0x8dea68, 0xffbd38, 0xfff2bf, 0xea654d, 0xac46dc])
+    barColorColumn(state, color, false);
+  texture.refresh();
   barPalettes.set(scene.textures, state);
   return state;
 }
 
-function barColorColumn(palette: BarPaletteState, color: number): number {
+function barColorColumn(palette: BarPaletteState, color: number, refresh = true): number {
   const existing = palette.colors.get(color);
   if (existing !== undefined) return existing;
-  if (palette.nextCol >= BAR_PALETTE_W) return -1;
+  if (palette.nextCol >= BAR_COLORS) return -1;
   const col = palette.nextCol++;
   const r = (color >> 16) & 0xff;
   const g = (color >> 8) & 0xff;
@@ -415,7 +426,7 @@ function barColorColumn(palette: BarPaletteState, color: number): number {
   const sb = Math.round(b * 0.78);
   ctx.fillStyle = `rgb(${sr},${sg},${sb})`;
   ctx.fillRect(col, 7, 1, 3);
-  palette.texture.refresh();
+  if (refresh) palette.texture.refresh();
   palette.colors.set(color, col);
   return col;
 }
@@ -518,7 +529,7 @@ export class BarBatcher {
     this.packed.data = next;
   }
 
-  private pushQuad(x0: number, y0: number, x1: number, y1: number, u: number, vTop: number, vBot: number) {
+  private pushQuad(x0: number, y0: number, x1: number, y1: number, u: number, vTop: number, vBot: number, uRight = u) {
     const d = this.data;
     const o = this.quads * 16;
     // Sprite EBO [1, 0, 2, 1, 2, 3]: slots [BL, TL, BR, TR] -> Tri 1 (TL, BL, BR), Tri 2 (TL, BR, TR).
@@ -532,13 +543,48 @@ export class BarBatcher {
     d[o + 7] = vTop;
     d[o + 8] = x1;
     d[o + 9] = y1;
-    d[o + 10] = u;
+    d[o + 10] = uRight;
     d[o + 11] = vBot;
     d[o + 12] = x1;
     d[o + 13] = y0;
-    d[o + 14] = u;
+    d[o + 14] = uRight;
     d[o + 15] = vTop;
     this.quads++;
+  }
+
+  /** Both sides share the palette. Load on entering battle, without blocking deployment. */
+  prepareTroops() {
+    const palette = this.palette;
+    if (!palette || palette.strips) return;
+    palette.strips = 'loading';
+    const image = new Image();
+    image.onload = () => {
+      if (!palette.texture.manager) return;
+      palette.ctx.drawImage(image, 0, STRIP_TOP);
+      palette.texture.refresh();
+      palette.strips = 'ready';
+    };
+    image.onerror = () => { palette.strips = undefined; };
+    image.src = '/' + troopBars.path;
+  }
+
+  /** The whole sampled timeline cell, including its rim, costs one quad. */
+  addTroop(x: number, bottom: number, fraction: number, enemy: boolean) {
+    if (!this.mesh || this.palette?.strips !== 'ready') return false;
+    const { frames, columns, frameWidth, frameHeight, origin } = troopBars;
+    const index = (enemy ? frames : 0) + Math.round(Math.max(0, Math.min(1, fraction)) * (frames - 1));
+    const u = (index % columns) * frameWidth;
+    const v = STRIP_TOP + Math.floor(index / columns) * frameHeight;
+    const left = x + origin[0] * TROOP_BAR_SCALE;
+    this.ensure(1);
+    this.pushQuad(
+      left, bottom - frameHeight * TROOP_BAR_SCALE, left + frameWidth * TROOP_BAR_SCALE, bottom,
+      (u + 0.01) / BAR_PALETTE_W, 1 - (v + 0.01) / BAR_PALETTE_H,
+      1 - (v + frameHeight - 0.01) / BAR_PALETTE_H, (u + frameWidth - 0.01) / BAR_PALETTE_W,
+    );
+    this.packed.count = this.quads;
+    if (!this.mesh.visible) this.mesh.setVisible(true);
+    return true;
   }
 
   add(x: number, y: number, w: number, p: number, color: number): boolean {

@@ -150,7 +150,10 @@ test('all 37 recipe reviews, four states and stale recipe fit every screen with 
                 (view!.issue ? 'blocked' : view!.notes.length ? 'review' : 'ready'),
               disabled: use.disabled === !!view!.issue,
               correct: body.querySelector('h2')?.textContent === recipe.name,
-              issue: !view!.issue || body.textContent!.includes(view!.issue),
+              issue: view!.issue
+                ? panel.querySelector('.recipe-review-footer [role="status"]')?.textContent ===
+                  view!.issue
+                : !panel.querySelector('.recipe-review-blocked'),
               unitCount: rows.length === view!.units.length,
               units: rows.every((el) => {
                 const row = view!.units.find(
@@ -173,6 +176,18 @@ test('all 37 recipe reviews, four states and stale recipe fit every screen with 
                     Number(el.dataset.after) === view!.capacities[i].amount &&
                     Number(el.dataset.limit) === view!.capacities[i].limit,
                 ),
+              artwork: Array.from(body.querySelectorAll<HTMLElement>('[data-review-hero]')).every(
+                (el) => {
+                  const art = el.querySelector<HTMLElement>('[data-recipe-hero]');
+                  if (!art || art.dataset.recipeHero !== el.dataset.reviewHero) return false;
+                  const gear = el.dataset.reviewItems?.split(',').filter(Boolean) ?? [];
+                  return (
+                    art.querySelectorAll('[data-recipe-gear] img').length === gear.length &&
+                    !!art.querySelector('.recipe-pet') === !!el.dataset.reviewPet &&
+                    art.getBoundingClientRect().bottom <= el.getBoundingClientRect().bottom + 1
+                  );
+                },
+              ),
               current: eq(readHeroes('current'), view!.currentHeroes),
               after: eq(readHeroes('after'), view!.afterHeroes),
               notes: eq(notes, view!.notes),
@@ -418,6 +433,10 @@ test('live blocked and stale reviews cancel safely, and fixed actions fit notche
     'blocked',
   );
   await expect(dialog.locator('.recipe-review-blocked')).toContainText('Troops need 240 spaces');
+  await dialog.locator('.recipe-review-body').evaluate((el) => {
+    el.scrollTop = el.scrollHeight;
+  });
+  await expect(dialog.locator('.recipe-review-blocked')).toBeInViewport({ ratio: 1 });
   await cancel.click();
   await expect(page.locator('#recipe-heading-EV_TH10_HotHogSummer')).toBeFocused();
   expect(await page.evaluate(() => window.__game.model.state.army)).toEqual(before);

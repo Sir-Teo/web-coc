@@ -125,15 +125,28 @@ try {
         };
       });
     await ready();
-    await fieldTap(24, 23);
-    await tap('magic-items');
-    await tap('item-potion:resource-potion');
-    await expect(page.locator('[data-item="resource-potion"]')).toContainText('left');
-    await shot('boost-active');
-    await page.getByRole('button', { name: 'Close dialog' }).tap();
-    await fieldTap(17.5, 21.5);
+    if (baselineDist) {
+      await fieldTap(24, 23);
+      await tap('magic-items');
+      await tap('item-potion:resource-potion');
+      await expect(page.locator('[data-item="resource-potion"]')).toContainText('left');
+      await shot('boost-active');
+      await page.getByRole('button', { name: 'Close dialog' }).tap();
+      await fieldTap(17.5, 21.5);
+    } else {
+      await fieldTap(17.5, 21.5);
+      await tap('item-potion:resource-potion');
+      await expect(page.locator('.inventory-question')).toContainText('all 2 collectors for 24h');
+      await tap('item-confirm');
+      await expect(page.locator('[data-collector-boost="active"]')).toContainText('24h');
+      await shot('boost-active');
+    }
     const before = await read();
     await tap('upgrade:2');
+    if (!baselineDist) {
+      await expect(page.locator('#upgrade-note')).toContainText('will end the boost');
+      await tap('confirm-upgrade');
+    }
     const pending = await read();
     expect(pending).toMatchObject({ level: 1, potions: 0 });
     expect(pending.elixir).toBe(before.elixir - 300);
@@ -152,6 +165,12 @@ try {
     );
     await fieldTap(17.5, 21.5);
     await expect(page.locator('.building-context h2')).toHaveText('Gold Mine');
+    if (!baselineDist) {
+      await expect(page.locator('[data-collector-boost="active"]')).toHaveCount(0);
+      await tap('info');
+      await expect(page.locator('[data-collector-rate]')).toContainText('400 per hour');
+      await expect(page.locator('[data-collector-amount]')).toContainText('66 / 2,000');
+    }
     await shot('after-reload');
     expect(errors).toEqual([]);
     console.log(JSON.stringify({ label, pending, completed }));

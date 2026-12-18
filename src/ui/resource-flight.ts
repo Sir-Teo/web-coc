@@ -1,33 +1,58 @@
+import type { Resource } from '../game/data';
+import { flight } from '../../reference/hud/collection-19.json';
+
 type Point = { x: number; y: number };
+const iconFor = (resource: Resource) =>
+  document.querySelector<HTMLElement>(`[data-storage-meter="${resource}"] > .resource-icon`);
 
-/** HUD particles live in screen space, independent of the village camera. */
+/** All producers in a collection pay out synchronously. Share one destination
+ * measurement and one arrival pulse per resource, even if the HUD is rebuilt. */
 export class ResourceFlights {
-  private active = new Map<Animation, HTMLElement>();
+  private active = new Map<Animation, HTMLElement | null>();
+  private targets = new Map<Resource, Point>();
 
-  emit(from: Point, to: Point, resource: 'gold' | 'elixir' | 'dark') {
-    for (let i = 0; i < 7; i++) {
+  get collecting() {
+    return this.targets.size > 0;
+  }
+
+  emit(from: Point, resource: Resource) {
+    let to = this.targets.get(resource);
+    const first = !to;
+    if (!to) {
+      const box = iconFor(resource)?.getBoundingClientRect();
+      if (!box?.width || !box.height) return;
+      to = { x: box.left + box.width / 2, y: box.top + box.height / 2 };
+      if (!this.targets.size) queueMicrotask(() => this.targets.clear());
+      this.targets.set(resource, to);
+    }
+
+    // Keep every producer visible without sending seven overlapping streams
+    // to the same icon when collecting a whole village.
+    const count = first ? 7 : 2;
+    const batch = document.createDocumentFragment();
+    for (let i = 0; i < count; i++) {
       const x = from.x + (Math.random() - 0.5) * 30;
       const y = from.y + (Math.random() - 0.5) * 18;
-      const dot = document.createElement('span');
-      dot.className = `resource-flight ${resource}`;
-      dot.setAttribute('aria-hidden', 'true');
-      dot.style.left = `${x - 5}px`;
-      dot.style.top = `${y - 5}px`;
-      document.body.append(dot);
+      const token = document.createElement('span');
+      token.className = `resource-flight ${resource}`;
+      token.setAttribute('aria-hidden', 'true');
+      token.style.left = `${x}px`;
+      token.style.top = `${y}px`;
+      token.style.backgroundPositionX = `${flight.frames[resource].index * 50}%`;
+      batch.append(token);
       const dx = to.x - x;
       const dy = to.y - y;
-      const arcSpread = (i - 3) * 14;
-      const midX = dx * 0.45 + arcSpread;
+      const midX = dx * 0.45 + (i - (count - 1) / 2) * 14;
       const midY = dy * 0.45 - (34 + (i % 3) * 12);
-      const animation = dot.animate(
+      const animation = token.animate(
         [
-          { transform: 'translate(0, 0) scale(1)', opacity: 1, offset: 0 },
+          { transform: 'translate(0, 0) scale(.58)', opacity: 0, offset: 0 },
           {
-            transform: `translate(${midX}px, ${midY}px) scale(1.16)`,
+            transform: `translate(${midX}px, ${midY}px) scale(1)`,
             opacity: 1,
             offset: 0.44,
           },
-          { transform: `translate(${dx}px, ${dy}px) scale(0.38)`, opacity: 0.55, offset: 1 },
+          { transform: `translate(${dx}px, ${dy}px) scale(.55)`, opacity: 1, offset: 1 },
         ],
         {
           duration: 440 + i * 44,
@@ -36,20 +61,35 @@ export class ResourceFlights {
           fill: 'both',
         },
       );
-      this.active.set(animation, dot);
+      this.active.set(animation, token);
       const remove = () => {
-        dot.remove();
-        this.active.delete(animation);
+        token.remove();
+        return this.active.delete(animation);
       };
-      animation.onfinish = remove;
+      animation.onfinish = () => {
+        if (remove() && first && i === 0) this.pulse(resource);
+      };
       animation.oncancel = remove;
     }
+    document.body.append(batch);
+  }
+
+  private pulse(resource: Resource) {
+    const icon = iconFor(resource);
+    if (!icon) return;
+    const pulse = icon.animate([{ scale: '1' }, { scale: '1.16', offset: 0.36 }, { scale: '1' }], {
+      duration: 280,
+      easing: 'ease-out',
+    });
+    this.active.set(pulse, null);
+    pulse.onfinish = pulse.oncancel = () => this.active.delete(pulse);
   }
 
   clear() {
-    for (const [animation, dot] of this.active) {
+    this.targets.clear();
+    for (const [animation, token] of this.active) {
       animation.cancel();
-      dot.remove();
+      token?.remove();
     }
     this.active.clear();
   }

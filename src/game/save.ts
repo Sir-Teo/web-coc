@@ -1,11 +1,12 @@
-import { validChief } from './chief-name';
+import { openingRoute } from './opening-missions';
+import { nameIssue, validChief } from './chief-name';
 import { collectorBoostCost, collectorBoostMs } from './collector-boost';
 import { practiceDefense } from './practice-defense';
 import { validSquadStock, validSquadLevels, isSquad, SQUADS } from './squads';
 import { readCastlePlan } from './army-counts';
 import { validSnacks } from './snacks';
 import { validStashedEffects } from './charge-effects';
-import { discardRaidReplay, validRaidLevels } from './raid-history';
+import { discardRaidReplay, validRaidLevels, validRaidReward } from './raid-history';
 import { prepareSiegeCargo } from './siege-cargo';
 import { validLadderMatch } from './ladder';
 import { validJourney } from './heroes-journey';
@@ -14,6 +15,7 @@ import { SPARKY } from './sparky-stones';
 import { MORSEL, validBoosts, validMagicItems, validMorsels } from './magic-items';
 import { validTrader } from './trader';
 import { validStarter } from './starter-challenges';
+import { validProspector } from './prospector';
 import { validHelpers } from './helpers';
 import { validCraftedFields } from './crafted-defenses';
 import { superLicence } from './special-troops';
@@ -394,6 +396,7 @@ function validateVersion(input: unknown, version: GridVersion = SAVE_VERSION): i
               JSON.stringify(r.ladder) !== JSON.stringify(r.replay.initial.ladder) ||
               (r.catalog ?? 'valley-v1') !== (r.replay.initial.catalog ?? 'valley-v1'))) ||
           !validRaidLevels(r) ||
+          !validRaidReward(r) ||
           !r.result ||
           (r.result.lostLoot !== undefined &&
             !validCampaignResources(r.result.lostLoot, campaignStage(r.index, r.catalog))) ||
@@ -590,6 +593,19 @@ function validateVersion(input: unknown, version: GridVersion = SAVE_VERSION): i
   if (s.ladderSeed !== undefined && (!Number.isSafeInteger(s.ladderSeed) || s.ladderSeed < 0))
     return false;
   if (s.journey !== undefined && !validJourney(s.journey)) return false;
+  if (s.starterHint !== undefined &&
+      (!s.tutorial || (s.starterHint !== 'launcher' && s.starterHint !== 'rewards'))) return false;
+  if (s.builderHint !== undefined && (s.builderHint !== true || !s.tutorial)) return false;
+  if (s.openingCredit !== undefined) {
+    const held = s.openingCredit;
+    if (!held || typeof held !== 'object' || Array.isArray(held) || !Object.keys(held).length || Object.entries(held).some(([key, value]) =>
+      (key !== 'gold' && key !== 'elixir') || !Number.isInteger(value) ||
+      Number(value) <= 0 || Number(value) > (key === 'gold' ? 2400 : 1900))) return false;
+  }
+  if (s.firstName !== undefined && (typeof s.firstName !== 'string' || nameIssue(s.firstName))) return false;
+  if (s.openingStep !== undefined && (!s.openingMissions || !Number.isInteger(s.openingStep) ||
+      s.openingStep < 1 || s.openingStep > openingRoute.length)) return false;
+  if (s.openingMissions !== undefined && (s.openingMissions !== true || s.tutorial)) return false;
   if (s.goblinRaidSeen !== undefined && typeof s.goblinRaidSeen !== 'boolean') return false;
   if (s.magicItems !== undefined && !validMagicItems(s.magicItems)) return false;
   if (s.snacks !== undefined && !validSnacks(s.snacks, s.magicItems ?? {})) return false;
@@ -597,6 +613,7 @@ function validateVersion(input: unknown, version: GridVersion = SAVE_VERSION): i
   if (s.boosts !== undefined && !validBoosts(s.boosts)) return false;
   if (s.trader !== undefined && !validTrader(s.trader)) return false;
   if (s.starter !== undefined && !validStarter(s.starter)) return false;
+  if (s.prospector !== undefined && !validProspector(s.prospector)) return false;
   if (s.helpers !== undefined && !validHelpers(s.helpers)) return false;
   if (
     s.obstacleGemIndex !== undefined &&

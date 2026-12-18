@@ -142,3 +142,147 @@ test('scout returns to the selected attack with the edited reserves', async ({ p
     }),
   ).toEqual([0, 11, 0, 0]);
 });
+
+test('four hero loadouts keep the pet, equipment, levels and upgrade state visible', async ({
+  page,
+}, info) => {
+  await page.evaluate(async () => {
+    const { makeBuilding } = await import('/src/game/model.ts');
+    const m = window.__game.model;
+    m.townhall!.level = 15;
+    for (const [kind, x, level] of [
+      ['herohall', 21, 9],
+      ['pethouse', 27, 4],
+      ['blacksmith', 33, 5],
+    ] as const)
+      m.state.buildings.push(makeBuilding(m.state.nextId++, kind, x, 32, level));
+    m.tick(m.clock);
+    if (!m.setHeroLineup(['king', 'queen', 'warden', 'prince']) || !m.assignPet('king', 'lassi'))
+      throw Error('Hero setup');
+    m.heroProgress('king')!.level = 95;
+    m.heroProgress('queen')!.upgradeStart = m.clock;
+    m.heroProgress('queen')!.upgradeEnd = m.clock + 3600000;
+    m.changed();
+  });
+  await page.locator('.train-add').tap();
+  await overview(page);
+  await expect(page.locator('#toast.show')).toHaveCount(0);
+  const lane = page.locator('[data-area="heroes"] .summary-lane');
+  const king = action(page, 'heroes:king');
+  await expect(lane.locator('.summary-hero')).toHaveCount(4);
+  await expect(king.locator('.summary-portrait > img')).toHaveAttribute(
+    'src',
+    /hero-barbarian-king.png$/,
+  );
+  await expect(king.locator('.summary-portrait b')).toHaveText('95');
+  await expect(king.locator('.summary-pet img')).toBeVisible();
+  await expect(king.locator('.summary-gear')).toHaveCount(2);
+  await expect(action(page, 'heroes:queen')).toHaveClass(/upgrading/);
+  await expect(action(page, 'heroes:queen').locator('.summary-gear')).toHaveCount(2);
+  await lane
+    .locator('img')
+    .evaluateAll((nodes) => Promise.all(nodes.map((img) => (img as HTMLImageElement).decode())));
+  for (const [width, height] of [
+    [568, 320],
+    [844, 390],
+    [320, 568],
+    [390, 844],
+    [1024, 640],
+    [1440, 960],
+  ]) {
+    await page.setViewportSize({ width, height });
+    await expect(action(page, 'heroes:queen').locator('small')).toBeVisible();
+    await page.screenshot({ path: info.outputPath(`loadout-${width}.png`) });
+    const problems = await lane.evaluate((el) => {
+      const issues: string[] = [];
+      if (el.scrollWidth > el.clientWidth + 1 || el.scrollHeight > el.clientHeight + 1)
+        issues.push('lane overflow');
+      for (const card of el.querySelectorAll('.summary-hero')) {
+        const button = card.getBoundingClientRect();
+        const face = card.querySelector('.summary-portrait')!.getBoundingClientRect();
+        if (button.height < 44 || Math.abs(face.width / face.height - 0.75) > 0.005)
+          issues.push('frame');
+        const status = card.querySelector('small');
+        if (status && status.scrollWidth > status.clientWidth + 1) issues.push('status');
+        const column = getComputedStyle(card).display === 'grid';
+        if (
+          innerWidth === 1440 &&
+          !getComputedStyle(card).backgroundImage.includes('hero-panel-small')
+        )
+          issues.push('missing hero column');
+        let right = column ? button.left : face.right;
+        for (const slot of card.querySelectorAll('.summary-gear')) {
+          const box = slot.getBoundingClientRect();
+          if (
+            (column && box.top < face.bottom) ||
+            box.left < right ||
+            box.right > button.right + 0.5 ||
+            box.bottom > button.bottom + 0.5
+          )
+            issues.push('gear');
+          right = box.right;
+        }
+        const pet = card.querySelector('.summary-pet')?.getBoundingClientRect();
+        if (
+          pet &&
+          pet.bottom > card.querySelector('.summary-portrait b')!.getBoundingClientRect().top
+        )
+          issues.push('badge overlap');
+      }
+      return issues;
+    });
+    expect.soft(problems, String(width)).toEqual([]);
+  }
+  await king.locator('.summary-pet').tap();
+  await expect(page.locator('[data-panel="heroes"]')).toBeVisible();
+});
+
+test('empty Army lanes distinguish Town Hall locks, missing facilities and editable reserves', async ({
+  page,
+}, info) => {
+  await page.setViewportSize({ width: 568, height: 320 });
+  await page.evaluate(() => {
+    const m = window.__game.model;
+    m.clearArmy();
+    m.townhall!.level = 4;
+    m.state.buildings = m.state.buildings.filter(
+      (b) => !['spellfactory', 'darkspellfactory', 'workshop'].includes(b.kind),
+    );
+    m.changed();
+  });
+  await page.locator('.train-add').tap();
+  await overview(page);
+  const spells = page.getByRole('button', { name: 'Edit Spells', exact: true });
+  const troops = page.getByRole('button', { name: 'Edit Troops', exact: true });
+  await expect(spells).toHaveAccessibleDescription('Spells unlock at Town Hall level 5');
+  await expect(spells).toHaveText('Spells unlock at Town Hall level 5');
+  await expect(spells).toHaveCSS('font-family', /Clash Text/);
+  await expect(troops).toHaveText('Tap to edit');
+  await expect(troops).toHaveCSS('font-family', /Clash Headline/);
+  await page.locator('.army-summary').evaluate(async (root) => {
+    await Promise.all(
+      [...root.querySelectorAll('.summary-lane, .summary-attack')].map((el) => {
+        const image = new Image();
+        image.src = getComputedStyle(el).backgroundImage.slice(5, -2);
+        return image.decode();
+      }),
+    );
+  });
+  await page.screenshot({ path: info.outputPath('locks.png') });
+  await page.evaluate(() => {
+    const m = window.__game.model;
+    m.townhall!.level = 5;
+    m.changed();
+  });
+  await expect(spells).toHaveText('Build the Spell Factory to unlock Spells');
+  await page.evaluate(async () => {
+    const { makeBuilding } = await import('/src/game/model.ts');
+    const m = window.__game.model;
+    m.state.buildings.push(makeBuilding(m.state.nextId++, 'spellfactory', 30, 30, 1));
+    m.changed();
+  });
+  await expect(spells).toHaveText('Tap to edit');
+  await expect(spells).toHaveAccessibleDescription('');
+  await spells.tap();
+  await expect(page.locator('#army-family')).toHaveValue('spells');
+});

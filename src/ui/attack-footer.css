@@ -21,9 +21,6 @@
     &:focus-visible {
       outline-offset: -3px;
     }
-    &:active {
-      filter: brightness(1.22);
-    }
   }
   .attack-army span,
   .attack-snack span {

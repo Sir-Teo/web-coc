@@ -1,0 +1,298 @@
+{
+  "version": "19.32.20",
+  "sources": {
+    "localization/texts": "0eb64e4c542d782b21ec5594c4c5f58513b91c612810201360db9c1c9ec5fe4c",
+    "logic/special_abilities": "bcad9e50182809a7a10587d237456bf0cfa4a661f118c85053fd1352e6ff83ac",
+    "logic/characters": "1555bab2a34b6534a3f34a58daf4afc70c65c9b07da52fb95bfeb77faf596503",
+    "logic/guardians": "79dc7248fa4d6baf5b588f41aef4c2b597ffaee433cee2ca35f4dd73597bed69",
+    "logic/heroes": "3c67e2f203163959dd9c0cc5b1469e74dda089f92d0299a0b1080acfed537648",
+    "logic/pets": "1daedbde55c274a21f9d1eb3bfeb264ef7cd502913999dbb97927f403fa784c1",
+    "ui": "173525eb0fa6110dfc4d8917ec533e21d2b5b3c276e20d07c108862799daefe4"
+  },
+  "textures": {
+    "ui_1.sctx": "899036c7b65465ea3c3a9046959dfed6fa684fe7df3b72e785135a79a27bd372",
+    "ui_2.sctx": "d0e484bb227819b62f75e690a88993c4f66123d865c54f0492913726fc339129",
+    "ui_3.sctx": "3981e7909934d4fb6492ae6c8c2f8de7146b6b6e21194c144586717162c137e0",
+    "ui_4.sctx": "7344b1d4a58e4c9e19945430fc882d3fcb29702069765625d286eee935d9e2cc",
+    "ui_6.sctx": "14fd80d78e2f2e6e0ebc290b621471648f80be1d4514f302ce1fde4b870f18d8"
+  },
+  "assets": {
+    "panel": {
+      "source": [
+        18828,
+        15449,
+        15450,
+        15450,
+        15449,
+        15450,
+        15450,
+        11961
+      ],
+      "path": "assets/hud-native/v19/ability-info-panel.png",
+      "size": [
+        338,
+        194
+      ],
+      "sha256": "d4b35d67e34cf4a930c5f0956dd91d087a178558dc719574a000c02b4dfc13f2"
+    },
+    "troop": {
+      "source": [
+        18443,
+        15868,
+        18259
+      ],
+      "path": "assets/hud-native/v19/ability-info-troop.png",
+      "size": [
+        76,
+        103
+      ],
+      "sha256": "fdaebaab9e40e19f314486e8fa27ecba63a8fd7f54363b5648cc1f396bf68709"
+    },
+    "pet": {
+      "source": [
+        18443,
+        15868,
+        18441
+      ],
+      "path": "assets/hud-native/v19/ability-info-pet.png",
+      "size": [
+        77,
+        97
+      ],
+      "sha256": "5ad64388ca36eee0fde59a5bf6bb23c90d18cfe50da71a97795c1083c6e5635a"
+    },
+    "guardian": {
+      "source": [
+        18443,
+        15868,
+        18440
+      ],
+      "path": "assets/hud-native/v19/ability-info-guardian.png",
+      "size": [
+        76,
+        100
+      ],
+      "sha256": "7123db96afd1b74bc9bbe5344e457dec76e48384ddaaf2818bd4df899e2671b5"
+    }
+  },
+  "clip": 18828,
+  "fields": {
+    "icon": {
+      "id": 18444,
+      "x": -77.0,
+      "y": -69.25
+    },
+    "text": {
+      "id": 17480,
+      "x": 143.5,
+      "y": 48.5,
+      "bounds": [
+        -18.5,
+        -19.5,
+        237.5,
+        39.5
+      ]
+    },
+    "ability_name": {
+      "id": 17481,
+      "x": -118.0,
+      "y": -39.95,
+      "bounds": [
+        -18.0,
+        -41.95,
+        241.0,
+        -14.95
+      ]
+    },
+    "TID_RESEARCH2_ABILITY_TITLE": {
+      "id": 17482,
+      "x": -118.0,
+      "y": -60.95,
+      "bounds": [
+        -18.0,
+        -62.95,
+        142.0,
+        -41.95
+      ]
+    }
+  },
+  "title": "Special Ability",
+  "bounds": [
+    -85,
+    -142,
+    253,
+    52
+  ],
+  "abilities": {
+    "Baby Dragon": {
+      "family": "troop",
+      "name": "Tantrum",
+      "description": "Damage is increased by 100% when separated from other air units"
+    },
+    "Root Rider": {
+      "family": "troop",
+      "name": "Crush",
+      "description": "Destroys all Walls simply by touching them."
+    },
+    "Super Barbarian": {
+      "family": "troop",
+      "name": "Rage",
+      "description": "Speed and damage are increased for the first 8 seconds"
+    },
+    "Super Archer": {
+      "family": "troop",
+      "name": "Sharp Shot",
+      "description": "Super Archer's arrows deal damage to multiple targets in a row."
+    },
+    "Super Giant": {
+      "family": "troop",
+      "name": "Wall Buster",
+      "description": "Deals increased damage to walls"
+    },
+    "Sneaky Goblin": {
+      "family": "troop",
+      "name": "Cloak",
+      "description": "Invisible to defenses for the first 5 seconds"
+    },
+    "Super Wall Breaker": {
+      "family": "troop",
+      "name": "Mega Bomb",
+      "description": "Bigger bomb that never fails to go off."
+    },
+    "Rocket Balloon": {
+      "family": "troop",
+      "name": "Boosters",
+      "description": "Increases movement speed for the first 4 seconds"
+    },
+    "Super Wizard": {
+      "family": "troop",
+      "name": "Chain Magic",
+      "description": "Super Wizard's shocking new fireball bounces to hit nearby targets."
+    },
+    "Super Dragon": {
+      "family": "troop",
+      "name": "Roast",
+      "description": "Deals continuous damage that splashes to nearby targets"
+    },
+    "Inferno Dragon": {
+      "family": "troop",
+      "name": "Inferno Beam",
+      "description": "Inferno Dragon's attack becomes stronger over time when attacking a single target."
+    },
+    "Super Miner": {
+      "family": "troop",
+      "name": "Last Blast",
+      "description": "Drops an exploding barrel when defeated."
+    },
+    "Super Yeti": {
+      "family": "troop",
+      "name": "Shock and Awe",
+      "description": "Electromites cause a shocking chain reaction when Super Yeti is damaged."
+    },
+    "Super Minion": {
+      "family": "troop",
+      "name": "Long Shot",
+      "description": "Super Minion's first 8 attacks are fired from longer range."
+    },
+    "Super Hog Rider": {
+      "family": "troop",
+      "name": "Divide and Conquer",
+      "description": "Upon defeat, Hog and Rider split into separate Troops."
+    },
+    "Super Valkyrie": {
+      "family": "troop",
+      "name": "Farewell Gift",
+      "description": "Super Valkyries drop a Rage Spell when defeated."
+    },
+    "Super Witch": {
+      "family": "troop",
+      "name": "Big Boy",
+      "description": "Super Witch summons a single, humongous skeleton."
+    },
+    "Ice Hound": {
+      "family": "troop",
+      "name": "Best Served Cold",
+      "description": "Attacks slow down the target. Upon defeat freezes its surroundings."
+    },
+    "Super Bowler": {
+      "family": "troop",
+      "name": "Triple Strike",
+      "description": "Boulders bounce to a third target and do extra splash damage."
+    },
+    "Dragon Duke": {
+      "family": "hero",
+      "name": "Royal Rampage",
+      "description": "Keeping away from friendly flying units increases damage by 100%, attack speed by 50%, and reduces trap damage by 20%."
+    },
+    "LASSI": {
+      "family": "pet",
+      "name": "High Jumper",
+      "description": "L.A.S.S.I can jump over walls to attack targets on the other side"
+    },
+    "Mighty Yak": {
+      "family": "pet",
+      "name": "Wall Buster",
+      "description": "Mighty Yak deals extra damage to walls"
+    },
+    "Electro Owl": {
+      "family": "pet",
+      "name": "High Voltage",
+      "description": "Electro Owl's attack bounces to a nearby target"
+    },
+    "Unicorn": {
+      "family": "pet",
+      "name": "Personal Healer",
+      "description": "Unicorn follows and heals the Hero it is paired with"
+    },
+    "Phoenix": {
+      "family": "pet",
+      "name": "Fiery Finale",
+      "description": "Hatches to give her Hero a final moment of invulnerability before they are knocked out"
+    },
+    "Poison Lizard": {
+      "family": "pet",
+      "name": "Bad Breath",
+      "description": "Spits blobs of Poison at its enemies"
+    },
+    "Diggy": {
+      "family": "pet",
+      "name": "Stunning Surprise",
+      "description": "Diggy comes up from underground to stun and smash defenses"
+    },
+    "Frosty": {
+      "family": "pet",
+      "name": "Freezy Friends",
+      "description": "Periodically spawns Frostmites against nearby defenses"
+    },
+    "Spirit Fox": {
+      "family": "pet",
+      "name": "Spirit Walk",
+      "description": "Periodically turns itself and its Hero invisible"
+    },
+    "Angry Jelly": {
+      "family": "pet",
+      "name": "Brainwash",
+      "description": "Its Hero targets defenses for a while after deployment"
+    },
+    "Sneezy": {
+      "family": "pet",
+      "name": "ACHOO!",
+      "description": "Sneezes out supporting air troops and attacks when her Hero falls"
+    },
+    "Crow": {
+      "family": "pet",
+      "name": "Shine Sweep",
+      "description": "Targets and deals extra damage to resource buildings"
+    },
+    "Longshot": {
+      "family": "guardian",
+      "name": "Final Blow",
+      "description": "Leaves an explosive surprise for enemies when defeated"
+    },
+    "Smasher": {
+      "family": "guardian",
+      "name": "Sore Loser",
+      "description": "Rages out when the Town Hall is destroyed and leaves a rage aura behind when defeated"
+    }
+  }
+}

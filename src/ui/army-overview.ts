@@ -1,11 +1,22 @@
+import army from '../../reference/hud/army-19.json';
+import { unlockTownHall } from '../game/tiers';
 import type { GameModel } from '../game/model';
-import { HERO_SOURCE, heroUnlockTownHall, itemName, PET_DISPLAY } from '../game/native-hero-data';
+import {
+  HERO_SOURCE,
+  heroUnlockTownHall,
+  itemName,
+  itemRarity,
+  PET_DISPLAY,
+} from '../game/native-hero-data';
 import { siegeCargoCapacity } from '../game/siege-cargo';
+import { heroDisplaySetup } from './hero-hall';
 import { armyGlyph } from './army-lineup';
-import { heroPortrait, nativeItemImage } from './equipment-art';
+import { nativeItemImage } from './equipment-art';
 import { button, html } from './menu-controls';
 import { canOpenPracticeCargo } from './practice-cargo-view';
-import { petRosterIcon } from './roster-art';
+import { heroRosterIcon, petRosterIcon } from './roster-art';
+
+const labels = army.overviewLabels;
 
 function group(kind: 'troop' | 'spell' | 'siege', name: string, hint: string) {
   const key = kind === 'siege' ? kind : `${kind}s`;
@@ -19,18 +30,24 @@ function group(kind: 'troop' | 'spell' | 'siege', name: string, hint: string) {
     </header>
     <div class="summary-lane">
       <div class="army-overview-chips" data-group="${kind}" role="group" aria-label="Prepared ${name}"></div>
-      ${button(action, hint || 'Tap to edit', 'summary-empty', `aria-label="Edit ${name}"`)}
+      ${button(
+        action,
+        html(hint || labels.edit),
+        hint ? 'summary-empty locked' : 'summary-empty editable',
+        `aria-label="Edit ${name}"${hint ? ` aria-description="${html(hint)}"` : ''}`,
+      )}
     </div>
   </section>`;
 }
 
 function heroes(m: GameModel) {
   const ready = m.heroSetups();
-  const cards = m.heroLineup.map((kind) => {
+  const lineup = m.heroLineup;
+  const cards = lineup.map((kind) => {
     const hero = ready.find((h) => h.kind === kind);
     const name = HERO_SOURCE[kind];
-    const level = hero?.level ?? m.heroProgress(kind)?.level;
-    const items = hero?.items ?? [];
+    // Upgrading heroes still own equipped items even while absent from battle.
+    const { level, items } = hero ?? heroDisplaySetup(m, kind);
     const pet = hero?.pet;
     const detail = [
       kind === 'warden' ? m.wardenMode + ' mode' : '',
@@ -41,11 +58,16 @@ function heroes(m: GameModel) {
       .filter(Boolean)
       .join(', ');
     const title = html([name, `Level ${level}`, detail].filter(Boolean).join(', '));
-    const icons = items.map((item) => nativeItemImage(item.slug));
-    if (pet) icons.push(`<img src="${petRosterIcon(pet.kind)}" alt="">`);
+    const icons = items.map(
+      ({ slug, level }) =>
+        `<span class="summary-gear" data-tier="${itemRarity(slug).toLowerCase()}">${nativeItemImage(slug)}<b>${level}</b></span>`,
+    );
+    const companion = pet
+      ? `<span class="summary-pet"><img src="${petRosterIcon(pet.kind)}" alt=""></span>`
+      : '';
     return button(
       'heroes:' + kind,
-      `<span class="summary-portrait"><img src="${heroPortrait(kind, m.wardenMode)}" alt=""><b>${level}</b></span>
+      `<span class="summary-portrait"><img src="${heroRosterIcon(kind, m.wardenMode)}" alt=""><b>${level}</b>${companion}</span>
        <span class="summary-name">${html(name)}${hero ? '' : '<small>Upgrading</small>'}</span>
        ${icons.join('')}`,
       hero ? 'summary-hero' : 'summary-hero upgrading',
@@ -55,13 +77,13 @@ function heroes(m: GameModel) {
   const unlock = heroUnlockTownHall('king');
   const hint =
     m.townhallLevel < unlock
-      ? `Available at Town Hall level ${unlock}`
+      ? labels.heroes.replace('<number>', String(unlock))
       : m.heroHall
         ? 'Choose heroes'
         : 'Build the Hero Hall to unlock Heroes';
   return `<section class="summary-group" data-area="heroes" aria-label="Heroes">
     <header>${button('heroes', `${armyGlyph('title-heroes')}Heroes <b>${ready.length}/${m.heroSlotCount}</b>`, 'summary-title')}</header>
-    <div class="summary-lane">${cards.join('') || button('heroes', hint, 'summary-empty')}</div>
+    <div class="summary-lane" data-heroes="${cards.length}">${cards.join('') || button('heroes', html(hint), 'summary-empty')}</div>
   </section>`;
 }
 
@@ -79,12 +101,17 @@ function castle(m: GameModel) {
 }
 
 export function armyOverview(m: GameModel, scouting: boolean) {
-  const spells = m.spellCapacity ? '' : 'Build the Spell Factory to unlock Spells';
+  const factoryLevel = unlockTownHall('spellfactory');
+  const spells = m.spellCapacity
+    ? ''
+    : m.townhallLevel < factoryLevel
+      ? labels.spells.replace('<number>', String(factoryLevel))
+      : labels.factory;
   const siege = m.siegeCapacity
     ? ''
-    : m.townhallLevel < 12
-      ? 'Siege Machines unlock at Town Hall level 12'
-      : 'Build the Workshop to unlock Siege Machines';
+    : m.townhallLevel < unlockTownHall('workshop')
+      ? labels.siege
+      : labels.workshop;
   return {
     body: '<div class="drawer-body army-summary" id="preset-panel-training-army" role="tabpanel" aria-labelledby="preset-tab-training-army">',
     items: [

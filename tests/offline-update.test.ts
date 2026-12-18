@@ -5,7 +5,7 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-async function updatePrompt() {
+async function updatePrompt(army?: () => string[]) {
   vi.resetModules();
   const listeners = new Map<string, () => void>();
   const clicks = new Map<string, () => void>();
@@ -45,7 +45,7 @@ async function updatePrompt() {
   });
   vi.stubGlobal('requestIdleCallback', (callback: () => void) => callback());
   const { registerOfflineSupport } = await import('../src/offline');
-  registerOfflineSupport();
+  registerOfflineSupport(false, army);
   await Promise.resolve();
   expect(append).toHaveBeenCalledWith(button);
   const accept = () => clicks.get('click')!();
@@ -104,4 +104,19 @@ it('does not activate a hidden or already accepted update control', async () => 
   expect(h.button.textContent).toBe('Reloading…');
   h.accept();
   expect(h.worker.postMessage).toHaveBeenCalledOnce();
+});
+
+it('reads the restored army again on worker takeover and on retry', async () => {
+  let lineup = ['/before.webp'];
+  const h = await updatePrompt(() => lineup);
+  const post = h.container.controller.postMessage;
+  expect(post.mock.lastCall?.[0].urls).toContain('/before.webp');
+  lineup = ['/after.webp'];
+  h.changed();
+  expect(post.mock.lastCall?.[0].urls).toContain('/after.webp');
+  expect(post.mock.lastCall?.[0].urls).not.toContain('/before.webp');
+  lineup = ['/undo.webp'];
+  const { retryOfflineWarm } = await import('../src/offline');
+  expect(retryOfflineWarm()).toBe(true);
+  expect(post.mock.lastCall?.[0].urls).toContain('/undo.webp');
 });

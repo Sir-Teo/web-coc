@@ -20,6 +20,7 @@
   font-weight: 700;
   [data-area='heroes'] {
     grid-area: heroes;
+    container: hero-area / size;
     --lane: url('/assets/hud-native/v19/army-lane.png');
   }
   [data-area='troops'] {
@@ -123,94 +124,210 @@
     &.siege {
       background: url('/assets/hud-native/v19/army-summary-silver.png') center/100% 100% no-repeat;
     }
-    img {
-      top: 20%;
-      height: 76%;
-    }
     b {
-      inset: 1% auto auto 6%;
-      font-size: clamp(10px, 16cqh, 18px);
+      font-size: clamp(9px, 14cqh, 15px);
+    }
+    &.large-stack b {
+      font-size: clamp(8px, 12cqh, 14px);
     }
     small {
-      inset: auto auto 3% 2%;
-      height: 30%;
-      font-size: clamp(10px, 13cqh, 14px);
+      min-width: 15px;
+      font-size: clamp(9px, 13cqh, 14px);
     }
   }
   .army-chip-minus {
-    inset: 0 -1% auto auto;
-    width: 31%;
-    height: 25%;
-    min-width: 15px;
-    min-height: 14px;
+    translate: -50% -50%;
+    min-width: 13px;
     background-image: url('/assets/hud-native/v19/army-summary-minus.png');
   }
   .summary-empty {
     width: 100%;
+    &.locked,
+    &.editable {
+      color: #ab9384;
+      text-shadow: none;
+      text-wrap: balance;
+      font: clamp(12px, 1.5vw, 16px)/1.2 var(--body);
+    }
+    &.editable {
+      /* The bundled headline face has a 72% size adjustment. */
+      font: 800 clamp(13px, 1.65vw, 18px)/1.18 var(--heading);
+    }
     height: 100%;
   }
   [data-area='heroes'] .summary-lane {
-    flex-direction: column;
-    justify-content: flex-start;
-    gap: 5px;
-    padding: 8px;
+    align-items: stretch;
+    display: grid;
+    grid-auto-rows: minmax(44px, 1fr);
+    grid-template-columns: minmax(0, 1fr);
+    gap: 4px;
+    padding: 6px;
     overflow-y: auto;
     scrollbar-width: thin;
   }
   .summary-hero {
+    container: loadout / size;
     display: flex;
     align-items: center;
-    width: 100%;
-    flex: 1 0 54px;
-    max-height: 116px;
-    gap: 4px;
-    padding: 4px;
+    justify-content: center;
+    gap: 2%;
+    min-width: 0;
+    padding: 2px;
     border-radius: 8px;
-    background: linear-gradient(#886648, #5c3e2c);
+    background: var(--lane) center/100% 100% no-repeat;
     color: white;
     text-align: left;
     img {
-      width: 13%;
-      height: 100%;
+      position: absolute;
       object-fit: contain;
     }
     .summary-portrait {
       position: relative;
-      height: 100%;
-      aspect-ratio: 3/4;
-      max-width: 26%;
-      background: url('/assets/hud-native/v19/army-summary-hero.png') center/100% 100% no-repeat;
-      img {
-        width: 100%;
-      }
+      flex: none;
+      width: min(75cqh, 29cqw, 84px);
+      aspect-ratio: 84/112;
+      overflow: hidden;
+      border-radius: 10%;
+      background: url('/assets/hud-native/v19/army-summary-hero.png') center/contain no-repeat;
       b {
         position: absolute;
-        inset: auto auto 2% 0;
         display: grid;
         place-items: center;
-        width: 48%;
-        min-width: 18px;
-        aspect-ratio: 1;
-        font: clamp(9px, 1vw, 14px) var(--heading);
-        background: url('/assets/hud-native/v19/army-hero-level.png') center/contain no-repeat;
+        min-width: 17px;
+        min-height: 14px;
+        font: clamp(9px, 12cqh, 14px)/1 var(--heading);
+        background: url('/assets/hud-native/v19/army-hero-level.png') center/100% 100% no-repeat;
       }
+    }
+    .summary-pet {
+      position: absolute;
+      min-width: 16px;
+      min-height: 17px;
+      background: url('/assets/hud-native/v19/army-summary-pet.png') center/contain no-repeat;
     }
     &.upgrading .summary-portrait::after {
       content: '';
       position: absolute;
-      inset: 0 0 auto auto;
-      width: 22px;
-      height: 24px;
+      min-width: 14px;
+      min-height: 16px;
       background: url('/assets/hud-native/v19/army-summary-upgrade.png') center/contain no-repeat;
     }
     .summary-name {
       flex: 1;
       min-width: 0;
+      font: clamp(10px, 4cqw, 15px)/1.25 var(--heading);
       overflow-wrap: anywhere;
     }
     small {
       display: block;
       color: #ffe69c;
+    }
+    .summary-gear {
+      flex: none;
+      position: relative;
+      width: min(17cqw, 83cqh, 58px);
+      aspect-ratio: 126/141;
+      background: url('/assets/hud-native/v19/army-summary-common.png') center/contain no-repeat;
+      &[data-tier='epic'] {
+        background-image: url('/assets/hud-native/v19/army-summary-epic.png');
+      }
+      &[data-tier='legendary'] {
+        background-image: url('/assets/hud-native/v19/army-summary-legendary.png');
+      }
+      b {
+        position: absolute;
+        bottom: 6%;
+        right: 9%;
+        font: clamp(9px, 3.6cqw, 12px)/1 var(--heading);
+        -webkit-text-stroke: 2px #291800;
+        paint-order: stroke fill;
+      }
+    }
+    @container loadout (width < 250px) or (height < 55px) {
+      .summary-name {
+        display: none;
+      }
+      &.upgrading .summary-name {
+        flex: none;
+        min-width: max-content;
+        display: block;
+        font-size: 0;
+        small {
+          font: 700 10px var(--body);
+          white-space: nowrap;
+        }
+      }
+      .summary-portrait {
+        width: min(75cqh, 38cqw, 84px);
+      }
+      .summary-gear {
+        width: min(25cqw, 83cqh, 58px);
+      }
+      &.upgrading {
+        .summary-gear {
+          flex-shrink: 1;
+          min-width: 0;
+          width: min(21cqw, 68cqh, 58px);
+        }
+        .summary-portrait {
+          width: min(24cqw, 75cqh, 84px);
+        }
+      }
+    }
+  }
+  /* hero_item_medium and hero_item_small put equipment below each hero.
+     Keep the compact rows when the lane is too short for a column. */
+  @container hero-area (min-height: 340px) and (min-width: 308px) {
+    [data-area='heroes'] .summary-lane:not([data-heroes='0']) {
+      grid-auto-flow: column;
+      grid-template-columns: none;
+      grid-auto-columns: minmax(0, 166px);
+      grid-template-rows: minmax(0, 1fr);
+      padding: 0;
+      gap: 5px;
+      background: none;
+      &[data-heroes='4'] {
+        grid-auto-columns: minmax(0, 124px);
+        --hero-panel: url('/assets/hud-native/v19/army-hero-panel-small.png');
+      }
+    }
+    .summary-hero {
+      background: var(--hero-panel, url('/assets/hud-native/v19/army-hero-panel-medium.png'))
+        center/100% 100% no-repeat;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-template-rows: minmax(0, 1fr) 23% 18%;
+      gap: 5px;
+      justify-items: center;
+      padding: 6px 4px 10px;
+      .summary-portrait {
+        grid-column: 1/-1;
+        width: min(98cqw, 39cqh);
+        b {
+          font-size: clamp(10px, 15cqw, 20px);
+        }
+      }
+      .summary-name {
+        display: block;
+        text-align: center;
+        grid-column: 1/-1;
+        font: 800 clamp(10px, 10cqw, 16px)/1.25 var(--heading);
+        align-self: start;
+        text-wrap: balance;
+      }
+      &.upgrading .summary-name {
+        min-width: 0;
+        font-size: clamp(10px, 10cqw, 16px);
+      }
+      &.upgrading .summary-portrait {
+        width: min(98cqw, 39cqh);
+      }
+      &.upgrading .summary-gear,
+      .summary-gear {
+        grid-row: 3;
+        align-self: end;
+        width: min(100%, 16cqh, 72px);
+      }
     }
   }
   .summary-actions {
@@ -270,22 +387,6 @@
       height: 20px;
     }
   }
-  @media (min-width: 540px) and (max-width: 780px) and (orientation: landscape) {
-    .summary-hero {
-      max-height: 76px;
-      flex-basis: 48px;
-      gap: 3px;
-      .summary-name {
-        display: none;
-      }
-      .summary-portrait {
-        max-width: 34%;
-      }
-      > img {
-        width: 19%;
-      }
-    }
-  }
   @media (max-width: 539px), (max-width: 700px) and (orientation: portrait) {
     grid-template-columns: minmax(0, 1fr) minmax(146px, 0.8fr);
     grid-template-areas: 'troops troops' 'spells siege' 'castle actions' 'heroes heroes';
@@ -296,8 +397,9 @@
     .summary-clear {
       flex-basis: 38px;
     }
-    .summary-hero img {
-      max-width: 60px;
+    [data-area='heroes'] .summary-lane:has(.summary-hero:nth-child(3)) {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      padding-block: 2px;
     }
   }
 }

@@ -58,7 +58,7 @@ function loopFor(graph: NativeMeshGraph, id: number, ancestors?: Set<number>): L
   const candidates: number[] = [];
   for (let i = 0; i < firstPlacements.length; i++) {
     const slot = firstPlacements[i][0];
-    if (graph.shapes[clip.children[slot]]) continue;
+    if (Object.hasOwn(graph.shapes, clip.children[slot])) continue;
     if (candidates.indexOf(slot) < 0) candidates.push(slot);
   }
   if (candidates.length > 0 && timeline.length > 1) {
@@ -114,7 +114,7 @@ function loopFor(graph: NativeMeshGraph, id: number, ancestors?: Set<number>): L
 
 /** Cache identity only: the sampler still receives the caller's original clock. */
 export function nativeSharedFrame(graph: NativeMeshGraph, id: number, frame: number) {
-  if (graph.shapes[id]) return 0;
+  if (Object.hasOwn(graph.shapes, id)) return 0;
   const clip = graph.clips[id];
   // First-use draws and clamped non-looping clips need no period analysis. Very old clocks
   // retain their exact raw key rather than relying on large-integer phase arithmetic.

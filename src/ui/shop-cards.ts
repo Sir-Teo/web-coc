@@ -47,7 +47,7 @@ type Card = (
 function card(c: Card) {
   const muted = c.state === 'locked' || c.state === 'limit' || c.state === 'storage';
   const info = c.description
-    ? `<details class="shop-info">
+    ? `<details class="shop-info" name="shop-inspection">
     <summary aria-label="About ${html(c.title)}"></summary>
     <div tabindex="0">${html(c.description)}</div></details>`
     : '';
@@ -141,15 +141,16 @@ function decorations(m: GameModel, kinds = DECORATION_KINDS) {
 }
 
 function treasure(m: GameModel) {
-  return TREASURE_PACKS.filter((p) => m.resourceCap(p.resource) > 0).map((p) => {
-    const pack = m.resourcePack(p.resource, p.share),
+  const caps = m.resourceCaps();
+  return TREASURE_PACKS.filter((p) => caps[p.resource] > 0).map((p) => {
+    const { quote: pack, fillInstead } = m.treasureOffer(p.resource, p.share, caps[p.resource]),
       blocked = !!pack.issue && pack.issue !== GEM_TEXTS.notEnoughGems;
     const name = resourceName(p.resource);
     const reason = blocked
       ? GEM_TEXTS.packLocked
       : pack.issue
         ? 'Not enough gems'
-        : 'Available to purchase';
+        : fillInstead ? 'Only the remaining storage space can be filled.' : 'Available to purchase';
 
     return card({
       type: 'treasure',
@@ -161,8 +162,8 @@ function treasure(m: GameModel) {
       action: `treasure-pack:${p.resource},${p.share}`,
       label: blocked
         ? 'No space'
-        : `${n(pack.gems)}${currency('gems')}${pack.issue ? '<span class="shop-price-note">Need gems</span>' : ''}`,
-      actionName: `${p.name}: ${pack.amount ? `${n(pack.amount)} ${name} for ${n(pack.gems)} gems` : `${name}: ${GEM_TEXTS.packLocked}`}`,
+        : `${n(pack.gems)}${currency('gems')}${pack.issue ? '<span class="shop-price-note">Need gems</span>' : fillInstead ? '<span class="shop-price-note">Fill instead</span>' : ''}`,
+      actionName: `${fillInstead ? `Fill ${name} instead` : p.name}: ${pack.amount ? `${n(pack.amount)} ${name} for ${n(pack.gems)} gems` : `${name}: ${GEM_TEXTS.packLocked}`}`,
       reason,
       enabled: !blocked,
     });

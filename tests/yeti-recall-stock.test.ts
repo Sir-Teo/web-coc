@@ -6,17 +6,32 @@ import { replayBattle } from '../src/game/replay';
 import { emptyArmy } from '../src/game/army';
 import { yetiRecallBattle, yetiRecallRecording } from './fixtures/yeti-recall';
 
+for (const kind of ['yeti', 'superyeti'] as const) {
+  for (const version of [333, 334]) {
+    it(`${kind} uses the recorded damage threshold in version ${version}`, () => {
+      const r = yetiRecallBattle(1, version, false, 1, kind);
+      const threshold = (kind === 'yeti' ? 600 : 400) * (version >= 334 ? 2 : 1);
+      hurtUnit(r.battle, r.unit, threshold - 1);
+      r.model.step(0.05);
+      expect(r.children()).toHaveLength(0);
+      hurtUnit(r.battle, r.unit, 1);
+      r.model.step(0.05);
+      expect(r.children()).toHaveLength(1);
+    });
+  }
+}
+
 it('retains partial damage progress across Recall and a wait in the troop bar', () => {
   const r = yetiRecallBattle();
-  hurtUnit(r.battle, r.unit, 300);
+  hurtUnit(r.battle, r.unit, 600);
   r.model.step(0.05);
   r.recall(r.unit);
   r.until(r.battle.elapsed + 5);
   expect(r.children()).toEqual([]);
   const unit = r.deploy(6.9, 20);
-  hurtUnit(r.battle, unit, 300);
+  hurtUnit(r.battle, unit, 600);
   r.model.step(0.05);
-  expect(unit.native!.damageTaken).toBe(600);
+  expect(unit.native!.damageTaken).toBe(1200);
   expect(unit.native!.damageSpawns).toBe(1);
   expect(r.children()).toHaveLength(1);
 });
@@ -30,10 +45,11 @@ for (const [level, stock] of [
   [6, 13],
   [7, 13],
   [8, 14],
+  [9, 15],
 ])
   it(`level ${level} retains its remaining source stock of ${stock} through Recall and death`, () => {
     const r = yetiRecallBattle(level);
-    hurtUnit(r.battle, r.unit, 600);
+    hurtUnit(r.battle, r.unit, 1200);
     r.model.step(0.05);
     expect(r.children()).toHaveLength(1);
     r.recall(r.unit);
@@ -49,14 +65,14 @@ for (const [level, stock] of [
 it('a fully spent stock cannot refill on redeployment or death', () => {
   const r = yetiRecallBattle();
   for (let n = 0; n < 8; n++) {
-    hurtUnit(r.battle, r.unit, 600);
-    healUnit(r.battle, r.unit, 600);
+    hurtUnit(r.battle, r.unit, 1200);
+    healUnit(r.battle, r.unit, 1200);
     r.model.step(0.05);
   }
   expect(r.children()).toHaveLength(8);
   r.recall(r.unit);
   const unit = r.deploy(6.9, 20);
-  hurtUnit(r.battle, unit, 600);
+  hurtUnit(r.battle, unit, 1200);
   r.model.step(0.05);
   expect(r.children()).toHaveLength(8);
   hurtUnit(r.battle, unit, unit.hp);
@@ -64,8 +80,8 @@ it('a fully spent stock cannot refill on redeployment or death', () => {
   expect(r.children()).toHaveLength(8);
 });
 
-it('two recalled Yetis retain distinct progress in the same FIFO order as their health', () => {
-  const r = yetiRecallBattle(1, undefined, false, 2),
+it.each([333, 334])('version %s keeps two recalled Yetis in health FIFO order', (version) => {
+  const r = yetiRecallBattle(1, version, false, 2),
     second = r.deploy(6.9, 28);
   hurtUnit(r.battle, r.unit, 1800);
   hurtUnit(r.battle, second, 600);
@@ -76,7 +92,7 @@ it('two recalled Yetis retain distinct progress in the same FIFO order as their 
     secondReturn = r.deploy(6.9, 28);
   expect([firstReturn.hp, secondReturn.hp]).toEqual([1100, 2300]);
   expect([firstReturn.native!.damageTaken, secondReturn.native!.damageTaken]).toEqual([1800, 600]);
-  expect([firstReturn.native!.damageSpawns, secondReturn.native!.damageSpawns]).toEqual([3, 1]);
+  expect([firstReturn.native!.damageSpawns, secondReturn.native!.damageSpawns]).toEqual(version === 333 ? [3, 1] : [1, 0]);
   hurtUnit(r.battle, firstReturn, firstReturn.hp);
   hurtUnit(r.battle, secondReturn, secondReturn.hp);
   r.model.step(0.05);
@@ -94,34 +110,34 @@ it.each([300, 600])('version 144 keeps the historical reset after %s damage', (d
   expect(r.children()).toHaveLength(damage === 300 ? 0 : 9);
 });
 
-for (let level = 1; level <= 8; level++)
+for (let level = 1; level <= 9; level++)
   it(`Super Yeti ${level} keeps its source Electromite stock through Recall and death`, () => {
     const r = yetiRecallBattle(level, undefined, false, 1, 'superyeti');
-    hurtUnit(r.battle, r.unit, 400);
+    hurtUnit(r.battle, r.unit, 800);
     r.model.step(0.05);
     expect(r.children()).toHaveLength(1);
     r.recall(r.unit);
     const unit = r.deploy(6.9, 20);
     hurtUnit(r.battle, unit, unit.hp);
     r.model.step(0.05);
-    expect(r.children()).toHaveLength(level + 6);
+    expect(r.children()).toHaveLength(Math.min(14, level + 6));
     expect(r.children().every((child) => child.level === level)).toBe(true);
   });
 
-it('Super Yeti retains progress toward its pinned 400-damage threshold', () => {
+it('Super Yeti retains progress toward its pinned 800-damage threshold', () => {
   const r = yetiRecallBattle(1, undefined, false, 1, 'superyeti');
-  hurtUnit(r.battle, r.unit, 200);
+  hurtUnit(r.battle, r.unit, 400);
   r.model.step(0.05);
   r.recall(r.unit);
   const unit = r.deploy(6.9, 20);
-  hurtUnit(r.battle, unit, 200);
+  hurtUnit(r.battle, unit, 400);
   r.model.step(0.05);
-  expect(unit.native!.damageTaken).toBe(400);
+  expect(unit.native!.damageTaken).toBe(800);
   expect(r.children()).toHaveLength(1);
 });
 
-it('normal and Super Yeti health queues retain separate stock when redeployed in reverse order', () => {
-  const r = yetiRecallBattle();
+it.each([333, 334])('version %s keeps normal and Super Yeti stock separate in reverse order', (version) => {
+  const r = yetiRecallBattle(1, version);
   r.battle.remaining.superyeti = 1;
   const second = r.deploy(6.9, 28, 'superyeti');
   hurtUnit(r.battle, r.unit, 1800);
@@ -133,7 +149,7 @@ it('normal and Super Yeti health queues retain separate stock when redeployed in
     normalReturn = r.deploy(6.9, 11.5);
   expect([superReturn.hp, normalReturn.hp]).toEqual([4200, 1100]);
   expect([superReturn.native!.damageTaken, normalReturn.native!.damageTaken]).toEqual([400, 1800]);
-  expect([superReturn.native!.damageSpawns, normalReturn.native!.damageSpawns]).toEqual([1, 3]);
+  expect([superReturn.native!.damageSpawns, normalReturn.native!.damageSpawns]).toEqual(version === 333 ? [1, 3] : [0, 1]);
   hurtUnit(r.battle, superReturn, superReturn.hp);
   hurtUnit(r.battle, normalReturn, normalReturn.hp);
   r.model.step(0.05);

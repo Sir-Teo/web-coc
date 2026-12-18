@@ -82,7 +82,7 @@ try {
     const open = async () => {
       await page.locator('.attack-btn').tap();
       await tap('ladder');
-      await expect(page.locator('.battle-clock')).toContainText('SCOUTING');
+      await expect(page.locator('.battle-clock')).toContainText(baseline ? 'SCOUTING' : 'Battle starts in:');
       await page.waitForFunction(() => !window.qa.scene.battleArtPending());
     };
     const tapField = async () => {
@@ -163,10 +163,10 @@ try {
     expect(expired).toMatchObject({ prep: 0, units: 0, reserve: home.army });
     expect(expired.clock).toBeLessThan(1);
     // The old button remains mounted while the touch is down.
-    await expect(page.locator('#battle-timer')).toHaveText(/3:00|2:59/);
+    await expect(page.locator('#battle-timer')).toHaveText(baseline ? /3:00|2:59/ : /3m 0s|2m 59s/);
     const heldClock = await page.locator('.battle-clock').innerText();
-    expect(heldClock).toContain(baseline ? 'SCOUTING' : 'BATTLE ENDS IN');
-    expect(heldClock).toMatch(/3:00|2:59/);
+    expect(heldClock).toContain(baseline ? 'SCOUTING' : 'Battle ends in:');
+    expect(heldClock).toMatch(baseline ? /3:00|2:59/ : /3m 0s|2m 59s/);
     await expect(exit).toBeVisible();
     await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
     await cdp.detach();
@@ -193,7 +193,7 @@ try {
       await expect.poll(async () => (await read()).clock).toBeGreaterThan(overlay.clock + 0.15);
       await keep.tap();
       await expect(page.locator('[data-action="surrender"]')).toBeFocused();
-      await expect(page.locator('.battle-clock')).toContainText('BATTLE ENDS IN');
+      await expect(page.locator('.battle-clock')).toContainText('Battle ends in:');
       await tapField();
       expect(await read()).toMatchObject({
         started: true,

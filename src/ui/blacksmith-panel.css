@@ -40,9 +40,6 @@
 .blacksmith-modal :is(.window-location, .panel-heading p, .panel-badge) {
   display: none;
 }
-.blacksmith-modal .modal-header:not(:has(.panel-back-btn)) .panel-heading {
-  padding-left: 52px;
-}
 .blacksmith-modal .panel-heading {
   text-align: center;
 }
@@ -139,6 +136,7 @@
 .blacksmith-modal [data-rarity='LEGENDARY'] {
   --gear-fill: url('/assets/hud-native/v19/smith-legendary.png');
 }
+.epic-shop-art,
 .blacksmith-modal [data-rarity='EPIC'] {
   --gear-fill: url('/assets/hud-native/v19/smith-epic.png');
 }
@@ -446,10 +444,6 @@
   display: block;
   font-size: 11px;
   color: #725e47;
-}
-.equipment-card:active,
-button.equipment-slot:active {
-  filter: brightness(1.18);
 }
 
 .equipment-preview {

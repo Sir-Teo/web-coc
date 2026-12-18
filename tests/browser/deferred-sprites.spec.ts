@@ -149,11 +149,13 @@ test('walk sheets load for the troops a village holds, others when first shown',
   await page.goto('/?lazyart');
   await page.waitForFunction(() => window.__game?.scene.artSettled);
   const walks = () =>
-    requested.filter((p) => p.includes('/characters/walk/')).map((p) => p.split('/').pop()!);
-  // The starter army is Barbarians and Archers: only their two sheets (of ten) load.
-  expect(walks()).toHaveLength(2);
-  expect(walks().some((f) => f.startsWith('archer'))).toBe(true);
+    requested.filter((p) => p.includes('/camp-troops/')).map((p) => p.split('/').pop()!);
+  // Guided play begins with an empty army. Skipping gives the starter roster.
+  expect(walks()).toEqual([]);
   await page.locator('[data-action="skip-tutorial"]').click();
+  await expect.poll(walks).toHaveLength(2);
+  expect(walks().some((f) => f.startsWith('archer'))).toBe(true);
+  expect(walks().some((f) => f.startsWith('swordsman'))).toBe(true);
   // Trained Giants walk the camps as stand-ins until their own sheet arrives.
   await page.evaluate(() => {
     const { model: m, scene } = window.__game;
@@ -170,8 +172,9 @@ test('walk sheets load for the troops a village holds, others when first shown',
         .filter((im) => im.getData('kind') === 'giant')
         .map((im) => im.texture.key);
     });
-  await expect.poll(giants).toEqual(['giant-walk', 'giant-walk', 'giant-walk']);
+  await expect.poll(giants).toEqual(Array(3).fill('camp-giant-walk'));
   expect(walks().some((f) => f.startsWith('giant'))).toBe(true);
+  expect(requested.filter((p) => p.includes('/characters/walk/'))).toEqual([]);
   // A battle fetches its army's sheets while scouting.
   await page.evaluate(() => {
     const { model: m } = window.__game;
@@ -180,7 +183,7 @@ test('walk sheets load for the troops a village holds, others when first shown',
     m.startBattle(0);
   });
   await expect
-    .poll(() => page.evaluate(() => window.__game.scene.textures.exists('wizard-walk')))
+    .poll(() => page.evaluate(() => window.__game.scene.textures.exists('camp-wizard-walk')))
     .toBe(true);
   expect(walks().some((f) => f.startsWith('pekka') || f.startsWith('dragon'))).toBe(false);
   expect(errors).toEqual([]);

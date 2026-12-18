@@ -47,19 +47,22 @@ for (const c of [
       scene.sync();
       scene.drawOverlay(0);
     }, r.data);
-    await page.waitForFunction(async ({ troop, level }) => {
+    // waitForFunction treats a pending import promise as truthy before the
+    // texture, projectile and sound readiness checks resolve.
+    await expect.poll(() => page.evaluate(async ({ troop, level }) => {
       const { scene, audio } = window.__game,
         { nativeUnitStats } = await import('/src/game/native-units.ts'),
         { nativeProjectilePack } = await import('/src/game/native-projectile-poses.ts'),
         { troopSoundFiles, troopSample } = await import('/src/game/troop-sounds.ts'),
         shot = nativeUnitStats(troop, level).projectile;
-      return (
-        scene.troopNativePresentation.levelsReady.get(troop)?.has(level) &&
-        (troop !== 'healer' || scene.troopNativePresentation.levelsReady.get(troop)?.has(1)) &&
-        (!shot || scene.nativeProjectiles.packs.packs.has(nativeProjectilePack(shot))) &&
-        troopSoundFiles(troop).every((file) => audio.samples.has(troopSample(file)))
-      );
-    }, c);
+      const ready = scene.troopNativePresentation.levelsReady.get(troop);
+      return {
+        body: ready?.has(level),
+        carried: troop !== 'healer' || ready?.has(1),
+        projectile: !shot || scene.nativeProjectiles.packs.packs.has(nativeProjectilePack(shot)),
+        missingAudio: troopSoundFiles(troop).filter(file => !audio.samples.has(troopSample(file))),
+      };
+    }, c), { timeout: 15000 }).toEqual({ body: true, carried: true, projectile: true, missingAudio: [] });
     expect(await page.evaluate(() => window.__game.model.battle.units)).toEqual([]);
     const afterWarm = requests.length;
     const result = await page.evaluate(async ({ hero, troop, level }) => {

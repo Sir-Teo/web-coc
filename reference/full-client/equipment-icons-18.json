@@ -1,0 +1,188 @@
+{
+  "clientVersion": "18.400.21",
+  "exports": {
+    "Barbarian Puppet": [
+      "icon_gear_BK_BarbDoll"
+    ],
+    "Rage Vial": [
+      "icon_gear_BK_RageVial"
+    ],
+    "Archer Puppet": [
+      "icon_gear_AQ_ArcherDoll"
+    ],
+    "Invisibility Vial": [
+      "icon_gear_AQ_InvisVial"
+    ],
+    "Eternal Tome": [
+      "icon_gear_GW_EternalTome"
+    ],
+    "Life Gem": [
+      "icon_gear_GW_HealGem"
+    ],
+    "Seeking Shield": [
+      "icon_gear_RC_SeekingShield"
+    ],
+    "Royal Gem": [
+      "icon_gear_RC_LifeGem"
+    ],
+    "Earthquake Boots": [
+      "icon_gear_BK_StompBoots"
+    ],
+    "Hog Rider Puppet": [
+      "icon_gear_RC_HogRiderDoll"
+    ],
+    "Giant Gauntlet": [
+      "icon_gear_BK_GiantGauntlet"
+    ],
+    "Vampstache": [
+      "icon_gear_BK_VampStache"
+    ],
+    "Haste Vial": [
+      "icon_gear_RC_HasteVial"
+    ],
+    "Rocket Spear": [
+      "icon_gear_RC_RocketSpear"
+    ],
+    "Spiky Ball": [
+      "icon_gear_BK_Football"
+    ],
+    "Frozen Arrow": [
+      "icon_gear_AQ_FreezeArrow"
+    ],
+    "Monolith Arrow": [
+      "icon_gear_AQ_MonolithArrow"
+    ],
+    "Piercing Arrow": [
+      "icon_gear_AQ_MagicArrow"
+    ],
+    "UNUSED2": [
+      "icon_spell_freeze"
+    ],
+    "Heroic Torch": [
+      "icon_gear_BK_Torch"
+    ],
+    "Healer Puppet": [
+      "icon_gear_AQ_HealerDoll"
+    ],
+    "UNUSED3": [
+      "icon_unit_a"
+    ],
+    "Fireball": [
+      "icon_gear_GW_FireSack"
+    ],
+    "UNUSED4": [
+      "icon_unit_a"
+    ],
+    "Rage Gem": [
+      "icon_gear_GW_RageGem"
+    ],
+    "UNUSED5": [
+      "icon_unit_a"
+    ],
+    "UNUSED6": [
+      "icon_unit_a"
+    ],
+    "UNUSED7": [
+      "icon_unit_a"
+    ],
+    "UNUSED8": [
+      "icon_unit_a"
+    ],
+    "UNUSED9": [
+      "icon_unit_a"
+    ],
+    "UNUSED10": [
+      "icon_unit_a"
+    ],
+    "UNUSED11": [
+      "icon_unit_a"
+    ],
+    "Snake Bracelet": [
+      "icon_gear_BK_SnakeBracelet"
+    ],
+    "UNUSED13": [
+      "icon_unit_a"
+    ],
+    "Healing Tome": [
+      "icon_gear_GW_HeartTome"
+    ],
+    "Dark Crown": [
+      "icon_gear_MP_DarkCrown"
+    ],
+    "UNUSED15": [
+      "icon_unit_b"
+    ],
+    "UNUSED16": [
+      "icon_unit_c"
+    ],
+    "UNUSED17": [
+      "icon_unit_pet_phoenix"
+    ],
+    "Magic Mirror": [
+      "icon_gear_AQ_Mirror"
+    ],
+    "Electro Boots": [
+      "icon_gear_RC_ElectroBoots"
+    ],
+    "Lavaloon Puppet": [
+      "icon_gear_GW_LavaloonPuppet"
+    ],
+    "Henchmen Puppet": [
+      "icon_gear_MP_BouncerKeychain"
+    ],
+    "Dark Orb": [
+      "icon_gear_MP_DarkOrb"
+    ],
+    "Metal Pants": [
+      "icon_gear_MP_MetalPants"
+    ],
+    "MP Trap Shield": [
+      "icon_unit_pet_electrowl"
+    ],
+    "Punch Arrow": [
+      "icon_gear_AQ_MagicArrow"
+    ],
+    "Noble Iron": [
+      "icon_gear_MP_PowerPump"
+    ],
+    "Action Figure": [
+      "icon_gear_AQ_WWEGiantSummon"
+    ],
+    "Meteor Staff": [
+      "icon_gear_MP_Meteor"
+    ],
+    "Frost Charm": [
+      "icon_gear_RC_FrostShuriken"
+    ],
+    "Stick Horse": [
+      "icon_gear_BK_StickFireHorse"
+    ],
+    "Fire Heart": [
+      "icon_gear_DD_FireHeart"
+    ],
+    "Rocket Backpack": [
+      "icon_gear_DD_DeadlyDash"
+    ],
+    "Deadly Dash2": [
+      "icon_gear_DD_DeadlyDash"
+    ],
+    "Deadly Dash3": [
+      "icon_gear_DD_DeadlyDash"
+    ],
+    "Stun Blaster": [
+      "icon_gear_DD_StunBlast"
+    ],
+    "Flame Blower": [
+      "icon_gear_DD_FlameBreath"
+    ],
+    "FlameAttack": [
+      "icon_gear_GW_FireSack"
+    ],
+    "ElectroAttack": [
+      "icon_gear_DD_ElectroDentures"
+    ],
+    "Draconic Counter": [
+      "icon_gear_DD_DraconicCounter"
+    ]
+  }
+}

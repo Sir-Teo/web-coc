@@ -127,3 +127,24 @@ it('keeps the original deadline of work already paid for in an older save', () =
   restored.tick(tower.upgradeEnd);
   expect(job.constructing).toBe(false);
 });
+
+it('matches each individual storage quote across the full Home Village and construction states', () => {
+  const m = new GameModel();
+  const hall = makeBuilding(1, 'townhall', 4, 4);
+  const stores = [
+    makeBuilding(2, 'goldstorage', 10, 10),
+    makeBuilding(3, 'elixirstorage', 15, 15),
+    makeBuilding(4, 'darkstorage', 20, 20),
+  ];
+  m.state.buildings = [...stores, hall];
+  for (let level = 1; level <= 20; level++) {
+    hall.level = Math.min(level, BUILDINGS.townhall.maxLevel);
+    for (const store of stores) store.level = Math.min(level, BUILDINGS[store.kind].maxLevel);
+    for (const constructing of [false, true]) {
+      for (const store of stores) store.constructing = constructing;
+      expect(m.resourceCaps()).toEqual({
+        gold: m.resourceCap('gold'), elixir: m.resourceCap('elixir'), dark: m.resourceCap('dark'),
+      });
+    }
+  }
+});

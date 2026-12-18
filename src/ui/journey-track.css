@@ -37,9 +37,6 @@
     img {
       width: 100%;
     }
-    &:active {
-      transform: scale(0.93);
-    }
   }
   .journey-track {
     display: flex;

@@ -1,3 +1,4 @@
+import { buildingFinishAt } from '../game/work-forecast';
 import data from '../../reference/hud/pet-house-19.json';
 import { formatTime, type GameModel } from '../game/model';
 import { HERO_KINDS, HERO_SOURCE, PET_DISPLAY, type PetKind } from '../game/native-hero-data';
@@ -55,28 +56,29 @@ export function petGallery(m: GameModel, views: PetView[]) {
   const house = m.petHouse!;
   const title = data.labels;
   const upgrade = house.upgradeEnd
-    ? `<small data-upgrade="${house.id}">${formatTime((house.upgradeEnd - m.clock) / 1000)}</small>`
+    ? `<small data-upgrade="${house.id}">${formatTime((buildingFinishAt(m, house) - m.clock) / 1000)}</small>`
     : '';
   const working = views.find((v) => v.upgrading);
   const actions = working
     ? `<div class="pet-job-controls">
          <small>${title.UPGRADE_FINISH_NOW}</small>
          ${button(
-           'pet-job-jump',
+           'pet-job-finish',
            `<span data-pet-gems>${working.finishCost}</span>`,
            'pet-job-price',
-           'aria-label="View research" title="View research"',
+           'aria-label="Review pet finish price" title="Finish Now"',
          )}
          ${potionControl(m, 'pets')}
        </div>`
     : '';
-  const banner = job
-    ? `<img src="${petRosterIcon(job.kind)}" alt="">
-        <div><small>${title.LABORATORY_UPGRADING}</small>${html(PET_DISPLAY[job.kind])}
+  const banner =
+    job && working
+      ? `<img src="${petRosterIcon(job.kind)}" alt="">
+        <button class="pet-job-link" data-action="pet-job-jump" aria-label="View research"><small>${title.LABORATORY_UPGRADING}</small>${html(PET_DISPLAY[job.kind])}
         <small>${title.TROOP_UPGRADE_TIME}</small>
-        <strong data-pet-job-left>${formatTime((job.end - m.clock) / 1000)}</strong></div>
+        <strong data-pet-job-left>${formatTime((working.finishAt - m.clock) / 1000)}</strong></button>
         ${actions}`
-    : `<img src="/${art.paw.path}" alt=""><div>${house.upgradeEnd ? title.PET_SHOP_UPGRADING : title.PET_DESCRIPTION}${upgrade}</div>`;
+      : `<img src="/${art.paw.path}" alt=""><div>${house.upgradeEnd ? title.PET_SHOP_UPGRADING : title.PET_DESCRIPTION}${upgrade}</div>`;
   return `<section class="pet-gallery">
     <div class="pet-banner${job ? ' pet-working' : ''}">${banner}</div>
     <div class="pet-strip" role="group" aria-label="Pets">${views.map(petBlock).join('')}</div>

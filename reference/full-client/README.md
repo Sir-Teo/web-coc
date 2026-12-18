@@ -2,7 +2,7 @@
 
 The full fingerprint of Supercell client **18.400.21**, bundle `7f04bdfdc4124b1f49308423bb8f4aa8b137aae3`, is now available locally. This is a fixed source snapshot, not a claim to track future client updates. All **9,075 files / 2,030,883,678 bytes** match the official fingerprint's SHA-1 entries; the manifest also records their SHA-256 hashes. The fingerprint itself has the SHA-256 pin `ecb5b05d632831cd706e4e993158b63635445257ad254bec97c371b078e3044b`.
 
-Building graphics now use content **19.32.20** from the supplied Android package. The portrait catalog covers the original 552 levels, with later additions in `home-19.json`. The roster still uses the archived 18.400.21 client. Static comparisons verify package graphics and registration. They cannot establish the native camera zoom or how the live client maps balances to fill frames.
+Building and roster graphics use content **19.32.20** from the supplied Android package. The portrait catalog covers the original 552 levels, with later additions in `home-19.json`. The equipment comparison retains the archived export names in `equipment-icons-18.json`. Static comparisons verify package graphics and registration. They cannot establish the native camera zoom or how the live client maps balances to fill frames.
 
 ## Deliverables
 
@@ -10,15 +10,15 @@ Building graphics now use content **19.32.20** from the supplied Android package
 | --- | --- |
 | `art/source/native-client-18.400.21/files/` | Every original client file: 2D scenes and textures, 3D models and animation clips, scenery, effects, sounds, music, fonts, UI, logic and supporting data. Includes all TH8–18 content and a superset of Builder Base, Capital and event assets. |
 | `reference/full-client/manifest.json` | Complete file inventory, download base URL, byte counts and checksums. |
-| `public/assets/catalog-native/` | 552 base catalog portraits, 18 additional world poses and 271 roster icons. |
+| `public/assets/catalog-native/` | 552 base catalog portraits, 18 additional world poses and 292 roster icons. |
 | `reference/full-client/world-portraits.json` | Source crop origins for 399 level portraits across 32 families, including the 18 expansion poses rendered with their bases. |
 | `reference/full-client/catalog.json` | All 47 Home Village building families and eight permanent trap families, including registration, source bounds, source export references, frame selection and pixel hashes. |
-| `reference/full-client/roster.json` | Every standalone icon declared by the five roster tables, plus the 152 helper records that declare no standalone icon. |
+| `reference/full-client/roster.json` | Every standalone icon declared by the five roster tables, plus the 166 helper records that declare no standalone icon. |
 | `public/asset-catalog.html` | Searchable, responsive asset browser with TH8–18 filtering, highest-level selection and full progression comparison. |
 
 Open `/asset-catalog.html` on the local dev server. Each card opens its transparent PNG. Building records include earlier levels because they are still relevant to TH8 villages and imported saves. At TH18, the latest-level view contains 55 building/trap families, including Monolith, Spell Tower, merged defenses, Firespitter, Revenge Tower, Super Wizard Tower, Giga Bomb and the level-18 Town Hall.
 
-Roster icons comprise 146 troops, eight heroes, 18 pets, 38 spells and 61 equipment items. These include Builder Base and event content; they are not filtered by Town Hall. The full source archive also includes the animation assets associated with these records.
+Roster icons comprise 163 troops, eight heroes, 18 pets, 39 spells and 64 equipment items. These include Builder Base and event content; they are not filtered by Town Hall. The full source archive also includes the animation assets associated with these records.
 
 ## Rebuild and verification
 
@@ -27,7 +27,7 @@ Use the project's existing native-art Python environment (`scripts/native_art/re
 ```sh
 PYTHONPATH=scripts output/native-art-venv/bin/python scripts/import-native-full-client.py
 PYTHONPATH=scripts output/native-art-venv/bin/python scripts/native-full-catalog.py "$APK"
-PYTHONPATH=scripts output/native-art-venv/bin/python scripts/native-roster-catalog.py
+PYTHONPATH=scripts output/native-art-venv/bin/python scripts/native-roster-catalog.py "$APK"
 ```
 
 Pass `--check` to each command to verify existing output without replacing it. The archive importer resumes interrupted downloads, verifies bytes before accepting a file, and fails if any file is missing or mismatched. The portrait importers reconstruct the pixels, dimensions, anchors and complete metadata and compare them with the checked-in results. Source reads always verify original fingerprint membership.
@@ -39,7 +39,7 @@ npm run dev
 node scripts/asset-library-check.mjs
 ```
 
-Set `ASSET_LIBRARY_URL` when using another port. The check covers Chromium and WebKit at desktop and phone sizes, decodes all 823 PNGs, checks image dimensions, TH filtering, all 18 Town Hall levels, hero selection, horizontal overflow and script errors. Screenshots and reports go to `output/`.
+Set `ASSET_LIBRARY_URL` when using another port. The check covers Chromium and WebKit at desktop and phone sizes, decodes all 844 PNGs, checks image dimensions, TH filtering, all 18 Town Hall levels, hero selection, horizontal overflow and script errors. Screenshots and reports go to `output/`.
 
 ## Asset boundaries
 

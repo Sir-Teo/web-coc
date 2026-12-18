@@ -176,3 +176,24 @@ The phone regression checks that tapping open grass leaves the first troop
 in reserve until the player selects its card.
 [Supercell's troop selection rule](https://supercell.com/en/games/clashofclans/blog/news/upcoming-quality-of-life-improvements/)
 documents the opening selection requirement.
+
+### Touching the deployment boundary
+
+The APK's [battle controls](../reference/hud/battle-controls-19.json) supply
+the red-area warning. Holding a troop or squad on restricted ground displays
+that warning, marks the point and plays the invalid-placement sound once.
+Sliding onto legal ground starts the stream without another press. Releasing
+the finger ends it. A rejected tap, inspection, pan or hold breaks the rapid
+tap sequence. A defense tap can still show its range.
+
+For a rapid second tap, the model validates the center first. It tries three
+spread positions and uses the center when a position is blocked. Only an
+invalid player command should produce an error. The four-troop pattern uses
+exact offsets so a point on the legal map edge stays on that edge. A change
+of guided Practice objective ends the burst. Replays retain the final legal
+positions of individual deployments.
+
+The timing, spread and warning frequency are web choices. The
+[touch checks](../tests/browser/campaign-deployment-boundary.spec.ts)
+exercise both sides of a fractional edge and the transition from a blocked
+hold to legal ground.

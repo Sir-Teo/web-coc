@@ -1,3 +1,4 @@
+import { forecastWork } from '../game/work-forecast';
 import { researchName } from '../game/laboratory';
 import inventory from '../../reference/hud/inventory-19.json';
 import { BUILDINGS, isSpellKind } from '../game/data';
@@ -82,6 +83,29 @@ export function magicBookTargets(m: GameModel): InventoryBookTarget[] {
   return targets.sort((a, b) => a.end - b.end);
 }
 
+// Forecast with the simulation's own completion rounding and additive helper
+// rates. Advance a copy of the assigned helper and one private deadline only.
+export function bookFinishAt(m: GameModel, job: InventoryBookTarget, seconds?: number) {
+  const boost = 'pet' in job.target ? 'pets' : 'research' in job.target ? 'laboratory' : 'builders';
+  const helperKind = boost === 'builders' ? 'builder' : 'lab';
+  const helper = boost === 'pets' ? undefined : m.helper(helperKind);
+  const target = helper?.job?.target;
+  const assigned =
+    target &&
+    ('research' in target
+      ? 'research' in job.target &&
+        m.state.research?.kind === target.research &&
+        m.researchLevel(target.research) === target.level
+      : 'hero' in target
+        ? 'hero' in job.target &&
+          job.target.hero === target.hero &&
+          m.heroProgress(target.hero)?.level === target.level
+        : 'building' in job.target &&
+          job.target.building === target.building &&
+          m.state.buildings.find((b) => b.id === target.building)?.level === target.level);
+  return forecastWork(m, boost, job.end, assigned ? helper : undefined, seconds).end;
+}
+
 export function magicInventoryView(
   m: GameModel,
   kind: MagicItemKind,
@@ -106,7 +130,10 @@ export function magicInventoryView(
     'finish' in effect
       ? (jobs ?? magicBookTargets(m)).filter((job) => effect.finish.includes(job.category))
       : [];
-  const books = matching.filter((job) => m.booksFor(job.target)[0] === kind);
+  const books = matching
+    .filter((job) => m.booksFor(job.target)[0] === kind)
+    .map((job) => ({ ...job, finishAt: bookFinishAt(m, job) }))
+    .sort((a, b) => a.finishAt - b.finishAt);
   return {
     definition,
     held,
@@ -119,15 +146,26 @@ export function magicInventoryView(
   };
 }
 
-export function magicInventorySummary(m: GameModel) {
-  return {
-    held: MAGIC_ITEM_KINDS.reduce((n, k) => n + m.magicItemCount(k), 0),
-    owned: MAGIC_ITEM_KINDS.filter((k) => m.magicItemCount(k) > 0).length,
-    active: MAGIC_ITEM_KINDS.filter((k) => {
-      const e = MAGIC_ITEMS[k].effect;
-      return 'snack' in e ? m.snackActive(k) : 'boost' in e && m.boostLeft(e.boost) > 0;
-    }).length,
-  };
+export function inventoryStock(m: GameModel) {
+  return MAGIC_ITEM_KINDS.map((kind) => {
+    const effect = MAGIC_ITEMS[kind].effect;
+    const running =
+      'snack' in effect ? m.snackActive(kind) : 'boost' in effect && m.boostLeft(effect.boost) > 0;
+    const held = m.magicItemCount(kind);
+    return { kind, held, running, rank: (held ? 0 : 2) + (running ? 0 : 1) };
+  });
+}
+
+export function magicInventorySummary(m: GameModel, stock = inventoryStock(m)) {
+  let held = 0,
+    owned = 0,
+    active = 0;
+  for (const item of stock) {
+    held += item.held;
+    if (item.held) owned++;
+    if (item.running) active++;
+  }
+  return { held, owned, active };
 }
 
 // All static meshes share one sheet. A snack has its own consumable symbol.

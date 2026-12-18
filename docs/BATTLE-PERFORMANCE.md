@@ -122,11 +122,22 @@ the countdown went from barely moving to 0.75 game seconds per real second.
 
 ### Simulation, identical results
 
-- Target choice is one pass over the known buildings with three "nearest" trackers instead
-  of three filtered lists.
+- Native troop targeting keeps the highest priority visible candidate in one pass.
+  A lower priority cannot displace it. At equal priority the building footprint
+  must intersect the current distance bounds, including the ID tie tolerance.
+  A local instrumented comparison with the prior three-distance scan on stage 61
+  matched all 401 serialized states per army (initial plus 400 steps at 50 ms).
+  Roster visibility checks fell from 91,052 to 11,793 and exact distance calls
+  from 47,116 to 13,951. For TH18 the counts fell from 5,174 to 1,010 and
+  from 4,317 to 1,256 respectively. These counts cover this scan only.
 - Route lists are shared per tick (`routeBuildings`), so the sub-tile collision grid
   recognizes the list without rescanning it.
-- Group followers scan a per-tick anchor list with numeric cell keys.
+- Group followers scan a per-tick anchor list with numeric cell keys. Reusable arrays
+  hold each anchor’s snapshot index and lazily calculated housing total. Keeping
+  the original order preserves ties. In a local paired CPU check on the stage 61
+  roster deployment (589 units, 12 followers), 150 snapshots averaged 28.0 ms
+  before and 20.9 ms after across 20 pairs. This measures selection at fixed
+  positions. Whole-battle times varied across runs, with identical final hashes.
 - Native units get a three-field boosted stats object rather than a copy of the stats row;
   unit stats memoize by kind and level without building a key string.
 
@@ -2513,3 +2524,113 @@ Each measured run placed 1,248 troops through 312 batches. HUD notifications
 fell from 1,248 to 312, and the final units, reserves and next-ID hash matched
 across all runs. The benchmark pauses simulation and suppresses effects to
 isolate the synchronous deployment and HUD cost.
+
+## Revenge Tower stage selection
+
+Simulation and animation share four immutable stage rows per level and
+Supercharge. Each selection still reads the current destroyed-building
+count. Run `node scripts/defense-targeting-benchmark.mjs --revenge`
+and compare with `--revenge --baseline=157e26e8` on the same machine.
+The synthetic load holds 40 stage-four Revenge Towers on 512 units for
+400 ticks and removes the locked target halfway through. After two warmups
+the five-run median fell from 26.31 ms to 13.72 ms for the complete loop.
+Both final battle hashes were
+`07703a2b6833ac833dd6c5bb7c43f8bbf9cf6832164c6222062745766a8c25f8`.
+This isolates targeting work. Normal villages have far fewer towers and
+the benchmark excludes graphics.
+
+## Cannon and Archer Tower startup data
+
+The production build packs 1,575 shapes after texture pages have been assigned.
+Positions use signed twentieths of a pixel. Texture coordinates use indices
+into a table of exact 64-bit values. The renderer decodes commands once per
+shape on first use. Looking up an animation period leaves the commands for
+unused facings untouched. The Archer Tower also ships only the animation
+rows from its defender source file.
+
+Across the HTML entry, its static imports and CSS in the WebP build, size
+fell from 9,724,110 to 8,877,845 bytes. Gzipping each file separately gave
+2,049,749 and 1,983,067 bytes. These figures exclude deferred art and audio.
+In a local Node microbenchmark, the median of 39 runs after six warmups was
+1.58 ms to parse the original paged Cannon JSON, 0.84 ms to parse the packed
+version and access one shape, and 1.10 ms to access all shapes. This measures
+data preparation only. It excludes rendering and network time.
+
+Run `vitest run tests/tower-meshes.test.ts` to compare all 2,105 drawing
+commands against the original paged graphs, verify cache reuse and check
+that gzip size decreases for each graph.
+
+## Production startup tables
+
+The [runtime table transform](../scripts/vite-runtime-tables.mjs) runs after
+atlas generation. It retains the building stats, troop defaults and unlock
+fields still in use from the archived progression file. The Laboratory and
+Hero Hall supply their own upgrade tables. It also checks the source SHA-256
+of 354 village, defense, effect and projectile graph entries, including
+alternate skins, before retaining their lookup paths. Extraction digests
+stay in the reference files. Audio keeps its playback integrity hashes.
+
+For the WebP build, following the Vite manifest's static entry imports and
+CSS once per file gave the following totals. Compression used Node's
+`gzipSync` separately on each file. These measurements exclude HTML,
+art, audio and deferred imports.
+
+| Startup files | Before | After | Reduction |
+| --- | ---: | ---: | ---: |
+| Uncompressed bytes | 8,899,480 | 8,440,317 | 459,163 |
+| Gzip bytes | 1,990,310 | 1,905,154 | 85,156 |
+
+Run `node --test scripts/runtime-tables.test.mjs` to compare the two data
+sets through the model. The check covers 587 building levels and 569 troop
+levels, plus graph lookups, checksum rejection and audio integrity. The
+stage 61 TH18 and roster simulations also matched all 401 serialized states
+per army. The production late-campaign replay loaded no late art at startup
+and reproduced its recorded result in Chromium and WebKit. These checks
+establish a smaller payload and equivalent behavior in the tested cases.
+Startup latency on physical phones remains unmeasured.
+
+### Menu artwork metadata
+
+The [HUD build check](../scripts/vite-hud-assets.mjs) verifies packaged HUD
+images in both the UI and feature-specific reference folders. It removes
+importer clip, frame and layer identifiers from those image records while
+retaining coordinates, sprite cells, animation tracks and paths. The
+[runtime table transform](../scripts/vite-runtime-tables.mjs) drops pixel
+digests and maps containing only source texture archive digests. Audio
+checksums and live texture descriptors stay intact.
+
+In a comparison of the production WebP builds, the startup game-data file
+went from 2,190,429 to 2,127,216 bytes. Node's default `gzipSync` produced
+383,502 and 356,127 bytes respectively. The separate UI JavaScript file
+stayed at 2,229,661 bytes. These are payload measurements. Startup latency
+depends on the device and network.
+
+### Combat rows and campaign defense states
+
+The [build encoder](../scripts/pack-records.mjs) stores each ordered set of
+field names once. Eight combat tables use this layout. The level reader
+applies a sparse row directly to its inherited fields, then applies the
+newer package overrides. The model still caches frozen levels. Campaign
+defense states expand independently for each village on first use.
+
+These measurements compare the WebP build before and after this change.
+They cover the entry, UI, game data and scene graph JavaScript bundles.
+Each file was compressed separately with Node's `gzipSync`.
+
+| Four startup bundles | Before | After | Reduction |
+| --- | ---: | ---: | ---: |
+| Uncompressed bytes | 6,363,746 | 5,928,670 | 435,076 |
+| Gzip bytes | 1,425,797 | 1,416,977 | 8,820 |
+
+Most of the savings affect how much JavaScript the browser reads after
+decompression. The full static import graph including Phaser and CSS now
+totals 8,013,094 bytes (1,898,748 gzip). The offline shell also includes
+HTML and other root files. These sizes do not measure launch time or FPS.
+
+The [production comparison](../scripts/runtime-tables.test.mjs) checks
+4,820 resolved combat rows across twelve tables, including the unpacked
+tables and package additions. The [campaign tests](../tests/campaign-placements.test.ts)
+check every field and the reuse of decoded states. Run
+`node scripts/late-campaign-production-check.mjs` after the WebP build
+to compare the late battle result against a development recording in
+Chromium and WebKit.

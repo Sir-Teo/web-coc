@@ -1,6 +1,9 @@
 import { expect, test, type Page } from '@playwright/test';
 import { mkdirSync, writeFileSync } from 'node:fs';
 
+import standard from '../../reference/hud/building-menu-19.json' with { type: 'json' };
+import phone from '../../reference/hud/phone-building-menu-19.json' with { type: 'json' };
+
 test.use({
   viewport: { width: 390, height: 844 },
   isMobile: true,
@@ -30,7 +33,8 @@ test('all obstacle and decoration states fit and expose the correct actions at f
   const observations = [];
   for (const [width, height] of sizes) {
     await page.setViewportSize({ width, height });
-    const samples = await page.evaluate(async () => {
+    const sheet = width <= 700 || height <= 550 ? phone : standard;
+    const samples = await page.evaluate(async ({ cell, slots }) => {
       const { OBSTACLES } = await import('/src/game/obstacles.ts');
       const { DECORATIONS } = await import('/src/game/decorations.ts');
       const { model: m, hud, scene } = window.__game;
@@ -185,6 +189,25 @@ test('all obstacle and decoration states fit and expose the correct actions at f
                   !remove.innerText.includes(d.cost.toLocaleString('en-US'))
                 )
                   issues.push('removal quote');
+                if (remove) {
+                  const tile = remove.getBoundingClientRect();
+                  for (const [selector, slot] of [
+                    ['.clear-price', slots.amount],
+                    ['.clear-caption', slots.TID_BUTTON_CLEAR],
+                  ] as const) {
+                    const field = remove.querySelector<HTMLElement>(selector)!;
+                    const r = field.getBoundingClientRect();
+                    const edges = [r.left - tile.left, r.top - tile.top, r.right - tile.left, r.bottom - tile.top];
+                    if (
+                      slot.bounds.some((v, i) => Math.abs(edges[i] - tile.width * (0.5 + v / cell)) > 0.07) ||
+                      field.scrollWidth > field.clientWidth + 1 ||
+                      field.scrollHeight > field.clientHeight + 1
+                    )
+                      issues.push(selector + ' outside source field');
+                  }
+                  if (remove.querySelector('small')!.getBoundingClientRect().top < tile.top + tile.width - 0.1)
+                    issues.push('duration on artwork');
+                }
                 if (
                   !!move !== !!o.movable ||
                   !!shovel !== (!o.movable && m.magicItemCount('shovel-of-obstacles') > 0) ||
@@ -219,7 +242,7 @@ test('all obstacle and decoration states fit and expose the correct actions at f
       m.cancel();
       hud.render();
       return results;
-    });
+    }, { cell: sheet.cell, slots: sheet.faces.clear_gold.slots });
     expect(samples).toHaveLength(23 * 7 + 14 * 2);
     expect(
       samples.filter((s) => s.issues.length),
@@ -339,6 +362,11 @@ test('live clearing finish quote follows progress and gem availability without r
   await expect(card.locator('progress')).toHaveAttribute('value', '50');
   await expect(finish).toBeEnabled();
   await finish.tap();
+  const confirm = page.locator('[data-action="confirm-finish"]');
+  await expect(confirm).toBeInViewport({ ratio: 1 });
+  await expect(page.locator('[data-speedup-price]')).toHaveText(String(price));
+  await expect(page.locator('[data-speedup-note]')).toContainText('before clearing rewards');
+  await confirm.tap();
   await expect(card).toHaveCount(0);
   expect(
     await page.evaluate(

@@ -2,7 +2,8 @@ import { SQUADS, SQUAD_KEYS } from '../game/squads';
 import { leagueName } from './league-badge';
 import { deployedUnit as card } from './deployed-unit';
 import { bonusReceiptSummary } from './treasury-view';
-import { fields, labels, spin } from '../../reference/hud/battle-result-19.json';
+import { slot } from './map-layout';
+import { actions as faces, fields, glint, labels, rays, spin } from '../../reference/hud/battle-result-19.json';
 import { campaignAmount, campaignResourceKeys } from '../game/campaign-loot';
 import { SPELL_KEYS, SPELLS, TROOP_KEYS, TROOPS } from '../game/data';
 import { GEM_TEXTS } from '../game/gem-costs';
@@ -30,6 +31,7 @@ function score(v: Result, training: boolean) {
     )
     .join('');
   return `<header class="result-heading" style="--score-color:${fields.damage.color};--title-color:${stars || training ? fields.TID_VICTORY.color : fields.TID_DEFEAT.color}">
+    <i class="result-rays" aria-hidden="true"></i>
     <div class="result-stars" role="img" aria-label="${starCountLabel(stars)}">${slots}</div>
     <div class="result-damage">${html(labels.TOTAL_DAMAGE)}<b>${destruction}%</b></div>
     <h1 id="result-title" tabindex="-1">${html(v.title)}</h1>
@@ -40,9 +42,11 @@ function awarded(v: Result) {
   if (!v.loot.length && !v.ladder) return `<p class="result-training">${html(v.name)}</p>`;
   const hasStake = v.ladder && !v.ladder.casual;
   const rows = hasStake ? (v.leagueReward?.rows.filter((row) => row.gross) ?? []) : v.loot;
-  const resources = rows
+  const bonus = v.ladder?.casual ? v.leagueReward : undefined;
+  const bonusRows = bonus?.rows.filter((row) => row.gross) ?? [];
+  const resources = (items: Result['loot'], attr: 'loot' | 'league') => items
     .map(
-      (row) => `<div data-result-loot="${row.kind}">
+      (row) => `<div data-result-${attr}="${row.kind}">
       <b data-count="${row.received}">${n(row.received)}</b>
       <img src="${art}${row.kind}.png" alt=""><small>${GEM_TEXTS[row.kind]} received</small>
     </div>`,
@@ -52,11 +56,20 @@ function awarded(v: Result) {
     ? `<div><b>${v.ladder.delta > 0 ? '+' : ''}${n(v.ladder.delta)}</b>
     <img src="${art}trophy.png" alt=""><small>Trophies</small></div>`
     : '';
-  const lost = rows.filter((row) => row.lost).map((row) => `${n(row.lost)} ${GEM_TEXTS[row.kind]}`);
+  const lost = (items: Result['loot']) => items.filter((row) => row.lost)
+    .map((row) => `${n(row.lost)} ${GEM_TEXTS[row.kind]}`).join(', ');
+  const bonusLoss = lost(bonusRows);
+  const overflow = [lost(rows), bonusLoss ? `Bonus ${bonusLoss}` : '']
+    .filter(Boolean).join(' · ');
+  const extra = bonus && bonusRows.length ? `<section class="result-league" aria-label="${html(labels.LEAGUE_BONUS)}">
+      <h2>${html(labels.BONUS.replace('<percentage>', bonus.percent + '%'))}${bonus.multiplier > 1 ? ' × ' + bonus.multiplier : ''}</h2>
+      <div class="result-bonus-rows">${resources(bonusRows, 'league')}</div>
+    </section>` : '';
   return `<section class="result-winnings" aria-label="${v.ladder ? v.ladder.casual ? 'Battle rewards' : 'Ladder rewards' : 'Raid loot'}">
-    <h2>${html(labels.WHAT_YOU_GOT)}</h2>
-    <div class="${hasStake ? 'result-ladder-loot' : 'result-loot'}">${resources}${trophy}</div>
-    ${lost.length ? `<p class="loot-overflow-note">Storages full: ${lost.join(', ')} could not be stored.</p>` : ''}
+    <div class="result-earned"><h2>${html(labels.WHAT_YOU_GOT)}</h2>
+    <div class="${hasStake ? 'result-ladder-loot' : 'result-loot'}">${resources(rows, 'loot')}${trophy}</div></div>
+    ${extra}
+    ${overflow ? `<p class="loot-overflow-note">Storages full: ${overflow} could not be stored.</p>` : ''}
   </section>`;
 }
 
@@ -74,37 +87,44 @@ function deployed(m: GameModel, v: Result) {
       card(SPELLS[k].name, rosterIcon(k), u.spells[k], m.spellLevel(k)),
     ),
   ];
-  return `<section class="result-army"><h2>${html(labels.TROOPS_USED)}</h2>
+  return `<section class="result-army"><h2 style="color:${fields.TID_TROOPS_USED.color}">${html(labels.TROOPS_USED)}</h2>
     ${cards.length ? `<div class="result-army-list" tabindex="0" role="region" aria-label="Deployed units">${cards.join('')}</div>` : '<small>None deployed</small>'}
   </section>`;
+}
+
+// Register text against each cropped face. Replay and Next have different icon gutters.
+function actionText(kind: keyof typeof faces, label: string) {
+  const { bounds, text, size } = faces[kind];
+  const scale = (100 * size) / (bounds[2] - bounds[0]);
+  return `<span style="${slot(bounds, text)};--face-font:${scale}cqw">${html(label)}</span>`;
 }
 
 function actions(v: Result) {
   const controls = [
     button(
       'raid-again',
-      html(v.repeatLabel),
+      actionText('retry', v.repeatLabel),
       'result-retry',
       `${v.searchCost ? `data-search-cost="${v.searchCost}" aria-label="Find a Match"` : ''} aria-description="${v.searchCost ? `${v.searchCost} gold. ` : ''}${html(v.rematchNote)}"`,
     ),
     v.mode === 'trial'
-      ? button('home', 'Back to details', 'result-home')
+      ? button('home', actionText('home', 'Back to details'), 'result-home')
       : button(
           'home',
-          v.mode === 'provided' ? html(labels.BUTTON_HOME) : 'Return to village',
+          actionText('home', labels.BUTTON_HOME),
           'result-home',
           'aria-description="Return home with the settled result"',
         ),
   ];
   if (v.replay.id !== null)
-    controls.push(button(`replay:${v.replay.id}`, v.mode === 'provided' ? html(labels.BUTTON_WATCH_REPLAY) : 'Watch replay',
+    controls.push(button(`replay:${v.replay.id}`, actionText('replay', v.mode === 'provided' ? labels.BUTTON_WATCH_REPLAY : 'Watch replay'),
       'result-play', 'aria-description="Watch this recorded attack without spending your army"'));
   if (v.nextLesson !== undefined)
-    controls.push(button(`practice-next:${v.nextLesson}`, html(labels.NEXT_LEVEL), 'result-next',
+    controls.push(button(`practice-next:${v.nextLesson}`, actionText('next', labels.NEXT_LEVEL), 'result-next',
       `aria-description="Start ${html(NATIVE_CAMPAIGN[v.nextLesson].name)} with the supplied army"`));
   if (v.next !== undefined)
-    controls.push(button('campaign-next', `Scout ${html(NATIVE_CAMPAIGN[v.next].name)}`, 'result-next',
-      'aria-description="Review the next accessible village before attacking"'));
+    controls.push(button('campaign-next', actionText('next', labels.NEXT_LEVEL), 'result-next',
+      `aria-label="Next Level · Scout ${html(NATIVE_CAMPAIGN[v.next].name)}" aria-description="Review the next accessible village before attacking"`));
   return `<footer class="result-actions" data-count-actions="${controls.length}">${controls.join('')}</footer>`;
 }
 
@@ -162,7 +182,7 @@ export function battleResultWindow(m: GameModel, clock: (seconds: number) => str
         <header><div><h2 class="result-opponent">${html(v.modeLabel)} · ${html(v.name)}</h2>
         <p class="result-time">Elapsed ${clock(v.duration)}</p></div>
         ${button('result-score', 'Back to score', 'result-link', 'aria-controls="result-title"')}</header>
-        ${scoreGoals(m.battle!, true)}
+        ${scoreGoals(m.battle!)}
         ${v.mode === 'provided' ? awarded(v) : ''}
         ${details(v)}
       </section>
@@ -171,28 +191,59 @@ export function battleResultWindow(m: GameModel, clock: (seconds: number) => str
   </section></div>`;
 }
 
+// Clip 5945 shares one texture between two layers. Only transforms and opacity
+// change during its 21-second loop, with no per-frame game or DOM updates.
+function turnRays(scene: HTMLElement) {
+  const primary = scene.querySelector<HTMLElement>('.result-rays');
+  if (!primary) return;
+  const secondary = primary.cloneNode() as HTMLElement;
+  primary.after(secondary);
+  const loop = { duration: (1000 * rays.frames) / rays.fps, iterations: Infinity };
+  primary.animate([{ transform: 'rotate(0turn)' }, { transform: 'rotate(1turn)' }], loop);
+  const samples = rays.secondary.map(([frame, opacity, a, b, c, d]) => ({
+    offset: frame / rays.frames,
+    opacity,
+    transform: `matrix(${a},${b},${c},${d},0,0)`,
+  }));
+  const first = samples[0], last = samples[samples.length - 1];
+  secondary.animate([
+    { ...first, opacity: 0, offset: 0 },
+    ...samples,
+    { ...last, opacity: 0, offset: last.offset + 1 / rays.frames },
+    { ...last, opacity: 0, offset: 1 },
+  ], loop);
+}
+
 // Enter a freshly settled result once. Later structural renders use the final frame.
 export function presentResult(root: HTMLElement, reducedMotion: boolean) {
   if (reducedMotion) return;
   const scene = root.querySelector<HTMLElement>('.result-scene');
   if (!scene) return;
+  turnRays(scene);
   if (scene.querySelector('.result-star.earned')) {
+    scene.style.setProperty('--glint-start', `${(1000 * glint.start) / spin.fps}ms`);
+    scene.style.setProperty('--glint-duration', `${(1000 * glint.frames) / spin.fps}ms`);
+    scene.style.setProperty('--glint-steps', String(glint.frames));
     scene.style.setProperty('--spin-duration', `${(1000 * (spin.frames - 1)) / spin.fps}ms`);
     scene.style.setProperty('--spin-steps', String(spin.frames - 1));
     scene.classList.add('result-arrival');
   }
-  const counters = Array.from(scene.querySelectorAll<HTMLElement>('[data-count]'), (el) => ({
-    el,
-    target: Number(el.dataset.count),
-  })).filter(({ target }) => target > 0 && Number.isFinite(target));
+  const counters = Array.from(scene.querySelectorAll<HTMLElement>('[data-count]'), (el) => {
+    const target = Number(el.dataset.count);
+    return { text: el.firstChild as Text, target, displayed: target };
+  }).filter(({ target }) => target > 0 && Number.isFinite(target));
   if (!counters.length) return;
+  const format = new Intl.NumberFormat('en-US');
   const start = performance.now();
   function step(now: number) {
     if (!scene?.isConnected) return;
     const t = Math.max(0, Math.min(1, (now - start) / 780));
-    for (const { el, target } of counters) {
-      const text = n(target * (1 - (1 - t) ** 3));
-      if (el.textContent !== text) el.textContent = text;
+    const progress = 1 - (1 - t) ** 3;
+    for (const counter of counters) {
+      const value = Math.floor(counter.target * progress);
+      if (value === counter.displayed) continue;
+      counter.displayed = value;
+      counter.text.data = format.format(value);
     }
     if (t < 1) requestAnimationFrame(step);
   }

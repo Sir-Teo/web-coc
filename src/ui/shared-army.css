@@ -144,9 +144,6 @@
     &:disabled {
       filter: grayscale(1);
     }
-    &:active:enabled {
-      transform: translateY(2px);
-    }
   }
 }
 .shared-details {

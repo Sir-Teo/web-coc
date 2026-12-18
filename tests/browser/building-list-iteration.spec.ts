@@ -18,7 +18,7 @@ async function boot(page: Page) {
     await page.locator('[data-action="skip-tutorial"]').click();
 }
 
-test('all 50 building kinds, levels, job and blocker labels, and all directory controls fit five screen sizes', async ({
+test('all building kinds, levels, job and blocker labels, and all directory controls fit five screen sizes', async ({
   page,
 }) => {
   test.setTimeout(120000);
@@ -123,6 +123,7 @@ test('all 50 building kinds, levels, job and blocker labels, and all directory c
         }
         results.push({
           profile,
+          total: Object.keys(BUILDINGS).length,
           found,
           fixed,
           groups: Array.from(body.querySelectorAll('[data-building-group]')).map((el) => ({
@@ -143,7 +144,8 @@ test('all 50 building kinds, levels, job and blocker labels, and all directory c
     });
     audit.push({ width, height, samples });
     for (const sample of samples) {
-      expect(sample.visible).toBe('Showing 50 of 50 buildings');
+      expect(sample.found).toHaveLength(sample.total);
+      expect(sample.visible).toBe(`Showing ${sample.total} of ${sample.total} buildings`);
       expect(sample.groups.every((g) => g.count === g.rows)).toBe(true);
       expect(sample.overflow).toBe(false);
       expect(
@@ -220,11 +222,11 @@ test('every building type row activates its own ID and selects its actual contex
     scene.paused = false;
     hud.render();
     scene.sync();
-    return rows;
+    return { rows, kinds: Object.keys(BUILDINGS) };
   });
-  expect(result).toHaveLength(50);
+  expect(result.rows.map((row) => row.kind).sort()).toEqual(result.kinds.sort());
   expect(
-    result.filter(
+    result.rows.filter(
       (r) =>
         r.id !== r.selected ||
         String(r.id) !== r.anchor ||
@@ -333,6 +335,22 @@ test('job time and collectible quantities update in place; close retains selecti
   await expect(mine).toContainText('35 Gold ready');
   await expect(mine).toHaveAttribute('aria-description', '65 Gold will remain stored.');
   await expect(cannon).toContainText('Gear Up');
+  // A countdown must still advance between economy notifications.
+  const tick = await cannon.evaluate((el) => {
+    const { model, hud } = window.__game;
+    const clock = model.clock;
+    const before = el.textContent;
+    try {
+      model.clock += 5000;
+      hud.updateLive();
+      return { before, after: el.textContent, label: el.getAttribute('aria-label') };
+    } finally {
+      model.clock = clock;
+      hud.updateLive();
+    }
+  });
+  expect(tick.after).not.toBe(tick.before);
+  expect(tick.label).toMatch(/Gear Up · 1m [0-9]+s left/);
   await cannon.evaluate((el) => (el.dataset.stable = 'yes'));
   await mine.evaluate((el) => (el.dataset.stable = 'yes'));
   await page.evaluate(() => {
@@ -418,7 +436,7 @@ test.describe('touch building directory', () => {
       await page.locator('#building-search').fill('Town Hall');
       await page.getByRole('button', { name: /Locate Town Hall/ }).tap();
       await expect(page.locator('.editor-building h2')).toHaveText('Town Hall');
-      await expect(page.getByRole('button', { name: 'Move Town Hall' })).toBeFocused();
+      await expect(page.getByRole('button', { name: 'Move Town Hall', exact: true })).toBeFocused();
       await page.locator('[data-action="edit-done"]').tap();
     }
   });

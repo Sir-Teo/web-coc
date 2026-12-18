@@ -4,12 +4,14 @@ import argparse
 import json
 from zipfile import ZipFile
 
+import numpy as np
+
 from native_art.apk import attachment_source
 from native_art.bundle import ROOT, digest
 from native_art.layout import placements
 from native_art.sc6 import SC6, require
 from native_art.source_csv import decoded_rows
-from native_art.ui_atlas import frame_layers, ui_renderer
+from native_art.ui_atlas import extent, frame_layers, pixel_bounds, ui_renderer
 
 
 def generate(archive):
@@ -36,6 +38,13 @@ def generate(archive):
                 labels={key: labels['TID_' + key] for key in [
                     'BATTLE_LOG', 'BATTLE_LOG_OFFENSE', 'BATTLE_LOG_MISSING_ATTACK',
                     'BUTTON_REPLAY', 'BUTTON_STATS']})
+    meta['text'] = {
+        name: ui.text_field(slot['id']) for name, slot in [
+            ('tab', placements(ui, slots['tab2']['id'])['TID_BATTLE_LOG_OFFENSE']),
+            ('enemy', row['enemy_name']), ('percent', row['win_percent']), ('time', row['time']),
+            ('button', placements(ui, replay)['TID_BUTTON_REPLAY']),
+        ]
+    }
     draw, asset = ui_renderer(archive, ui, meta, 'log')
     # Text fields and the invisible bounds remain live. Do not flatten the notification badge.
     for name, root, parts, frame in [
@@ -49,8 +58,11 @@ def generate(archive):
         ('empty', star, [445], 0), ('star', star, [445], 7),
         ('trophy', loot['points']['id'], [6685], 0),
     ]:
-        image = draw(frame_layers(ui, name, root, parts, frame))
+        layers = frame_layers(ui, name, root, parts, frame)
+        image = draw(layers)
+        left, top, *_ = pixel_bounds(np.array([extent(layer) for layer in layers]))
         yield asset(name, image, dict(clip=root, frame=frame, layers=parts))
+        meta['assets'][name]['origin'] = [int(left), int(top)]
     yield ROOT/'reference/hud/battle-log-19.json', (json.dumps(meta, indent=2)+'\n').encode()
 
 

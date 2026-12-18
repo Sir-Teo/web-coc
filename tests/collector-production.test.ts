@@ -9,6 +9,16 @@ import { BUILDINGS } from '../src/game/data';
 import { GameModel, makeBuilding } from '../src/game/model';
 
 describe('collector production', () => {
+  it('reuses immutable base rates across frames for all 48 levels', () => {
+    for (const kind of ['goldmine', 'collector', 'darkdrill'] as const) {
+      for (let i = 1; i <= (kind === 'darkdrill' ? 12 : 18); i++) {
+        const row = collectorProduction(kind, i);
+        expect(Object.isFrozen(row)).toBe(true);
+        expect(collectorProduction(kind, i, 0)).toBe(row);
+      }
+    }
+  });
+
   it.each([
     ['goldmine', 18, 8190, 455000],
     ['collector', 18, 8190, 455000],
@@ -154,14 +164,14 @@ it.each([0, 25, 100])('reports only blocked gold when storage has room for %i go
   expect(collector.stored).toBe(0);
   expect(messages).toEqual([
     room < 100
-      ? `Collected ${room} gold · 50 elixir. Your gold storages are full.`
-      : `Collected ${room} gold · 50 elixir`,
+      ? `Collected ${room ? room + ' Gold · ' : ''}50 Elixir. Your Gold storage is already full.`
+      : `Collected ${room} Gold · 50 Elixir`,
   ]);
 
   if (room < 100) {
     model.collect(mine.id);
     expect(mine.stored).toBe(100 - room);
-    expect(messages.at(-1)).toBe('Your gold storages are full.');
+    expect(messages.at(-1)).toBe('Your Gold storage is already full.');
   }
 });
 
@@ -327,4 +337,61 @@ describe('grouped producer collection', () => {
       0, 0, 99, 99,
     ]);
   });
+});
+
+describe('whole-unit payouts stay independent of tick frequency', () => {
+  it.each(['goldmine', 'collector', 'darkdrill'] as const)(
+    '%s credits every tier on the hour',
+    (kind) => {
+      for (let level = 1; level <= BUILDINGS[kind].maxLevel; level++) {
+        const { perHour, capacity } = collectorProduction(kind, level);
+        let live = 0;
+        for (let second = 0; second < 3600; second++) live = produceCollector(kind, level, live, 1);
+        expect(live, kind + ' ' + level).toBe(Math.min(perHour, capacity));
+        expect(live).toBe(produceCollector(kind, level, 0, 3600));
+        // Uneven render intervals, a save/reload, and partial starting storage.
+        let mixed = 0.25;
+        let ms = 0;
+        while (ms < HOUR) {
+          const step = Math.min(137 + (ms % 2311), HOUR - ms);
+          mixed = produceCollector(kind, level, mixed, step / 1000);
+          if (ms < HOUR / 2 && ms + step >= HOUR / 2) mixed = JSON.parse(JSON.stringify(mixed));
+          ms += step;
+        }
+        expect(mixed).toBe(Math.min(capacity, perHour + 0.25));
+      }
+    },
+  );
+
+  it('delivers 200 gold from a first-level mine without making a whole unit available early', () => {
+    const m = offlineCollector('goldmine', 1);
+    m.state.gold = 0;
+    const mine = m.state.buildings[0];
+    for (let t = 1; t < 3600; t++) m.tick(START + t * 1000);
+    m.tick(START + HOUR - 1);
+    expect(collectionQuote(m, mine).amounts.gold).toBe(199);
+    m.tick(START + HOUR);
+    expect(collectionQuote(m, mine).amounts.gold).toBe(200);
+    m.collect(mine.id);
+    expect(m.state.gold).toBe(200);
+    expect(mine.stored).toBe(0);
+  });
+});
+
+it('uses a single fresh storage snapshot for a mixed payout', () => {
+  const m = new GameModel();
+  m.state.gold = m.state.elixir = m.state.dark = 0;
+  m.state.buildings = [
+    makeBuilding(1, 'townhall', 10, 10, 12),
+    makeBuilding(2, 'goldmine', 1, 1),
+    makeBuilding(3, 'collector', 5, 1),
+    makeBuilding(4, 'darkdrill', 10, 1),
+  ];
+  for (const b of m.state.buildings.slice(1)) b.stored = 7.75;
+  const all = vi.spyOn(m, 'resourceCaps');
+  const one = vi.spyOn(m, 'resourceCap');
+  m.collect();
+  expect(all).toHaveBeenCalledOnce();
+  expect(one).not.toHaveBeenCalled();
+  expect(m.state).toMatchObject({ gold: 7, elixir: 7, dark: 7 });
 });

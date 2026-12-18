@@ -40,9 +40,11 @@ async function boot(page: Page) {
     m.state.buildings = [
       makeBuilding(1001, 'townhall', 20, 20, 18),
       makeBuilding(1002, 'builder', 3, 3),
+    ];
+    m.state.buildings.push(
       makeBuilding(1003, 'herohall', 28, 20, m.maxLevel('herohall')),
       makeBuilding(1004, 'blacksmith', 28, 26, m.maxLevel('blacksmith')),
-    ];
+    );
     m.state.nextId = 1100;
     m.state.king = undefined;
     m.state.heroes = {};
@@ -138,6 +140,8 @@ test('all six Epic hero tabs, every purchase and both Details states', async ({ 
       await detail.locator(`[data-action="native-equip:${slug},0"]`).tap();
       await backDetail(page, slug, hero);
       await expect(item).toContainText('Equipped in slot 1');
+      await expect(item.locator('.equipment-badge')).toBeVisible();
+      await expect(item.locator('.equipment-level')).toHaveText('1');
     }
   }
   await expect(panel(page).locator('[data-epic-total]')).toHaveText(`${total} / ${total}`);
@@ -305,4 +309,48 @@ test('Epic stale hero selection, empty/locked routes, keyboard tabs and compact 
   await expect(panel(page).locator('[data-action="heroes"]')).toBeFocused();
   await page.getByRole('button', { name: 'Close dialog' }).tap();
   await expect(panel(page)).toHaveCount(0);
+});
+
+test('all hero portraits fit together and idle updates leave equipment untouched', async ({
+  page,
+}, info) => {
+  await boot(page);
+  for (const [width, height] of [
+    [320, 480],
+    [390, 844],
+    [568, 320],
+    [1024, 768],
+  ]) {
+    await page.setViewportSize({ width, height });
+    const tabs = panel(page).getByRole('tablist');
+    await expect(tabs.locator('img')).toHaveCount(6);
+    await tabs.evaluate(async (el) =>
+      Promise.all([...el.querySelectorAll('img')].map((img) => img.decode())),
+    );
+    if (width === 1024) {
+      const [first, second] = await panel(page)
+        .locator('.epic-shop-actions')
+        .evaluateAll(actions => actions.map(el => el.getBoundingClientRect().top));
+      expect(Math.abs(first - second)).toBeLessThan(1);
+    }
+    await page.screenshot({ path: info.outputPath('epic-' + width + '.png') });
+    expect(await tabs.evaluate((el) => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1);
+  }
+  expect(
+    await panel(page).evaluate((el) => {
+      const hud = window.__game.hud;
+      hud.patchEpicShop();
+      const observer = new MutationObserver(() => {});
+      observer.observe(el, {
+        attributes: true,
+        childList: true,
+        subtree: true,
+        characterData: true,
+      });
+      hud.patchEpicShop();
+      const count = observer.takeRecords().length;
+      observer.disconnect();
+      return count;
+    }),
+  ).toBe(0);
 });

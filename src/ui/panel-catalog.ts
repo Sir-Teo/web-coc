@@ -25,6 +25,7 @@ const { labels: layoutLabels } = layoutData;
 const { discardTitle, collectTitle } = editorData;
 
 export type PanelText = {
+  bannerTitle?(): string | undefined;
   roster(): string;
   troop(): string;
   spell(): string;
@@ -229,6 +230,13 @@ export const PANELS = {
     'Choose a defense and upgrade its modules.',
     { src: 'catalog-native/crafting-station/level-1.png' },
   ),
+  'helper-review': panel(
+    'painted',
+    'Village · Helper Hut',
+    'Confirm',
+    'Review this helper action before confirming.',
+    { src: 'catalog-native/helper-hut/level-1.png' },
+  ),
   helpers: panel(
     'template',
     'Village · Builders',
@@ -371,9 +379,9 @@ export const PANELS = {
   ),
   speedup: panel(
     'painted',
-    'Village · Buildings',
+    'Village',
     buildingTimer.texts.title,
-    'Confirm the gem price to complete the selected building job.',
+    'Confirm the gem price to finish this job.',
     buildBadge,
   ),
   'building-upgrade': panel(
@@ -386,8 +394,8 @@ export const PANELS = {
   info: panel(
     'painted',
     'Village · Buildings',
-    'Building details',
-    'Current stats and next-level upgrades.',
+    (s) => s.bannerTitle?.() ?? 'Building details',
+    (s) => s.bannerTitle?.() ? 'Assigned defender and alert radius.' : 'Current stats and next-level upgrades.',
     buildBadge,
   ),
   layouts: panel(
@@ -475,7 +483,7 @@ export const PANELS = {
   'recipe-confirm': panel(
     'template',
     'Army · Confirm',
-    'Confirm recipe changes',
+    ARMY_RECIPE_TEXTS.useTitle,
     'Review the army and hero lineup before replacing your prepared army.',
     'army',
   ),
@@ -496,7 +504,7 @@ export const PANELS = {
   'battle-log': panel(
     'painted',
     'Battle · Battle log',
-    battleLog.labels.BATTLE_LOG,
+    battleLog.labels.BATTLE_LOG_OFFENSE,
     'Review your recent attacks, rewards and recorded battles.',
     'log',
   ),

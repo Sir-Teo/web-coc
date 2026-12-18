@@ -82,7 +82,7 @@ test('actual waiting-update control never covers the tray or interrupts edit, pl
   }
   await page.getByRole('button',{name:'Edit village layout'}).tap();await expect(prompt).toBeHidden();
   await prompt.evaluate((el:HTMLButtonElement)=>el.click());expect(await page.evaluate(()=> (window as any).updateMessages)).toEqual([]);
-  await page.getByRole('button',{name:'Done',exact:true}).tap();await expect(prompt).toBeVisible();
+  await page.locator('[data-action="edit-done"]').tap();await expect(prompt).toBeVisible();
   await page.evaluate(()=>{const {model:m,hud}=window.__game;m.townhall!.level=18;m.state.gold=1000000;m.beginBuild('cannon');if(!m.placement)throw Error('Placement did not start');hud.render();});await expect(prompt).toBeHidden();
   await page.evaluate(()=>{const {model:m,hud}=window.__game;m.cancel();m.startCampaign(0);hud.render();});await expect(prompt).toBeHidden();
   await page.evaluate(()=>{const {model:m,hud}=window.__game;m.returnHome();hud.render();});await expect(prompt).toBeVisible();

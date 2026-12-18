@@ -61,8 +61,9 @@ export function numericStatBarMarkup(
   now: number,
   next: number | undefined,
   max: number,
+  allowZeroStart = false,
 ) {
-  if (!Number.isFinite(now) || !Number.isFinite(max) || max <= 0 || now <= 0 || now > max)
+  if (!Number.isFinite(now) || !Number.isFinite(max) || max <= 0 || now < 0 || (!allowZeroStart && now === 0) || now > max)
     return '';
   if (next !== undefined && (!Number.isFinite(next) || next < now)) return '';
   const nowPct = Math.min(100, (now / max) * 100);

@@ -260,6 +260,23 @@ currency layers in both upgrade controls. Their 16 × 19 images have identical
 pixels across the two layouts. The building menu importer checks this before
 writing the three shared icons.
 
+### Current production in Building Details
+
+The wallet and Building Details use the same [production calculation](../src/game/collector-boost.ts).
+Details shows the selected producer's hourly income and whole units held
+against its own capacity. A full or upgrading producer contributes zero.
+The comparison table shows rates before temporary boosts, including retained
+Supercharges. The renderer shares the 48 immutable base rates across frames.
+
+The package supplies `TID_PRODUCTION_RATE`, `TID_PRODUCTION_CAPACITY` and
+`TID_BOOST_LEFT`. Showing current units beside the limit and placing the
+meter under the portrait are web choices. A Resource Potion or Town Hall
+bonus can affect level 1–4 Gold Mines and Elixir Collectors even though
+their Gem boost button unlocks later. When an upgrade cancels a potion,
+the producer resumes double production at the start of any purchased
+extension. The [offline tests](../tests/collector-boost.test.ts) check that
+boundary against a continuously running village.
+
 ### Collecting from the village
 
 The supplied APK sets `COLLECT_ALL_RESOURCES_AT_ONCE` to true in
@@ -291,7 +308,11 @@ convenience. Live Android behavior remains unverified.
 Each eligible producer contributes whole units up to the remaining storage
 limit. A partial payout drains buildings in save order. Fractions, excess
 production and resources in buildings under construction or upgrade stay
-in their reservoirs. The Starter Pass counts only what entered storage.
+in their reservoirs. The Starter Pass counts only what entered storage. Collection feedback omits
+zero payouts and names each blocked currency using the supplied package's
+`TID_RESOURCE_STORAGE_FULL` text. Mixed payouts read all capacities in one pass.
+The Treasure shelf also shares one capacity snapshot across all nine cards.
+Purchases always recheck current storage and the gem wallet.
 
 ### Offline collector catch-up (November 17, 2026)
 

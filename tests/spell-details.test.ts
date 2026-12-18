@@ -1,3 +1,4 @@
+import descriptions from '../reference/hud/unit-descriptions-19.json' with { type: 'json' };
 import { describe, expect, it } from 'vitest';
 import { GameModel, makeBuilding } from '../src/game/model';
 import { SPELL_KEYS, SPELLS } from '../src/game/data';
@@ -22,7 +23,11 @@ describe('spell details', () => {
     expect(ready).toMatchObject({ state: 'ready', room: model.spellRoom(kind), prepared: 0 });
     model.state.spells.lightning = model.spellCapacity;
     expect(spellDetailAvailability(model, kind).state).toBe('full');
-    expect(spellDetailDescription(kind, SPELLS[kind].description).length).toBeGreaterThan(20);
+    const fallback = SPELLS[kind].description;
+    const text = spellDetailDescription(kind, fallback);
+    expect(text).toBe(descriptions[SPELL_SOURCE[kind] as keyof typeof descriptions]);
+    expect(text.length).toBeGreaterThan(20);
+    expect(spellDetailDescription(kind, fallback, false)).toBe(fallback);
   });
 
   it('uses the full Haste speed for favorite-target units in current rules, but preserves older replay text', () => {

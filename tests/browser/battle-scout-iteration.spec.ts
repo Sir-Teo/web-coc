@@ -165,8 +165,8 @@ test('timed scouting exposes battle pace separately and replaces Return home ato
     hud.render();
   });
   await expect(scout(page)).toHaveAttribute('data-scout-mode', 'own');
-  await expect(page.locator('#battle-timer')).toHaveText('0:30');
-  await expect(page.locator('[data-scout-clock-note]')).toHaveText('Scouting · 1×');
+  await expect(page.locator('#battle-timer')).toHaveText('30s');
+  await expect(page.locator('[data-scout-clock-note]')).toBeHidden();
   await control(page, 'battle-speed').tap();
   await expect(control(page, 'battle-speed')).toContainText('2×');
   await expect(control(page, 'battle-speed')).toHaveAttribute(
@@ -194,18 +194,18 @@ test('guided Practice shows art readiness without changing the step, and Exit Tu
   await boot(page);
   await page.evaluate(() => {
     const { model: m, hud, scene } = window.__game;
-    scene.scoutingArtNotice = () => 'Loading village art…';
+    scene.scoutingArtNotice = () => 'Loading village…';
     m.startCampaign(90, true);
     hud.render();
     hud.updateLive();
   });
   await expect(scout(page)).toHaveAttribute('data-scout-mode', 'provided');
-  await expect(page.locator('.practice-guide [data-guide-art]')).toHaveText('Loading village art…');
+  await expect(page.locator('.practice-guide [data-guide-art]')).toHaveText('Loading village…');
   await expect(control(page, 'scout-inspect')).toHaveCount(0);
   await expect(page.locator('.practice-guide')).toContainText('Giant');
   await control(page, 'guide-skip').tap();
   await page.locator('[data-action="practice-restart:off"]').click();
-  await expect(page.locator('.prep-banner [role="status"]')).toHaveText('Loading village art…');
+  await expect(page.locator('.prep-banner [role="status"]')).toHaveText('Loading village…');
   await expect(control(page, 'scout-inspect')).toBeVisible();
   await page.evaluate(() => {
     const { scene, hud } = window.__game;
@@ -217,4 +217,55 @@ test('guided Practice shows art readiness without changing the step, and Exit Tu
     'Select a card to deploy',
   );
   expect(await page.evaluate(() => window.__game.model.battle?.started)).toBe(false);
+});
+
+test('countdown sound and pulse follow displayed seconds across scouting, pauses and fast combat', async ({ page }) => {
+  await boot(page);
+  const samples = await page.evaluate(() => {
+    const { model, scene, hud } = window.__game;
+    scene.scoutingArtNotice = () => null;
+    model.state.settings.reducedMotion = false;
+    model.state.settings.fullMotion = true;
+    model.state.settings.battleSpeed = 4;
+    model.startBattle(0, true);
+    hud.render();
+    const b = model.battle!;
+    const sounds: boolean[] = [];
+    scene.audio.playCountdownTick = (strong = false) => sounds.push(strong);
+    const frame = (remaining: number) => {
+      if (b.started) b.elapsed = 180 - remaining;
+      else b.prep = remaining;
+      hud.updateLive();
+      hud.updateLive();
+      const timer = document.querySelector('#battle-timer')!;
+      const animations = timer.getAnimations();
+      const result = [
+        timer.textContent,
+        timer.parentElement!.classList.contains('urgent'),
+        animations.map(a => a.effect!.getTiming().duration),
+        sounds.splice(0),
+      ];
+      animations.forEach(a => a.finish());
+      return result;
+    };
+    const prep = [frame(10.05), frame(10 + 1e-12), frame(9.95), frame(3)];
+    b.prep = 0.05;
+    model.step(0.05);
+    hud.render();
+    const live = [frame(180), frame(179), frame(30 + 1e-12), frame(10), frame(3)];
+    model.state.settings.reducedMotion = true;
+    return [...prep, ...live, frame(2)];
+  });
+  expect(samples).toEqual([
+    ['11s', false, [], []],
+    ['10s', true, [440], [false]],
+    ['10s', true, [], []],
+    ['3s', true, [440], [true]],
+    ['3m 0s', false, [], []],
+    ['2m 59s', false, [], []],
+    ['30s', true, [110], []],
+    ['10s', true, [110], [false]],
+    ['3s', true, [110], [true]],
+    ['2s', true, [], [true]],
+  ]);
 });

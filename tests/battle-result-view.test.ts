@@ -54,7 +54,7 @@ describe('actual battle receipts across the full shipped campaign', () => {
         expect(v.mode).toBe(preview.mode);
         expect(v.name).toBe(stage.name);
         expect(v.result).toEqual(preview.settlement);
-        expect(v.title).toBe(v.result.stars ? 'Victory!' : 'Defeat');
+        expect(v.title).toBe(v.result.stars ? 'Victory' : 'Defeat');
         expect(v.duration).toBe(25.75);
         expect(v.mode === 'provided').toBe(!!m.battle!.fixedArmy);
         expect(v.campaign).toMatchObject({ bestBefore: 1, bestAfter: Math.max(1, v.result.stars) });

@@ -95,7 +95,7 @@ export function battleScoutView(model: GameModel, artNotice: string | null = nul
     seconds: timed ? Math.max(0, Math.ceil(battle.prep - 1e-9)) : null,
     clockNote:
       artNotice && timed
-        ? 'Countdown paused until art is ready.'
+        ? 'Countdown paused until the village loads.'
         : timed
           ? 'Combat begins when the countdown reaches zero.'
           : 'No time limit; first deployment begins the attack.',

@@ -1,5 +1,7 @@
 import { existsSync } from 'node:fs';
 import { expect, it } from 'vitest';
+import { html } from '../src/ui/menu-controls';
+import descriptions from '../reference/hud/unit-descriptions-19.json' with { type: 'json' };
 import manifest from '../reference/hud/unit-info-19.json' with { type: 'json' };
 import { TROOP_KEYS, SPELL_KEYS, isSpellKind, maxTroopLevel } from '../src/game/data';
 import { GameModel } from '../src/game/model';
@@ -18,6 +20,17 @@ it('covers every playable kind with the declared BigPicture, sharing the spell a
     expect(unitPortrait(kind), name).toBe('/' + pictures[name].path);
     expect(existsSync('public' + unitPortrait(kind)), name).toBe(true);
     if (isSpellKind(kind)) expect(unitPortrait(kind)).toBe(rosterIcon(kind));
+  }
+});
+
+it('renders each packaged description in its own portrait panel', () => {
+  const model = new GameModel();
+  const text: Record<string, string> = descriptions;
+  expect(Object.keys(text).sort()).toEqual(Object.keys(pictures).sort());
+  for (const kind of [...TROOP_KEYS, ...SPELL_KEYS]) {
+    const name = isSpellKind(kind) ? SPELL_NAMES[kind] : TROOP_SOURCE[kind];
+    const markup = isSpellKind(kind) ? spellInfo(model, kind) : troopInfo(model, kind);
+    expect(markup, name).toContain(`<p>${html(text[name])}</p>`);
   }
 });
 

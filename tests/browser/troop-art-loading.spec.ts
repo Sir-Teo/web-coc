@@ -63,7 +63,7 @@ for (const stage of ['graph', 'textures'] as const) {
       await page.waitForFunction((id) => {
         const scene = window.__game.scene;
         scene.drawOverlay(0);
-        return scene.unitSprites.get(id)?.texture.key === 'archer-walk';
+        return scene.unitSprites.get(id)?.texture.key === 'camp-archer-walk';
       }, id);
       await page.waitForFunction((stage) => {
         const scene = window.__game.scene;
@@ -109,7 +109,7 @@ for (const stage of ['graph', 'textures'] as const) {
       }, id);
       expect(report.invisible).toBe(true);
       expect(report.native).toBe(false);
-      expect(report.texture).toBe('archer-walk');
+      expect(report.texture).toBe('camp-archer-walk');
       expect(report.visible).toBe(true);
       expect(report.width).toBeGreaterThan(0);
       expect(report.glError).toBe(0);
@@ -205,3 +205,115 @@ for (const stage of ['graph', 'textures'] as const) {
     });
   }
 }
+
+test('upgraded ground and flying troops keep camp scale and registration until their battle meshes draw', async ({
+  page,
+}) => {
+  const errors: string[] = [];
+  const requests: string[] = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  page.on('request', (r) => {
+    if (r.url().includes('/camp-troops/')) requests.push(new URL(r.url()).pathname);
+  });
+  let release!: () => void;
+  const held = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  await page.route(/\/troops-native\/(electrodragon|hogrider)\/graph\.json$/, async (route) => {
+    await held;
+    await route.continue();
+  });
+  await openVillage(page);
+  const ready = await page.evaluate(async () => {
+    const { model, scene } = window.__game;
+    const { emptyArmy } = await import('/src/game/army.ts');
+    const { makeBuilding } = await import('/src/game/model.ts');
+    model.state.buildings = [
+      makeBuilding(1, 'townhall', 30, 30, 18),
+      makeBuilding(2, 'camp', 24, 24, 14),
+    ];
+    model.state.nextId = 3;
+    model.state.obstacles = [];
+    model.state.settings.reducedMotion = true;
+    model.state.army = { ...emptyArmy(), electrodragon: 1, hogrider: 1 };
+    model.state.troopLevels = { ...model.state.troopLevels, electrodragon: 3, hogrider: 5 };
+    model.changed();
+    scene.sync();
+    await Promise.all(
+      ['camp-electrodragon-walk', 'camp-hogrider-5-walk'].map((key) =>
+        scene.deferredArt.whenSettled(key),
+      ),
+    );
+    scene.drawCampUnits();
+    return scene.ambientUnits.map((im) => ({
+      kind: im.getData('kind'),
+      key: im.texture.key,
+      width: im.displayWidth,
+      origin: im.originY,
+    }));
+  });
+  expect(ready).toHaveLength(2);
+  const before = await page.evaluate(async () => {
+    const { model, scene } = window.__game;
+    const { iso } = await import('/src/game/scene.ts');
+    scene.paused = true;
+    model.startBattle(0, true);
+    for (const [kind, x, y] of [
+      ['electrodragon', 9, 13],
+      ['hogrider', 13, 9],
+    ] as const) {
+      model.activeTroop = kind;
+      if (!model.deploy(x, y)) throw Error('Deployment failed ' + kind);
+    }
+    model.changed();
+    scene.sync();
+    const center = iso(11, 11);
+    scene.cameras.main.setZoom(2).centerOn(center.x, center.y - 40);
+    scene.cameras.main.preRender();
+    scene.drawOverlay(0);
+    return model.battle.units.map((u) => {
+      const im = scene.unitSprites.get(u.id);
+      const point = iso(u.x, u.y);
+      const anchor = scene.projectileAnchors({
+        type: 'projectile',
+        targetId: u.id,
+        x: 8,
+        y: 8,
+        toX: u.x,
+        toY: u.y,
+        toAir: u.kind === 'electrodragon',
+      });
+      return {
+        kind: u.kind,
+        level: u.level,
+        visible: im.visible,
+        key: im.texture.key,
+        width: im.displayWidth,
+        origin: im.originY,
+        flipX: im.flipX,
+        frame: Number(im.frame.name),
+        dy: im.y - point.y,
+        hit: point.y - anchor.to.y,
+      };
+    });
+  });
+  for (const actor of before) {
+    const camp = ready.find((row) => row.kind === actor.kind)!;
+    expect(actor).toMatchObject({ ...camp, visible: true, flipX: false, dy: 0, frame: 4 });
+    expect(actor.hit).toBeGreaterThan(actor.kind === 'electrodragon' ? 35 : 0);
+    expect(actor.hit).toBeLessThan(actor.width * actor.origin);
+  }
+  expect(requests.filter((p) => p.endsWith('/electrodragon.webp'))).toHaveLength(1);
+  expect(requests.filter((p) => p.endsWith('/hogrider-5.webp'))).toHaveLength(1);
+  await page.screenshot({ path: 'output/playtest/army-loading.png' });
+  release();
+  await page.waitForFunction(() => {
+    const { model, scene } = window.__game;
+    scene.drawOverlay(0);
+    return model.battle.units.every(
+      (u) => scene.troopNativePresentation.drewUnit(u.id) && !scene.unitSprites.get(u.id).visible,
+    );
+  });
+  await page.screenshot({ path: 'output/playtest/army-mesh.png' });
+  expect(errors).toEqual([]);
+});

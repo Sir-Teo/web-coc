@@ -113,8 +113,8 @@ const starterHall = hashes[hallGraph]
   : null;
 const firstRaidArt = [
   /^\/assets\/hud-native\/v19\/(?:battle-guide-(?:window|content|selected|deselected|row|close)|battle-mode-(?!leagues).+|attack-footer-(?:army|panel|locked|info|empty|earned|highlights|stack|snack))\.webp$/,
-  /^\/assets\/hud-native\/v19\/(?:attack-menu-(?:active|inactive|battle|battle-small|single-small|practice|check)|goblin-(?:tab|star|gold|elixir|dark|empty|attack))\.webp$/,
-  /^\/assets\/hud-native\/v19\/(?:(?:combat|decision|log|raid|replay|score)-.+|result-(?!spin).+|settings-info|upgrade-buy)\.webp$/,
+  /^\/assets\/hud-native\/v19\/(?:attack-menu-(?:header|wood|active|inactive|battle|battle-small|single-small|practice|practice-small|check)|goblin-(?:tab|star|gold|elixir|dark|empty|attack))\.webp$/,
+  /^\/assets\/hud-native\/v19\/(?:(?:combat|decision|log|raid|replay|score)-.+|result-(?!spin|glint).+|settings-info|upgrade-buy|upgrade-close|button-(?:blue|disabled|orange))\.webp$/,
   /^\/assets\/hud-native\/campaign\.webp$/,
   /^\/assets\/buildings\/goblin-native\/goblin_(?:townhall|hut)_(?:base|lvl1)\.webp$/,
   /^\/assets\/environment\/(?:ruins-(?:stone|wood)|campaign\/(?:pine|sharp-rock|torch)-v1)\.webp$/,
@@ -123,15 +123,39 @@ const firstRaidArt = [
 ];
 const warmArt = Object.keys(hashes).filter((url) =>
   url === starterHall || firstRaidArt.some((pattern) => pattern.test(url)) ||
-  /^\/assets\/hud-native\/v19\/(?:editor-placement(?:-arrows)?|deployment-.+|siege-track|siege-fill|defender-health)\.webp$/.test(url) ||
+  // A player can start the first project offline after browsing the idle Laboratory.
+  url === '/assets/hud-native/v19/lab-project.webp' ||
+  url === '/assets/hud-native/v19/lab-timer.webp' ||
+  // Finish can switch between affordable and short on gems after the first start.
+  url === '/assets/hud-native/v19/button-green.webp' ||
+  url === '/assets/hud-native/v19/button-stone.webp' ||
+  /^\/assets\/hud-native\/v19\/(?:collection-flight|editor-placement(?:-arrows)?|deployment-.+|siege-track|siege-fill|defender-health|troop-health)\.webp$/.test(url) ||
   /^\/assets\/hud-native\/v19\/army-(?:area-.+|summary-.+|title-.+|attack|lane|castle|troops|spells|clear|level|hero-level|save|close|header|tab-active|recipes-inactive)\.webp$/.test(url),
 );
+
+// Only unfinished openings need the defense and reward before first use.
+// Follow the same level filter as TroopNativePresentation.loadLevel.
+const openingArt = [
+  '/assets/catalog-native/roster/troop-wizard.webp',
+  '/assets/camp-troops/wizard.webp',
+  '/assets/camp-troops/goblin.webp',
+];
+for (const pack of ['troops-native/goblin', 'troops-native/wizard',
+  'projectiles-native/ps-chr-wizardattack-projectile']) {
+  const graph = '/assets/' + pack + '/graph.json';
+  if (!hashes[graph]) continue;
+  openingArt.push(graph);
+  const { scenes } = JSON.parse(await fs.readFile(path.join(dist, graph), 'utf8'));
+  for (const scene of Object.values(scenes))
+    for (const page of Object.values(scene.textures))
+      if (!page.levels || page.levels.includes(1)) openingArt.push('/' + page.path);
+}
 
 // A policy-only change must install beside the active cache, even with identical assets.
 const required = [...shell, ...starterArt];
 const version = crypto
   .createHash('sha256')
-  .update(JSON.stringify({ hashes, required, warmArt }))
+  .update(JSON.stringify({ hashes, required, warmArt, openingArt }))
   .digest('hex')
   .slice(0, 12);
 const manifestUrl = `/sw-manifest.${version}.json`;
@@ -144,6 +168,7 @@ const MANIFEST_URL = ${JSON.stringify(manifestUrl)};
 const MANIFEST_KEY = '/__crown-sw-manifest';
 const REQUIRED = ${JSON.stringify(required)};
 const WARM_ART = ${JSON.stringify(warmArt)};
+const OPENING_ART = ${JSON.stringify(openingArt)};
 const BOOT_LIST_WAIT = 3000;
 
 let manifest;
@@ -294,6 +319,7 @@ self.addEventListener('message', (event) => {
   }
   if (!data || data.type !== 'warm' || !Array.isArray(data.urls)) return;
   const urls = data.urls.filter((url) => typeof url === 'string');
+  if (data.opening) urls.push(...OPENING_ART);
   // During (or just before) this worker's install, the list feeds the install's warm-up.
   receiveBootList(urls);
   if (installing) return;

@@ -17,6 +17,10 @@ economy up to wall time, so production and upgrade deadlines retain their offlin
 Hiding still forces a save and stops audio. Page exit clears the economy listener; HUD
 destruction clears its own timer and listener.
 
+The economy poll tracks the newest raid record as well as the battle phase.
+A player can start a raid and return home between two polls. The new record
+triggers a save at the next poll even during the ordinary five-second cooldown.
+
 Home catch-up uses the persisted `lastTick` as a logical-time watermark. A backward
 wall-clock correction or reload at an earlier timestamp keeps that watermark and the
 model clock, so previously credited production cannot be earned again. Production and
@@ -240,17 +244,19 @@ per asset key, as troop texture pages already do. Rendering keeps requesting mis
 art after the cooldown, so a temporary outage recovers within the same battle without
 repeating failed metadata requests every frame. Successful loads clear their cooldown.
 
-Classic troops retain a loaded walk sheet while their native graph or level texture pages
-load. The native presentation hides that sprite once its body draws. Troops without a walk
-sheet use the transparent stand-in and ground marker. Walk-sheet and hero-portrait fallbacks
-follow the unit's battle-clock Invisibility opacity, so the cue carries through the native-art
-handoff. [The troop loading regression](../tests/browser/troop-art-loading.spec.ts) holds both
-graphs and served texture pages on desktop and phone, then checks playback and expiry.
+[Camp artwork](CAMP-PRESENTATION.md) follows the researched level and keeps the
+previous tier visible until its replacement decodes. The offline worker warms the occupied tiers.
+All 58 trainable troop kinds reuse their level-specific camp sheet until the native
+battle mesh draws. The sheet includes the shadow and flight offset. Measured opaque
+bounds locate health bars and projectile impacts independently of transparent padding.
+Heroes use portraits during loading. A ground marker covers units without ready artwork.
+Invisibility uses the battle clock across the transition. Changes in status tint force
+a repaint even when distant units skip animation frames.
+[The troop loading regression](../tests/browser/troop-art-loading.spec.ts) delays native
+graphs and texture pages on desktop and phone and compares upgraded troops across scenes.
 
-When a walk sheet or hero portrait replaces the two-pixel stand-in, sprites restore their
-display dimensions immediately. Keeping the stand-in's scale enlarged the 128-pixel sheet
-64 times, persistently in camps and for the first battle frame; hero portraits also enlarged
-on their first frame. Battle sizes include Shrink's current half-scale.
+When a sheet or hero portrait replaces the two-pixel stand-in, sprites restore their
+display dimensions immediately. Battle sizes include Shrink's current half-scale.
 [The sprite handoff regression](../tests/browser/sprite-art-handoff.spec.ts) holds actual sheet,
 portrait and native atlas requests and checks the first camp and battle frame on desktop and phone.
 

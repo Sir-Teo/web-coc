@@ -2,7 +2,7 @@ import { createHash } from 'node:crypto';
 import { expect, it } from 'vitest';
 import { GameModel } from '../src/game/model';
 import { spawnGarrisonDefender } from '../src/game/garrison-combat';
-import { garrisonPoses } from '../src/game/garrison-poses';
+import { GARRISON_SCALE, garrisonPoses } from '../src/game/garrison-poses';
 import { garrisonLayers } from '../src/game/garrison-layers';
 import { characterArt, loadCharacterArt } from '../src/game/character-art';
 import sourceArt from '../reference/garrison/art.json';
@@ -49,6 +49,9 @@ it('keeps Dragon 7 and Balloon 8 poses and shadow layers byte-identical', () => 
   const add = (label: string, value: unknown) =>
     hash.update(label).update(
       JSON.stringify(value, (key, entry) => {
+        // Compare at the original world registration, retaining the frozen
+        // checksum for every frame, shadow, locator and source vertex.
+        if (key === 'matrix') return entry.map((v: number) => v * (0.6 / GARRISON_SCALE));
         const legacy = key === 'vertices' ? legacyVertices.get(entry) : undefined;
         return legacy ? entry.map((v: number, i: number) => (i % 4 < 2 ? v : legacy[i])) : entry;
       }),

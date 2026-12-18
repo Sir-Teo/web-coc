@@ -6,7 +6,7 @@ from io import BytesIO
 import json
 from zipfile import ZipFile
 
-from native_art.squad_levels import research, squad_ability
+from native_art.squad_levels import ability_row, research, squad_ability
 from native_art.apk import attachment_source
 from native_art.bundle import ROOT, digest
 from native_art.sc6 import SC6, require
@@ -38,6 +38,7 @@ def generate(archive):
     meta = dict(textures={})
     textures = IconTextures(archive, scene, meta)
     entries = {}
+    info = {}
     for name, levels in characters.items():
         unit = levels[0]
         if unit.get('ProductionBuilding') != 'Squad Barracks':
@@ -78,6 +79,21 @@ def generate(archive):
         levels = inherited_levels(levels)
         ranks = [squad_ability(r, abilities, labels) for r in rows]
         require(not ranks[0] and all(ranks[1:]), 'Review ability gates for ' + key)
+        help_text = set()
+        for row in rows[1:]:
+            ability = ability_row(row, abilities)
+            text = labels[ability['InfoTID']]
+            if '<num>' in text:
+                number, remainder = divmod(int(ability['InfoScreenAttribute1']),
+                                           int(ability['InfoScreenAttribute1Divider']))
+                require(not remainder, 'Review squad ability formatting')
+                text = text.replace('<num>', str(number))
+            help_text.add(text)
+        require(len(help_text) == 1, 'Review squad ability help for ' + key)
+        tid = unit['InfoTID']
+        info[key] = dict(description=labels[tid].replace('\\n', '\n'),
+                         short=labels[tid + '_SHORT'], ability=help_text.pop())
+        require(all(t and '<' not in t for t in info[key].values()), 'Review squad text for ' + key)
         entries[key] = dict(name=labels[unit['TID']], source=name, id=int(unit['GlobalID']),
                             portrait=portrait,
                             unlock=int(unit['BarrackLevel']), icon=path, groups=groups,
@@ -97,6 +113,7 @@ def generate(archive):
     profile = dict(version=fingerprint['version'], sources=pins, title=labels['TID_ARMY_DRAWER_SECTION_SQUADS'],
                    stats=labels['TID_INFO_SQUAD_STATS'], troops=labels['TID_INFO_SQUAD_TROOP_STATS'],
                    help=labels['TID_INFO_SCREEN_SQUAD_INFO_TEXT'], squads=entries)
+    yield 'reference/hud/squad-info-19.json', (json.dumps(info, indent=2)+'\n').encode()
     yield 'reference/full-client/squads-19.json', (json.dumps(profile, indent=2)+'\n').encode()
 
 

@@ -75,6 +75,7 @@ for (const viewport of [
       path: `output/playtest/research-landscape-active-${viewport.width}-${browserName}.png`,
     });
     await finish.click();
+    await page.locator('[data-action="confirm-finish"]').click();
     expect(await page.evaluate(() => window.__game.model.laboratory.upgradeEnd)).toBe(labEnd);
     await expect(page.locator('[data-action="research-start:swordsman"]')).toHaveText(
       'Requires laboratory 3',
@@ -179,6 +180,7 @@ test.describe('compact portrait research', () => {
     if (!(await page.locator('.research-body').isVisible())) await open();
     await noHorizontalOverflow();
     await page.locator('[data-action="research-finish"]').tap();
+    await page.locator('[data-action="confirm-finish"]').tap();
     expect(await read()).toEqual({ elixir: 0, gems: 78, research: null, level: 2 });
     await page.getByRole('button', { name: 'Close dialog', exact: true }).tap();
     await expect(page.locator('.research-body')).toHaveCount(0);

@@ -187,7 +187,7 @@ test('every troop presentation shows source-based availability, levels, research
   writeFileSync(`${evidence}/regression-audit.json`, JSON.stringify(audit, null, 2));
 });
 
-test('every troop Info, Train, Research, Back and Close action targets the intended troop', async ({
+test('every troop Info, Train or Try, Research, Back and Close action targets the intended troop', async ({
   page,
 }) => {
   test.setTimeout(120000);
@@ -220,16 +220,25 @@ test('every troop Info, Train, Research, Back and Close action targets the inten
         query('[data-panel="troop-info"] [data-troop-kind]')?.dataset.troopKind === kind &&
         query('.troop-info-scroll')?.scrollTop === previousScroll &&
         document.activeElement?.getAttribute('data-action') === `research-view:${base}`;
-      query('[data-panel="troop-info"] [data-action="army"]')!.click();
-      const train =
-        !!query(selector) &&
+      const primary = base === kind ? 'army' : `super-trial:${kind}`;
+      const action = `[data-panel="troop-info"] [data-action="${primary}"]`;
+      query(action)!.click();
+      let returned = true;
+      if (base !== kind) {
+        const started = !!query(`[data-action="troop:${kind}"]`);
+        query('#battle-exit')!.click();
+        returned = started && document.activeElement === query(action);
+        query('[data-panel="troop-info"] [data-action="close"]')!.click();
+      }
+      const trainOrTry =
+        returned && !!query(selector) &&
         query(selector) === document.activeElement &&
         !query('[data-panel="troop-info"]');
       query(selector)!.click();
       query('[data-panel="troop-info"] [data-action="close"]')!.click();
       const close =
         query(selector) === document.activeElement && !query('[data-panel="troop-info"]');
-      results.push({ kind, correct, research, back, train, close });
+      results.push({ kind, correct, research, back, trainOrTry, close });
     }
     return results;
   });
@@ -261,15 +270,19 @@ test('compact filtered Army return, early Laboratory gate and notched landscape 
   await opener.click();
   const detail = page.locator('[data-panel="troop-info"]');
   await expect(detail.locator('[data-troop-availability]')).toContainText('Miner level');
-  const train = detail.getByRole('button', { name: 'Train troops', exact: true });
+  const trial = detail.getByRole('button', { name: 'Try Super Miner', exact: true });
   const research = detail.getByRole('button', { name: 'Research base troop: Miner', exact: true });
-  for (const action of [train, research, detail.getByRole('button', { name: 'Close dialog' })])
+  for (const action of [trial, research, detail.getByRole('button', { name: 'Close dialog' })])
     await expect(action).toBeInViewport({ ratio: 1 });
   await research.click();
   await expect(page.locator('[data-research-kind="miner"] h3')).toBeFocused();
   await page.locator('[data-panel="research"] [data-action="panel-back"]').click();
   await expect(research).toBeFocused();
-  await train.click();
+  await trial.click();
+  await expect(page.locator('[data-action="troop:superminer"]')).toBeVisible();
+  await page.locator('#battle-exit').click();
+  await expect(trial).toBeFocused();
+  await detail.getByRole('button', { name: 'Close dialog' }).click();
   await expect(opener).toBeFocused();
   await expect(page.locator('#army-search')).toHaveValue('Super Miner');
   await expect(page.locator('#army-family')).toHaveValue('super');
@@ -279,7 +292,7 @@ test('compact filtered Army return, early Laboratory gate and notched landscape 
     'Emulation.setSafeAreaInsetsOverride' as never,
     { insets: { top: 0, bottom: 21, left: 44, right: 44 } } as never,
   );
-  for (const action of [train, research, detail.getByRole('button', { name: 'Close dialog' })]) {
+  for (const action of [trial, research, detail.getByRole('button', { name: 'Close dialog' })]) {
     await expect(action).toBeInViewport({ ratio: 1 });
     const box = await action.boundingBox();
     expect(box!.width).toBeGreaterThanOrEqual(44);
@@ -328,7 +341,14 @@ test('details distinguish a permanent research timer, live boost preview, and th
   await expect(timer).toHaveText('59s');
   await page.evaluate(() => {
     const { model: m, hud } = window.__game;
-    m.tick(m.state.research.end);
+    m.state.boosts.laboratory = { start: m.clock, applied: m.clock, end: m.clock + 3600000 };
+    hud.updateLive();
+  });
+  await expect(timer).toHaveText('3s');
+  await expect(scroll).toBeFocused();
+  await page.evaluate(() => {
+    const { model: m, hud } = window.__game;
+    m.tick(m.clock + 3000);
     hud.render();
   });
   await expect(timer).toHaveCount(0);

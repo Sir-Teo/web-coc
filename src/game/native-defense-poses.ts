@@ -343,7 +343,7 @@ function firstDirectionClip(graph: NativeMeshGraph, turret: number) {
 
 /** Revenge Tower special-ability tier (1-4) for the destroyed-building count. */
 export function revengeTierIndex(tower: Building, destroyed: number) {
-  const tier = revengeTier(tower.level, destroyed);
+  const tier = revengeTier(tower.level, destroyed, tower.supercharge);
   const names = ['DebrisTowerTier1', 'DebrisTowerTier2', 'DebrisTowerTier3', 'DebrisTowerTier4'];
   return Math.max(1, names.indexOf(tier.name) + 1);
 }

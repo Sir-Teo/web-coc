@@ -31,9 +31,6 @@
     .panel-heading h1 {
       font-size: clamp(12px, 3.7cqi, 25px);
     }
-    &:not(:has(.panel-back-btn)) .panel-heading {
-      padding-left: 44px;
-    }
   }
   .castle-repair {
     display: grid;
@@ -110,9 +107,6 @@
       -webkit-text-stroke: 0.16em #352514;
       text-shadow: 0 2px #352514;
       cursor: pointer;
-      &:active {
-        scale: 0.97;
-      }
     }
   }
   @container repair (width < 440px) {

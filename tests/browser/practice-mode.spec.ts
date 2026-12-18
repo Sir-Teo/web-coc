@@ -944,6 +944,19 @@ for (const lesson of [
     await page.locator(`.campaign-scout [data-action="attack:${lesson.index}"]`).tap();
     await page.waitForFunction(() => !window.__game.scene.scoutingArtNotice());
     await page.setViewportSize(lesson.rotated);
+    // The canvas can still accept hits at the old map coordinates until
+    // the camera has resized and the guide arrow has been repositioned.
+    await page.waitForFunction(({width, height}) => {
+      const { model, scene } = window.__game;
+      const spot = model.practiceGuide?.spot;
+      const arrow = document.querySelector('.practice-arrow')?.getBoundingClientRect();
+      const camera = scene.cameras.main;
+      if (!spot || !arrow || camera.width !== Math.floor(width * devicePixelRatio) ||
+          camera.height !== Math.floor(height * devicePixelRatio)) return false;
+      const point = scene.screenFor(spot.x, spot.y);
+      return Math.abs(arrow.left + arrow.width / 2 - point.x) < 1 &&
+        Math.abs(arrow.bottom - point.y) < 1;
+    }, lesson.rotated, { timeout: 10000 });
     const state = () =>
       page.evaluate(() => {
         const { model, scene } = window.__game;

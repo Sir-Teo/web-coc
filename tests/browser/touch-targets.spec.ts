@@ -101,25 +101,28 @@ test('tall phone HUD controls take a 44-pixel finger', async ({ page }) => {
   expect(await lastPress(page)).toBe('resource-shop:gold');
 });
 
-test('dialog close buttons and settings switches take presses beside their art', async ({
+test('dialog close buttons and settings switches have independent finger-sized targets', async ({
   page,
 }) => {
   await boot(page);
   test.skip(!(await coarsePointer(page)), 'This engine does not emulate a coarse pointer.');
   await page.locator('[data-action="settings"]').first().tap();
   const close = '.modal [data-action="close"]';
-  // Probe the enlarged hit area after the dialog finishes moving.
+  // The dedicated Settings frame uses full-size controls without hit extensions.
+  // Check the minimum size and hit every edge inside the visible control.
   await page.locator(close).tap({ trial: true });
-  const closePoints = await probes(page, close, { x: 4, y: 4 });
+  const closeBox = (await page.locator(close).boundingBox())!;
+  expect(Math.min(closeBox.width, closeBox.height)).toBeGreaterThanOrEqual(44);
+  const closePoints = await probes(page, close, { x: -1, y: -1 });
   expect(await hits(page, closePoints)).toEqual(all(closePoints, 'close'));
 
   const toggle = page.locator('[data-action="sound"]');
   const before = await toggle.getAttribute('aria-checked');
-  const switchPoints = await probes(page, '[data-action="sound"]', { x: 1, y: 7 });
-  expect(await hits(page, switchPoints)).toEqual(all(switchPoints, 'sound'));
-  // 7 px below the drawn switch still flips it.
   const box = (await toggle.boundingBox())!;
-  await page.touchscreen.tap(box.x + box.width / 2, box.y + box.height + 7);
+  expect(Math.min(box.width, box.height)).toBeGreaterThanOrEqual(44);
+  const switchPoints = await probes(page, '[data-action="sound"]', { x: -1, y: -1 });
+  expect(await hits(page, switchPoints)).toEqual(all(switchPoints, 'sound'));
+  await page.touchscreen.tap(switchPoints.down.x, switchPoints.down.y);
   await expect(toggle).not.toHaveAttribute('aria-checked', before!);
 
   // The shop drawer's close button reaches up, right and down, but not left over the tabs.
@@ -168,7 +171,8 @@ test('Town Hall close and Progression have separate touch targets in landscape',
   expect(Object.keys(points)).toEqual(['center', 'left', 'right', 'up', 'down']);
   expect(await hits(page, points)).toEqual(all(points, 'cancel'));
   const next = (await page.locator('.building-context [data-action="progression"]').boundingBox())!;
-  expect(next.x + next.width).toBeLessThanOrEqual(box.x);
+  // Close is in the title row above the actions, independently of their order.
+  expect(box.y + box.height).toBeLessThanOrEqual(next.y);
   const edge = { x: next.x + next.width - 2, y: next.y + next.height / 2 };
   expect(await hits(page, { edge })).toEqual({ edge: 'progression' });
   await page.touchscreen.tap(points.left.x, points.left.y);

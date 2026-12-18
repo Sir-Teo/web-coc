@@ -47,7 +47,8 @@ def generate(archive):
                   all='BUTTON_BOOST_ALL', left='BOOST_LEFT',
                   group='POPUP_BOOST_ALL_COLLECTORS', already='ALREADY_BOOSTED',
                   end='CANCEL_BOOST_CONFIRMATION_TITLE', warning='CANCEL_BOOST_CONFIRMATION',
-                  hint='HINT_BOOST_RESOURCES')
+                  hint='HINT_BOOST_RESOURCES', potion='POPUP_BOOST_ALL_COLLECTORS_BOOSTER',
+                  rate='PRODUCTION_RATE', capacity='PRODUCTION_CAPACITY')
     meta['texts'] = {k: labels['TID_' + v] for k, v in fields.items()}
     draw, asset = ui_renderer(archive, sc, meta, 'collector-boost')
 

@@ -49,17 +49,26 @@ test('phone windows fit the screen and their controls take a finger', async ({
   if (browserName === 'chromium') {
     const touch = await page.context().newCDPSession(page);
     try {
-      await touch.send('Input.dispatchTouchEvent', {
-        type: 'touchStart',
-        touchPoints: [{ x: 180, y: 750 }],
-      });
-      for (const y of [700, 620, 540, 460, 380, 300, 220, 150])
-        await touch.send('Input.dispatchTouchEvent', {
-          type: 'touchMove',
-          touchPoints: [{ x: 180, y }],
-        });
-      await touch.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
       const importButton = page.getByRole('button', { name: 'Import backup' });
+      const body = page.locator('.modal-body:has(.save-section)');
+      await expect(body).toBeVisible();
+      const box = (await body.boundingBox())!;
+      const x = box.x + box.width / 2;
+      for (let i = 0; i < 5; i++) {
+        const y = box.y + box.height - 28;
+        await touch.send('Input.dispatchTouchEvent', {
+          type: 'touchStart',
+          touchPoints: [{ x, y }],
+        });
+        for (let step = 1; step <= 8; step++)
+          await touch.send('Input.dispatchTouchEvent', {
+            type: 'touchMove',
+            touchPoints: [{ x, y: y - (step * (box.height - 56)) / 8 }],
+          });
+        await touch.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+        const button = (await importButton.boundingBox())!;
+        if (button.y >= box.y && button.y + button.height <= box.y + box.height) break;
+      }
       await expect(importButton).toBeInViewport();
       const chooser = page.waitForEvent('filechooser');
       await importButton.tap();

@@ -1,3 +1,5 @@
+import registration from '../../reference/heroes/field-registration-19.json' with { type: 'json' };
+import { campSheet } from '../../src/game/camp-sheets';
 import { openVillage } from './open-village';
 import { expect, test } from '@playwright/test';
 
@@ -6,7 +8,7 @@ for (const width of [1440, 390]) {
     await page.setViewportSize({ width, height: width === 1440 ? 960 : 844 });
     let requests = 0;
     const times: number[] = [];
-    await page.route('**/assets/characters/walk/giant*.webp', async (route) => {
+    await page.route('**/assets/camp-troops/giant.webp', async (route) => {
       requests++;
       times.push(Date.now());
       if (requests === 1)
@@ -21,8 +23,7 @@ for (const width of [1440, 390]) {
     const expected = await page.evaluate(async () => {
       const { makeBuilding } = await import('/src/game/model.ts');
       const { emptyArmy } = await import('/src/game/army.ts');
-      const { TROOPS } = await import('/src/game/data.ts');
-      const { troopArt } = await import('/src/game/troop-art.ts');
+      const { campSheet } = await import('/src/game/camp-sheets.ts');
       const { model, scene } = window.__game;
       scene.paused = true;
       model.state.obstacles = [];
@@ -34,7 +35,7 @@ for (const width of [1440, 390]) {
       model.changed();
       scene.sync();
       scene.drawOverlay(0);
-      return TROOPS.giant.width * troopArt('giant').displayScale * 0.7;
+      return campSheet('giant', 1).size;
     });
     await expect.poll(() => requests).toBe(1);
     await expect
@@ -47,7 +48,7 @@ for (const width of [1440, 390]) {
           }),
         { timeout: 12000 },
       )
-      .toBe('giant-walk');
+      .toBe('camp-giant-walk');
     expect(requests).toBe(2);
     expect(times[1] - times[0]).toBeGreaterThanOrEqual(4500);
     expect(await page.evaluate(() => window.__game.scene.ambientUnits[0].displayWidth)).toBeCloseTo(
@@ -66,7 +67,7 @@ for (const kind of ['giant', 'queen'] as const) {
       await page.setViewportSize({ width, height: width === 1440 ? 960 : 844 });
       const path =
         kind === 'giant'
-          ? '**/assets/characters/walk/giant*.webp'
+          ? '**/assets/camp-troops/giant.webp'
           : '**/hero-redesign-v1/queen/portrait.webp';
       const heldPath =
         kind === 'giant'
@@ -139,7 +140,7 @@ for (const kind of ['giant', 'queen'] as const) {
             }, unitId),
           { timeout: 12000 },
         )
-        .toBe(kind === 'giant' ? 'giant-walk' : 'hero-fallback-queen');
+        .toBe(kind === 'giant' ? 'camp-giant-walk' : 'hero-fallback-queen');
       const sprite = await page.evaluate((id) => {
         const im = window.__game.scene.unitSprites.get(id);
         return { width: im.displayWidth, visible: im.visible, alpha: im.alpha };
@@ -147,7 +148,8 @@ for (const kind of ['giant', 'queen'] as const) {
       releaseNative();
       expect(requests).toBeGreaterThanOrEqual(2);
       expect(sprite.width).toBeCloseTo(
-        (kind === 'giant' ? 66.6 : 88) * (width === 390 ? 0.5 : 1),
+        (kind === 'giant' ? campSheet('giant', 1).size : registration.queen.portrait.width) *
+          (width === 390 ? 0.5 : 1),
         6,
       );
       expect(sprite.visible).toBe(true);

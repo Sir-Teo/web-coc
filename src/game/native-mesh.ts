@@ -621,3 +621,19 @@ export function nativeVertices(pose: NativeMeshPose) {
   }
   return out;
 }
+
+export function includeBounds(poses: readonly NativeScenePose[], bounds: number[]) {
+  for (let i = 0; i < poses.length; i++) {
+    const pose = poses[i];
+    if ('group' in pose) includeBounds(pose.group, bounds);
+    else includeNativeVertices(pose, bounds);
+  }
+}
+
+export function nativeSceneBounds(
+  poses: readonly NativeScenePose[],
+): [number, number, number, number] | undefined {
+  const bounds = [Infinity, Infinity, -Infinity, -Infinity];
+  includeBounds(poses, bounds);
+  return bounds[0] === Infinity ? undefined : [bounds[0], bounds[1], bounds[2], bounds[3]];
+}

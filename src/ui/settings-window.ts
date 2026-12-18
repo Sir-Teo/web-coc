@@ -120,30 +120,63 @@ export function settingsWindow(
 }
 
 type Settings = Save['settings'];
-const { min, normal, max } = DEPLOYMENT_SIZE;
-const position = (size: number) => (100 * (size - min)) / (max - min);
+const { phone, tablet, normal } = DEPLOYMENT_SIZE;
 
-export function deploymentAttributes(s: Settings) {
-  return `data-rows="${s.twoRowDeployment ? 2 : 1}" style="--deployment-scale:${(s.deploymentSize ?? normal) / 100}"`;
+// Use the short viewport edge so rotating a phone keeps its original range.
+// Read the new bounds directly. WebKit may dispatch resize before it updates
+// a previously created MediaQueryList.
+const deploymentRange = () =>
+  typeof window !== 'undefined' && Math.min(window.innerWidth, window.innerHeight) >= 600
+    ? tablet
+    : phone;
+
+function deploymentValue(settings: Settings) {
+  const { min, max } = deploymentRange();
+  const size = Math.max(min, Math.min(max, settings.deploymentSize ?? normal));
+  return { min, max, size, fill: (100 * (size - min)) / (max - min) };
 }
 
-export function updateDeploymentSize(input: HTMLInputElement, settings: Settings, reset = false) {
-  if (reset) input.valueAsNumber = normal;
-  const size = input.valueAsNumber;
-  if (!Number.isInteger(size) || size < min || size > max) return;
-  if (size === normal) delete settings.deploymentSize;
-  else settings.deploymentSize = size;
+export function deploymentAttributes(s: Settings) {
+  return `data-rows="${s.twoRowDeployment ? 2 : 1}" style="--deployment-scale:${deploymentValue(s).size / 100}"`;
+}
+
+function paintSize(input: HTMLInputElement, value: ReturnType<typeof deploymentValue>) {
+  const { size, fill } = value;
   const body = input.closest('.size-body')!;
   body
     .querySelector<HTMLElement>('.size-preview')!
     .style.setProperty('--deployment-scale', String(size / 100));
   body.querySelector('output')!.value = `${size}%`;
-  input.style.setProperty('--fill', `${position(size)}%`);
+  input.style.setProperty('--fill', `${fill}%`);
   input.setAttribute('aria-valuetext', `${size}%`);
 }
 
+export function resizeDeployment(root: HTMLElement, settings: Settings) {
+  const slider = root.querySelector<HTMLInputElement>('#deployment-size');
+  const tray = root.querySelector<HTMLElement>('#deployment-cards');
+  if (!slider && !tray) return;
+  const value = deploymentValue(settings);
+  if (tray) tray.style.setProperty('--deployment-scale', String(value.size / 100));
+  if (slider && slider.min !== String(value.min)) {
+    slider.min = String(value.min);
+    slider.max = String(value.max);
+    slider.valueAsNumber = value.size;
+    paintSize(slider, value);
+  }
+}
+
+export function updateDeploymentSize(input: HTMLInputElement, settings: Settings, reset = false) {
+  if (reset) input.valueAsNumber = normal;
+  const size = input.valueAsNumber;
+  const { min, max } = deploymentRange();
+  if (!Number.isInteger(size) || size < min || size > max) return;
+  if (size === normal) delete settings.deploymentSize;
+  else settings.deploymentSize = size;
+  paintSize(input, deploymentValue(settings));
+}
+
 export function deploymentSizeWindow(s: Settings) {
-  const size = s.deploymentSize ?? normal;
+  const { size, min, max, fill } = deploymentValue(s);
   const on = !!s.twoRowDeployment;
   const cards = [
     'swordsman',
@@ -167,7 +200,7 @@ export function deploymentSizeWindow(s: Settings) {
     </div>
     <div class="size-controls">
       <output for="deployment-size">${size}%</output>
-      <input type="range" id="deployment-size" aria-label="${labels.SIZE}" min="${min}" max="${max}" step="1" value="${size}" aria-valuetext="${size}%" style="--fill:${position(size)}%">
+      <input type="range" id="deployment-size" aria-label="${labels.SIZE}" min="${min}" max="${max}" step="1" value="${size}" aria-valuetext="${size}%" style="--fill:${fill}%">
       ${button('reset-deployment-size', '', 'size-reset', `aria-label="${labels.RESET} ${labels.SIZE}"`)}
     </div>
     <div class="size-rows">

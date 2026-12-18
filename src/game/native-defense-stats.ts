@@ -306,14 +306,21 @@ export interface RevengeTier {
   projectile: string;
   bounces: number;
 }
-export function revengeTiers(level: number, supercharge = 0): RevengeTier[] {
+// Simulation and presentation select a stage every tick. The four source
+// abilities change only when the tower level or its Supercharge changes.
+const revengeStages = new Map<number, Map<number, readonly Readonly<RevengeTier>[]>>();
+export function revengeTiers(level: number, supercharge = 0) {
+  let byCharge = revengeStages.get(level);
+  if (!byCharge) revengeStages.set(level, (byCharge = new Map()));
+  const hit = byCharge.get(supercharge);
+  if (hit) return hit;
   const row = nativeRow('buildings', 'Revenge Tower', level);
   const levels = numbers(row, 'SpecialAbilitiesLevel');
   // Supercharge SpecialAbilityLevelBuff raises every stage ability by one level.
   const buff = superchargeBonus('revengetower', supercharge).abilityLevels;
-  return list(row, 'SpecialAbilities').map((name, index) => {
+  const stages = list(row, 'SpecialAbilities').map((name, index) => {
     const ability = nativeRow('abilities', name, (levels[index] || 1) + (buff[index] ?? 0));
-    return {
+    return Object.freeze({
       name,
       disabled: flag(ability, 'DisableAttacking'),
       after: num(ability, 'ActiveAfterNumBuildingsDestroyed'),
@@ -322,13 +329,17 @@ export function revengeTiers(level: number, supercharge = 0): RevengeTier[] {
       interval: seconds(ability, 'AttackSpeed') || seconds(row, 'AttackSpeed'),
       projectile: text(ability, 'Projectile') || text(row, 'Projectile'),
       bounces: num(ability, 'ProjectileBounces'),
-    };
+    });
   });
+  byCharge.set(supercharge, Object.freeze(stages));
+  return stages;
 }
-export const revengeTier = (level: number, destroyed: number, supercharge = 0) =>
-  revengeTiers(level, supercharge).find(
-    (tier) => destroyed >= tier.after && destroyed < tier.until,
-  ) ?? revengeTiers(level, supercharge).at(-1)!;
+export function revengeTier(level: number, destroyed: number, supercharge = 0) {
+  const stages = revengeTiers(level, supercharge);
+  for (const stage of stages)
+    if (destroyed >= stage.after && destroyed < stage.until) return stage;
+  return stages.at(-1)!;
+}
 
 /** Town Hall weapon wake rules from the Town Hall row and the hidden-building global. */
 export function townHallActivation(level: number) {

@@ -38,6 +38,7 @@ for (const viewport of [
       .toBeGreaterThan(0);
     const thumbnails = await page.evaluate(async () => {
       const { NATIVE_CAMPAIGN } = await import('/src/game/native-campaign.ts');
+      const { practiceLevelAt } = await import('/src/game/practice-mode.ts');
       const { campaignMapSource } = await import('/src/ui/hud.ts');
       const first = document.querySelector<HTMLImageElement>('.campaign-card img.campaign-map')!;
       const svgs = await Promise.all(
@@ -47,10 +48,11 @@ for (const viewport of [
       );
       return NATIVE_CAMPAIGN.map((s, i) => ({
         actual: (svgs[i]?.match(/<rect /g)?.length ?? 0) - 1,
-        expected: s.buildings.filter(([id]) => id !== 1000019).length,
+        expected: s.buildings.filter(([id]) => id !== 1000019).length +
+          (practiceLevelAt(i)?.heroFlags?.length ?? 0),
       }));
     });
-    expect(thumbnails.every((t) => t.actual === t.expected)).toBe(true);
+    expect(thumbnails.filter((t) => t.actual !== t.expected)).toEqual([]);
     await expect(page.locator('.campaign-card').first()).toContainText('Payback');
     await expect(page.locator('[data-action="attack:1"]')).toBeEnabled();
     await expect(page.locator('[data-action="attack:2"]')).toBeDisabled();
@@ -107,7 +109,7 @@ for (const viewport of [
     }
     expect(await page.evaluate(() => window.__game.model.battle.remaining.swordsman)).toBe(7);
     await page.evaluate(() => window.advanceTime(60000));
-    await expect(page.locator('#result-title')).toHaveText('Victory!');
+    await expect(page.locator('#result-title')).toHaveText('Victory');
     const result = await page.evaluate(() => {
       const m = window.__game.model;
       return {

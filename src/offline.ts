@@ -18,8 +18,9 @@ export function recordBootResources() {
   }
 }
 
+let armyArt: () => readonly string[] = () => [];
 function loadedPaths() {
-  const paths = new Set<string>();
+  const paths = new Set<string>(armyArt());
   for (const entry of performance.getEntriesByType('resource')) {
     try {
       const url = new URL(entry.name);
@@ -37,6 +38,7 @@ function loadedPaths() {
  * 'partial' when some of that art could not be stored (a retry is offered).
  */
 export type OfflineStatus = 'unsupported' | 'preparing' | 'ready' | 'partial';
+let opening = false;
 let status: OfflineStatus = 'unsupported';
 let onStatus: (status: OfflineStatus) => void = () => {};
 export const offlineStatus = () => status;
@@ -54,7 +56,7 @@ export function retryOfflineWarm() {
   const worker = 'serviceWorker' in navigator ? navigator.serviceWorker.controller : null;
   if (!worker) return false;
   try {
-    worker.postMessage({ type: 'warm', urls: loadedPaths() });
+    worker.postMessage({ type: 'warm', opening, urls: loadedPaths() });
     setStatus('preparing');
     return true;
   } catch {
@@ -71,7 +73,9 @@ const idle = (callback: () => void) =>
  * Registers the worker once the village is on screen and the browser is idle, so
  * the install never competes with the boot preload for bandwidth.
  */
-export function registerOfflineSupport() {
+export function registerOfflineSupport(unfinishedDefense = false, army: () => readonly string[] = () => []) {
+  armyArt = army;
+  opening = unfinishedDefense;
   let updating = false;
   let reloadPending = false;
   const activateUpdate = (worker: ServiceWorker) => {
@@ -154,7 +158,7 @@ export function registerOfflineSupport() {
   setStatus('preparing');
   const container = navigator.serviceWorker;
   const post = (worker: ServiceWorker | null | undefined) =>
-    worker?.postMessage({ type: 'warm', urls: loadedPaths() });
+    worker?.postMessage({ type: 'warm', opening, urls: loadedPaths() });
   container.addEventListener('message', (event: MessageEvent) => {
     if (event.data?.type === 'warmed') setStatus(event.data.failed ? 'partial' : 'ready');
   });

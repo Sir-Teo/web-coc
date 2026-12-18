@@ -3,9 +3,44 @@ import { GameModel } from '../src/game/model';
 import { maxTroopLevel } from '../src/game/data';
 import { superOriginal, superLevelOffset } from '../src/game/special-troops';
 import { recallDeployment } from '../src/ui/battle-live-view';
-import { deploymentCard, villageCard, sampleCard } from '../src/ui/deployment-card';
+import siege from '../reference/hud/siege-controls-19.json' with { type: 'json' };
+import { deploymentCard, deploymentMeter, offlineDeploymentArt, villageCard, sampleCard } from '../src/ui/deployment-card';
 
 describe('attack roster artwork and state', () => {
+  it('warms carried portraits, release art, pet and multi-use gear without the whole catalog', () => {
+    const m = new GameModel();
+    m.state.army.giant = 2;
+    m.state.army.battleblimp = 1;
+    m.state.spells.heal = 1;
+    m.heroSetups = () => [{
+      kind: 'king', level: 90,
+      items: [{ slug: 'blizzard-axe', level: 33 }],
+      pet: { kind: 'lassi', level: 1 },
+    }];
+    const urls = offlineDeploymentArt(m);
+    for (const name of ['troop-giant', 'spell-healing', 'hero-barbarian-king', 'pet-lassi', 'equipment-blizzard-axe'])
+      expect(urls).toContain('/assets/catalog-native/roster/' + name + '.png');
+    expect(urls).toContain('/assets/hud-native/v19/siege-release-battle-blimp.png');
+    expect(urls).not.toContain('/assets/catalog-native/roster/hero-archer-queen.png');
+    m.state.army.giant = 0;
+    expect(offlineDeploymentArt(m)).not.toContain('/assets/catalog-native/roster/troop-giant.png');
+  });
+
+  it('uses every imported health tint without rounding the live width to the tint steps', () => {
+    const { frames } = siege.assets.fill.source;
+    for (let i = 0; i < frames; i++) {
+      const percent = (100 * i) / (frames - 1);
+      const markup = deploymentMeter('Health', percent);
+      expect(markup).toContain(`--health-frame:${i}"`);
+      expect(markup).toContain(`aria-valuenow="${Math.round(percent)}"`);
+    }
+    for (const percent of [0.05, 0.19]) {
+      const markup = deploymentMeter('Health', percent);
+      expect(markup).toContain('--health-frame:0"');
+      expect(markup).toContain(`width:${percent}%`);
+    }
+  });
+
   it('keeps the Super Hog Rider visual offset in both rosters and compares max against its own tier', () => {
     const m = new GameModel();
     const kind = 'superhogrider';

@@ -244,6 +244,13 @@
   "heroes": {
     "king": {
       "name": "Barbarian King",
+      "guard": {
+        "AttackSpeed": 1200,
+        "NewTargetAttackDelay": 0,
+        "AttackRange": 100,
+        "AlertRadius": 1200,
+        "MaxSearchRadiusForDefender": 1000
+      },
       "width": 83,
       "height": 98,
       "originX": 0.6144578313253012,
@@ -253,6 +260,13 @@
     },
     "queen": {
       "name": "Archer Queen",
+      "guard": {
+        "AttackSpeed": 750,
+        "NewTargetAttackDelay": 0,
+        "AttackRange": 500,
+        "AlertRadius": 1300,
+        "MaxSearchRadiusForDefender": 1000
+      },
       "width": 84,
       "height": 98,
       "originX": 0.6071428571428571,
@@ -262,6 +276,13 @@
     },
     "prince": {
       "name": "Minion Prince",
+      "guard": {
+        "AttackSpeed": 850,
+        "NewTargetAttackDelay": 450,
+        "AttackRange": 450,
+        "AlertRadius": 1200,
+        "MaxSearchRadiusForDefender": 1000
+      },
       "width": 80,
       "height": 99,
       "originX": 0.625,
@@ -271,6 +292,13 @@
     },
     "warden": {
       "name": "Grand Warden",
+      "guard": {
+        "AttackSpeed": 1800,
+        "NewTargetAttackDelay": 0,
+        "AttackRange": 700,
+        "AlertRadius": 1300,
+        "MaxSearchRadiusForDefender": 1000
+      },
       "width": 80,
       "height": 98,
       "originX": 0.6375,
@@ -280,6 +308,13 @@
     },
     "champion": {
       "name": "Royal Champion",
+      "guard": {
+        "AttackSpeed": 1200,
+        "NewTargetAttackDelay": 400,
+        "AttackRange": 300,
+        "AlertRadius": 1200,
+        "MaxSearchRadiusForDefender": 1000
+      },
       "width": 79,
       "height": 98,
       "originX": 0.6455696202531646,
@@ -289,6 +324,13 @@
     },
     "duke": {
       "name": "Dragon Duke",
+      "guard": {
+        "AttackSpeed": 1200,
+        "NewTargetAttackDelay": 0,
+        "AttackRange": 125,
+        "AlertRadius": 1200,
+        "MaxSearchRadiusForDefender": 1000
+      },
       "width": 80,
       "height": 99,
       "originX": 0.625,

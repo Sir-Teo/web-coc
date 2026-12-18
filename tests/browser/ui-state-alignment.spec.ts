@@ -251,6 +251,7 @@ test('Research identifies the active job and explains why other upgrades are dis
   );
   await page.screenshot({ path: info.outputPath('research-active.png') });
   await page.locator('[data-action="research-finish"]').tap();
+  await page.locator('[data-action="confirm-finish"]').tap();
   await expect(active).toHaveAttribute('data-research-state', 'locked');
   await expect(active.locator('[data-action="research-start:swordsman"]')).toHaveText(
     'Requires laboratory 3',

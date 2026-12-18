@@ -356,7 +356,10 @@ test('editing a scrolled Army catalog on a phone keeps its position without forc
   await page.setViewportSize({ width: 390, height: 844 });
   await page.locator('.train-add').click();
   const drawer = page.locator('.army-strip');
-  await page.locator('[data-action="train:giant"]').scrollIntoViewIfNeeded();
+  // The Giant can already be visible with two rows. Start mid-catalog.
+  await drawer.evaluate((element) => {
+    element.scrollLeft = (element.scrollWidth - element.clientWidth) / 2;
+  });
   const result = await drawer.evaluate((element) => {
     const { model, hud } = window.__game;
     const offsets = ['scrollLeft', 'scrollTop'] as const;

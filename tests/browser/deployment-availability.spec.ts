@@ -44,11 +44,11 @@ test('selected troop and spell hints follow actual stock without replacing their
   await expect(giant).toHaveAttribute('aria-pressed', 'true');
   await expect(giant).toHaveAttribute('data-card-state', 'selected');
   await expect(hint).toContainText('Tap or press and hold to deploy troops');
-  expect(await page.evaluate(() => window.__game.model.deploy(8, 8))).toBe(true);
-  await expect(giant.locator('.troop-count')).toHaveText('x1');
   await page.evaluate(() => {
     window.__deploymentCard = document.querySelector('[data-action="troop:giant"]');
   });
+  expect(await page.evaluate(() => window.__game.model.deploy(8, 8))).toBe(true);
+  await expect(giant.locator('.troop-count')).toHaveText('x1');
   expect(await page.evaluate(() => window.__game.model.deploy(9, 8))).toBe(true);
   await expect(hint).toHaveText('Giant · All deployed');
   await expect(giant).toBeDisabled();
@@ -224,4 +224,96 @@ test('canceling or spending the last spell brings the previous squad back into v
   await expect(squad).toHaveAttribute('data-card-state', 'depleted');
   await page.evaluate(() => window.__game.hud.render());
   await expect(squad).toHaveAttribute('data-card-state', 'depleted');
+});
+
+test('paging and keyboard focus keep both edges of each card clear of the scroll controls', async ({
+  page,
+}) => {
+  await stage(page, { giant: 2 });
+  await page.locator('.cloud-veil').waitFor({ state: 'hidden' });
+  const tray = page.locator('#deployment-cards');
+  for (const two of [false, true]) {
+    await page.setViewportSize({ width: 320, height: 568 });
+    await page.evaluate(async (two) => {
+      const { TROOP_KEYS, SPELL_KEYS } = await import('/src/game/data.ts');
+      const { model, hud } = window.__game;
+      const b = model.battle!;
+      for (const key of TROOP_KEYS) b.remaining[key] = b.carriedArmy[key] = 1;
+      for (const key of SPELL_KEYS) b.spells[key] = b.carried[key] = 1;
+      model.state.settings.twoRowDeployment = two;
+      model.state.settings.deploymentSize = two ? 85 : 115;
+      model.state.settings.reducedMotion = true;
+      hud.render();
+    }, two);
+    await expect(tray).toHaveAttribute('data-rows', two ? '2' : '1');
+    const result = await tray.evaluate((el) => {
+      const cards = Array.from(el.querySelectorAll<HTMLButtonElement>('.troop-card'));
+      const bounds = el.getBoundingClientRect();
+      function clear(card: HTMLButtonElement) {
+        const r = card.getBoundingClientRect();
+        if (r.left < bounds.left || r.right > bounds.right) return false;
+        return [r.left + 2, r.right - 2].every((x) =>
+          card.contains(document.elementFromPoint(x, r.top + r.height / 2)),
+        );
+      }
+      const failures: string[] = [];
+      const selected = el.querySelector('.selected');
+      for (const side of ['right', 'left']) {
+        const arrow = el.parentElement!.querySelector<HTMLButtonElement>(
+          `[data-action="deployment-scroll:${side}"]`,
+        )!;
+        const seen = new Set<HTMLButtonElement>();
+        for (let i = 0; i < cards.length; i++) {
+          for (const card of cards) if (clear(card)) seen.add(card);
+          if (!arrow.offsetWidth) break;
+          const old = el.scrollLeft;
+          arrow.click();
+          if (el.scrollLeft === old) {
+            failures.push(side + ' stuck');
+            break;
+          }
+        }
+        for (const card of cards)
+          if (!seen.has(card)) failures.push(side + ' skipped ' + card.dataset.action);
+      }
+      const rows = el.dataset.rows === '2' ? 2 : 1;
+      cards[0].focus({ preventScroll: true });
+      for (const key of ['ArrowRight', 'ArrowLeft']) {
+        for (let i = 0; i < cards.length; i++) {
+          const old = document.activeElement!;
+          old.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true }));
+          if (document.activeElement === old) break;
+          const next = document.activeElement as HTMLButtonElement;
+          if (!clear(next)) failures.push(key + ' covered ' + next.dataset.action);
+        }
+        const lastColumn = Math.floor((cards.length - 1) / rows) * rows;
+        if (document.activeElement !== cards[key === 'ArrowRight' ? lastColumn : 0])
+          failures.push(key + ' stopped early');
+      }
+      if (el.querySelector('.selected') !== selected) failures.push('selection moved');
+      return failures;
+    });
+    expect(result).toEqual([]);
+  }
+});
+
+test('All forces deployed clears when a troop returns to the tray', async ({ page }) => {
+  await stage(page, { giant: 1 });
+  await page.locator('[data-action="troop:giant"]').click();
+  expect(await page.evaluate(() => window.__game.model.deploy(8, 8))).toBe(true);
+  const hint = page.locator('.deploy-label');
+  await expect(hint).toHaveText('All forces deployed');
+  const notice = page.locator('.deployment-message');
+  await expect(notice).toHaveCSS('opacity', '1');
+  const tray = page.locator('#deployment-cards');
+  const before = await tray.boundingBox();
+  await expect(notice).toHaveCSS('opacity', '0');
+  expect(await tray.boundingBox()).toEqual(before);
+  await page.evaluate(() => {
+    const { model, hud } = window.__game;
+    model.battle!.remaining.giant = 1;
+    hud.updateLive();
+  });
+  await expect(hint).toContainText('Tap or press and hold to deploy troops');
+  await expect(notice).toHaveCSS('opacity', '1');
 });

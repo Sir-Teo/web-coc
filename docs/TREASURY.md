@@ -4,7 +4,7 @@ The Clan Castle's **Treasury** is where the Star Bonus is banked, as in the orig
 
 ## Source
 
-`reference/leagues/catalog.json` holds the Treasury per Town Hall, read by `scripts/import-native-leagues.py` from the pinned client's `logic/townhall_levels.csv`. The columns used are `TreasuryWarGold`, `TreasuryWarElixir` and `TreasuryWarDarkElixir`; the plain `TreasuryGold`, `TreasuryElixir` and `TreasuryDarkElixir` columns hold a legacy zero. `logic/globals.csv` sets `TREASURY_SIZE_BASED_ON_TH` to TRUE, and the values match the wiki's [Treasury](https://clashofclans.fandom.com/wiki/Treasury) table for a player outside a clan (Template:Treasury revision 618957 and Treasury revision 623778, read through the MediaWiki API on October 6, 2026):
+The [league catalog](../reference/leagues/catalog.json) covers Town Halls 1–18. The [Home Village expansion](../reference/full-client/home-19.json) supplies Town Hall 19. Run `python3 scripts/import-apk-treasury.py "$APK" --check` to verify all 19 capacities and Star Bonus boost durations against the supplied package. The check reads `TreasuryWarGold`, `TreasuryWarElixir` and `TreasuryWarDarkElixir` from `logic/townhall_levels.csv`. These base capacities exclude Clan Perks.
 
 | Town Hall | Gold and Elixir | Dark Elixir |
 | --------- | --------------- | ----------- |
@@ -15,8 +15,9 @@ The Clan Castle's **Treasury** is where the Star Bonus is banked, as in the orig
 | 10        | 2,800,000       | 14,000      |
 | 17        | 5,600,000       | 30,000      |
 | 18        | 6,000,000       | 32,000      |
+| 19        | 6,400,000       | 34,000      |
 
-The same import reads the Town Hall upgrade boost: `TH_UPGRADE_STAR_BONUS_BOOST_MULTIPLIER` (4) from the globals and each level's `StarBonusBoostHours` (none below Town Hall 4, then 72 hours, 96 from Town Hall 7 and 120 from Town Hall 10).
+The importer also checks `TH_UPGRADE_STAR_BONUS_BOOST_MULTIPLIER` (4) from the globals and each level's `StarBonusBoostHours` (none below Town Hall 4, then 72 hours, 96 from Town Hall 7 and 120 from Town Hall 10).
 
 ## Rebuild Clan Castle
 
@@ -46,6 +47,19 @@ Two stars award a Battle Bake. Five stars award a second pack alongside the Trea
 Magic Items shows the time before automatic use. Builder Bite doubles construction speed for one hour. Study Soup gives four times the normal speed for Laboratory and Pet House work for one hour. Power Pancakes boost troop and spell levels for three battles. Mighty Morsel uses its existing hero, pet and equipment rules. A Star Bonus Snack ends the cooldown or queues an extra cycle. Battle Bakes affect the [Battle and Ladder victory bonus](LADDER.md). Clan Castle Slice and Loot Cart Lolly keep their uses queued because the local game lacks clan reinforcements and defensive Loot Carts.
 
 ## Interface
+
+The chest uses two independent clips from the supplied package's
+`treasury_resources_content`. At 60 frames per second the light behind the chest
+loops after 194 frames and the four glints after 193. The importer registers the
+two shared masks against the cropped chest and generates [CSS keyframes](../src/ui/treasury-motion.css).
+CSS interpolates the sampled transforms and opacity. The glints use additive
+blending. Reduced motion keeps the still chest. No simulation tick drives the light.
+
+The package marks a 400 × 122 area for the resource meters without specifying
+their runtime appearance in this clip. The web layout uses the Treasury fills
+from the resource bubble in `sc/hud.sc` alongside the village resource icons.
+It keeps a 44px touch target for each breakdown. The art and all three resource
+rows stay mounted when the storage quote changes.
 
 The Treasury shows the actual bank and village storage capacity separately,
 including the full transfer quote and the amount that will stay banked. The

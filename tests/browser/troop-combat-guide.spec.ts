@@ -1,5 +1,5 @@
 import { openVillage } from './open-village';
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 
 const cases = [
   {
@@ -125,7 +125,7 @@ const cases = [
     tactic: 'Yetimites, which jump walls and prefer defenses',
     facts: {
       'Yetimite stock': '8',
-      'Damage taken per release': '600',
+      'Damage taken per release': '1200',
       'Yetimite targets': 'Ground and air',
       'Yetimite hitpoints': '300',
       'Yetimite damage per hit': '56',
@@ -138,7 +138,7 @@ const cases = [
     tactic: 'briefly stunning them',
     facts: {
       'Electromite stock': '7',
-      'Damage taken per release': '400',
+      'Damage taken per release': '800',
       'Electromite targets': 'Ground and air',
       'Electromite first building hit': '224',
       'Chain targets': 'Up to 3',
@@ -511,7 +511,7 @@ const upgrades = [
     level: 8,
     facts: {
       'Yetimite stock': '14',
-      'Damage taken per release': '600',
+      'Damage taken per release': '1200',
       'Yetimite hitpoints': '590',
       'Yetimite damage per hit': '92',
       'Yetimite favorite target': 'Defenses (4× damage)',
@@ -523,7 +523,7 @@ const upgrades = [
     level: 8,
     facts: {
       'Electromite stock': '14',
-      'Damage taken per release': '400',
+      'Damage taken per release': '800',
       'Electromite first building hit': '368',
       'Chain targets': 'Up to 3',
       'Chain radius': '3 tiles',
@@ -618,6 +618,16 @@ const upgrades = [
   },
 ];
 
+// Super Troops offer a Playground trial in place of training. Close the guide and reopen the catalog.
+async function catalogReturn(page: Page, name: string) {
+  const body = page.locator('.troop-info-body');
+  if (name.startsWith('Super ') || ['Inferno Dragon', 'Sneaky Goblin', 'Rocket Balloon', 'Ice Hound'].includes(name)) {
+    await expect(body.getByRole('button', { name: `Try ${name}`, exact: true })).toBeVisible();
+    return page.getByRole('button', { name: 'Close dialog', exact: true });
+  }
+  return body.getByRole('button', { name: 'Train troops', exact: true });
+}
+
 for (const viewport of [
   { width: 390, height: 844 },
   { width: 844, height: 390 },
@@ -705,15 +715,14 @@ for (const viewport of [
             animations: 'disabled',
             path: `output/playtest/troop-guide-${c.name.replaceAll(' ', '-').toLowerCase()}-${viewport.width}.png`,
           });
-        const train = page
-          .locator('.troop-info-body')
-          .getByRole('button', { name: 'Train troops', exact: true });
+        const train = await catalogReturn(page, c.name);
         await train.scrollIntoViewIfNeeded();
         const box = await train.boundingBox();
         expect(box!.height).toBeGreaterThanOrEqual(44);
         expect(box!.y).toBeGreaterThanOrEqual(0);
         expect(box!.y + box!.height).toBeLessThanOrEqual(viewport.height);
         await train.click();
+        if (!await page.locator('[data-action^="troop-info:"]').count()) await page.locator('.train-add').click({ timeout: 3000 });
         await expect(
           page.getByRole('button', { name: `About ${c.name}`, exact: true }),
         ).toBeVisible();
@@ -769,10 +778,9 @@ for (const viewport of [
           animations: 'disabled',
           path: `output/playtest/troop-guide-${upgraded.name.replaceAll(' ', '-').toLowerCase()}-${upgraded.level}-${viewport.width}.png`,
         });
-        await page
-          .locator('.troop-info-body')
-          .getByRole('button', { name: 'Train troops', exact: true })
-          .click();
+        const back = await catalogReturn(page, upgraded.name);
+        await back.click();
+        if (!await page.locator('[data-action^="troop-info:"]').count()) await page.locator('.train-add').click({ timeout: 3000 });
       }
       await page.getByRole('button', { name: 'About Minion', exact: true }).click();
       await page.getByRole('button', { name: 'Close dialog', exact: true }).click();

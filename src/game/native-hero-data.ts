@@ -61,14 +61,21 @@ export const heroUnlockHall = (kind: HeroKind) =>
   num(heroRow(kind, 1), 'RequiredHeroTavernLevel', 1);
 export const heroUnlockTownHall = (kind: HeroKind) =>
   num(heroRow(kind, 1), 'RequiredTownHallLevel', 1);
+// The level table is immutable. Keep only the last gate pair per hero so a
+// live roster refresh doesn't scan all 510 rows while balances change.
+const lastCap: Partial<Record<HeroKind, { townhall: number; hall: number; cap: number }>> = {};
+
 /** Highest level allowed by the Town Hall and Hero Hall (every row carries both gates). */
 export function heroLevelCap(kind: HeroKind, townhall: number, hall: number) {
+  const cached = lastCap[kind];
+  if (cached && cached.townhall === townhall && cached.hall === hall) return cached.cap;
   let cap = 0;
   for (const row of nativeLevels('heroes', HERO_SOURCE[kind])) {
     if (num(row, 'RequiredTownHallLevel') > townhall || num(row, 'RequiredHeroTavernLevel') > hall)
       break;
     cap++;
   }
+  lastCap[kind] = { townhall, hall, cap };
   return cap;
 }
 /** Price of the next level, stored on the current level's row. */
@@ -254,12 +261,28 @@ export const petMaxLevel = (kind: PetKind) => nativeLevelCount('pets', PET_SOURC
 export function petUnlockHouse(kind: PetKind) {
   return num(nativeRow('pets', PET_SOURCE[kind], 1), 'LaboratoryLevel', 1);
 }
+// Store the last level of each unlock tier once. The roster reads these gates
+// for both the actual house and the Town Hall maximum during a Hero Potion.
+const petTiers: Partial<Record<PetKind, { house: number; cap: number }[]>> = {};
+function petGates(kind: PetKind) {
+  const tiers: { house: number; cap: number }[] = [];
+  let cap = 0;
+  for (const row of nativeLevels('pets', PET_SOURCE[kind])) {
+    const house = num(row, 'LaboratoryLevel', 1);
+    const tier = tiers.at(-1);
+    cap++;
+    if (tier?.house === house) tier.cap = cap;
+    else tiers.push({ house, cap });
+  }
+  return tiers;
+}
+
 /** Pet levels allowed by the Pet House level (LaboratoryLevel gates each row). */
 export function petLevelCap(kind: PetKind, house: number) {
   let cap = 0;
-  for (let level = 1; level <= petMaxLevel(kind); level++) {
-    if (num(petRow(kind, level), 'LaboratoryLevel', 1) > house) break;
-    cap = level;
+  for (const tier of (petTiers[kind] ??= petGates(kind))) {
+    if (tier.house > house) break;
+    cap = tier.cap;
   }
   return cap;
 }

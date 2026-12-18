@@ -227,6 +227,8 @@ test.describe('tick-zero replay deployment audio', () => {
     await expect(page.locator('.replay-status')).toContainText('Replay complete');
     expect(await starts()).toEqual([0]);
     await tap('replay-restart');
+    // The previous run's completion label can still be mounted until the next frame.
+    await expect.poll(starts).toEqual([0, 0]);
     await expect(page.locator('.replay-status')).toContainText('Replay complete');
     expect(await starts()).toEqual([0, 0]);
     await tap('replay-exit');

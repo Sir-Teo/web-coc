@@ -68,8 +68,8 @@ const source = (
 
 it('registers every later graph, the Golemite alias and the grouped projectile exports', () => {
   expect(characterArt('GolemSmall_lvl6')).toBe(characterArt('Golem_lvl6'));
-  expect(rowScale(animationStates('GolemSmall_lvl6').idle[0])).toBeCloseTo(0.6 * 0.75, 12);
-  expect(rowScale(animationStates('Golem_lvl6').idle[0])).toBeCloseTo(0.6 * 1.2, 12);
+  expect(rowScale(animationStates('GolemSmall_lvl6').idle[0])).toBeCloseTo(1.2 * 0.75, 12);
+  expect(rowScale(animationStates('Golem_lvl6').idle[0])).toBeCloseTo(1.2 * 1.2, 12);
   for (const animation of [
     'ElectroDragon_lvl3',
     'Necromancer_lvl2',
@@ -173,11 +173,11 @@ it('draws the directional boulder, its bounce leg and fixed Witch bolts', () => 
   const pose = garrisonShotPose(shot, false, 1.3, iso, 46, 'boulder')!;
   const facing = characterFacing(3, 0);
   const expected = nativeScenePoses(art.graph, `trollBoulder_lvl3_${facing.view}`, 0.3, {}, [
-    0.6 * facing.mirror,
+    1.2 * facing.mirror,
     -0,
     0,
     0 * facing.mirror,
-    0.6,
+    1.2,
     0,
   ]);
   expect(leaves(pose.poses).map((p) => p.vertices)).toEqual(

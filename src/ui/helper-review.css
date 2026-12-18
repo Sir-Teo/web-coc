@@ -1,0 +1,127 @@
+#modal-root .modal[data-panel='helper-review'] {
+  --head: clamp(50px, 16dvh, 65px);
+  container: helper-review / inline-size;
+  width: 564px;
+  height: min(447px, 100%);
+  max-height: 100%;
+  padding: 0;
+  border-width: var(--head) 12px 19px;
+  border-image: url('/assets/hud-native/v19/helper-assign-frame.png') 65 12 19 fill stretch;
+  &:has([data-review='convert']) {
+    border-image-source: url('/assets/hud-native/v19/helper-convert-frame.png');
+  }
+  &:has([data-review='stop']) {
+    height: min(415px, 100%);
+    border-image-source: url('/assets/hud-native/v19/helper-cancel-frame.png');
+  }
+  .panel-heading h1 {
+    font-size: clamp(13px, 4.1cqi, 21px);
+    white-space: normal;
+    line-height: 1.13;
+  }
+  .helper-review {
+    min-height: 0;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    justify-content: space-evenly;
+    background: none;
+    box-shadow: none;
+    text-align: center;
+    text-shadow: none;
+    color: #382e23;
+    padding: 9px 12px;
+    font:
+      clamp(14px, 4cqi, 19px)/1.2 'Clash Text',
+      sans-serif;
+    > * {
+      flex-shrink: 0;
+    }
+    p {
+      margin: 0;
+    }
+    small {
+      font-size: 0.91em;
+    }
+    .helper-loss,
+    [role='status'] {
+      color: #9d2a1c;
+      font-weight: bold;
+    }
+  }
+  .helper-check {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    min-height: 44px;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+    &::before {
+      content: '';
+      flex: none;
+      width: 36px;
+      height: 36px;
+      background: url('/assets/hud-native/v19/helper-off.png') center / contain no-repeat;
+    }
+    &[aria-pressed='true']::before {
+      background-image: url('/assets/hud-native/v19/helper-on.png');
+    }
+  }
+  .helper-confirm {
+    width: min(80%, 226px);
+    height: clamp(46px, 16dvh, 80px);
+    border: 0;
+    background: url('/assets/hud-native/v19/helper-assign-button.png') center / 100% 100% no-repeat;
+    color: white;
+    font: clamp(15px, 4.6cqi, 22px)/1 var(--heading);
+    -webkit-text-stroke: 3px #29190e;
+    paint-order: stroke fill;
+    cursor: pointer;
+    &:disabled {
+      filter: grayscale(1);
+    }
+  }
+  [data-review='stop'] .helper-confirm {
+    width: min(80%, 190px);
+    background-image: url('/assets/hud-native/v19/helper-cancel-button.png');
+  }
+  .helper-exchange {
+    display: flex;
+    width: min(100%, 499px);
+    justify-content: space-between;
+    background: url('/assets/hud-native/v19/helper-exchange.png') center / 100% 100% no-repeat;
+    > div {
+      width: 43%;
+      padding: 5px 0;
+      display: grid;
+      justify-items: center;
+    }
+    .resource-icon {
+      width: 26px;
+      height: 26px;
+    }
+    span {
+      font-size: 0.9em;
+    }
+  }
+  @media (max-height: 400px) {
+    .helper-review {
+      font-size: 13px;
+      gap: 3px;
+      padding: 4px;
+    }
+    .helper-exchange > div {
+      padding: 1px;
+    }
+    .helper-confirm {
+      height: 44px;
+      width: 154px;
+    }
+  }
+}

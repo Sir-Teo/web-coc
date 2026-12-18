@@ -1,5 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import menuSheet from '../../reference/hud/building-menu-19.json' with { type: 'json' };
+import phoneMenu from '../../reference/hud/phone-building-menu-19.json' with { type: 'json' };
+import prices from '../../reference/hud/action-prices-19.json' with { type: 'json' };
 import type { BuildingKind } from '../../src/game/data';
 import { mkdirSync, writeFileSync } from 'node:fs';
 
@@ -36,7 +38,7 @@ test('all building kinds, every quote state and every contextual control fit at 
   for (const [width, height] of sizes) {
     await page.setViewportSize({ width, height });
     const samples = await page.evaluate(
-      async ({ profiles }) => {
+      async ({ profiles, captions }) => {
         const { BUILDINGS, maxLevelFor, producedResource } = await import('/src/game/data.ts');
         const { makeBuilding } = await import('/src/game/model.ts');
         const { model: m, hud, scene } = window.__game;
@@ -129,6 +131,29 @@ test('all building kinds, every quote state and every contextual control fit at 
                 rect.top >= bounds.top - 1 &&
                 rect.bottom <= bounds.bottom + 1;
               if (!inside) issues.push(`${control.dataset.action} outside the card`);
+              const caption = control.querySelector<HTMLElement>('.action-caption');
+              const face = control.dataset.face;
+              if (face && face in captions) {
+                const label = captions[face as keyof typeof captions];
+                if (!caption || (label && caption.textContent !== label)) issues.push(face + ' caption');
+                else {
+                  const r = caption.getBoundingClientRect();
+                  if (
+                    r.bottom > rect.top + rect.width + 0.1 ||
+                    caption.scrollWidth > caption.clientWidth + 1 ||
+                    caption.scrollHeight > caption.clientHeight + 1
+                  ) issues.push(face + ' caption overflow');
+                }
+              }
+              const amount = control.querySelector<HTMLElement>('.upgrade-amount');
+              if (amount && control.dataset.face === 'upgrade') {
+                const currency = control.querySelector('.action-price')!.getBoundingClientRect();
+                const text = document.createRange();
+                text.selectNodeContents(amount);
+                const ink = text.getBoundingClientRect();
+                if (ink.right > currency.left + 0.5 || ink.left < rect.left)
+                  issues.push(`price ${amount.textContent} overlaps currency by ${ink.right - currency.left}px`);
+              }
               if (control.scrollWidth > control.clientWidth + 1)
                 issues.push(`${control.dataset.action} needs ${control.scrollWidth}px within ${control.clientWidth}px`);
               if (!control.disabled && !control.contains(hit))
@@ -210,7 +235,7 @@ test('all building kinds, every quote state and every contextual control fit at 
         hud.render();
         return result;
       },
-      { profiles },
+      { profiles, captions: menuSheet.captions },
     );
     const catalog = await page.evaluate(async () => {
       const { BUILDINGS } = await import('/src/game/data.ts');
@@ -719,4 +744,75 @@ test('building menu keeps the title and action faces centered as the camera move
   await expect(page.locator('[data-award-notice]')).toHaveCount(0);
   await menu.locator('.context-close').tap();
   await expect(page.locator('[data-award-notice]')).toBeVisible();
+});
+
+test('upgrade prices keep the amount, currency and caption in their package slots', async ({
+  page,
+}, info) => {
+  await boot(page);
+  await page.evaluate(async () => {
+    const { model: m, scene, hud } = window.__game;
+    scene.paused = true;
+    m.townhall!.level = 18;
+    m.selected = m.townhall!.id;
+    hud.render();
+    await document.fonts.ready;
+  });
+  const upgrade = page.locator('#context .upgrade-control [data-face="upgrade"]');
+  for (const [width, height] of [
+    [1440, 960],
+    [568, 320],
+    [320, 568],
+  ]) {
+    await page.setViewportSize({ width, height });
+    for (const level of [2, 17]) {
+      await page.evaluate((level) => {
+        const { model: m, hud } = window.__game;
+        m.townhall!.level = level;
+        m.selected = m.townhall!.id;
+        hud.render();
+      }, level);
+      const result = await upgrade.evaluate((el) => {
+        const root = el.getBoundingClientRect();
+        const parts = ['.upgrade-amount', '.action-price', ':scope > span:first-child'].map(
+          (selector) => {
+            const child = el.querySelector<HTMLElement>(selector)!;
+            const b = child.getBoundingClientRect();
+            return {
+              bounds: [b.left - root.x, b.top - root.y, b.right - root.x, b.bottom - root.y],
+              size: getComputedStyle(child).fontSize,
+              overflow: child.scrollWidth - child.clientWidth,
+            };
+          },
+        );
+        return {
+          width: root.width,
+          parts,
+          amount: el.querySelector('.upgrade-amount')!.textContent,
+        };
+      });
+      const sheet = width === 1440 ? menuSheet : phoneMenu;
+      const face = sheet.faces.upgrade;
+      const source = width === 1440 ? 'buildingbutton_upgrade' : 'iphone_buildingbutton_upgrade';
+      const amount = level === 17 ? 'amountbig' : 'amount';
+      const expected = [
+        face.slots[amount].bounds,
+        prices.assets.gold.frames[source].bounds,
+        face.slots.TID_BUTTON_UPGRADE.bounds,
+      ];
+      expect(result.amount).toBe(level === 17 ? '20,000,000' : '4,000');
+      for (const [i, part] of result.parts.entries()) {
+        for (const [j, edge] of part.bounds.entries()) {
+          const position = result.width * (0.5 + expected[i][j] / sheet.cell);
+          expect(Math.abs(position - edge)).toBeLessThan(0.06);
+        }
+        expect(part.overflow).toBeLessThanOrEqual(1);
+      }
+      if (width === 1440)
+        expect(parseFloat(result.parts[0].size)).toBe(prices.fields[source][amount].fontSize);
+      await page
+        .locator('#context .building-menu')
+        .screenshot({ path: info.outputPath(`menu-${width}-${level}.png`) });
+    }
+  }
 });

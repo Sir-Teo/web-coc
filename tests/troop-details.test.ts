@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { GameModel, makeBuilding } from '../src/game/model';
-import { TROOP_KEYS, TROOPS, maxTroopLevel } from '../src/game/data';
+import descriptions from '../reference/hud/unit-descriptions-19.json' with { type: 'json' };
+import { TROOP_SOURCE } from '../src/game/native-units';
+import { TROOP_KEYS, maxTroopLevel } from '../src/game/data';
 import { isSiege, superOriginal } from '../src/game/special-troops';
 import { emptyArmy } from '../src/game/army';
 import { troopDetailAvailability, troopDetailDescription } from '../src/ui/troop-details';
@@ -22,11 +24,12 @@ function village() {
 describe('troop details', () => {
   it.each(TROOP_KEYS)('uses distinct descriptions and model training state for %s', (kind) => {
     const model = village();
-    const text = troopDetailDescription(kind, TROOPS[kind].description);
+    const text = troopDetailDescription(kind);
+    expect(text).toBe(descriptions[TROOP_SOURCE[kind]]);
     expect(text.length).toBeGreaterThan(20);
     expect(text).not.toMatch(/ · (Barracks|Dark Barracks|Siege Workshop) level \d+\./);
     if (superOriginal(kind)) {
-      expect(text).toContain('Super Troop boost');
+      expect(text).not.toContain('Requires an active Super Troop boost');
       const locked = troopDetailAvailability(model, kind);
       expect(locked.detail).toBe(model.troopTrainingIssue(kind)?.message);
       model.state.superBoosts = { [kind]: model.clock + 60_000 };

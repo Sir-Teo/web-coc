@@ -119,9 +119,6 @@
       height: 53%;
       width: auto;
     }
-    &:active {
-      transform: scale(0.97);
-    }
     &.boost-potion {
       background-image: url('/assets/hud-native/v19/potion-button.png');
       img {

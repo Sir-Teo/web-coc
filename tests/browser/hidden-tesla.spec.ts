@@ -571,8 +571,7 @@ test('native Tesla effects retain death positions, expire and release scene list
   const result = await page.evaluate(async () => {
     const { makeBuilding } = await import('/src/game/model.ts');
     const { iso } = await import('/src/game/scene.ts');
-    const { TROOPS } = await import('/src/game/data.ts');
-    const { troopArt } = await import('/src/game/troop-art.ts');
+    const { campSheet } = await import('/src/game/camp-sheets.ts');
     const { model: m, scene, game } = window.__game;
     scene.paused = true;
     m.startBattle(0, true);
@@ -610,7 +609,7 @@ test('native Tesla effects retain death positions, expire and release scene list
     scene.drawOverlay();
     const dead = structuredClone(arc());
     const expected = iso(target.x, target.y);
-    expected.y -= 46 + TROOPS.dragon.width * troopArt('dragon').displayScale * 0.45;
+    expected.y -= campSheet('dragon', 1).center;
     m.step(0.05);
     scene.drawOverlay();
     const after = structuredClone(arc());

@@ -1,0 +1,404 @@
+{
+  "version": "19.32.20",
+  "displaySha256": "e181fd9feaa9bb0b68531638b452d2315f5e989266437cbe12ec3cdad2a07852",
+  "textures": {
+    "shop_0.sctx": "9ecf83a2e233d572abea2a819e191ba236347b4ee7c56c2d0227fd07beb34c95",
+    "shop_2.sctx": "4ba88d74a2a55c8e9e62aad34ee898493e14f09bb322dfabe8e81aaf7885e166"
+  },
+  "assets": {
+    "card": {
+      "source": {
+        "clip": 1153,
+        "layers": [
+          1,
+          1143,
+          1144
+        ],
+        "origin": [
+          -105,
+          -147
+        ]
+      },
+      "path": "assets/hud-native/v19/trader-card.png",
+      "size": [
+        212,
+        286
+      ],
+      "sha256": "d3549c49218bf5c57dbf9d711b30892f62e56ed6967946d9b4837e456b012634"
+    },
+    "details": {
+      "source": {
+        "clip": 1156,
+        "layers": [
+          1
+        ],
+        "origin": [
+          -105,
+          -147
+        ]
+      },
+      "path": "assets/hud-native/v19/trader-details.png",
+      "size": [
+        212,
+        286
+      ],
+      "sha256": "d78f9eeaded4e24dddfaf0ae58699e01c0354cec85d92b03adfaf800de80524c"
+    },
+    "price": {
+      "source": {
+        "clip": 1153,
+        "layers": [
+          1145
+        ],
+        "origin": [
+          -69,
+          78
+        ]
+      },
+      "path": "assets/hud-native/v19/trader-price.png",
+      "size": [
+        142,
+        38
+      ],
+      "sha256": "a1c2e252d8a1f19bad8bf5585ffa47e97a5f0ce5808a6ff09f182bc73544c8b3"
+    },
+    "gem": {
+      "source": {
+        "clip": 1153,
+        "layers": [
+          4
+        ],
+        "origin": [
+          58,
+          82
+        ]
+      },
+      "path": "assets/hud-native/v19/trader-gem.png",
+      "size": [
+        25,
+        31
+      ],
+      "sha256": "7ebc4b607017fbcaacdb42a941f80e7fe703fce1c2e95562e6ccd89829ad6602"
+    },
+    "amount": {
+      "source": {
+        "clip": 1148,
+        "layers": [
+          5,
+          1147
+        ],
+        "origin": [
+          5,
+          8
+        ]
+      },
+      "path": "assets/hud-native/v19/trader-amount.png",
+      "size": [
+        81,
+        84
+      ],
+      "sha256": "c018d1326f4f0360f3b965cf148c36024ff63981161ab3a73739eabf0dcbfcec"
+    },
+    "info": {
+      "source": {
+        "clip": 1150,
+        "layers": [
+          7,
+          8,
+          9
+        ],
+        "origin": [
+          -16,
+          -17
+        ]
+      },
+      "path": "assets/hud-native/v19/trader-info.png",
+      "size": [
+        32,
+        33
+      ],
+      "sha256": "0202a7741f0a0973e287cd18b81a809332e1c99ef4d19310be4d281d46e38748"
+    },
+    "shiny": {
+      "source": {
+        "export": "icon_shiny_ore",
+        "clip": 1571
+      },
+      "path": "assets/hud-native/v19/trader-shiny.png",
+      "size": [
+        104,
+        108
+      ],
+      "sha256": "e9bdbbc03647dfe7c439b484a3352c58fa549c8a1b30ee5ae05b46e5d051ad70"
+    },
+    "glowy": {
+      "source": {
+        "export": "icon_glowy_ore",
+        "clip": 1569
+      },
+      "path": "assets/hud-native/v19/trader-glowy.png",
+      "size": [
+        102,
+        102
+      ],
+      "sha256": "7383dc90294f5c11df24708fe126be4dcddb9a9b8a6f12b88b94a7ca7f387f4c"
+    },
+    "starry": {
+      "source": {
+        "export": "icon_starry_ore",
+        "clip": 1567
+      },
+      "path": "assets/hud-native/v19/trader-starry.png",
+      "size": [
+        104,
+        110
+      ],
+      "sha256": "8f8584ad201b870fda64fda03022bf58edd9060ee4a2d0dd322333c309e4c013"
+    }
+  },
+  "faces": {
+    "trader_item": {
+      "clips": [
+        1153,
+        1152,
+        1151
+      ],
+      "slots": {
+        "bounds": {
+          "id": 437,
+          "x": -122.2,
+          "y": -146.4,
+          "bounds": [
+            -110.73,
+            -148.6,
+            111.31,
+            139.5
+          ]
+        },
+        "icon": {
+          "id": 438,
+          "x": -69.4,
+          "y": -71.1,
+          "bounds": [
+            -71.73,
+            -76.28,
+            77.39,
+            71.23
+          ]
+        },
+        "price": {
+          "id": 439,
+          "x": -52.25,
+          "y": 86.0,
+          "bounds": [
+            -57.25,
+            84.0,
+            56.75,
+            114.0
+          ]
+        },
+        "multiplier_item": {
+          "id": 1148,
+          "x": -120.25,
+          "y": -111.0
+        },
+        "item_name": {
+          "id": 441,
+          "x": -115.25,
+          "y": -135.0,
+          "bounds": [
+            -99.25,
+            -137.0,
+            99.75,
+            -85.0
+          ]
+        },
+        "button_info": {
+          "id": 1150,
+          "x": 79.0,
+          "y": -68.0
+        },
+        "Storage_Full_Text": {
+          "id": 443,
+          "x": -60.5,
+          "y": 38.5,
+          "bounds": [
+            -97.5,
+            36.5,
+            99.5,
+            72.5
+          ]
+        }
+      }
+    },
+    "trader_item_info": {
+      "clips": [
+        1156,
+        1155,
+        1154
+      ],
+      "slots": {
+        "title": {
+          "id": 454,
+          "x": -105.25,
+          "y": -136.0,
+          "bounds": [
+            -97.25,
+            -138.0,
+            98.75,
+            -97.0
+          ]
+        },
+        "description": {
+          "id": 455,
+          "x": -102.25,
+          "y": -107.0,
+          "bounds": [
+            -93.25,
+            -92.0,
+            95.75,
+            123.0
+          ]
+        },
+        "bounds": {
+          "id": 437,
+          "x": -122.2,
+          "y": -146.4,
+          "bounds": [
+            -110.73,
+            -148.6,
+            111.31,
+            139.5
+          ]
+        }
+      }
+    }
+  },
+  "textsSha256": "0eb64e4c542d782b21ec5594c4c5f58513b91c612810201360db9c1c9ec5fe4c",
+  "confirmation": {
+    "title": "Buy Deal?",
+    "question": "Buy <num>x <item>?"
+  },
+  "quantityMatrix": [
+    [
+      0.9658203125,
+      0.2587890625,
+      8.15000057220459
+    ],
+    [
+      -0.2587890625,
+      0.9658203125,
+      45.29999923706055
+    ]
+  ],
+  "fields": {
+    "price": {
+      "id": 439,
+      "font": "Supercell-Magic",
+      "bounds": [
+        -5,
+        -2,
+        109,
+        28
+      ],
+      "fontColor": 4294967295,
+      "outlineColor": 0,
+      "text": "",
+      "typography": "",
+      "styles": 2,
+      "align": 18,
+      "fontSize": 20,
+      "outlineAngle": 0
+    },
+    "item_name": {
+      "id": 441,
+      "font": "Supercell-Magic",
+      "bounds": [
+        16,
+        -2,
+        215,
+        50
+      ],
+      "fontColor": 4294941183,
+      "outlineColor": 0,
+      "text": "",
+      "typography": "",
+      "styles": 19,
+      "align": 2,
+      "fontSize": 15,
+      "outlineAngle": 0
+    },
+    "Storage_Full_Text": {
+      "id": 443,
+      "font": "Supercell-Magic",
+      "bounds": [
+        -37,
+        -2,
+        160,
+        34
+      ],
+      "fontColor": 4291572480,
+      "outlineColor": 0,
+      "text": "",
+      "typography": "",
+      "styles": 18,
+      "align": 2,
+      "fontSize": 14,
+      "outlineAngle": 0
+    },
+    "title": {
+      "id": 454,
+      "font": "Supercell-Magic",
+      "bounds": [
+        8,
+        -2,
+        204,
+        39
+      ],
+      "fontColor": 4294967244,
+      "outlineColor": 0,
+      "text": "",
+      "typography": "",
+      "styles": 19,
+      "align": 2,
+      "fontSize": 15,
+      "outlineAngle": 0
+    },
+    "description": {
+      "id": 455,
+      "font": "CCBackBeat Light",
+      "bounds": [
+        9,
+        15,
+        198,
+        230
+      ],
+      "fontColor": 4294967295,
+      "outlineColor": 0,
+      "text": "",
+      "typography": "",
+      "styles": 19,
+      "align": 0,
+      "fontSize": 16,
+      "outlineAngle": 0
+    },
+    "multiplier": {
+      "id": 440,
+      "font": "Supercell-Magic",
+      "bounds": [
+        -1,
+        -2,
+        71,
+        28
+      ],
+      "fontColor": 4294967295,
+      "outlineColor": 0,
+      "text": "",
+      "typography": "",
+      "styles": 2,
+      "align": 2,
+      "fontSize": 24,
+      "outlineAngle": 0
+    }
+  }
+}

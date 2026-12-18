@@ -42,11 +42,7 @@ export function treasuryView(m: GameModel) {
         : 'missing';
   const held = m.treasury,
     capacity = m.treasuryCapacity;
-  const storage: Treasury = {
-    gold: m.resourceCap('gold'),
-    elixir: m.resourceCap('elixir'),
-    dark: m.resourceCap('dark'),
-  };
+  const storage: Treasury = m.resourceCaps();
   const quote = treasuryTransfer(held, m.state, storage);
   const deposit = m.starBonusDeposit;
   const reward = deposit.reward;

@@ -1,0 +1,62 @@
+{
+  "barchersquad": {
+    "description": "Battle called. They answered.\n\nFifteen Barbarians. Fifteen Archers. Battle cries at charge with sniper support from the rear. It shouldn\u2019t work, but it does, like a beautiful symphony of destruction.",
+    "short": "They\u2019re working together, but they don\u2019t have to like it.",
+    "ability": "Splash damage affects only a few Squad troops per blast"
+  },
+  "giantwizardsquad": {
+    "description": "Giants aren\u2019t patient, and Wizards are famed for their fashionable lateness. For this Squad, punctuality isn\u2019t a priority, but destruction sure is!\n\nThe big guys get to a smashing start while the brainy guys burn it all to the ground!",
+    "short": "Muscle at the front, magic at the back!",
+    "ability": "Splash damage affects only a few Squad troops per blast"
+  },
+  "wallbreakersquad": {
+    "description": "A demolition Squad of five Wall Breakers who never take lunch breaks. The newbie is keen to impress and rushes first to trigger traps and attention.\n\nYour enemies won\u2019t miss their walls. Open-plan is all the rage.",
+    "short": "A demolition team with a penchant for blasting bricks.",
+    "ability": "The Squad is invisible for a brief time after deployment"
+  },
+  "minionsquad": {
+    "description": "Minions are surprisingly social creatures. These fellows were found in the crevice of a Dark Elixir ravine and are particularly playful in Squads of eight. Wizard studies show that they enter a village-ravishing frenzy when deployed.",
+    "short": "A blue storm of snarls and swipes.",
+    "ability": "Splash damage affects only a few Squad troops per blast"
+  },
+  "balloonsquad": {
+    "description": "These defense-seekers used to live off the generous geysers of Balloon Bay before they enrolled in the Squad Barracks bootcamp. Don\u2019t fret, Skeletons are impervious to homesickness.",
+    "short": "Four Balloons. One target. No time to waste.",
+    "ability": "The Squad takes reduced damage from traps"
+  },
+  "golemwitchsquad": {
+    "description": "Stones and sorcery.\n\nNothing gets to the soft gooey center of a Golem faster than a Witch\u2019s love. The rocky guys take charge at first, followed swiftly behind by Witches and their rickety Skeleton rioters.",
+    "short": "Rock, Witches, Skeletons, shoot!",
+    "ability": "Splash damage affects only a few Squad troops per blast"
+  },
+  "hogridersquad": {
+    "description": "This isn\u2019t a Squad, it\u2019s a stampede!\n\nThe ground trembles as the fierce leaping Hogs approach. Walls are a joke, so are defenses, and so is anyone who stands in their way. In truth, these guys have been squadding up for years.",
+    "short": "They do move in herds. They do move in herds!",
+    "ability": "The Squad takes reduced damage from traps"
+  },
+  "minersquad": {
+    "description": "Ten shovels. Ten tunnels. Ten surprises for your enemy!\n\nBonded by their long, sweltering stint in volcanic Gem caverns, walls remain no issue for these rogue terrain terrors who network in the deep to spring a synced attack!",
+    "short": "They can\u2019t run, but they can dig.",
+    "ability": "The Squad takes reduced damage from traps"
+  },
+  "healersquad": {
+    "description": "It's a foolproof strategy.\n\nA Balloon swoops first to rouse traps, leaving the skies easy and breezy for Healers to do their thing: Heal other units, obviously.",
+    "short": "Healers keep their Balloon buddy afloat.",
+    "ability": "The Squad is invulnerable for a brief time after deployment"
+  },
+  "pekkaetitansquad": {
+    "description": "P.E.K.K.A doesn\u2019t talk much, Electro Titan likes that.\n\nThe way this Squad duo crushes buildings is like music to the ear: Thunk, Zap, Thud, Buzz. Too bad their shock aura eviscerates everyone in earshot.",
+    "short": "Shoulder to shoulder. Shockingly powerful.",
+    "ability": "The Squad focuses on one target"
+  },
+  "dragonsquad": {
+    "description": "This Squad is all burn, no bite.\n\nScorched villages are on the menu, and these beastly sky-dwellers are serving a dangerous double course: Dragons drop a spicy main dish, and if your enemy is still famished, Dragon Riders whirr up a dessert that\u2019s harsh on the tongue and hard to swallow.",
+    "short": "Dragons and Dragon Riders fly side by side.",
+    "ability": "The Squad is invulnerable for a brief time after deployment"
+  },
+  "babydragonsquad": {
+    "description": "There\u2019s a heavy bounty for the one who finds The Tantrum Triplets.\n\nThey barely had their flying wings beneath them when they busted out of Dragon Momma\u2019s daycare. After their first upgrade, the trio will tantrum in the company of their own Squad, but get shy around others.",
+    "short": "Three Baby Dragons in one adorable package, tantrums included.",
+    "ability": "Damage is increased by 100% when separated from other air units"
+  }
+}

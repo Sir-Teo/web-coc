@@ -156,15 +156,124 @@
         "x": -50.6,
         "y": -26.9
       }
+    },
+    "award": {
+      "TID_STAR_BONUS_DESCRIPTION_vcenter": {
+        "id": 16395,
+        "x": -263.05,
+        "y": -20.1,
+        "bounds": [
+          -265.05,
+          -22.1,
+          264.95,
+          2.9
+        ]
+      },
+      "TID_STAR_BONUS_DESCRIPTION_BLACKSMITH": {
+        "id": 16403,
+        "x": -279.0,
+        "y": 69.7,
+        "bounds": [
+          -260.0,
+          68.7,
+          259.0,
+          91.7
+        ]
+      },
+      "TID_STARBONUS_WINDOW_AWARD": {
+        "id": 16396,
+        "x": -208.7,
+        "y": -225.55,
+        "bounds": [
+          -239.7,
+          -227.55,
+          237.3,
+          -190.55
+        ]
+      },
+      "text_townhall": {
+        "id": 16397,
+        "x": -208.7,
+        "y": -253.1,
+        "bounds": [
+          -239.7,
+          -255.1,
+          237.3,
+          -229.1
+        ]
+      },
+      "ok_button": {
+        "id": 17765,
+        "x": 0.0,
+        "y": 208.4
+      },
+      "star_anim": {
+        "id": 17774,
+        "x": 71.85,
+        "y": -126.4
+      },
+      "resources_gear_3": {
+        "id": 17786,
+        "x": 13.05,
+        "y": 150.2
+      },
+      "resources_gear_2": {
+        "id": 17787,
+        "x": 88.3,
+        "y": 158.75
+      },
+      "resources_gear_1": {
+        "id": 17788,
+        "x": 160.65,
+        "y": 160.6
+      },
+      "resources_3": {
+        "id": 17780,
+        "x": 0.7,
+        "y": 35.4
+      },
+      "resources_2": {
+        "id": 17781,
+        "x": -1.15,
+        "y": 35.65
+      },
+      "resources_1": {
+        "id": 4915,
+        "x": 1.35,
+        "y": 35.7
+      },
+      "bonus_multiplier": {
+        "id": 17784,
+        "x": -355.75,
+        "y": -231.9
+      }
     }
   },
   "textures": {
     "ui_6.sctx": "14fd80d78e2f2e6e0ebc290b621471648f80be1d4514f302ce1fde4b870f18d8",
     "ui_1.sctx": "899036c7b65465ea3c3a9046959dfed6fa684fe7df3b72e785135a79a27bd372",
     "ui_7.sctx": "22ed827187c16e9024bafd8ec199a5d7f2e6c19588e2742ede18b02297fd6c25",
-    "ui_3.sctx": "3981e7909934d4fb6492ae6c8c2f8de7146b6b6e21194c144586717162c137e0"
+    "ui_3.sctx": "3981e7909934d4fb6492ae6c8c2f8de7146b6b6e21194c144586717162c137e0",
+    "ui_5.sctx": "5203e3f658d0acbafb43feffbe137cd5d71aae8480fa5f0f8558d2eb3838ed5c",
+    "ui_2.sctx": "d0e484bb227819b62f75e690a88993c4f66123d865c54f0492913726fc339129"
   },
   "assets": {
+    "current": {
+      "source": [
+        18549,
+        18390,
+        13038,
+        13038,
+        12193,
+        3817
+      ],
+      "path": "assets/hud-native/v19/star-bonus-current.png",
+      "size": [
+        257,
+        401
+      ],
+      "sha256": "2086453dc0f9e9c1a69b4a896e6a02773ac3a43f1b3f69f625be47ca7b9c8065"
+    },
     "window": {
       "source": [
         18101,
@@ -189,20 +298,6 @@
         397
       ],
       "sha256": "c489ee8556ed0f5c80077ff09f0466da5cdf1c9dc019c0c39dbd69b2dd392e3a"
-    },
-    "current": {
-      "source": [
-        18549,
-        18390,
-        12193,
-        3817
-      ],
-      "path": "assets/hud-native/v19/star-bonus-current.png",
-      "size": [
-        257,
-        401
-      ],
-      "sha256": "8b3c2e842b7ff9614dd3b1c68c775d1c560a551d325524899c60a3f42c9e6848"
     },
     "amount": {
       "source": [
@@ -302,6 +397,41 @@
         24
       ],
       "sha256": "b6b557a11cb152e82b7d89d77548037bc34957380ebf4631c2e82a4bd66905ca"
+    },
+    "claim": {
+      "source": [
+        17765,
+        4073,
+        15482
+      ],
+      "path": "assets/hud-native/v19/star-bonus-claim.png",
+      "size": [
+        198,
+        76
+      ],
+      "sha256": "56b7c20135df681add3a1e6f9a5ac747248f1a6d336111481774cc233bdb20a0"
+    },
+    "progress": {
+      "source": [
+        17774,
+        12629,
+        15484,
+        17768
+      ],
+      "path": "assets/hud-native/v19/star-bonus-progress.png",
+      "size": [
+        365,
+        170
+      ],
+      "sha256": "49de0d0408db1e13dbc9c1a5b33aea89a2ccb4f7d509b02a4c8f8b7b2732579d"
     }
-  }
+  },
+  "starEdges": [
+    0,
+    22.637,
+    41.4726,
+    59.6301,
+    77.9452,
+    100
+  ]
 }

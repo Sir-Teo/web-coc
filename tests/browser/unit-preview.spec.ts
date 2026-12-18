@@ -40,7 +40,13 @@ test('unit previews play on touch and return through details to the original til
       await page.screenshot({ path: info.outputPath(kind + '-details.png') });
     if (kind === 'heroic')
       await page.screenshot({ path: 'output/menu-evidence/heroic/details.png' });
-    await play.tap();
+    const portraitArt = play.locator('img');
+    await expect(portraitArt).toBeInViewport({ ratio: 1 });
+    await expect(play).toHaveAccessibleName('Watch ' + name + ' in action');
+    if (kind === 'swordsman') {
+      await expect(page.locator('.troop-info-hero p')).toBeInViewport({ ratio: 1 });
+      await play.tap({ position: { x: 22, y: 22 } });
+    } else await portraitArt.tap();
     await expect(page.locator('.battle-enemy')).toContainText(name + ' · Level 1');
     await expect(page.locator('[data-action=replay-export]')).toHaveCount(0);
     const track = await page.locator('#replay-progress').elementHandle();
@@ -53,11 +59,23 @@ test('unit previews play on touch and return through details to the original til
     await page.locator('[data-action=replay-pause]').tap();
     await expect.poll(() => page.evaluate(() => window.__game.model.replay?.paused)).toBe(true);
     if (kind === 'heroic') {
-      expect(await page.evaluate(() => window.__game.model.battle!.nativeSpells
-        ?.some(c => c.name === 'Heroic Spell' && c.hits > 0))).toBe(true);
-      await expect.poll(() => page.evaluate(() => window.__game.scene.children.list.filter(
-        o => o.visible && o.texture?.key === 'heroic-spell-field',
-      ).length)).toBe(3);
+      expect(
+        await page.evaluate(() =>
+          window.__game.model.battle!.nativeSpells?.some(
+            (c) => c.name === 'Heroic Spell' && c.hits > 0,
+          ),
+        ),
+      ).toBe(true);
+      await expect
+        .poll(() =>
+          page.evaluate(
+            () =>
+              window.__game.scene.children.list.filter(
+                (o) => o.visible && o.texture?.key === 'heroic-spell-field',
+              ).length,
+          ),
+        )
+        .toBe(3);
       await page.screenshot({ path: 'output/menu-evidence/heroic/preview.png' });
     }
     if (kind === 'poison') {

@@ -1,3 +1,5 @@
+@import './building-upgrade-layout.css';
+
 /* building_menu has a centered title above an 800 x 117 action area.
    On phones, wrap the square actions inside the remaining safe width. */
 #context .building-menu {
@@ -60,9 +62,9 @@
     line-height: 1.25;
     font-weight: 800;
     .building-caption {
-      font: clamp(15px, calc(var(--tile) * 0.22), 22px)/1.2 var(--heading);
+      font-family: var(--heading);
+      line-height: 1.2;
       text-wrap: balance;
-      color: white;
       text-shadow: inherit;
       -webkit-text-stroke-width: 3px;
       margin: 2px 0;
@@ -246,7 +248,7 @@
       }
     }
   }
-  .game-btn:has(.upgrade-facts, small:not(:empty)) {
+  .game-btn:where(:not([data-face='speed_up'], [data-face^='clear_'])):has(.upgrade-facts, small:not(:empty)) {
     justify-content: flex-start;
     padding-top: calc(var(--tile) * 0.61);
     > span:first-child {
@@ -297,8 +299,7 @@
       display: block;
     }
   }
-  .upgrade-facts > span:first-child,
-  .game-btn > .finish-price {
+  .upgrade-facts > span:first-child {
     position: absolute;
     inset: calc(var(--tile) * 0.05) 4% auto;
     display: flex;
@@ -322,6 +323,7 @@
     }
   }
   [data-quote-state='short'] .upgrade-facts > span:first-child,
+  [data-quote-state='short'] .clear-price,
   [data-quote-state='short'] .finish-price,
   .game-btn .context-quote-note {
     color: #ffac9d;
@@ -331,13 +333,87 @@
   }
   .game-btn:is(
     [data-action='progression'],
-    [data-action^='supercharge:'],
-    [data-face='blacksmith']
+    [data-action^='supercharge:']
   ) {
     font-size: calc(var(--tile) * 0.126);
   }
-  .game-btn > .finish-price {
-    font: calc(var(--tile) * 0.15)/1 var(--heading);
+  /* The square stays anchored even when Cancel has a refund line. */
+  .game-btn[data-face]:has(> .action-caption) {
+    padding: var(--tile) 0 0;
+    justify-content: flex-start;
+    > .action-caption:first-child {
+      position: absolute;
+      min-height: 0;
+      font-size: var(--field-size);
+      line-height: 1.05;
+      text-wrap: balance;
+      overflow-wrap: normal;
+      text-shadow: 0 0.12em var(--outline);
+      -webkit-text-stroke-width: 0.2em;
+    }
+  }
+  /* The currency is already painted on the square. Keep the price and caption
+     registered to it when a countdown or shortfall adds a line below. */
+  .game-btn:is([data-face='speed_up'], [data-face^='clear_']) {
+    padding: var(--tile) 0 0;
+    justify-content: flex-start;
+    > .clear-price,
+    > .clear-caption,
+    > .finish-price,
+    > .finish-caption:first-child {
+      position: absolute;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 0;
+      line-height: 1;
+      font-size: var(--field-size);
+      text-shadow: 0 0.12em var(--outline);
+      -webkit-text-stroke-width: 0.2em;
+    }
+    > .clear-caption,
+    > .finish-caption:first-child {
+      font-size: max(var(--field-size), min(9px, var(--tile) * 0.135));
+      text-wrap: balance;
+    }
+    .finish-price i {
+      font-style: normal;
+    }
+  }
+  /* Keep the source caption on the artwork, with duration and builder
+     availability below. Currency and amount have separate source fields. */
+  .game-btn:is([data-face='upgrade'], [data-face='upgrade_multi']):has(.upgrade-amount) {
+    padding-top: var(--tile);
+    > span:first-child,
+    .upgrade-amount {
+      position: absolute;
+      min-height: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      white-space: nowrap;
+      font-weight: 400;
+      font-size: max(var(--field-size), min(9px, var(--tile) * 0.14));
+      -webkit-text-stroke-width: 0.2em;
+      text-shadow: 0 0.12em var(--outline);
+    }
+    .upgrade-amount {
+      font-size: max(var(--field-size), min(8px, var(--tile) * 0.14));
+    }
+    [data-digits='7'] .upgrade-amount {
+      font-size: max(var(--field-size), min(8px, var(--tile) * 0.116));
+    }
+    .long-price .upgrade-amount {
+      font-size: max(var(--field-size), min(8px, var(--tile) * 0.108));
+      letter-spacing: -0.025em;
+    }
+    .upgrade-facts > span:first-child {
+      display: contents;
+      position: static;
+    }
+    .action-price {
+      position: absolute;
+    }
   }
   /* TID_BUTTON_COLLECT, measured from the top-left of the square face.
      Keep the live production amount on a separate line below the artwork. */
@@ -566,13 +642,6 @@
       font-style: normal;
     }
   }
-  .game-btn[data-face='speed_up'] > .object-price {
-    top: 28%;
-    font-size: calc(var(--tile) * 0.19);
-  }
-  [data-quote-state='short'] .object-price {
-    color: #ffac9d;
-  }
   .game-btn:is(:has(.object-price), .object-shovel) > span:nth-child(2) {
     display: grid;
     place-items: center;
@@ -754,15 +823,25 @@
     }
   }
   .game-btn[data-quote-state] {
-    justify-content: center;
-    > span:first-child {
-      min-height: 0;
-    }
-    > .finish-price {
+    .wall-price {
       position: absolute;
-      inset: 5% 2% auto;
-      font: 900 calc(var(--tile) * 0.122)/1 var(--heading);
-      gap: 1px;
+      inset: 0 0 auto;
+      height: var(--tile);
+      font: 400 1em/1 var(--heading);
+      pointer-events: none;
+      i {
+        font-style: normal;
+      }
+    }
+    &[data-quote-state='short'] .wall-price {
+      color: #ffac9d;
+    }
+    /* The multi-wall clip has only one amount slot, even for a long row. */
+    &[data-face='upgrade_multi'] .long-price .upgrade-amount {
+      font-size: calc(var(--tile) * 0.1);
+    }
+    &[data-face='upgrade_multi'] .long-price[data-digits='9'] .upgrade-amount {
+      font-size: calc(var(--tile) * 0.09);
     }
   }
   .wall-rings {
@@ -821,5 +900,92 @@
     &[data-wall-row='false']:not(:has(.wall-rings)) {
       --tile: clamp(44px, min(19vh, (var(--available) - 17px) / 5), 84px);
     }
+  }
+}
+
+@keyframes helper-clock-tick {
+  to { transform: translateX(-100%); }
+}
+
+/* Four helpers share the existing action sheet, including the live badge cells. */
+#context .building-menu[data-building-kind='helperhut']:has([data-hut-role]) {
+  .context-actions {
+    /* The outer eight source pixels of each overlay extend beyond the tile. */
+    padding-inline: calc(var(--tile) * 0.08);
+    gap: max(4px, calc(var(--tile) * 0.07));
+  }
+  .game-btn[data-hut-role] {
+    overflow: visible;
+    .hut-timer {
+      display: none;
+    }
+    /* A press or keyboard focus reveals the name before opening the helper. */
+    &:has(.hut-timer):not(:active, :focus-visible) {
+      &::before {
+        background: var(--timer-art) var(--timer-position) 0 / 400% 100% no-repeat;
+      }
+      > .action-caption:first-child,
+      > [data-helper-badge] {
+        display: none;
+      }
+      .hut-timer {
+        display: contents;
+      }
+    }
+    .hut-timer > span {
+      position: absolute;
+      white-space: nowrap;
+      font-size: var(--field-size);
+      line-height: 1.1;
+      -webkit-text-stroke: 0.17em #201914;
+      text-shadow: 0 0.1em #201914;
+      paint-order: stroke fill;
+    }
+    .hut-label {
+      font-family: var(--body);
+      font-weight: 800;
+    }
+  }
+  [data-helper-badge] {
+    position: absolute;
+    width: 100%;
+    height: var(--tile);
+    pointer-events: none;
+    background: url('/assets/hud-native/v19/building-menu.png') var(--badge) / var(--sheet) no-repeat;
+    @media (max-width: 700px), (max-height: 550px) {
+      background-image: url('/assets/hud-native/v19/phone-building-menu.png');
+    }
+  }
+}
+/* Keep frame zero on the shared sheet for reduced motion. Only a resting
+   helper with motion enabled needs the cropped active timeline. */
+html.full-motion #context .building-menu[data-building-kind='helperhut'] [data-helper-badge='cooldown'] {
+  background-image: none;
+  .helper-clock {
+    position: absolute;
+    overflow: hidden;
+    &::before {
+      content: '';
+      display: block;
+      width: calc(100% * var(--clock-frames));
+      height: 100%;
+      background: var(--clock-strip) 0 0 / 100% 100% no-repeat;
+      animation: helper-clock-tick var(--clock-period) steps(var(--clock-frames)) infinite;
+    }
+  }
+}
+@media (max-width: 567px) and (orientation: portrait) {
+  #context .building-menu[data-building-kind='helperhut']:has([data-hut-role]) {
+    --tile: clamp(48px, min((100dvh - 458px) / 2, (var(--available) - 9px) / 3.16), 82px);
+    .context-actions {
+      display: grid;
+      grid-template-columns: repeat(3, var(--tile));
+    }
+  }
+}
+@media (orientation: landscape), (min-width: 568px) {
+  /* Six actions, five gaps of 4px or 7%, and two 8% badge gutters. */
+  #context .building-menu[data-building-kind='helperhut']:has([data-hut-role]) {
+    --tile: clamp(44px, min(20vh, (var(--available) - 21px) / 6.16, (var(--available) - 1px) / 6.51), 100px);
   }
 }

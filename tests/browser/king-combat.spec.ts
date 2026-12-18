@@ -83,6 +83,7 @@ for (const width of [1440, 390, 320])
     await expect(page.locator('[data-hero-timer]')).toBeVisible();
     await page.locator('[data-action="hero-finish:king"]').scrollIntoViewIfNeeded();
     await page.locator('[data-action="hero-finish:king"]').tap();
+    await page.locator('[data-action="confirm-finish"]').tap();
     await expect(page.locator('[data-hero="king"]')).toContainText('Level 11');
     expect(await page.evaluate(() => window.__game.model.state.dark)).toBe(39500);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(
@@ -117,7 +118,7 @@ test('TH4 King can activate both default items by touch while permanent upgrades
     return p;
   });
   await page.touchscreen.tap(p.x, p.y);
-  await expect(page.locator('.deploy-label')).toContainText('Tap his card or press H to activate');
+  await expect(page.locator('.deploy-label')).toHaveText('Barbarian King · Tap the card to activate');
   await page.getByRole('button', { name: 'Barbarian King, Activate ability', exact: true }).tap();
   const usedKing = page.locator('[data-action="hero-select:king"]');
   await expect(usedKing).toBeDisabled();
@@ -237,7 +238,7 @@ test('Puppet waves and boost colors use battle time, reconstruct on replay seek 
     m.state.settings.reducedMotion = true;
     scene.drawOverlay();
     const reduced = [...scene.unitSprites.values()]
-      .filter((s) => s.texture.key === 'swordsman-walk')
+      .filter((s) => s.texture.key === 'camp-swordsman-walk')
       .map((s) => s.angle);
     m.returnHome();
     scene.sync();

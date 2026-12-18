@@ -38,9 +38,6 @@
   &:hover:enabled {
     filter: brightness(1.12);
   }
-  &:active:enabled {
-    scale: 0.97;
-  }
 }
 
 #modal-root .potion-bottle {

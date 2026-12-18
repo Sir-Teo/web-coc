@@ -255,7 +255,7 @@ it.each(['waiting-bird', 'egg', 'recalled', 'future'] as const)(
   },
 );
 
-it.each(['healing', 'rage'] as const)(
+it.each(['healing', 'rage', 'jelly'] as const)(
   'reproduces real %s inputs through portable files and backward seeks',
   (mode) => {
     const recording = nativeFriendlyRecording(mode);
@@ -297,3 +297,52 @@ it.each([[268, true], [REPLAY_VERSION, false]] as const)(
     expect(healer.healTarget).toBeUndefined();
   },
 );
+
+it.each([334, 335])('Tantrum near a deployed attached Jelly in portable replay %s', version => {
+  const recording = nativeFriendlyRecording('jelly');
+  recording.data.version = version;
+  const viewer = new GameModel();
+  expect(viewer.openReplay(parseReplayFile(JSON.stringify(makeReplayFile(recording.data))))).toBe(true);
+  for (const at of [recording.changed, recording.initial, recording.changed]) {
+    viewer.seekReplay(at);
+    while (viewer.replay!.seeking) viewer.step(0.05);
+    const units = viewer.battle!.units;
+    const jelly = units.find(u => u.id === recording.otherId);
+    const baby = units.find(u => u.id === recording.actorId)!;
+    if (at === recording.changed) {
+      expect(jelly?.native?.untargetable).toBe(true);
+      expect(jelly?.native?.jellyAttachedRange).toBeGreaterThan(0);
+    }
+    expect(baby.native!.alone).toBe(at === recording.initial || version === 334);
+  }
+});
+
+it.each([334, 335])('Royal Rampage detects active untargetable fliers in version %s', version => {
+  const { battle, unit, ctx } = arena(version);
+  const duke = unit('dragonduke');
+  duke.hero = 'duke';
+  const hero = { kind: 'duke' as const, level: 1, items: [], unitId: duke.id };
+  battle.nativeHeroes = [hero];
+  const jelly = unit('angryjelly', duke.x + 6);
+  jelly.native!.untargetable = true;
+  refreshHeroPassives(ctx, hero, duke);
+  expect(unitDamageScale(duke, battle.elapsed)).toBe(version === 334 ? 2 : 1);
+  jelly.native!.recalled = true;
+  refreshHeroPassives(ctx, hero, duke);
+  expect(unitDamageScale(duke, battle.elapsed)).toBe(2);
+});
+
+it('still excludes waiting, future and recalled fliers from Tantrum in current attacks', () => {
+  const { battle, unit, ctx } = arena();
+  const baby = unit('babydragon');
+  const bird = unit('phoenix');
+  bird.native!.phoenixWaiting = bird.native!.untargetable = true;
+  unit('dragon').spawnedAt = 10;
+  unit('angryjelly').native!.recalled = true;
+  stepNativeUnit(ctx, baby, nativeUnitStats('babydragon', 1), 0.05);
+  expect(baby.native!.alone).toBe(true);
+  delete bird.native!.phoenixWaiting;
+  battle.elapsed += 0.05;
+  stepNativeUnit(ctx, baby, nativeUnitStats('babydragon', 1), 0.05);
+  expect(baby.native!.alone).toBe(false);
+});

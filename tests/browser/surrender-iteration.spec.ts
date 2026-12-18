@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import decision from '../../reference/hud/building-cancellation-19.json' with { type: 'json' };
 
 test.use({
   viewport: { width: 390, height: 844 },
@@ -152,11 +153,25 @@ test('Keep fighting, Close and Escape preserve selection; live review updates in
   await expect(action(page, 'surrender')).toHaveText('Surrender');
   await expect(review(page)).toHaveAccessibleName('Surrender?');
   await expect(review(page).locator('[data-surrender-prompt]')).toContainText('retreat');
+  const notice = review(page).locator('[data-combat-notice]');
+  await page.evaluate(() => {
+    const { scene, hud } = window.__game;
+    scene.scoutingArtNotice = () => 'Loading village…';
+    hud.updateLive();
+  });
+  await expect(notice).toHaveText('Combat paused. Loading village…');
+  await page.evaluate(() => {
+    const { scene, hud } = window.__game;
+    scene.scoutingArtNotice = () => null;
+    hud.updateLive();
+  });
+  await expect(notice).toHaveText('Combat continues while you decide.');
   await page.screenshot({ path: info.outputPath('surrender-before.png') });
   const keep = review(page).getByRole('button', { name: 'Keep fighting' }),
-    end = review(page).getByRole('button', { name: 'End battle' }),
+    end = review(page).locator('[data-action="end"]'),
     keepHandle = await keep.elementHandle(),
     endHandle = await end.elementHandle();
+  await expect(end).toHaveAccessibleName('Surrender');
   const quoted = await page.evaluate(async () => {
     const { model: m, hud } = window.__game,
       { surrenderView } = await import('/src/ui/surrender-view.ts');
@@ -168,9 +183,10 @@ test('Keep fighting, Close and Escape preserve selection; live review updates in
   });
   await expect(action(page, 'surrender')).toHaveText('End Battle');
   await expect(review(page)).toHaveAccessibleName('End Battle?');
+  await expect(end).toHaveAccessibleName('End Battle');
   const layers = await page.evaluate(() =>
-    ['#star-callout', '.modal-backdrop'].map(
-      (selector) => Number(getComputedStyle(document.querySelector(selector)!).zIndex),
+    ['#star-callout', '.modal-backdrop'].map((selector) =>
+      Number(getComputedStyle(document.querySelector(selector)!).zIndex),
     ),
   );
   expect(layers[0]).toBeLessThan(layers[1]);
@@ -280,7 +296,7 @@ test('Ladder stake and bonus, own-village practice and guided provided-army expl
     'A Star Bonus will pay',
   );
   await page.screenshot({ path: info.outputPath('surrender-ladder.png') });
-  await review(page).getByRole('button', { name: 'End battle' }).tap();
+  await review(page).locator('[data-action="end"]').tap();
   expect(await page.evaluate(() => window.__game.model.battle!.result)).toEqual(winning.settlement);
   await page.evaluate(() => {
     const { model: m, hud } = window.__game;
@@ -314,4 +330,50 @@ test('Ladder stake and bonus, own-village practice and guided provided-army expl
   await expect(review(page).locator('[data-surrender-guide]')).toBeVisible();
   await review(page).getByRole('button', { name: 'Keep fighting' }).tap();
   expect(await page.evaluate(() => window.__game.model.practiceGuide!.index)).toBe(guide);
+});
+
+test('battle decisions retain the small popup geometry and keep actions clear of the report', async ({
+  page,
+}, info) => {
+  await boot(page);
+  await page.evaluate(() => {
+    const { model, hud } = window.__game;
+    model.startCampaign(0, false);
+    model.battle!.started = true;
+    hud.render();
+    hud.action('surrender');
+  });
+  for (const [width, height] of [
+    [844, 390],
+    [568, 320],
+    [320, 480],
+    [390, 844],
+  ]) {
+    await page.setViewportSize({ width, height });
+    const dialog = review(page);
+    await expect(dialog).toBeVisible();
+    const layout = await dialog.evaluate((el) => {
+      const r = el.getBoundingClientRect();
+      const body = el.querySelector<HTMLElement>('.surrender-body')!;
+      const buttons = Array.from(el.querySelectorAll('footer button'), (button) => {
+        const b = button.getBoundingClientRect();
+        return [b.left - r.left, b.top - r.top, b.right - r.left, b.bottom - r.top];
+      });
+      return {
+        width: r.width,
+        height: r.height,
+        buttons,
+        overflow: body.scrollHeight - body.clientHeight,
+      };
+    });
+    const { frame, cancel, okay } = decision.bounds;
+    if (width >= 466) {
+      expect([layout.width, layout.height]).toEqual(decision.assets.frame.size);
+      expect(layout.buttons).toEqual(
+        [cancel, okay].map((box) => box.map((edge, i) => edge - frame[i % 2])),
+      );
+    }
+    await page.screenshot({ path: info.outputPath('review-' + width + '.png') });
+    expect(layout.overflow).toBeLessThanOrEqual(1);
+  }
 });

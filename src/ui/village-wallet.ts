@@ -8,8 +8,8 @@ import { html, n, setText } from './menu-controls';
 const { assets, labels } = wallet;
 const kinds = ['gold', 'elixir', 'dark'] as const;
 
-export function walletAmountClass(amount: number) {
-  const length = n(amount).length;
+export function walletAmountClass(formatted: string) {
+  const length = formatted.length;
   return length > 10 ? 'long' : length >= 9 ? 'wide' : 'normal';
 }
 
@@ -37,6 +37,8 @@ export function villageWallet(model: GameModel) {
 export function storageMeter(bar: HTMLElement) {
   return {
     kind: bar.dataset.storageMeter as GemResource,
+    lastAmount: NaN,
+    lastCapacity: NaN,
     bar,
     fill: bar.querySelector<HTMLElement>('.resource-fill')!,
     topline: bar.querySelector<HTMLElement>('.resource-topline')!,
@@ -44,10 +46,14 @@ export function storageMeter(bar: HTMLElement) {
 }
 export function patchStorageMeter(
   model: GameModel,
-  { kind, bar, fill, topline }: ReturnType<typeof storageMeter>,
+  meter: ReturnType<typeof storageMeter>,
+  capacity: number,
 ) {
-  const amount = model.state[kind],
-    capacity = model.resourceCap(kind);
+  const { kind, bar, fill, topline } = meter;
+  const amount = model.state[kind];
+  if (amount === meter.lastAmount && capacity === meter.lastCapacity) return;
+  meter.lastAmount = amount;
+  meter.lastCapacity = capacity;
   const view = capacityPresentation(amount, capacity);
   const next = fillScale(view.percent);
   if (fill.style.transform !== next) fill.style.transform = next;
@@ -149,11 +155,11 @@ export class ResourceDetails {
     this.opened = undefined;
     return true;
   }
-  update() {
+  update(limits?: Record<GemResource, number>) {
     if (!this.opened) return;
     const { kind, maximum, production, fill, balance } = this.opened;
     const model = this.model;
-    setText(maximum, n(model.resourceCap(kind)));
+    setText(maximum, n(limits?.[kind] ?? model.resourceCap(kind)));
     setText(production, n(model.productionPerHour(kind)));
     const stored = model.treasury[kind],
       capacity = model.treasuryCapacity[kind];

@@ -5,7 +5,8 @@
     "spells": "1ac1fde9eead059c3344e362b32a3fe6d3148532750f0de9ca52ac840603cbb4",
     "buildings": "46f73aabc8d422d067fadc6431c70066d3ec94dafc6789a65a167971d96afaae",
     "combat": "c5aeca91da96603356dcac5d203eb8253d961bd6aad5e3575cb0b9dc72fecbc2",
-    "wagon": "89ba41e5c492e98e7746aa3edd87f370093c1e3728b700cd0defb039eef34333"
+    "wagon": "89ba41e5c492e98e7746aa3edd87f370093c1e3728b700cd0defb039eef34333",
+    "specialAbilities": "bcad9e50182809a7a10587d237456bf0cfa4a661f118c85053fd1352e6ff83ac"
   },
   "comparedColumns": [
     "Hitpoints",
@@ -1033,6 +1034,39 @@
           "seconds": 1123200
         }
       ]
+    }
+  },
+  "rageProximity": {
+    "BabyDragonRageWhenAlone": {
+      "ProximityRadius": "450",
+      "ProximityDeactivateRadius": "450",
+      "ProximityTeam": "Ally",
+      "ProximityAltitude": "SameAsSelf",
+      "ProximityActivateOnAbsence": "TRUE",
+      "ProximityDetectsUntargetable": "TRUE",
+      "ProximityDetectsInvisible": "TRUE",
+      "ProximityDetectsDashing": "TRUE"
+    },
+    "DragonDukeRageWhenAlone": {
+      "ProximityRadius": "600",
+      "ProximityDeactivateRadius": "600",
+      "ProximityTeam": "Ally",
+      "ProximityAltitude": "SameAsSelf",
+      "ProximityActivateOnAbsence": "TRUE",
+      "ProximityDetectsUntargetable": "TRUE",
+      "ProximityDetectsInvisible": "TRUE",
+      "ProximityDetectsDashing": "TRUE"
+    },
+    "SquadBabyDragonRageAbility": {
+      "ProximityRadius": "450",
+      "ProximityDeactivateRadius": "450",
+      "ProximityTeam": "Ally",
+      "ProximityAltitude": "SameAsSelf",
+      "ProximityActivateOnAbsence": "TRUE",
+      "ProximityDetectsUntargetable": "TRUE",
+      "ProximityDetectsInvisible": "TRUE",
+      "ProximityDetectsDashing": "TRUE",
+      "ProximityIgnoreSquadMembers": "TRUE"
     }
   }
 }

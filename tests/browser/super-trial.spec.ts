@@ -56,7 +56,7 @@ test('a locked Super Troop can be tried, deployed and retried without purchasing
   await expect(title).toContainText('Super Barbarian');
   await expect(page.locator('[data-action="troop:superbarbarian"]')).toContainText('56');
   await page.waitForFunction(() => !window.__game.scene.battleArtPending());
-  await expect(page.locator('.prep-banner')).not.toContainText('Loading village art');
+  await expect(page.locator('.prep-banner')).not.toContainText('Loading village');
   await page.screenshot({ path: info.outputPath('scout.png') });
   const point = await page.evaluate(() => {
     const { scene, game, model } = window.__game;
@@ -129,7 +129,11 @@ test('all Super Troop comparisons fit and show the two loaded roster icons', asy
     await opener.tap();
     const comparison = page.locator('.super-comparison');
     await expect(comparison.locator('.super-tile')).toHaveCount(2);
+    await expect(comparison).toBeInViewport({ ratio: 1 });
     await expect(comparison.locator('strong')).toBeInViewport({ ratio: 1 });
+    const ability = page.locator('.unit-ability');
+    await expect(ability).toHaveCount(1);
+    expect(await ability.evaluate((el) => el.scrollWidth <= el.clientWidth + 1)).toBe(true);
     const dry = await comparison.evaluate(async (el) => {
       const pics = [...el.querySelectorAll('img')];
       await Promise.all(pics.map((p) => p.decode()));
@@ -156,7 +160,66 @@ test('all Super Troop comparisons fit and show the two loaded roster icons', asy
     if (i < sizes.length)
       await page.screenshot({ path: info.outputPath('comparison-' + width + '.png') });
     await expect(page.locator('[data-action^="super-trial:"]')).toBeInViewport({ ratio: 1 });
+    // Long descriptions must leave both levels and the trial offer above the fixed buttons.
+    for (const [w, h] of sizes.slice(0, 2)) {
+      await page.setViewportSize({ width: w, height: h });
+      await expect(comparison, `troop ${i} at ${w}×${h}`).toBeInViewport({ ratio: 1 });
+      await expect(comparison.locator('strong')).toBeInViewport({ ratio: 1 });
+      if (w === 320 && (await comparison.locator('.super-tile img[alt="Super Valkyrie"]').count()))
+        await page.screenshot({ path: info.outputPath('valkyrie-320.png') });
+    }
+    await page.setViewportSize({ width: 844, height: 390 });
+    await expect(page.locator('.troop-info-hero p'), `troop ${i}`).toBeInViewport({ ratio: 1 });
     await page.locator('[data-panel=troop-info] [data-action=close]').tap();
     await expect(opener).toBeFocused();
   }
+});
+
+test('Super Troop emblem uses the six-second shine cycle and respects reduced motion', async ({
+  page,
+}, info) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await openVillage(page, 'tap');
+  await page.locator('.train-add').tap();
+  await page.locator('#army-search').fill('Super Barbarian');
+  await page.locator('[data-action="troop-info:superbarbarian"]').tap();
+  const emblem = page.locator('.super-emblem');
+  await expect(emblem).toBeVisible();
+  await page.locator('[data-panel="troop-info"]').evaluate(async (el) => {
+    await Promise.all(
+      el
+        .getAnimations({ subtree: true })
+        .filter((a) => a.effect?.getTiming().iterations !== Infinity)
+        .map((a) => a.finished),
+    );
+  });
+  const cycle = await emblem.evaluate(async (el) => {
+    const animations = el.getAnimations({ subtree: true });
+    for (const animation of animations) {
+      animation.pause();
+      animation.currentTime = 1850;
+    }
+    const glints = el.querySelector('i')!;
+    for (const [target, selector] of [
+      [el, '::before'],
+      [glints, '::before'],
+      [glints, '::after'],
+    ] as const) {
+      const img = new Image();
+      img.src = getComputedStyle(target, selector).backgroundImage.split('"')[1];
+      await img.decode();
+    }
+    return {
+      durations: animations.map((a) => a.effect!.getTiming().duration),
+      sparkle: Number(getComputedStyle(glints, '::after').opacity),
+      blend: getComputedStyle(glints, '::before').mixBlendMode,
+    };
+  });
+  expect(cycle).toEqual({ durations: [6000, 6000, 6000], sparkle: 1, blend: 'plus-lighter' });
+  await page.screenshot({ path: info.outputPath('sparkle.png') });
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await expect
+    .poll(() => emblem.evaluate((el) => el.getAnimations({ subtree: true }).length))
+    .toBe(0);
+  await expect(emblem.locator('img')).toBeVisible();
 });

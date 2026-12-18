@@ -498,6 +498,8 @@ export class DeveloperControls {
       delete m.state.layouts;
       m.state.obstacles = [];
       // A maxed village is past the tutorial; `tutorial` records that it has been dismissed.
+      delete m.state.openingStep;
+      delete m.state.openingMissions;
       m.state.tutorial = true;
       // Progress the new halls cannot support (a lower tier has no Hero Hall, Blacksmith or
       // Pet House) is cleared rather than carried over; the tick below re-grants what it can.

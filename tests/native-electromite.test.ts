@@ -1,4 +1,4 @@
-import { hurtUnit } from '../src/game/native-status';
+import { healUnit, hurtUnit } from '../src/game/native-status';
 import { expect, it } from 'vitest';
 import { emptyArmy } from '../src/game/army';
 import { GameModel, makeBuilding, type FX } from '../src/game/model';
@@ -240,7 +240,7 @@ it.each([
   [1, 7],
   [8, 14],
 ])(
-  'Super Yeti %s releases a matching-tier Electromite per 400 lost HP up to %s',
+  'Super Yeti %s releases a matching-tier Electromite per 800 lost HP up to %s',
   (level, limit) => {
     const a = arena(),
       parent = spawnNativeUnit(a.ctx, 'superyeti', level, 5.6, 20, 0),
@@ -253,11 +253,14 @@ it.each([
       a.battle.elapsed += 0.05;
       stepNativeUnit(a.ctx, parent, stats, 0.05);
     };
-    hit(399);
+    hit(799);
     expect(children()).toHaveLength(0);
     hit(1);
     expect(children()).toHaveLength(1);
-    hit(400 * (limit + 1));
+    for (let i = 0; i < limit + 1; i++) {
+      healUnit(a.battle, parent, 800);
+      hit(800);
+    }
     expect(parent.hp).toBeGreaterThan(0);
     expect(children()).toHaveLength(limit);
     expect(children().every((c) => c.level === level)).toBe(true);

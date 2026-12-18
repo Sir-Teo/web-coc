@@ -29,6 +29,22 @@ export function raidLevels(record: RaidRecord): RaidLevels {
   return record.levels ?? (record.replay ? deployedLevels(record, record.replay.initial) : {});
 }
 
+/** Historical credits must balance, independent of current storage and Hall level. */
+export function validRaidReward(record: RaidRecord) {
+  const bonus = record.leagueReward;
+  if (bonus === undefined) return true;
+  if (!bonus || !record.ladder || record.practice || !record.result?.stars) return false;
+  if (!Number.isInteger(bonus.percent) || bonus.percent < 0 || bonus.percent > 100 ||
+      ![1, 2, 3, 4].includes(bonus.multiplier) || !Array.isArray(bonus.rows) ||
+      bonus.rows.length !== 3) return false;
+  return ['gold', 'elixir', 'dark'].every((kind, i) => {
+    const row = bonus.rows[i];
+    return row?.kind === kind &&
+      [row.gross, row.received, row.lost].every((v) => Number.isSafeInteger(v) && v >= 0) &&
+      row.gross === row.received + row.lost;
+  });
+}
+
 export function validRaidLevels(record: RaidRecord) {
   const levels = record.levels;
   if (levels === undefined) return true;

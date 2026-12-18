@@ -317,6 +317,7 @@
     }
   },
   "tables": {
+    "texts": "0eb64e4c542d782b21ec5594c4c5f58513b91c612810201360db9c1c9ec5fe4c",
     "characters": "1555bab2a34b6534a3f34a58daf4afc70c65c9b07da52fb95bfeb77faf596503",
     "spells": "1ac1fde9eead059c3344e362b32a3fe6d3148532750f0de9ca52ac840603cbb4"
   },

@@ -2,6 +2,41 @@
 
 The supported roster now unlocks through completed army facilities. One shared table drives training, spell preparation, research eligibility, saved army validation, troop information, building upgrade previews, and the Town Hall progression sheet.
 
+### Training cards
+
+The [training exports](../reference/hud/training-cards-19.json) supply separate
+troop, spell and siege frames. Super Troops use the red layer of the troop export.
+[Generated positioning](../src/ui/training-geometry.css) follows each frame’s
+pixel bounds, including its portrait, housing strip, level badge, info glyph and
+optional boost timer. The touch target extends around the glyph. Level badges
+keep an 18px minimum for readability. The [browser check](../tests/browser/training-card.spec.ts)
+measures the four variants in portrait and landscape. Run
+`PYTHONPATH=scripts python3 scripts/import-apk-training-cards.py "$APK" --check`
+to verify the extracted artwork and geometry.
+
+### Prepared army
+
+The [lineup geometry](../src/ui/lineup-geometry.css) follows the 64×66 training
+troop and previous-army spell frames. Spell counts sit above the portrait and
+troop counts below. The grouped overview uses 84×112 frames for both families.
+On a short screen, the image narrows inside a tap target at least 44px wide.
+The compact minus button sits opposite the count horizontally so it stays
+visible. The [lineup check](../tests/browser/army-lineup.spec.ts) covers
+crowded rows, swipes and three-digit counts. Run
+`PYTHONPATH=scripts python3 scripts/import-apk-army.py "$APK" --check`
+to verify the lineup geometry and artwork.
+
+### Overview heroes
+
+The Army strip and overview use the same roster portrait, including the Warden’s
+selected mode. The overview uses the package’s 84×112 hero frame with the pet in
+the upper left and the upgrade marker in the upper right. The gear frames use
+the three tiers in `hero_slot_gear`. The app arranges equipment beside the hero
+and shows item levels. The [overview test](../tests/browser/army-overview.spec.ts)
+checks four heroes in landscape and portrait. A narrow portrait layout uses two
+columns for three or four heroes. Smaller buttons retain names in their accessible
+labels and show the upgrade status next to unavailable heroes.
+
 ### Sky Wagon
 
 A completed level 9 Siege Workshop at Town Hall 17 unlocks Sky Wagon.

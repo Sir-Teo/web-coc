@@ -193,17 +193,17 @@ test('art gates are explicit, and held Play/Pause or Back actions cannot affect 
   const original = await transport(page).getByRole('slider').elementHandle();
   await page.evaluate(() => {
     const { scene, hud } = window.__game;
-    scene.scoutingArtNotice = () => 'Loading village art…';
+    scene.scoutingArtNotice = () => 'Loading village…';
     hud.updateLive();
   });
-  await expect(transport(page).locator('.replay-status')).toContainText('Loading replay art');
+  await expect(transport(page).locator('.replay-status')).toContainText('Loading replay');
   await page.evaluate(() => {
     const { scene, hud } = window.__game;
     scene.replayNeedsConnection = () => true;
     hud.updateLive();
   });
   await expect(transport(page).locator('.replay-status')).toContainText(
-    'Reconnect to load replay art',
+    'Reconnect to load the replay',
   );
   await page.evaluate(() => {
     const { scene, hud } = window.__game;

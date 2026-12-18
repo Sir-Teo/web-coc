@@ -101,6 +101,11 @@
   margin: 0;
   color: #ccdbbf;
 }
+/* The standard raid and training exports use CCBackBeat for both captions.
+   Keep the compact minimums legible below the source's 770-unit stage. */
+.result-scene :is(.result-army, .result-earned) h2 {
+  font: max(12px, calc(16 * var(--unit)))/1.3 var(--body);
+}
 .result-settlement .result-winnings {
   --unit: 0.7px;
   min-height: 0;
@@ -219,16 +224,16 @@
   width: calc(624 * var(--unit));
   aspect-ratio: 624 / 274;
   position: relative;
-  &::before {
-    content: '';
+  .result-rays {
     position: absolute;
     pointer-events: none;
     z-index: -2;
-    top: calc(-458 * var(--unit));
-    left: 50%;
-    transform: translateX(-50%);
+    /* The 354 × 358 crop contains the pivot at (180, 183). */
+    top: calc(-484 * var(--unit));
+    left: calc(50% - 600 * var(--unit));
+    transform-origin: 50.8475% 51.1173%;
     width: calc(1180 * var(--unit));
-    aspect-ratio: 1;
+    aspect-ratio: 354 / 358;
     background: url('/assets/hud-native/v19/result-rays.png') center / contain no-repeat;
   }
   .result-stars {
@@ -243,28 +248,30 @@
     }
     width: 21.15%;
     position: absolute;
-    left: 19.7%;
-    top: 23.4%;
+    left: calc(123 * var(--unit));
+    top: calc(63.85 * var(--unit));
     &:nth-child(2) {
       width: 28.2%;
       left: 35.9%;
       top: 0;
     }
     &:last-child {
-      left: 59.2%;
+      left: calc(369 * var(--unit));
+      top: calc(64.85 * var(--unit));
     }
   }
   .result-damage {
     position: absolute;
     width: 40%;
-    top: 22%;
+    top: calc(61 * var(--unit));
     left: 30%;
     font:
-      700 max(8px, calc(18 * var(--unit)))/1 'Clash Text',
+      max(8px, calc(15 * var(--unit)))/max(10px, calc(22 * var(--unit))) 'Clash Text',
       sans-serif;
     b {
       display: block;
-      font: max(12px, calc(25 * var(--unit)))/1.2 var(--heading);
+      font: max(12px, calc(20 * var(--unit)))/max(14px, calc(34 * var(--unit))) var(--heading);
+      margin-top: calc(4 * var(--unit));
       color: var(--score-color);
     }
   }
@@ -273,11 +280,11 @@
     width: 100%;
     top: 49%;
     aspect-ratio: 624 / 134;
-    padding-bottom: 2.7%;
+    padding-bottom: calc(9 * var(--unit));
     background: url('/assets/hud-native/v19/result-banner.png') center / 100% 100% no-repeat;
     display: grid;
     place-items: center;
-    font: calc(36 * var(--unit))/1.08 var(--heading);
+    font: max(12px, calc(26 * var(--unit)))/1.08 var(--heading);
     color: var(--title-color);
     text-shadow: 0 0.11em #431f08;
     -webkit-text-stroke: 0.17em #431f08;
@@ -291,9 +298,9 @@
   min-height: calc(164 * var(--unit));
   align-content: center;
   h2 {
-    color: #fff1af;
+    color: white;
   }
-  :is(.result-loot, .result-ladder-loot) > div {
+  :is(.result-loot, .result-ladder-loot, .result-bonus-rows) > div {
     display: flex;
     gap: 0.35em;
     align-items: center;
@@ -314,6 +321,35 @@
       overflow: hidden;
     }
   }
+  .result-earned, .result-league {
+    display: grid;
+    gap: inherit;
+    align-content: start;
+  }
+  &:has(.result-league) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    width: min(94cqw, 22em);
+    max-width: 96cqw;
+    background: #17100dd9;
+    padding: 0.3em 0.65em;
+    border-radius: 12px;
+    :is(.result-loot, .result-bonus-rows) > div {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 1.25em;
+      padding-inline: 0.2em 0.65em;
+      text-align: right;
+    }
+    .result-league {
+      width: 100%;
+      border-left: 1px solid #ffedac59;
+      h2 { color: #c1ef80; }
+    }
+    .loot-overflow-note {
+      grid-column: 1 / -1;
+      background: none;
+      padding: 0;
+    }
+  }
   .loot-overflow-note {
     background: #24160fbd;
     color: #ffda82;
@@ -321,6 +357,29 @@
     max-width: min(90cqw, 570px);
     padding: 4px 10px;
     font-size: clamp(10px, 0.72em, 15px);
+  }
+}
+/* Each amount ends at x = 16 - 7. Give the whole row a stable width so
+   the icon stays put while the number of digits changes during settlement. */
+.result-scene .result-winnings:not(:has(.result-league)) .result-earned {
+  width: min(92cqw, max(270px, calc(340 * var(--unit))));
+  :is(.result-loot, .result-ladder-loot) > div {
+    display: grid;
+    grid-template-columns: calc(50% + 9 * var(--unit)) auto;
+    justify-content: start;
+    gap: calc(11 * var(--unit));
+    min-height: max(22px, calc(46 * var(--unit)));
+    font-size: max(14px, calc(22 * var(--unit)));
+    b {
+      text-align: right;
+    }
+    img {
+      width: auto;
+      height: max(19px, calc(40 * var(--unit)));
+    }
+    &[data-result-loot='gold'] img { height: max(21px, calc(43 * var(--unit))); }
+    &[data-result-loot='elixir'] img { height: max(20px, calc(41 * var(--unit))); }
+    &[data-result-loot='dark'] img { height: max(18px, calc(38 * var(--unit))); }
   }
 }
 .result-scene .result-training {
@@ -331,9 +390,7 @@
   max-width: 94%;
   display: grid;
   gap: calc(6 * var(--unit));
-  h2 {
-    font-size: 0.94em;
-  }
+
   > small {
     font-size: 0.85em;
     color: #fff1af;
@@ -407,21 +464,29 @@
   padding: 4px 8px max(8px, 3cqh);
   gap: clamp(5px, 1.35cqw, 18px);
   button {
-    flex: 0 1 clamp(135px, calc(184 * var(--unit)), 235px);
+    position: relative;
+    container-type: inline-size;
+    flex: 0 1 clamp(135px, calc(174 * var(--unit)), 200px);
     min-width: 0;
     height: clamp(48px, calc(80 * var(--unit)), 92px);
     border: 0;
-    padding: 1px 9px 5px;
+    padding: 0;
     color: white;
     background: var(--face) center / 100% 100% no-repeat;
-    font: clamp(11px, calc(16 * var(--unit)), 19px)/1.12 var(--heading);
+    font: 16px/1.08 var(--heading);
+    > span {
+      position: absolute;
+      display: grid;
+      align-content: center;
+      text-align: center;
+      text-wrap: balance;
+      font-size: clamp(10px, var(--face-font), 19px);
+      pointer-events: none;
+    }
     overflow-wrap: anywhere;
     cursor: pointer;
     text-shadow: inherit;
     -webkit-text-stroke: inherit;
-    &:active {
-      transform: scale(0.96);
-    }
   }
   .result-home {
     --face: url('/assets/hud-native/v19/result-home.png');
@@ -432,12 +497,10 @@
   .result-play {
     order: 1;
     --face: url('/assets/hud-native/v19/result-replay.png');
-    padding-left: 4em;
   }
   .result-next {
     order: 1;
     --face: url('/assets/hud-native/v19/result-next.png');
-    padding-left: 4em;
   }
 }
 .result-settlement {
@@ -502,7 +565,6 @@
     padding: 4px 10px 9px;
     button {
       height: clamp(48px, 8.5cqh, 68px);
-      font-size: clamp(11px, 3.2cqw, 15px);
     }
   }
   .result-modal:not([data-result-mode='provided']) .result-actions[data-count-actions='3'] {
@@ -543,8 +605,21 @@
   .result-winnings {
     min-height: 0;
     gap: 1px;
-    :is(.result-loot, .result-ladder-loot) > div {
+    :is(.result-loot, .result-ladder-loot, .result-bonus-rows) > div {
       font-size: clamp(13px, 3.9cqh, 17px);
+    }
+  }
+  /* Four reward lines plus an overflow notice otherwise clip the center
+     star on short phones. Keep the two icon columns fixed during counting. */
+  .result-scene .result-winnings:not(:has(.result-league)) .result-earned:has(.result-ladder-loot > :nth-child(4)) {
+    width: min(52cqw, 17em);
+    .result-ladder-loot {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      > div {
+        grid-template-columns: minmax(0, 1fr) 26px;
+        padding-right: 0.75em;
+      }
     }
   }
   .result-army {
@@ -577,29 +652,52 @@
   }
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  .result-arrival .result-star.earned {
-    --delay: 0ms;
-    &:nth-child(2) {
-      --delay: 115ms;
-    }
-    &:nth-child(3) {
-      --delay: 230ms;
-    }
-    img {
-      animation: result-reveal var(--spin-duration) var(--delay) backwards;
-    }
-    &::after {
-      content: '';
-      position: absolute;
-      left: 0;
-      top: -28.74%;
-      width: 100%;
-      aspect-ratio: 110/150;
-      background: url('/assets/hud-native/v19/result-spin.png') left center / auto 100% no-repeat;
-      animation: result-roll var(--spin-duration) steps(var(--spin-steps)) var(--delay) backwards;
-      visibility: hidden;
-    }
+.result-arrival .result-star.earned {
+  --delay: 0ms;
+  &:nth-child(2) {
+    --delay: 115ms;
+  }
+  &:nth-child(3) {
+    --delay: 230ms;
+  }
+  img {
+    animation: result-reveal var(--spin-duration) var(--delay) backwards;
+  }
+  &::before,
+  &::after {
+    content: '';
+    position: absolute;
+    visibility: hidden;
+    pointer-events: none;
+  }
+  &::before {
+    left: 0;
+    top: -29.885%;
+    width: 100%;
+    aspect-ratio: 110/150;
+    background: url('/assets/hud-native/v19/result-spin.png') left center / auto 100% no-repeat;
+    animation: result-roll var(--spin-duration) steps(var(--spin-steps)) var(--delay) backwards;
+  }
+  &::after {
+    /* Glint spans (-220,-230) to (220,250) around the same pivot as the spin. */
+    left: -75%;
+    top: -83.908%;
+    width: 250%;
+    aspect-ratio: 132 / 144;
+    background: url('/assets/hud-native/v19/result-glint.png') left center / auto 100% no-repeat;
+    mix-blend-mode: plus-lighter;
+    animation: result-glint var(--glint-duration) steps(var(--glint-steps))
+      calc(var(--delay) + var(--glint-start));
+  }
+}
+@keyframes result-glint {
+  from {
+    background-position: 0 center;
+    visibility: visible;
+  }
+  to {
+    background-position: calc(100% * var(--glint-steps) / (var(--glint-steps) - 1)) center;
+    visibility: visible;
   }
 }
 @keyframes result-reveal {
@@ -618,7 +716,6 @@
     visibility: visible;
   }
 }
-
 
 /* end_of_battle_screen_training has a centered second row for Next Level. */
 .result-modal[data-result-mode='provided'] {
@@ -647,11 +744,6 @@
     padding-inline: 6px;
     button {
       height: clamp(44px, min(13cqw, 11.3cqh), 90px);
-      font-size: clamp(10px, min(3.2cqw, 2.4cqh), 19px);
-      padding-inline: 4px;
-    }
-    :is(.result-play, .result-next) {
-      padding-left: 31%;
     }
     .result-next {
       grid-area: 2 / 2;

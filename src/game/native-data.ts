@@ -1,5 +1,7 @@
+import { applyRecord, type PackedRecord, type RecordDictionary } from './packed-records';
 import heroic from '../../reference/troops/heroic-19.json' with { type: 'json' };
 import { addedRows } from './equipment-additions';
+import construction from '../../reference/shop/construction-19.json' with { type: 'json' };
 import { homeCombat } from './home-expansion';
 import laboratory from '../../reference/troops/laboratory-17.json' with { type: 'json' };
 import research from '../../reference/troops/research-gaps-19.json' with { type: 'json' };
@@ -29,6 +31,7 @@ export type NativeTable =
   | 'upgrades';
 export type NativeRow = Readonly<Record<string, string>>;
 interface CombatTables {
+  rowDictionary?: RecordDictionary;
   clientVersion: string;
   roster: Record<
     'troops' | 'super' | 'siege' | 'heroes' | 'pets' | 'spells' | 'buildings' | 'traps',
@@ -51,12 +54,19 @@ const combat = {
   abilities: { ...source.abilities, ...wagon.abilities, ...addedRows('abilities') },
   spells: { ...source.spells, ...heroic.spells, ...wagon.spells, ...homeCombat.spells, ...addedRows('spells') },
 } as unknown as CombatTables &
-  Record<NativeTable, Record<string, Record<string, string>[]>>;
+  Record<NativeTable, Record<string, (NativeRow | PackedRecord<string>)[]>>;
 
 // The extra destination is the only row that changes. Preserve every earlier recording.
 for (const table of ['buildings', 'traps', 'characters'] as const) {
   for (const [name, row] of Object.entries(homeCombat[table]))
     combat[table][name] = [...combat[table][name], row];
+}
+
+// The appended Air Defense table is a copy. Keep archived combat rows intact.
+for (const [level, hp] of Object.entries(construction.hpChanges.airdefense)) {
+  const rows = combat.buildings['Air Defense'];
+  const index = Number(level) - 1;
+  rows[index] = { ...applyRecord({}, rows[index], combat.rowDictionary), Hitpoints: String(hp) };
 }
 
 for (const table of ['guardians', 'characters', 'spells', 'abilities'] as const) {
@@ -89,9 +99,11 @@ export function nativeLevels(table: NativeTable, name: string): readonly NativeR
     let inherited: Record<string, string> = {};
     const changes = updates[table]?.[name];
     rows = Object.freeze(
-      (changes ?? declared).map((_, i) =>
-        Object.freeze((inherited = { ...inherited, ...declared[i], ...changes?.[i] })),
-      ),
+      (changes ?? declared).map((_, i) => {
+        inherited = applyRecord({ ...inherited }, declared[i], combat.rowDictionary);
+        if (changes?.[i]) Object.assign(inherited, changes[i]);
+        return Object.freeze(inherited);
+      }),
     );
     tableCache.set(name, rows);
   }
@@ -103,6 +115,21 @@ function rowAt(rows: readonly NativeRow[], level: number): NativeRow {
 }
 export function nativeRow(table: NativeTable, name: string, level = 1): NativeRow {
   return rowAt(nativeLevels(table, name), level);
+}
+
+// The importer verifies that every tier shares the newest tier's threshold.
+// Read the archived per-level value for recordings through version 333.
+const miteAbilities = laboratory.combat.abilities;
+export function damagePerSpawn(
+  row: NativeRow,
+  fallback: number,
+  battle?: { nativeMiteDamage19?: true } | null,
+) {
+  if (!battle || battle.nativeMiteDamage19) {
+    if (row.Name === 'YetiSpawnYetiMites' || row.Name === 'SuperYetiSpawnYetiMites')
+      return Number(miteAbilities[row.Name].SpawnnedTroopsPerDamage);
+  }
+  return num(row, 'SpawnnedTroopsPerDamage') || fallback;
 }
 
 export type SpellRules = { nativeBatSwarm19?: true };

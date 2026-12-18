@@ -1,10 +1,8 @@
 import data from '../../reference/hud/work-potions-19.json';
-import { advanceBoostedHelper } from '../game/helper-potion-timing';
-import { advanceHelper } from '../game/helpers';
-import { advanceBoost, MAGIC_ITEMS } from '../game/magic-items';
+import { MAGIC_ITEMS } from '../game/magic-items';
 import { formatTime, type Building, type GameModel } from '../game/model';
 import { selectedItemBuilding } from './building-items';
-import { magicBookTargets, type InventoryBookTarget } from './magic-inventory';
+import { magicBookTargets, bookFinishAt } from './magic-inventory';
 import { button, html, setText } from './menu-controls';
 
 export type WorkBoost = keyof typeof data.effects;
@@ -52,51 +50,13 @@ export function potionCurrent(m: GameModel, review: PotionReview, targets = work
   );
 }
 
-// Forecast with the simulation's own completion rounding and additive helper
-// rates. Advance a copy of the assigned helper and one private deadline only.
-function projectedEnd(m: GameModel, boost: WorkBoost, job: InventoryBookTarget, seconds: number) {
-  let end = job.end;
-  const timer = {
-    get end() {
-      return end;
-    },
-    move(ms: number) {
-      end -= ms;
-    },
-  };
-  const potion = { start: m.clock, applied: m.clock, end: m.clock + seconds * 1000 };
-  const helperKind = boost === 'builders' ? 'builder' : 'lab';
-  const helper = boost === 'pets' ? undefined : m.helper(helperKind);
-  const target = helper?.job?.target;
-  const assigned =
-    target &&
-    ('research' in target
-      ? 'research' in job.target &&
-        m.state.research?.kind === target.research &&
-        m.researchLevel(target.research) === target.level
-      : 'hero' in target
-        ? 'hero' in job.target &&
-          job.target.hero === target.hero &&
-          m.heroProgress(target.hero)?.level === target.level
-        : 'building' in job.target &&
-          job.target.building === target.building &&
-          m.state.buildings.find((b) => b.id === target.building)?.level === target.level);
-  const { multiplier } = data.effects[boost];
-  if (assigned && helper?.job) {
-    const copy = { ...helper, job: { ...helper.job } };
-    if (seconds) advanceBoostedHelper(helperKind, copy, potion, multiplier, end, () => timer);
-    else advanceHelper(helperKind, copy, end, () => timer);
-  } else if (seconds) advanceBoost(potion, multiplier, [timer], end);
-  return end;
-}
-
 export function potionPreview(m: GameModel, boost: WorkBoost, targets = work(m, boost)) {
   const remaining = m.boostLeft(boost);
   const extended = remaining + data.effects[boost].seconds;
   return targets.map((job) => ({
     name: job.name,
-    before: projectedEnd(m, boost, job, remaining),
-    after: projectedEnd(m, boost, job, extended),
+    before: bookFinishAt(m, job, remaining),
+    after: bookFinishAt(m, job, extended),
   }));
 }
 
@@ -105,18 +65,7 @@ function potionIcon(boost: WorkBoost) {
   return `<img src="/${item.icon!.path}" alt="" draggable="false">`;
 }
 
-// The original work timer counts down at the boosted rate. Place a wall-clock
-// estimate beside it, using the existing live countdown without polling jobs.
-export function boostedFinish(m: GameModel, boost: WorkBoost) {
-  const seconds = m.boostLeft(boost);
-  if (!seconds) return '';
-  const deadlines = work(m, boost).map((job) => projectedEnd(m, boost, job, seconds));
-  if (!deadlines.length) return '';
-  const end = Math.min(...deadlines);
-  return `<span class="boosted-finish">${deadlines.length > 1 ? 'Next job' : 'Finishes'} in <b data-boost-end="${end}">${formatTime((end - m.clock) / 1000)}</b></span>`;
-}
-
-export function queuePotion(m: GameModel, boost: WorkBoost, busy: boolean) {
+export function queuePotion(m: GameModel, boost: WorkBoost, busy: boolean, estimate = '') {
   if (!busy) {
     const left = m.boostLeft(boost);
     if (!left) return '';
@@ -129,7 +78,7 @@ export function queuePotion(m: GameModel, boost: WorkBoost, busy: boolean) {
   const control = potionControl(m, boost);
   if (!control) return '';
   const name = MAGIC_ITEMS[data.effects[boost].item].name;
-  return `<div class="queue-potion"><span>${html(name)}${boostedFinish(m, boost)}</span>${control}</div>`;
+  return `<div class="queue-potion"><span>${html(name)}${estimate}</span>${control}</div>`;
 }
 
 export function potionControl(m: GameModel, boost: WorkBoost) {

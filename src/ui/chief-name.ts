@@ -56,7 +56,7 @@ export class NameDialog {
   private proposed = '';
 
   private constructor(private readonly offer: NameReview) {
-    this.step = offer.price ? 'paid' : 'free';
+    this.step = offer.village.openingStep === 11 ? 'enter' : offer.price ? 'paid' : 'free';
   }
 
   static open(m: GameModel) {

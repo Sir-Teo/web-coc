@@ -9,6 +9,82 @@ Updated December 16, 2026. The campaign runs **156 villages** in three families,
 | 104–150  | Forged     | This project's own, built by `scripts/generate-campaign-stages.mjs`. |
 | 151–156 | Challenge | Angry Babies, Flying Circus, Whirl Power, Yeti Smash, Miner Mania and Bane of the Ring, appended without renumbering existing villages. |
 
+## Opening missions
+
+The [mission profile](../reference/campaign/opening-raid-19.json) links the first
+Cannon to the defense against six Tutorial Goblins, a three-Wizard reward and
+Payback at index zero. Placement uses the regular 250 gold price, builder slot
+and five-second timer. An unfinished Cannon survives reload. Leaving the
+defense grants the Wizards exactly once, even on an early return. The saved
+`goblinRaidSeen` flag and the army change together. The recording itself
+grants nothing when played from a file.
+
+The guided banner follows the three Cannon instructions in the supplied
+mission rows. It shows the build price, then placement guidance, then an
+optional speedup. Waiting costs nothing. A tap on the gem button opens the
+normal construction review and rechecks the current job before charging.
+**Bring it on!** opens the defense. After the reward, **Attack!** starts
+Payback with the current army through the same command as the map.
+The Battle menu stays available. An empty army gets retry guidance.
+The wording and index come from the package. The banner layout and use of
+a direct shortcut beside the usual Battle menu are web choices.
+
+The guided village starts with a level-one Town Hall, Army Camp, Gold Mine
+and Builder’s Hut. The 750 Gold, 750 Elixir and 250 Gems come from the package.
+The starting positions, zero XP and trophies, empty camp and the four starting
+buildings are local choices inferred from the subsequent objectives. Immediate
+Skip selects the established Town Hall 2 starter. Later skips keep purchases.
+Older saves retain their previous instructions.
+
+| Mission | Action | Cost or reward |
+| --- | --- | --- |
+| 1–3 | Build a Cannon, watch the defense and earn a Payback star | 250 Gold for the Cannon, three Wizards for defense |
+| 4–5 | Place a second Builder’s Hut and Elixir Collector | Free hut, 150 Gold for the collector |
+| 6 | Complete Elixir Storage | Spend 300 Gold and receive 1,500 Elixir |
+| 7 | Complete Gold Storage | Spend 300 Elixir and receive 1,500 Gold |
+| 8–10 | Finish Barracks, train 20 troops and earn a Goblin Forest star | Spend 100 Elixir on Barracks |
+| 11 | Choose a Chief name | Receive 400 Elixir. The first regular rename is still available later. |
+| 12 | Complete Town Hall 2 | Spend 1,000 Gold and receive 900 Gold |
+
+The next [Builder menu](BUILDER-MENU.md) hint is informational. It awards
+nothing and leaves the twelve-step tutorial complete.
+
+The saved mission number advances with each grant. Any portion that cannot
+fit stays in the save until capacity opens. This local rule prevents losing
+the naming reward after a perfect second attack. A failed Payback attack
+that used all three Wizards offers Barracks early for a retry. Last army
+cannot grant replacement Wizards before their normal unlock. The local
+coach omits the account and parental consent screens. The package does
+not establish the live behavior for early exit, retries or overflow.
+
+The [simulation](../tests/opening-missions.test.ts) reloads between missions.
+The [mobile route](../tests/browser/opening-route.spec.ts) uses real menus
+and placement, advances construction timers and simulates both attacks.
+
+The production worker warms the defense and reward artwork only for villages
+that have an unfinished opening defense. It selects level-one texture pages
+from the generated animation graphs. The current optional list has 15 files
+totaling 1,191,877 bytes. Run `node scripts/offline-campaign-check.mjs guided starter`
+after a production build to check the defense, Wizard deployment, inventory,
+settlement and replay without a network connection.
+
+## Loading a board
+
+The [Vite transform](../scripts/vite-campaign.mjs) packs 41,748 placements across
+the 156 villages. Each list stores four byte columns for the entity index, two
+coordinates and the level. The index refers to a dictionary in the same file.
+Coordinates have a one-tile bias so scenery at −1 survives the round trip.
+Out-of-range values fail the build.
+
+The [record encoder](../scripts/pack-records.mjs) also groups repeated field names
+for alternate defense modes, Inferno settings and late defense states. It
+preserves the distinction between missing fields, explicit false flags and
+zero ammunition. Names, dependencies and rewards stay readable immediately.
+The [layout reader](../src/game/campaign-placements.ts) expands and caches each
+list on first access. A village can open offline without another request.
+[Round-trip tests](../tests/campaign-placements.test.ts) compare every stage with
+its original JSON, including the order used for building IDs and replays.
+
 ## Challenge villages (91–103 and 151–156)
 
 The client ships 19 Challenge maps beside the Goblin map — ordinary Home Villages from Town Hall 4 to 13, each with its own layout, loot and defending heroes. They are the original's Practice Mode levels and play as such: each opens at its own Town Hall and is fought with the army it provides, not the player's (see [PRACTICE-MODE.md](PRACTICE-MODE.md)). They carry no `MapInstanceName` and no `MapDependencies`, so no star on the map opens them. Their Goblin-map GlobalIDs are read as ordinary Home buildings: a Challenge Town Hall is a Town Hall, not a Goblin Hall.
@@ -288,6 +364,8 @@ when this dialog is accepted. The Star Bonus is separate from raid loot.
 
 The review does not pause the simulation or commit a result. Its numbers
 update in place, while the close and confirmation actions remain mounted.
+The confirm button changes from Surrender to End Battle at the first star.
+If village art is pending, the review explains why combat is paused.
 Keep fighting, Close and Escape dismiss it without resetting the current
 deployment selection or the guide. The confirmation belongs to one
 particular active battle; if that battle ends automatically or changes,
@@ -313,7 +391,7 @@ persisted record/replay schema. The current result's Replay action
 identifies exactly its own compatible recording, or explains why a
 recording is absent. Re-rendering a receipt never re-awards the result
 or resets already-counted loot to zero. Repeat, guided repeat, Next
-Ladder match, next accessible Goblin scout, and Return to village follow
+Ladder match, Next Level (scout the next Goblin village), and Return Home follow
 the existing routes and recheck the exact current result at dispatch.
 The detail region scrolls independently of the responsive action footer;
 the result title and controls remain keyboard accessible. Presentation

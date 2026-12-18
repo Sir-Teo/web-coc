@@ -1,5 +1,11 @@
 import data from '../../reference/hud/collector-boost-19.json' with { type: 'json' };
-import { isCollector, resourceBoostStart, type CollectorKind } from './collector-production';
+import {
+  collectorProduction,
+  isCollector,
+  resourceBoostStart,
+  resourcePotionMultiplier,
+  type CollectorKind,
+} from './collector-production';
 import type { Boost } from './magic-items';
 import type { Building, GameModel } from './model';
 
@@ -16,6 +22,29 @@ export function localBoostEnd(b: Building, now: number, potion?: Boost) {
     potion && now >= resourceBoostStart(potion, b.resourceBoostCanceledUntil) ? potion.end : 0;
   const end = Math.max(fromPotion, b.gemBoostUntil ?? 0);
   return end > now ? end : 0;
+}
+
+/** The wallet can share one Hall lookup across every producer. A full
+ * reservoir stops earning, even if its boost is still counting down. */
+export function collectorStatus(
+  m: GameModel,
+  b: Building,
+  hallEnd = m.townHallBoostEnd('resources'),
+) {
+  if (!isCollector(b.kind)) return;
+  const { perHour, capacity } = collectorProduction(b.kind, b.level, b.supercharge);
+  const paused = !!(b.upgradeEnd || b.constructing);
+  const until = paused
+    ? 0
+    : Math.max(hallEnd, localBoostEnd(b, m.clock, m.state.boosts?.resources));
+  const state = paused ? 'paused' : b.stored >= capacity ? 'full' : 'producing';
+  return {
+    capacity,
+    stored: Math.floor(b.stored),
+    state,
+    until,
+    rate: state === 'producing' ? perHour * (until ? resourcePotionMultiplier : 1) : 0,
+  };
 }
 
 export type CollectorBoostReview = {

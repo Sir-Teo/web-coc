@@ -262,3 +262,19 @@ it('only carried Baby Dragons enable version 186 behavior', () => {
   r.data.initial.army.babydragon = 0;
   expect(replayBattle(r.data.initial, 186).nativeBabyDragonWindup).toBeUndefined();
 });
+
+it.each([334, 335])('untargetable air allies affect both Tantrum damage and windup in replay %s', version => {
+  const r = nativeDirectBattle('babydragon', 1, version);
+  const ally = companion(r, 1, 'angryjelly');
+  ally.native!.untargetable = true;
+  const target = r.battle.buildings.find(b => b.id === 2)!;
+  const damage = nativeUnitStats('babydragon', 1).damage * (version === 334 ? 2 : 1);
+  while (!r.unit.attacking) r.step();
+  const engaged = r.battle.elapsed;
+  r.untilAttacks(1);
+  expect(r.battle.elapsed - engaged + 0.05).toBeCloseTo(version === 334 ? 0.7 : 1, 8);
+  const shot = r.battle.projectiles!.find(p => p.sourceId === r.unit.id)!;
+  expect(shot.damage).toBe(damage);
+  r.until(shot.impact);
+  expect(target.hp).toBeCloseTo(target.maxHp - damage, 8);
+});

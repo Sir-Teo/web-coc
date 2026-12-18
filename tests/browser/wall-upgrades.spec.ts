@@ -1,4 +1,7 @@
 import { test, expect, type Page } from '@playwright/test';
+import standard from '../../reference/hud/building-menu-19.json' with { type: 'json' };
+import phone from '../../reference/hud/phone-building-menu-19.json' with { type: 'json' };
+import prices from '../../reference/hud/action-prices-19.json' with { type: 'json' };
 test.use({ hasTouch: true });
 
 async function selectWall(page: Page) {
@@ -444,4 +447,86 @@ test('an open wall offer keeps its quoted pieces when the Town Hall finishes', a
   await page.reload();
   await page.waitForFunction(() => window.__game?.scene.artSettled);
   expect(await read()).toEqual(after);
+});
+
+test('single and connected wall prices use separate amount and currency slots', async ({
+  page,
+}, info) => {
+  await page.evaluate(() => {
+    const { model: m, scene, hud } = window.__game;
+    scene.paused = true;
+    m.townhall!.level = 18;
+    const row = m.state.buildings.filter((b) => b.kind === 'wall' && b.y === 19 && b.x <= 12);
+    for (const wall of row) wall.level = 17;
+    m.selected = row.find((b) => b.x === 11)!.id;
+    hud.render();
+  });
+  for (const [width, height] of [
+    [1280, 800],
+    [568, 320],
+    [320, 568],
+  ]) {
+    await page.setViewportSize({ width, height });
+    for (const multi of [false, true]) {
+      if (multi) await page.locator('[data-action="wall-row"]').tap();
+      const menu = page.locator('.wall-context');
+      await expect(menu).toHaveAttribute('data-wall-row', String(multi));
+      await expect(menu.locator('.wall-upgrade-actions [data-quote-state]')).toHaveCount(2);
+      const positions = await menu
+        .locator('.wall-upgrade-actions [data-quote-state]')
+        .evaluateAll((cards) =>
+          cards.map((card) => {
+            const base = card.getBoundingClientRect();
+            const fields = ['.upgrade-amount', '.action-price', ':scope > span:first-child'].map(
+              (selector) => {
+                const b = card.querySelector(selector)!.getBoundingClientRect();
+                return [
+                  b.left - base.left,
+                  b.top - base.top,
+                  b.right - base.left,
+                  b.bottom - base.top,
+                ];
+              },
+            );
+            const amount = card.querySelector('.upgrade-amount')!;
+            const text = document.createRange();
+            text.selectNodeContents(amount);
+            return {
+              amount: amount.textContent,
+              face: card.getAttribute('data-face'),
+              width: base.width,
+              fields,
+              clear: text.getBoundingClientRect().right <= base.left + fields[1][0] + 0.5,
+            };
+          }),
+        );
+      const sheet = width === 1280 ? standard : phone;
+      const key = multi ? 'upgrade_multi' : 'upgrade';
+      const face = sheet.faces[key];
+      for (const [i, kind] of (['gold', 'elixir'] as const).entries()) {
+        const result = positions[i];
+        expect(result.amount).toBe(multi ? '30,000,000' : '6,000,000');
+        expect(result.face).toBe(key);
+        expect(result.clear).toBe(true);
+        const frames = prices.assets[kind].frames;
+        const currency = frames[face.export as keyof typeof frames];
+        const boxes = [
+          face.slots.amount.bounds,
+          currency.bounds,
+          face.slots.TID_BUTTON_UPGRADE.bounds,
+        ];
+        for (const [field, box] of boxes.entries()) {
+          for (const [edge, value] of box.entries()) {
+            const offset = result.width * (0.5 + value / sheet.cell);
+            expect(Math.abs(result.fields[field][edge] - offset)).toBeLessThan(0.06);
+          }
+        }
+      }
+      await menu.screenshot({ path: info.outputPath(`wall-${width}-${multi}.png`) });
+      if (multi) {
+        await page.locator('[data-action="wall-single"]').tap();
+        await expect(menu).toHaveAttribute('data-wall-row', 'false');
+      }
+    }
+  }
 });

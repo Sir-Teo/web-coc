@@ -39,6 +39,8 @@ async function walk(dir, out = []) {
   return out;
 }
 
+// Camps and battles now share level-specific sheets. Keep the legacy sources in public only.
+await fs.rm(path.join(assets, 'characters/walk'), { recursive: true, force: true });
 const files = await walk(dist);
 const pngs = files.filter((f) => f.startsWith(assets + path.sep) && f.endsWith('.png'));
 await fs.mkdir(cache, { recursive: true });

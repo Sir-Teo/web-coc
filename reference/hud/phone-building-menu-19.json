@@ -8,12 +8,13 @@
     "ui_7.sctx": "22ed827187c16e9024bafd8ec199a5d7f2e6c19588e2742ede18b02297fd6c25",
     "ui_4.sctx": "7344b1d4a58e4c9e19945430fc882d3fcb29702069765625d286eee935d9e2cc",
     "ui_1.sctx": "899036c7b65465ea3c3a9046959dfed6fa684fe7df3b72e785135a79a27bd372",
-    "ui_0.sctx": "116593dceeb92a72ef9066e7ecee035dce6a2ce3373ae21af083d049ef9eee58"
+    "ui_0.sctx": "116593dceeb92a72ef9066e7ecee035dce6a2ce3373ae21af083d049ef9eee58",
+    "ui_3.sctx": "3981e7909934d4fb6492ae6c8c2f8de7146b6b6e21194c144586717162c137e0"
   },
   "path": "assets/hud-native/v19/phone-building-menu.png",
   "cell": 114,
   "columns": 5,
-  "rows": 8,
+  "rows": 9,
   "faces": {
     "magic_item_upgrade": {
       "x": 0,
@@ -1450,7 +1451,254 @@
         }
       },
       "rgbaSha256": "ac1a55d22acf80de7b86a2be734150aa2fc795e1cc88637ede494d400f4867c8"
+    },
+    "villager_lab": {
+      "x": 4,
+      "y": 7,
+      "export": "iphone_buildingbutton_villager_lab",
+      "layers": [
+        24218,
+        7973
+      ],
+      "slots": {
+        "text": {
+          "id": 23598,
+          "x": -43.5,
+          "y": 12.95,
+          "bounds": [
+            -51.5,
+            10.95,
+            51.5,
+            46.95
+          ]
+        },
+        "notification": {
+          "id": 4306,
+          "x": 45.85,
+          "y": -47.8
+        },
+        "ready": {
+          "id": 12201,
+          "x": 32.5,
+          "y": -60.3
+        },
+        "cooldown": {
+          "id": 7419,
+          "x": 46.15,
+          "y": -47.1
+        }
+      },
+      "rgbaSha256": "557e92802678a9711e26a51cfdd85d81d5d53707c2237739185d5f35e3e214cb"
+    },
+    "villager_alchemist": {
+      "x": 0,
+      "y": 8,
+      "export": "iphone_buildingbutton_villager_alchemist",
+      "layers": [
+        24218,
+        7972
+      ],
+      "slots": {
+        "text": {
+          "id": 23598,
+          "x": -43.5,
+          "y": 12.95,
+          "bounds": [
+            -51.5,
+            10.95,
+            51.5,
+            46.95
+          ]
+        },
+        "notification": {
+          "id": 4306,
+          "x": 45.85,
+          "y": -47.8
+        },
+        "ready": {
+          "id": 12201,
+          "x": 32.5,
+          "y": -60.3
+        },
+        "cooldown": {
+          "id": 7419,
+          "x": 46.15,
+          "y": -47.1
+        }
+      },
+      "rgbaSha256": "d570ed488df46a0649e8e4d44734061bbfdeac2996b0285abe9997934e9c275c"
+    },
+    "villager_prospector": {
+      "x": 1,
+      "y": 8,
+      "export": "iphone_buildingbutton_villager_prospector",
+      "layers": [
+        24218,
+        7974
+      ],
+      "slots": {
+        "text": {
+          "id": 23598,
+          "x": -43.5,
+          "y": 12.95,
+          "bounds": [
+            -51.5,
+            10.95,
+            51.5,
+            46.95
+          ]
+        },
+        "notification": {
+          "id": 4306,
+          "x": 45.85,
+          "y": -47.8
+        },
+        "ready": {
+          "id": 12201,
+          "x": 32.5,
+          "y": -60.3
+        },
+        "cooldown": {
+          "id": 7419,
+          "x": 46.15,
+          "y": -47.1
+        },
+        "gold_pass": {
+          "id": 24656,
+          "x": -39.3,
+          "y": -44.5
+        }
+      },
+      "rgbaSha256": "2f683441998eeb01b16402b0da10136dc539f15cb2192da92e5892782684e1d4"
     }
   },
-  "sha256": "4180068c677bbf81a9f28f37cac8a75cf48ec46777926ba3bb58fd3d19e69fbe"
+  "helperBadges": {
+    "ready": {
+      "x": 2,
+      "y": 8,
+      "dx": 8,
+      "dy": -8,
+      "layer": 12201,
+      "rgbaSha256": "7d9b1c9168fd6d9e97dfc3645367a18630922c5d46ded233e7822ec4b77f355d"
+    },
+    "cooldown": {
+      "x": 3,
+      "y": 8,
+      "dx": 8,
+      "dy": -8,
+      "layer": 7419,
+      "rgbaSha256": "709f7c941ab1fac54ff7a898413c99327c48bb34984b0c54a4fadeb29dc56822"
+    },
+    "gold_pass": {
+      "x": 4,
+      "y": 8,
+      "dx": -8,
+      "dy": -8,
+      "layer": 24656,
+      "rgbaSha256": "080e585f51086bee4a8d51af6bbca85bcaa33f83dd1eb9f22afd162c4bf742b5"
+    }
+  },
+  "sha256": "82a742093d98f555f4ce9ac05bc7446d808bd8dcb714ac7f8257227cb8ca0c96",
+  "helperTimers": {
+    "path": "assets/hud-native/v19/phone-helper-timers.png",
+    "faces": {
+      "villager": {
+        "index": 0,
+        "layers": [
+          24338,
+          7971
+        ]
+      },
+      "villager_lab": {
+        "index": 1,
+        "layers": [
+          24338,
+          7973
+        ]
+      },
+      "villager_alchemist": {
+        "index": 2,
+        "layers": [
+          24338,
+          7972
+        ]
+      },
+      "villager_prospector": {
+        "index": 3,
+        "layers": [
+          24338,
+          7974
+        ]
+      }
+    },
+    "fields": {
+      "resting": {
+        "TID_BUTTON_TIMER_AVAILABLE_IN": {
+          "bounds": [
+            -51.25,
+            -51.7,
+            50.75,
+            -19.7
+          ],
+          "fontSize": 16,
+          "color": "#ffffff",
+          "font": "CCBackBeat Light"
+        },
+        "time": {
+          "bounds": [
+            -50.75,
+            26.8,
+            50.25,
+            43.8
+          ],
+          "fontSize": 12,
+          "color": "#ffffff",
+          "font": "Supercell-Magic"
+        }
+      },
+      "working": {
+        "TID_BOOST_TIME_LEFT": {
+          "bounds": [
+            -51.25,
+            -51.6,
+            50.75,
+            -19.6
+          ],
+          "fontSize": 16,
+          "color": "#ffffff",
+          "font": "CCBackBeat Light"
+        },
+        "time_left": {
+          "bounds": [
+            -50.75,
+            26.8,
+            50.25,
+            43.8
+          ],
+          "fontSize": 12,
+          "color": "#d5ff95",
+          "font": "Supercell-Magic"
+        }
+      }
+    },
+    "labels": {
+      "resting": "Available in:",
+      "working": "Boost left:"
+    },
+    "sha256": "50909ba69d81749b9a3794ec21dc0669b6733db1ff224f698bc997c3498e88f4",
+    "rgbaSha256": "900e43fc86f4a7d030376eb53876539ec39be67547ca3a649146d71a9b9c4171"
+  },
+  "helperClock": {
+    "path": "assets/hud-native/v19/phone-helper-clock.png",
+    "bounds": [
+      32,
+      -65,
+      61,
+      -32
+    ],
+    "frames": 40,
+    "fps": 60,
+    "sha256": "3025a820fa16f58cff8128ac3dfef9918523c1a6b21940ee2fcf6d1f2a0a2877",
+    "rgbaSha256": "1d070f2af6c83031109fa4015483c56f41b4bf3f9486b4afa9fec77a8b45df05"
+  }
 }

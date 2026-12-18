@@ -32,6 +32,7 @@ test('research is usable on desktop and mobile and survives reloading', async ({
   await page.screenshot({ path: 'output/playtest/research-mobile.png' });
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
   await page.locator('[data-action="research-finish"]').click();
+  await page.locator('[data-action="confirm-finish"]').click();
   expect(await page.evaluate(() => window.__game.model.troopLevel('giant'))).toBe(2);
   await page.locator('[data-action="close"]').click();
   // The Laboratory returns to the army sheet it opened from; the tray shows once it closes.
@@ -123,7 +124,7 @@ test('twenty raid transitions release scene objects and keep saves valid', async
       }
       window.advanceTime(180000);
     });
-    await expect(page.locator('#result-title')).toHaveText('Victory!');
+    await expect(page.locator('#result-title')).toHaveText('Victory');
     await page.locator('[data-action="home"]').click();
     await page.waitForTimeout(100);
     if (i % 5 === 4) {

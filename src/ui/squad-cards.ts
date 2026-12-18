@@ -1,3 +1,4 @@
+import info from '../../reference/hud/squad-info-19.json' with { type: 'json' };
 import { TROOPS } from '../game/data';
 import type { GameModel } from '../game/model';
 import { squadAbilityText } from './squad-ability';
@@ -49,16 +50,17 @@ export function squadInfo(m: GameModel, kind: SquadKind, members = false) {
   rows.push(['Squad Barracks', `Level ${squad.unlock}`]);
   const name = html(squad.name);
   return detailWindow({
-    type: 'squad', kind, name, level, role: squad.name, aria: name + ' details',
+    type: 'squad', kind, name, level, aria: name + ' details',
     portrait: '/' + squad.portrait, preview: true,
     comparison: `<div class="squad-switch" role="group" aria-label="Squad details">
       ${button('squad-stats:formation', html(squadLabels.stats), '', `aria-pressed="${!members}"`)}
       ${button('squad-stats:troops', html(squadLabels.troops), '', `aria-pressed="${members}"`)}
     </div>`,
     facts: members ? memberRows(m, groups) : statRows({ rows, core, meters: {} }, ['Housing space', 'Squad members', ...icons.keys()], false, icons),
-    description: groups.map(g => `${g.count} × ${TROOPS[g.troop].name}`).join(' + '),
+    role: squad.name,
+    description: members ? info[kind].short : groups.map(g => `${g.count} × ${TROOPS[g.troop].name}`).join(' + '),
     tactic: members ? 'Stats are per troop. Tap a portrait to see its attacks and abilities.' : squadLabels.help,
-    summary: '',
+    summary: members ? '' : `<p class="squad-description">${html(info[kind].description)}</p>`,
     actions: button('squad-catalog:' + kind, 'Squads', 'unit-barracks') +
       (m.laboratory && !m.battle && level < squad.housing.length
         ? button('research-view:' + kind, 'Research', 'unit-upgrade') : ''),

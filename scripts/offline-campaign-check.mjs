@@ -10,7 +10,7 @@ const modules = await createServer({
 });
 let fixtures;
 try {
-  const { GameModel, initialSave, makeBuilding } =
+  const { GameModel, guidedVillage, initialSave, makeBuilding } =
     await modules.ssrLoadModule('/src/game/model.ts');
   const { developedSave } = await modules.ssrLoadModule('/tests/fixtures/developed-village.ts');
   const { validateSave } = await modules.ssrLoadModule('/src/game/save.ts');
@@ -54,7 +54,12 @@ try {
   expect(ladder.siegeCount).toBe(1);
   expect(ladder.spellHousing).toBe(7);
   expect(ladder.ladderPreview).toEqual({ index: 84, match: { opponent: 1499, win: 38, loss: 12 } });
+  const guided = new GameModel(guidedVillage(Date.now() - 6000), Date.now() - 6000);
+  guided.beginBuild('cannon');
+  if (!guided.place(12, 14)) throw Error('Opening Cannon did not fit');
+  guided.tick(Date.now());
   fixtures = {
+    guided: guided.state,
     ladderMiss: structuredClone(ladder.state),
     ladderWarm: ladder.state,
     starter: initialSave(),
@@ -63,7 +68,7 @@ try {
     replay: recorded.state,
   };
   for (const [name, fixture] of Object.entries(fixtures)) {
-    fixture.tutorial = true;
+    fixture.tutorial = name !== 'guided';
     fixture.settings.sound = false;
     const state = new GameModel(fixture).state;
     if (!validateSave(state)) throw Error(`Invalid ${name} save fixture`);
@@ -165,14 +170,15 @@ try {
           expect(before).toEqual({ ...start, seed: warmed ? 90 : 89 });
           await enterLadder(warmed ? 'Defeat: −15' : 'Defeat: −12');
           const card = page.locator('[data-action="troop:swordsman"]');
-          // Open grass near the upper-right edge at this fixed phone viewport.
+          // Open grass above the scout banner. At the right edge the Archer Tower
+          // can kill this level-one unit before the first browser snapshot.
           // Use one touch in each profile to test the exact same deployment point.
           const deploySwordsman = async () => {
             await card.tap();
-            await page.touchscreen.tap(377, 273);
+            await page.touchscreen.tap(195, 139);
           };
           if (!warmed) {
-            await expect(status).toHaveText('Reconnect to download this village’s art.');
+            await expect(status).toHaveText('Reconnect to load this village.');
             expect(await cached(atlas)).toBe(false);
             await deploySwordsman();
             expect((await snapshot()).battle).toMatchObject({
@@ -228,10 +234,17 @@ try {
         misses.clear();
         await context.setOffline(true);
         await reload();
+        if (name === 'guided') {
+          await page.locator('.coach-watch').tap();
+          await page.locator('[data-action="replay-exit"]').tap();
+          await expect(page.locator('.attack-btn.coach-target')).toBeVisible();
+          expect((await snapshot()).army.wizard).toBe(3);
+          await reload();
+        }
         const home = await snapshot();
         expect(home.army.swordsman).toBe(JSON.parse(save).army.swordsman);
         expect(home.buildings.some((building) => building.type === 'mortar')).toBe(
-          name !== 'starter',
+          name !== 'starter' && name !== 'guided',
         );
         const enter = async (index, title) => {
           if (name === 'starter') {
@@ -249,18 +262,20 @@ try {
               await Promise.all(images);
             });
             await page.locator('[data-action="campaign-view:list"]').tap();
-          } else await openCampaignList(page, 'tap');
+          } else if (name === 'guided') await page.locator('.attack-btn.coach-target').tap();
+          else await openCampaignList(page, 'tap');
           await page.locator(`[data-action="attack:${index}"]`).tap();
           await expect(page.locator('.prep-banner')).toBeVisible();
           await expect(page.locator('.battle-enemy h2')).toHaveText(title);
         };
-        const troop = page.locator('[data-action="troop:swordsman"]');
-        const deploy = async (stock = home.army.swordsman) => {
+        const unit = name === 'guided' ? 'wizard' : 'swordsman';
+        const troop = page.locator(`[data-action="troop:${unit}"]`);
+        const deploy = async (stock = home.army[unit]) => {
           await troop.tap();
           // Try visible canvas points via touch. The red boundary excludes some candidates.
           for (const y of [390, 340, 440, 290, 490, 240])
             for (const x of [195, 130, 260, 65, 325]) {
-              if ((await snapshot()).battle.remaining.swordsman < stock) return;
+              if ((await snapshot()).battle.remaining[unit] < stock) return;
               if (
                 !(await page.evaluate(
                   ([x, y]) => document.elementFromPoint(x, y)?.tagName === 'CANVAS',
@@ -289,10 +304,10 @@ try {
             .poll(() => [...misses].some((path) => path.includes('/late-campaign-scene-')))
             .toBe(true);
           const status = page.locator('.replay-status strong');
-          await expect(status).toHaveText('Reconnect to load replay art');
+          await expect(status).toHaveText('Reconnect to load the replay');
           // Wait out the transient toast; the replay controls must still explain the hold.
           await expect(page.locator('#toast.show')).toHaveCount(0, { timeout: 12000 });
-          await expect(status).toHaveText('Reconnect to load replay art');
+          await expect(status).toHaveText('Reconnect to load the replay');
           await page.screenshot({ path: 'output/offline-battle-log-blocked.png' });
           const back = page.getByRole('button', { name: 'Back to log' });
           await back.tap();
@@ -343,11 +358,11 @@ try {
           await expect
             .poll(() => [...misses].some((path) => path.includes('/late-campaign-scene-')))
             .toBe(true);
-          await expect(scoutingHint).toHaveText('Reconnect to download this village’s art.');
+          await expect(scoutingHint).toHaveText('Reconnect to load this village.');
           await troop.tap();
           await page.touchscreen.tap(195, 390);
           await expect(page.locator('#toast')).toContainText(
-            'Reconnect to download this village’s art',
+            'Reconnect to load this village',
           );
           expect((await snapshot()).battle).toMatchObject({ scouting: true, units: 0 });
           await page.locator('.end-battle[data-action="home"]').tap();
@@ -421,7 +436,7 @@ try {
           throw Error(
             `No offline deployment on ${name}. Toast: ${await page.locator('#toast').textContent()}`,
           );
-        await expect(troop.locator('.troop-count')).toHaveText(`x${home.army.swordsman - 1}`);
+        await expect(troop.locator('.troop-count')).toHaveText(`x${home.army[unit] - 1}`);
         await page.locator('[data-action="surrender"]').tap();
         await page.locator('[data-action="end"]').tap();
         const result = (await snapshot()).battle.result;
@@ -441,10 +456,10 @@ try {
           });
         await expect.poll(async () => (await savedProgress()).records.length).toBe(1);
         const progress = await savedProgress();
-        expect(progress.records[0]).toMatchObject({ result, deployed: { swordsman: 1 } });
+        expect(progress.records[0]).toMatchObject({ result, deployed: { [unit]: 1 } });
         await reload();
         expect((await snapshot()).resources).toEqual(settled.resources);
-        expect((await snapshot()).army.swordsman).toBe(home.army.swordsman - 1);
+        expect((await snapshot()).army[unit]).toBe(home.army[unit] - 1);
         await page.locator('[data-action="battle-log"]').tap();
         await expect(page.locator('.raid-record')).toHaveCount(1);
         await page.getByRole('button', { name: 'Watch replay', exact: true }).tap();
@@ -457,7 +472,7 @@ try {
         await reload();
         expect(await savedProgress()).toEqual(progress);
         expect((await snapshot()).resources).toEqual(settled.resources);
-        expect((await snapshot()).army.swordsman).toBe(home.army.swordsman - 1);
+        expect((await snapshot()).army[unit]).toBe(home.army[unit] - 1);
         expect(errors).toEqual([]);
         console.log(`${name}: offline deployment, settlement, reload and replay passed`);
         expect([...misses].sort(), `${name} first raid must load entirely offline`).toEqual([]);

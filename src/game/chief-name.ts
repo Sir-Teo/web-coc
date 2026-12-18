@@ -39,6 +39,8 @@ export function validChief(identity: ChiefIdentity, lastTick: number) {
 }
 
 export function nameOffer(m: GameModel) {
+  if (m.state.openingStep === 11 && !m.state.firstName && !m.state.chief)
+    return { price: 0, changes: 0, wait: 0, issue: '' };
   const chief = m.state.chief;
   const changes = chief?.changes ?? 0;
   const price: number | undefined = nameRules.prices[changes];
@@ -91,7 +93,8 @@ export function changeChiefName(m: GameModel, review: NameReview, name: string, 
   )
     return false;
   m.state.gems -= review.price;
-  m.state.chief = { name, changes: review.changes + 1, changedAt: m.clock };
+  if (m.state.openingStep === 11 && !m.state.firstName && !m.state.chief) m.state.firstName = name;
+  else m.state.chief = { name, changes: review.changes + 1, changedAt: m.clock };
   m.changed();
   return true;
 }

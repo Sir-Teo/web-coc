@@ -101,7 +101,8 @@ test('the free pass has a reachable village shortcut, live claims and a Town Hal
   await page.setViewportSize({ width: 390, height: 844 });
   await page.screenshot({ path: info.outputPath('claim.png') });
   await expect(page.locator('#toast')).not.toHaveClass(/\bshow\b/);
-  await body.locator('.starter-challenges-section').evaluate((el) => el.scrollIntoView());
+  await body.getByRole('tab', { name: 'Challenges' }).tap();
+  await expect(body.locator('.starter-challenges-section')).toBeVisible();
   await page.screenshot({ path: info.outputPath('challenges.png') });
   await page.locator('[data-action="close"]').tap();
   await expect(launch).toBeFocused();

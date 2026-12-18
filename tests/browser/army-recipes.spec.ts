@@ -72,19 +72,52 @@ test('the Cookbook lists its Town Hall’s recipes and confirms substitutions be
   await expect(
     page.locator('[data-recipe="EV_TH10_June2025"] a[href*="youtube.com"]'),
   ).toHaveAttribute('target', '_blank');
+  await expect(hogs).toHaveCSS('border-image-source', /army-community\.png/);
+  await expect(hogs.locator('.recipe-head')).toHaveCSS(
+    'background-image',
+    /community-creator-header/,
+  );
+  await expect(hogs.locator('.recipe-counts img')).toHaveCount(4);
+  await expect(hogs.locator('[data-recipe-hero]')).toHaveCount(2);
+  await expect(page.locator('.recipe-guide').first()).toHaveCSS(
+    'background-image',
+    /community-guide/,
+  );
+  await expect(page.locator('.modal-backdrop:has(.training-window)')).toHaveCSS(
+    'animation-name',
+    'none',
+  );
+  await expect(page.locator('.recipe-card .recipe-head:not(.creator)').first()).toHaveCSS(
+    'background-image',
+    /community-event-header/,
+  );
   await page.screenshot({ path: `output/playtest/army-recipes-390-${browserName}.png` });
+  const strip = hogs.getByRole('group', { name: 'Army composition' });
+  const offset = await strip.evaluate((el) => {
+    el.scrollLeft = 64;
+    return el.scrollLeft;
+  });
+  expect(offset).toBeGreaterThan(0);
   const useHogs = hogs.locator('[data-action="recipe-use:EV_TH10_HotHogSummer"]');
   const cookbookBody = page.locator('.cookbook-body');
   await useHogs.scrollIntoViewIfNeeded();
   const sourceScroll = await cookbookBody.evaluate((body) => body.scrollTop);
   const armyBefore = await page.evaluate(() => JSON.stringify(window.__game.model.state.army));
   await useHogs.tap();
-  await expect(page.locator('#modal-title')).toHaveText('Confirm recipe changes');
+  await expect(page.locator('#modal-title')).toHaveText('Use Army Recipe?');
+  const firstChange = page.locator('[data-review-note]').first();
+  await expect(firstChange).toBeInViewport({ ratio: 1 });
+  await expect(page.locator('[data-action="recipe-confirm-cancel"]')).toHaveCSS(
+    'border-image-source',
+    /button-red/,
+  );
+  await page.screenshot({ path: `output/playtest/recipe-review-390-${browserName}.png` });
   expect(await page.evaluate(() => JSON.stringify(window.__game.model.state.army))).toBe(
     armyBefore,
   );
   await page.getByRole('button', { name: 'Cancel', exact: true }).tap();
   await expect(useHogs).toBeFocused();
+  expect(await strip.evaluate((el) => el.scrollLeft)).toBe(offset);
   expect(await cookbookBody.evaluate((body) => body.scrollTop)).toBe(sourceScroll);
   expect(await page.evaluate(() => JSON.stringify(window.__game.model.state.army))).toBe(
     armyBefore,

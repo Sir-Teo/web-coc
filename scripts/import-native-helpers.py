@@ -21,6 +21,7 @@ import json
 import lzma
 import subprocess
 from pathlib import Path
+from zipfile import ZipFile
 
 ROOT = Path(__file__).resolve().parents[1]
 BUNDLE = '7f04bdfdc4124b1f49308423bb8f4aa8b137aae3'
@@ -68,10 +69,15 @@ def build():
     pins = {f['path']: f['sha256'] for f in manifest['files']}
     for path in FILES:
         require(path in pins, f'{path} is not in the client manifest')
-    texts = {r[0]: r[1] for r in rows(source(FILES[2], pins[FILES[2]]))[2:] if len(r) > 1}
-    globals_ = {r[0]: r for r in rows(source(FILES[1], pins[FILES[1]]))[2:] if r and r[0]}
+    return dict(clientVersion='18.400.21', bundle=BUNDLE, baseUrl=BASE,
+                sources={p: pins[p] for p in FILES}, **profile(lambda path: source(path, pins[path])))
+
+
+def profile(read):
+    texts = {r[0]: r[1] for r in rows(read(FILES[2]))[2:] if len(r) > 1}
+    globals_ = {r[0]: r for r in rows(read(FILES[1]))[2:] if r and r[0]}
     cooldown = int(globals_['VILLAGERS_COOLDOWN_TIME'][1])
-    table = rows(source(FILES[0], pins[FILES[0]]))
+    table = rows(read(FILES[0]))
     headers = table[0]
     helpers, current = [], None
     for values in table[2:]:
@@ -102,15 +108,32 @@ def build():
             level['capPercent'] = int(row['MaxSourceResourceMultiplier'])
             level['ratePercent'] = int(row['ResourceConvertionMultiplier'])
         current['levels'].append(level)
-    return dict(clientVersion='18.400.21', bundle=BUNDLE, baseUrl=BASE,
-                sources={p: pins[p] for p in FILES}, cooldownSeconds=cooldown, helpers=helpers)
+    return dict(cooldownSeconds=cooldown, helpers=helpers)
+
+
+def check_apk(path):
+    catalog = json.loads(TARGET.read_text())
+    with ZipFile(path) as archive:
+        actual = profile(lambda name: archive.read('assets/' + name))
+        version = json.loads(archive.read('assets/fingerprint.json'))['version']
+    require(actual['cooldownSeconds'] == catalog['cooldownSeconds'], 'Review helper cooldown')
+    require(len(actual['helpers']) == len(catalog['helpers']), 'Review helper roster')
+    for helper, expected in zip(actual['helpers'], catalog['helpers']):
+        require(helper == expected, 'Review helper profile: ' + helper['id'])
+        print(version, helper['name'], len(helper['levels']), 'levels match')
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--check', action='store_true')
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument('--check', action='store_true')
+    mode.add_argument('--check-apk', type=Path, help='Compare local APK with catalog without writing')
+    args = parser.parse_args()
+    if args.check_apk:
+        check_apk(args.check_apk)
+        return
     text = json.dumps(build(), indent=2, ensure_ascii=False) + '\n'
-    if parser.parse_args().check:
+    if args.check:
         require(TARGET.exists() and TARGET.read_text() == text, 'Committed catalog differs')
         print('Helper catalog reproduces the client rows.')
         return

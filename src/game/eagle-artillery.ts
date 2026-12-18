@@ -1,3 +1,4 @@
+import { finishPushTargeting } from './native-attack-windup';
 import { splashFilter } from './squad-combat';
 import { hurtUnit } from './native-status';
 import { buildingsOfKind } from './building-lists';
@@ -565,8 +566,10 @@ function stepPushes(battle: Battle, solid: () => GroundCollision) {
       push.startY = push.endY = native(u.y);
     }
     push.remainingMs = Math.max(push.remainingMs - SUBTICK_MS, 0);
-    if (push.remainingMs === 0) delete u.late!.eagleArtillery!.push;
-    else active++;
+    if (push.remainingMs === 0) {
+      delete u.late!.eagleArtillery!.push;
+      finishPushTargeting(battle, u);
+    } else active++;
   }
   activePushCounts.set(battle, active);
 }

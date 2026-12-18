@@ -54,6 +54,54 @@ The stock multi-texture sampler tests an interpolated floating-point texture ind
 
 The replacement sampler selects texture slots at half-integer boundaries. It uses a distinct shader-addition tag so Phaser's batch-size changes retain the stable sampler. The engine's `TexCount` addition still controls the active sampler count, and preprocessing removes branches for unused texture slots. The one-texture path remains a direct sample. This preserves multi-texture batching rather than accepting extra draw calls as a workaround.
 
+## Battle troop size and registration
+
+The retained troop graphs contain 3,302 level and animation state entries.
+For each entry the scale matched the first corresponding state in the supplied
+19.32.21 package's `assets/csv/animations.csv` animation block, with an empty
+Scale field defaulting to 100 percent. This comparison covers the relative
+animation multipliers. The package uses the same Archer and Wizard animations
+for rooftop defenders and field troops. [Field checks](../tests/browser/field-scale.spec.ts)
+compare both dimensions of their idle poses at the same heading. Troops, heroes,
+pets and tower defenders use [1.2 world pixels per source unit](../src/game/world-scale.json),
+calibrated against the web towers. Native camera magnification remains unverified.
+Health strips and projectile altitude retain their independent 0.6 conversions.
+
+The ground point anchors both the shadow and body of a flying character clip.
+Adding another flight offset to both used to raise the shadow by 46 world
+pixels. Baked hero atlases and generic airborne death effects use separate
+anchors. The [temporary walk sheets](../src/game/camp-sheets.ts) share the camp's
+tier-specific registration and world scale until the troop graph is ready.
+Health bars use cached idle geometry so that a wingbeat or an extended
+attack does not move the bar.
+
+[Presentation tests](../tests/native-unit-presentation.test.ts) cover ground
+registration, relative bar heights, interpolation, Shrink and Invisibility.
+Between simulation steps, the sprite pass skips healthy troops already drawn
+by a native view. The native view still updates their positions and depth.
+A change to Shrink or Invisibility invalidates a held pose even at reduced detail.
+
+### Health above troops
+
+The [health importer](../scripts/import-apk-troop-bars.py) samples every frame
+of `health_bar` and `health_bar_enemy` in `sc/ui.sc`. Run
+`python3 scripts/import-apk-troop-bars.py "$APK" --check` to verify the
+[registrations](../reference/hud/troop-bars-19.json) and
+[image](../public/assets/hud-native/v19/troop-health.png). The two 100-frame
+timelines share the same crop. The attacker's color transition is baked into
+the frames. The enemy strip is purple. The web game maps health to the nearest
+frame, scales it by the troop world factor and places its lower edge at the
+existing idle-height anchor. These placement and frame choices remain unverified
+against a running Android client.
+
+Each troop bar uses one quad in the existing health batch. The shared canvas
+reserves 510 × 216 RGBA pixels including the existing color palette. Entering a
+fight requests the sheet once. Until it arrives, or on failure, ordinary bars
+still show health. Hero, shield, Phoenix lifetime and structure meters retain
+their own rendering. The [mixed army test](../tests/browser/troop-bars.spec.ts)
+holds the sheet request, compares the positions before and after loading, and
+checks rendered colors on both sides.
+
 ## Regression coverage
 
 The browser fixture exercises all four frames of all seven troop types, fractional positioning, scale, flips, rotation, tint, translucency and a cluster of overlapping sprites. It compares raw framebuffer pixels against the original triangle-strip geometry and an independent single-texture reference, requiring zero differing pixels. A third case requires identical pixels after WebGL context loss and restoration. All comparisons run in Chromium and WebKit, with screenshots kept under `output/playtest/quad-renderer-*`.

@@ -1,7 +1,9 @@
 import buttons from '../../reference/hud/buttons-19.json';
 
 function actionFrames(samples: typeof buttons.motion.Down) {
-  return [...samples, samples[samples.length - 1]].map(({ x, y, light }, i) => {
+  // The duplicate at offset 1 holds the final pose for its frame. It has
+  // no duration of its own in the source timeline.
+  const frames = [...samples, samples[samples.length - 1]].map(({ x, y, light }, i) => {
     // CSS contrast about mid-grey followed by brightness adds the same
     // constant to all three channels without changing the alpha channel.
     const gain = 1 + (2 * light) / 255;
@@ -12,6 +14,7 @@ function actionFrames(samples: typeof buttons.motion.Down) {
       filter: `contrast(${1 / gain}) brightness(${gain})`,
     };
   });
+  return { frames, duration: (samples.length * 1000) / buttons.motion.fps };
 }
 
 const down = actionFrames(buttons.motion.Down);
@@ -23,13 +26,15 @@ export function installButtonMotion() {
   const held = new Map<number, Animation>();
   const target = (event: Event) =>
     event.target instanceof Element
-      ? event.target.closest<HTMLButtonElement>('button:enabled')
+      // Deployment slots animate their artwork with unit_slot_anim. Scaling
+      // the button as well moves the touch boundary during a fast switch.
+      ? event.target.closest<HTMLButtonElement>('button:enabled:not(#deployment-cards .troop-card)')
       : null;
-  function play(button: HTMLButtonElement, frames: Keyframe[], hold = false) {
+  function play(button: HTMLButtonElement, { frames, duration }: typeof down, hold = false) {
     playing.get(button)?.cancel();
     if (!document.documentElement.classList.contains('full-motion') || !button.animate) return;
     const animation = button.animate(frames, {
-      duration: (frames.length * 1000) / buttons.motion.fps,
+      duration,
       fill: hold ? 'forwards' : 'none',
       composite: 'add',
     });
@@ -54,9 +59,14 @@ export function installButtonMotion() {
   );
   window.addEventListener('pointerup', release, true);
   window.addEventListener('pointercancel', release, true);
-  window.addEventListener('blur', () => {
+  function cancelHeld() {
     for (const animation of held.values()) animation.cancel();
     held.clear();
+  }
+  window.addEventListener('blur', cancelHeld);
+  window.addEventListener('resize', cancelHeld);
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) cancelHeld();
   });
   // Click covers touch, mouse, keyboard and assistive activation. A cancelled
   // scroll gesture releases the press without playing the confirmation.

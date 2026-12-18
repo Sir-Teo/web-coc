@@ -216,6 +216,7 @@
   }
   .quest-count {
     font-size: 9px;
+    letter-spacing: -0.35px;
   }
   .quest-claim {
     font-size: 11px;
@@ -236,7 +237,7 @@
 .achievement-slider {
   position: relative;
   aspect-ratio: 306.6 / 104;
-  background: url('/assets/hud-native/v19/achievement-slider.png') left center / 118.1% 100%
+  background: url('/assets/hud-native/v19/achievement-slider.png') left center / 100% 100%
     no-repeat;
   container-type: inline-size;
 }
@@ -249,30 +250,44 @@
   height: 39%;
   left: 2%;
   top: 4%;
-  color: #312e33;
-  font: 4.45cqi / 1.05 var(--heading);
+  color: var(--title-color);
+  font: max(10px, var(--title-size)) / 1.1 var(--heading);
+  paint-order: stroke fill;
+  -webkit-text-stroke: 0.22em #312e33;
+  text-shadow: 0 0.12em #312e33;
   text-wrap: balance;
 }
 .achievement-slider i {
   position: absolute;
-  width: 12.8%;
-  height: 38.5%;
-  left: 22%;
-  top: 40%;
+  transform-origin: top left;
+  width: 12.785%;
+  aspect-ratio: 49 / 50;
+  left: 21.95%;
+  top: 40.91%;
   background: url('/assets/hud-native/v19/achievement-outer.png') center/contain no-repeat;
 }
 .achievement-slider i:nth-of-type(2) {
-  width: 14.1%;
-  height: 43%;
-  top: 33%;
-  left: 31.8%;
+  width: 14.09%;
+  aspect-ratio: 54 / 56;
+  top: 34.09%;
+  left: 31.83%;
   z-index: 1;
   background-image: url('/assets/hud-native/v19/achievement-center.png');
 }
 .achievement-slider i:nth-of-type(3) {
-  left: 43.6%;
-  top: 38%;
-  scale: -1 1;
+  left: 43.64%;
+  top: 39.09%;
+  background-image: url('/assets/hud-native/v19/achievement-right.png');
+}
+.achievement-slider .award-shine {
+  position: absolute;
+  z-index: 2;
+  top: 36.3%;
+  left: 22.57%;
+  width: 32.94%;
+  aspect-ratio: 101 / 43;
+  background: url('/assets/hud-native/v19/achievement-shine.png') center / 100% 100% no-repeat;
+  opacity: 0;
 }
 @media (aspect-ratio < 4/3) {
   #achievement-notice {
@@ -287,7 +302,7 @@
    notice between the wallet and the upper edge of the camera controls. */
 @media (aspect-ratio < 4/3) and (max-height: 700px) {
   #achievement-notice {
-    top: calc(var(--hud-top) + 118px);
+    top: calc(var(--hud-top) + 114px);
     right: var(--hud-right);
     translate: none;
     width: min(270px, 100vw - var(--hud-left) - var(--hud-right) - 108px);
@@ -295,7 +310,7 @@
   .achievement-slider {
     background: url('/assets/hud-native/v19/achievement-row.png') center / 100% 100% no-repeat;
     aspect-ratio: auto;
-    height: 40px;
+    height: 38px;
   }
   .achievement-slider b {
     left: 4%;
@@ -303,6 +318,11 @@
     height: 93%;
     top: 0;
     font-size: 11px;
+  }
+  .achievement-slider .award-shine {
+    left: 69%;
+    top: 20%;
+    width: 27%;
   }
   .achievement-slider i:nth-of-type(1) {
     left: 69%;

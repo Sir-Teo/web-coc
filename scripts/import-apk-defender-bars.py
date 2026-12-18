@@ -24,7 +24,7 @@ def generate(archive):
     def put(draws):
         l, t, r, b = map(int, pixel_bounds(np.array([extent(d) for d in draws])))
         layers.append(draw(draws))
-        return dict(frame=len(layers)-1, origin=[l, t], size=[r-l, b-t])
+        return dict(frame=len(layers)-1, origin=[l-1, t-1], size=[r-l, b-t])
 
     # Both clips stretch the same purple strip. Preserve all transform samples, but
     # store only one small texture instead of hundreds of mostly identical cells.
@@ -59,12 +59,49 @@ def generate(archive):
         meta['bars'][tag] = dict(export=export, clip=root, bar=bar, badge=face, xp=slots['xp'],
                                  label=label, font=font['font'], fontSize=font['fontSize'],
                                  samples=samples)
-    w = max(im.width for im in layers)
-    h = max(im.height for im in layers)
+    # The attacking hero uses the same level badge but a centered plate,
+    # a green fill and a separate meter for repeated equipment activations.
+    export = 'hero_health_bar'
+    root = ui.exports[export]
+    slots = placements(ui, root)
+    movie = ui.clip(root)
+    green = slots['progress_bar']['id']
+    charges = slots['hero_ability_charges']['id']
+    require(movie['children'] == [charges, 11065, green, 11146, 11101, meta['bars']['hero']['xp']['id']],
+            'Review attacking hero layers')
+    # The fill has a different additive AND multiplicative color at every
+    # position. Bake both layers together to preserve the full transform.
+    require(len(movie['frames']) == 101, 'Review hero health progression')
+    start = len(layers)
+    for i, frame in enumerate(movie['frames']):
+        require(len(frame) == 6 and frame[:2] == movie['frames'][0][:2] and
+                frame[-1] == movie['frames'][0][-1] and frame[2][0] == 2,
+                'Review hero health layers')
+        cell = put(frame_layers(ui, export, root, [11065, green], i))
+        require(cell['origin'] == [-38, -31] and cell['size'] == [75, 13],
+                'Review hero strip registration')
+    meta['attacker'] = dict(export=export, clip=root, first=start, last=cell['frame'],
+                            origin=cell['origin'], xp=slots['xp'])
+    # Use the completed purple steps, omitting transient blue charge-up effects.
+    steps = ui.clip(charges)
+    pose = ui.matrix(movie['bank'], movie['frames'][0][0][1])
+    require(pose[0, 0] == pose[1, 1] and pose[0, 1] == pose[1, 0] == 0,
+            'Review charge placement')
+    frames = []
+    for count in range(4):
+        frame = steps['labels'].index(f'charge_{count:02d}_complete') if count else 0
+        frames.append(put(frame_layers(ui, 'charges', charges, [5207, 5209, 5211, 5213][:count+1], frame)))
+    meta.update(charges=dict(slots['hero_ability_charges'],
+                scale=float(pose[0, 0]), frames=frames))
+    # Transparent gutters prevent adjacent health percentages leaking into
+    # the level badge and meter edges during fractional camera zoom.
+    w = max(im.width for im in layers) + 2
+    h = max(im.height for im in layers) + 2
     meta.update(frameWidth=w, frameHeight=h)
-    sheet = Image.new('RGBA', (w*len(layers), h))
+    columns = 11
+    sheet = Image.new('RGBA', (w*columns, h*((len(layers)+columns-1)//columns)))
     for i, image in enumerate(layers):
-        sheet.paste(image, (i*w, 0))
+        sheet.paste(image, (i%columns*w+1, i//columns*h+1))
     path, data = asset('health', sheet, dict(fill=fill, layers=len(layers)))
     yield str(path.relative_to(ROOT)), data
     yield 'reference/hud/defender-bars-19.json', (json.dumps(meta, separators=(',', ':'))+'\n').encode()

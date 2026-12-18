@@ -20,7 +20,7 @@ function replayRangeText(v: View) {
   return `${clock(v.position)} of ${clock(v.duration)}${v.seeking && !v.scrubbing ? `; reconstructing from ${clock(v.time)}` : ''}`;
 }
 function replayClockNote(v: View) {
-  return v.art !== 'ready' ? 'Paused · art pending' : v.seeking ? 'Reconstructing' : '';
+  return v.art !== 'ready' ? 'Replay paused' : v.seeking ? 'Seeking…' : '';
 }
 function replayLootDescription(row: View['loot'][number]) {
   const name = GEM_TEXTS[row.kind];
@@ -75,7 +75,7 @@ function replayPlayReason(v: View) {
       : v.seeking
         ? `${v.playbackAction} after the seek completes.`
         : v.art !== 'ready'
-          ? `${v.playbackAction} when replay art is ready.`
+          ? `${v.playbackAction} when the replay loads.`
           : `${v.playbackAction} replay.`;
 }
 export function mountReplayHints(root: HTMLElement, model: GameModel) {

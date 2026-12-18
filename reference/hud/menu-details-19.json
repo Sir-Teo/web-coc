@@ -4,6 +4,7 @@
   "textures": {
     "ui_6.sctx": "14fd80d78e2f2e6e0ebc290b621471648f80be1d4514f302ce1fde4b870f18d8",
     "ui_1.sctx": "899036c7b65465ea3c3a9046959dfed6fa684fe7df3b72e785135a79a27bd372",
+    "ui_5.sctx": "5203e3f658d0acbafb43feffbe137cd5d71aae8480fa5f0f8558d2eb3838ed5c",
     "ui_3.sctx": "3981e7909934d4fb6492ae6c8c2f8de7146b6b6e21194c144586717162c137e0"
   },
   "assets": {
@@ -45,6 +46,19 @@
         59
       ],
       "sha256": "90f129ab6a62824dc72d980f270b9904683b32e481c9dad3621cd6903f035f7e"
+    },
+    "prospector": {
+      "source": {
+        "export": "icon_select_prospector",
+        "clip": 12075,
+        "frame": 0
+      },
+      "path": "assets/hud-native/v19/menu-prospector.png",
+      "size": [
+        166,
+        166
+      ],
+      "sha256": "4121afd2f3a437ea5659d464d67f6e271e17c7d108e40931df1ca51948285c69"
     },
     "trader": {
       "source": {

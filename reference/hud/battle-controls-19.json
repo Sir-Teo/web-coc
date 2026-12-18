@@ -789,6 +789,7 @@
     "NPC_CHALLENGE_PROGRESS_WARNING_TITLE": "Great job!",
     "NPC_CHALLENGE_PROGRESS_WARNING_TEXT": "You did perfectly! Would you like to practice without deployment steps?",
     "PLACEMENT_HINT": "Tap or press and hold to deploy troops",
+    "ALL_TROOPS_USED": "All forces deployed",
     "INVALID_PLACEMENT": "You cannot deploy troops on the red area!",
     "BATTLE_FAST_FORWARD_COOLDOWN": "Wait %d seconds"
   },

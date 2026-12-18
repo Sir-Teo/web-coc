@@ -1,0 +1,179 @@
+/* army_preset_item_community (22320). Keep the header and three lanes
+   independent so long names and the local substitution notes can wrap. */
+.training-window .cookbook-body {
+  padding: 6px clamp(5px, 1vw, 12px);
+}
+.cookbook-overview {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  padding: 7px 10px;
+  gap: 5px 12px;
+  margin-bottom: 6px;
+  background: #745240 url('/assets/hud-native/v19/army-lane.png') center/100% 100% no-repeat;
+  color: #fff1cc;
+  font-size: 12px;
+  h3 {
+    font: 15px var(--heading);
+    margin: 0;
+    color: white;
+  }
+  p {
+    margin: 2px 0;
+  }
+  .recipe-counts {
+    flex-wrap: wrap;
+  }
+}
+.cookbook-body .recipe-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(106px, 12vw, 132px);
+  grid-template-areas: 'title title' 'content actions';
+  gap: 6px 10px;
+  min-width: 0;
+  margin-bottom: 8px;
+  padding: 8px 10px 12px;
+  color: white;
+  border: 0 solid transparent;
+  border-image: url('/assets/hud-native/v19/army-community.png') 20 17 25 17 fill / 14px 12px 17px
+    12px stretch;
+  &[hidden] {
+    display: none;
+  }
+  .recipe-head {
+    grid-area: title;
+    min-width: 0;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 4px;
+    padding: 5px 10px;
+    border-radius: 9px;
+    background: url('/assets/hud-native/v19/army-community-event-header.png') center/100% 100%
+      no-repeat;
+    > div:first-child {
+      flex: 1 1 240px;
+      padding-left: 37px;
+      background: url('/assets/hud-native/v19/army-community-event-icon.png') left center/31px auto
+        no-repeat;
+      overflow-wrap: anywhere;
+    }
+    &.creator {
+      background-image: url('/assets/hud-native/v19/army-community-creator-header.png');
+      > div:first-child {
+        background-image: url('/assets/hud-native/v19/army-community-creator-icon.png');
+        background-size: 24px auto;
+      }
+    }
+    h3 {
+      display: inline;
+      margin: 0 6px 0 0;
+      font: clamp(15px, 1.65vw, 19px)/1.3 var(--heading);
+      color: white;
+      text-shadow: 0 2px #24180f;
+      -webkit-text-stroke: 2px black;
+      paint-order: stroke fill;
+    }
+    small {
+      color: #ffffcc;
+      font-size: clamp(12px, 1.2vw, 16px);
+    }
+  }
+  .recipe-counts {
+    flex-wrap: wrap;
+    gap: 4px 10px;
+    img {
+      width: clamp(16px, 2vw, 23px);
+      height: 24px;
+    }
+  }
+  .recipe-lane > .quick-composition {
+    overscroll-behavior-inline: contain;
+    scrollbar-width: thin;
+  }
+  .recipe-support:has(.recipe-heroes):has(.recipe-castle) {
+    @media (min-width: 800px) {
+      grid-template-columns: minmax(0, 1.52fr) minmax(240px, 1fr);
+    }
+  }
+  .recipe-castle {
+    background: url('/assets/hud-native/v19/army-lane.png') center/100% 100% no-repeat;
+    padding: 0 7px;
+    margin-bottom: 4px;
+    summary {
+      color: #ffe7bb;
+    }
+    .composition {
+      opacity: 1;
+    }
+    h5 {
+      color: white;
+    }
+  }
+  .recipe-state-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 5px;
+    font-size: 12px;
+    line-height: 1.3;
+    color: #533c24;
+  }
+  .quick-status-message {
+    flex: 1 1 166px;
+    margin: 0;
+    padding: 3px;
+    color: #fff3ce;
+    background: transparent;
+    &.bad {
+      color: #ffdecb;
+    }
+  }
+  .preset-empty {
+    min-height: 0;
+    padding: 0;
+  }
+  .cookbook-card-actions {
+    grid-area: actions;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+    gap: 6px;
+    .recipe-action {
+      min-width: 44px;
+      min-height: 44px;
+      overflow-wrap: anywhere;
+      white-space: normal;
+      line-height: 1.25;
+    }
+    small {
+      color: #ffefca;
+      text-align: center;
+    }
+    .recipe-guide {
+      display: grid;
+      place-items: center;
+      text-decoration: none;
+      background-image: url('/assets/hud-native/v19/army-community-guide.png');
+    }
+  }
+  @media (max-width: 519px) {
+    padding: 7px;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: 'title' 'actions' 'content';
+    .recipe-head {
+      padding: 5px;
+    }
+    .recipe-counts {
+      width: 100%;
+      justify-content: space-between;
+      gap: 3px;
+    }
+    .cookbook-card-actions {
+      grid-template-columns: repeat(auto-fit, minmax(76px, 1fr));
+      align-items: start;
+    }
+  }
+}

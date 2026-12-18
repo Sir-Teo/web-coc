@@ -1,0 +1,35 @@
+{
+  "version": "19.32.20",
+  "displaySha256": "173525eb0fa6110dfc4d8917ec533e21d2b5b3c276e20d07c108862799daefe4",
+  "textures": {
+    "ui_1.sctx": "899036c7b65465ea3c3a9046959dfed6fa684fe7df3b72e785135a79a27bd372",
+    "ui_2.sctx": "d0e484bb227819b62f75e690a88993c4f66123d865c54f0492913726fc339129"
+  },
+  "clips": {
+    "health_bar": {
+      "id": 11131,
+      "layers": [
+        11061,
+        11070,
+        11069
+      ]
+    },
+    "health_bar_enemy": {
+      "id": 11109,
+      "layers": [
+        11061,
+        11062
+      ]
+    }
+  },
+  "frameWidth": 51,
+  "frameHeight": 10,
+  "columns": 10,
+  "frames": 100,
+  "origin": [
+    -25,
+    -20
+  ],
+  "path": "assets/hud-native/v19/troop-health.png",
+  "sha256": "8f261466d2bba022d42ac3fd4e1724649333ffec780dc8f7ca6a741292ac9ee2"
+}

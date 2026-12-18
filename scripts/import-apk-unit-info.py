@@ -49,6 +49,10 @@ def generate(archive):
     catalog = json.loads((ROOT / 'reference/troops/catalog.json').read_bytes())
     heroic = json.loads((ROOT/'reference/troops/heroic-19.json').read_bytes())
     catalog['spellRoster'].update(heroic['spellRoster'])
+    localization = archive.read('assets/localization/texts.csv')
+    texts = {r[0]: r[1] for r in decoded_rows(localization)[2:] if len(r) > 1}
+    meta['tables']['texts'] = digest(localization)
+    descriptions = {}
     bars = {}
     for table, group, count in [('characters', 'roster', 58), ('spells', 'spellRoster', 19)]:
         data = archive.read('assets/logic/' + table + '.csv')
@@ -66,6 +70,10 @@ def generate(archive):
         require(len(chosen) == count, 'Review roster for ' + table)
         for name, row in chosen.items():
             slug = re.sub('[^a-z0-9]+', '-', name.lower()).strip('-')
+            description = texts[row['InfoTID']].replace('\\n', '\n').strip()
+            require(description and '<' not in description and name not in descriptions,
+                    'Review unit description for ' + name)
+            descriptions[name] = description
             if row.get('StatBars'):
                 bars[name] = row['StatBars'].split(';')
             export = row['BigPicture']
@@ -92,6 +100,7 @@ def generate(archive):
                 yield ROOT/'public'/path, encoded
             meta['pictures'][name] = dict(source=source, sourceSha256=digest(payload),
                                           export=export, path=path, size=image.size, sha256=digest(encoded))
+    yield ROOT/'reference/hud/unit-descriptions-19.json', (json.dumps(descriptions, indent=2)+'\n').encode()
     yield ROOT/'reference/hud/unit-stat-bars-19.json', (json.dumps(bars, indent=2)+'\n').encode()
     yield ROOT/'reference/hud/unit-info-19.json', (json.dumps(meta, indent=2)+'\n').encode()
 

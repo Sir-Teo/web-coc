@@ -3,12 +3,14 @@ import { craftedModules, craftedName } from '../game/crafted-defenses';
 import {
   alchemistCap,
   alchemistOutput,
-  helperLevel,
+  helperWorkEnd,
+  startHelperJob,
+  type HelperState,
   type ConvertResource,
   type HelperKind,
   type HelperTarget,
 } from '../game/helpers';
-import { boostItem, MAGIC_ITEMS } from '../game/magic-items';
+import { forecastWork } from '../game/work-forecast';
 import type { GameModel } from '../game/model';
 import { GUARDIAN_NAMES, guardianLevelFor, trainingGuardian } from '../game/native-guardians';
 
@@ -59,30 +61,58 @@ export function helperTargetDetail(model: GameModel, target: HelperTarget): stri
   return `${BUILDINGS[building.kind].category === 'Defenses' ? 'Defense upgrade' : 'Building upgrade'} · Level ${target.level} → ${target.level + 1} · ${location}`;
 }
 
-/** Helper work credited during this session, split at the active potion's expiry. */
+/** Before assignment show the existing finish alongside the proposed helper
+ * progress. After assignment include future repeats in the finish, but only
+ * count today's work in the helper progress and session countdown. */
 export function helperSessionPreview(
   model: GameModel,
   kind: HelperKind,
-  end: number,
-  window?: number,
+  job: { target: HelperTarget; end: number },
 ) {
-  const row = helperLevel(kind, model.helper(kind)?.level ?? 1)!;
-  let remaining = Math.max(0, (end - model.clock) / 1000);
-  let available = Math.max(0, window ?? row.seconds);
+  const helper = model.helper(kind)!;
   const boost = kind === 'builder' ? 'builders' : 'laboratory';
-  const potion = MAGIC_ITEMS[boostItem(boost)].effect as { multiplier: number };
-  let elapsed = 0;
-  const potionTime = Math.min(available, model.boostLeft(boost));
-  for (const [period, extra] of [
-    [potionTime, potion.multiplier - 1],
-    [available - potionTime, 0],
-  ]) {
-    const rate = 1 + row.multiplier + extra;
-    const work = Math.min(remaining / rate, period);
-    remaining = Math.max(0, remaining - work * rate);
-    elapsed += work;
-    available -= work;
-    if (!remaining || !available) break;
-  }
-  return { elapsed, saved: elapsed * row.multiplier, finishes: remaining <= 0.000001 };
+  const session: HelperState = { level: helper.level };
+  if (helper.job) session.job = { ...helper.job, repeat: false };
+  else startHelperJob(kind, session, job.target, model.clock);
+  const stop = helperWorkEnd(kind, session)!;
+  const preview = forecastWork(model, boost, job.end, session);
+  const finish =
+    helper.job && (!helper.job.repeat || preview.end <= stop)
+      ? preview.end
+      : forecastWork(model, boost, job.end, helper).end;
+  return {
+    remaining: Math.max(0, finish - model.clock) / 1000,
+    elapsed: Math.max(0, Math.min(stop, preview.end) - model.clock) / 1000,
+    saved: preview.saved,
+    finishes: preview.end <= stop,
+  };
+}
+
+/** Rebuilt with the modal. Live countdowns only need to look up a job by ID. */
+export function helperHutRefs(root: HTMLElement) {
+  return {
+    prospector: root.querySelector<HTMLElement>('[data-prospector]'),
+    gems: root.querySelector('[data-helper-gems]'),
+    cards: Array.from(root.querySelectorAll<HTMLElement>('[data-helper]'), (card) => {
+      const kind = card.dataset.helper as HelperKind;
+      const jobs = new Map(
+        Array.from(card.querySelectorAll<HTMLElement>('[data-helper-job]'), (el) => {
+          const id = el.dataset.helperJob!;
+          return [
+            id,
+            { time: el, saving: card.querySelector(`[data-helper-saving="${id}"]`) },
+          ] as const;
+        }),
+      );
+      return {
+        kind,
+        jobs,
+        saved: card.querySelector('[data-helper-saved]'),
+        buy: card.querySelector<HTMLButtonElement>(`[data-action="helper-buy:${kind}"]`),
+        note: card.querySelector('[data-helper-purchase-note]'),
+        timer: card.querySelector('[data-helper-timer]'),
+        progress: card.querySelector('[data-helper-current-saving]'),
+      };
+    }),
+  };
 }

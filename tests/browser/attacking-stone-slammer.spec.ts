@@ -85,6 +85,11 @@ for (const c of [
         { timeout: 30000 },
       )
       .toBe(true);
+    const idle = await page.evaluate(() =>
+      window.__game.scene.troopNativePresentation.packs.get('stoneslammer').levels.map(
+        row => row.states.idle.exports[0],
+      ));
+    expect(idle).toEqual(Array.from({ length: 6 }, (_, i) => `Siege_Machine_Bowler${i + 1}_run1_1`));
     await page.screenshot({
       path: `output/playtest/stone-slammer-${c.level}-${c.target}-${c.version}-${c.width}.png`,
       animations: 'disabled',

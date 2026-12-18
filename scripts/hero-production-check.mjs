@@ -83,6 +83,7 @@ try {
       await page.locator('[data-action="hall-defence"]').click();
       const post = page.locator('#hall-defence [data-action="banner-pick:king"]');
       await expect(post).toContainText('Move');
+      await expect(post).toHaveAccessibleDescription('Alert radius · 12 tiles');
       await expect(post.locator('img')).toHaveAttribute('src', '/assets/hud-native/v19/banner-king.webp');
       await post.locator('img').evaluate((image) => image.decode());
       await page.locator('[data-action="hall-defence-close"]').click();
@@ -93,7 +94,11 @@ try {
       await expect(page.locator('[data-hero="king"] .hero-upgrade')).toContainText('2h');
       await page.locator('[data-action="hero-upgrade:king"]').click();
       await expect(page.locator('[data-hero-timer]')).toBeVisible();
+      await page.locator('[data-action="hall-defence"]').click();
+      await expect(post).toHaveAccessibleDescription('Upgrading · Off defense');
+      await page.locator('[data-action="hall-defence-close"]').click();
       await page.locator('[data-action="hero-finish:king"]').click();
+      await page.locator('[data-action="confirm-finish"]').click();
       await expect(page.locator('[data-hero="king"]')).toContainText('Level 2');
       await expect(page.locator('[data-hero="king"] .hero-equipment')).toContainText(
         'Barbarian Puppet',
@@ -112,8 +117,11 @@ try {
             );
         });
         expect(await page.evaluate(async () => {
-          const response = await caches.match('/assets/hud-native/v19/defender-health.webp');
-          return response?.ok;
+          const assets = ['defender-health', 'siege-track', 'siege-fill'];
+          const responses = await Promise.all(
+            assets.map((key) => caches.match('/assets/hud-native/v19/' + key + '.webp')),
+          );
+          return responses.every((response) => response?.ok);
         })).toBe(true);
         await context.setOffline(true);
         await page.reload();
@@ -160,8 +168,16 @@ try {
       const face = ability.locator('img');
       await expect(face).toHaveAttribute('src', '/assets/hud-native/v19/deployment-ability-king.webp');
       await face.evaluate((img) => img.decode());
+      const fill = ability.getByRole('progressbar').locator('i');
+      await expect(fill).toHaveCSS('background-image', /siege-fill\.webp/);
+      expect(await fill.evaluate(async (el) => {
+        const image = new Image();
+        image.src = getComputedStyle(el).backgroundImage.split('"')[1];
+        await image.decode();
+        return [image.naturalWidth, image.naturalHeight];
+      })).toEqual([143, 3880]);
       await expect(page.locator('.deploy-label')).toContainText(
-        'Tap his card or press H to activate',
+        'Click the card or press H to activate',
       );
       await page.keyboard.press('h');
       const king = page.locator('[data-action="hero-select:king"]');

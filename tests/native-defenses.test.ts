@@ -17,6 +17,7 @@ import {
   monolithProjectile,
   nativeWeapon,
   revengeTier,
+  revengeTiers,
   spellTowerModes,
 } from '../src/game/native-defense-stats';
 import { REPLAY_VERSION, replayBattle, type ReplayData, validateReplay } from '../src/game/replay';
@@ -743,3 +744,16 @@ it.each([[267, true], [REPLAY_VERSION, false]] as const)(
     else expect(lost(inside)).toBeGreaterThan(0);
   },
 );
+
+it('reuses frozen Revenge Tower stages while keeping levels and Supercharges separate', () => {
+  const normal = revengeTiers(2);
+  expect(revengeTiers(2, 0)).toBe(normal);
+  expect(revengeTiers(1)).not.toBe(normal);
+  expect(revengeTiers(2, 1)).not.toBe(normal);
+  expect(Object.isFrozen(normal)).toBe(true);
+  expect(normal.every(stage => Object.isFrozen(stage))).toBe(true);
+  for (const [destroyed, index] of [[4, 0], [5, 1], [24, 1], [25, 2], [49, 2], [50, 3]]) {
+    expect(revengeTier(2, destroyed, 1)).toBe(revengeTiers(2, 1)[index]);
+    expect(revengeTier(2, destroyed)).toBe(normal[index]);
+  }
+});

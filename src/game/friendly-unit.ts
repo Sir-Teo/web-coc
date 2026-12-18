@@ -1,10 +1,10 @@
 import type { Battle, Unit } from './model';
 
 /** Actors that have entered the fight; invisibility and burrowing do not remove an ally. */
-export function friendlyCombatant(unit: Unit, at: number) {
+export function friendlyCombatant(unit: Unit, at: number, detectUntargetable = false) {
   if (unit.hp <= 0 || unit.ejected) return false;
   const n = unit.native;
-  if (n && (n.recalled || n.phoenixWaiting || n.untargetable)) return false;
+  if (n && (n.recalled || n.phoenixWaiting || (!detectUntargetable && n.untargetable))) return false;
   const spawnedAt = unit.spawnedAt;
   return spawnedAt === undefined || spawnedAt <= at + 1e-9;
 }

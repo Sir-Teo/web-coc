@@ -364,6 +364,7 @@ test('every pet jump, all hero assignments, research, gem finish, book and hamme
     await house(page).getByRole('button', { name: 'View research' }).tap();
     await expect(card.locator('[data-action="pet-finish"]')).toBeFocused();
     await card.locator('[data-action="pet-finish"]').tap();
+    await page.locator('[data-action="confirm-finish"]').tap();
     await expect(research).toBeFocused();
     await expect(card).toContainText('Level 2');
     await research.tap();
@@ -578,4 +579,49 @@ test('APK pet gallery shows the research slot and opens the selected tile withou
     expect(await page.evaluate(() => window.__game.model.state.dark)).toBe(before);
     await panel.getByRole('button', { name: 'Close dialog' }).tap();
   }
+});
+
+test('one pet finish review tracks its wallet and rejects replacement research', async ({
+  page,
+}) => {
+  await boot(page);
+  await setup(page, 1, 'working');
+  const price = page.locator('[data-action="pet-job-finish"]');
+  const confirm = page.locator('[data-action="confirm-finish"]');
+  const dialog = page.locator('[data-panel="speedup"]');
+  await price.tap();
+  await expect(dialog.locator('[data-speedup-price]')).toHaveText('20');
+  await expect(dialog).toContainText('Level 1 → 2');
+  await page.evaluate(() => {
+    const { model: m, hud } = window.__game;
+    m.state.gems = 19;
+    hud.updateLive();
+  });
+  await expect(confirm).toBeDisabled();
+  await expect(dialog).toContainText('Need 1 more gem.');
+  await page.evaluate(() => {
+    const { model: m, hud } = window.__game;
+    m.state.gems = 20;
+    hud.updateLive();
+  });
+  await expect(confirm).toBeEnabled();
+  await page.evaluate(() => {
+    const { model: m, hud } = window.__game;
+    m.state.pets.research = { ...m.state.pets.research };
+    hud.updateLive();
+  });
+  await expect(confirm).toBeDisabled();
+  await expect(dialog).toContainText('No gems will be charged.');
+  await page.keyboard.press('Escape');
+  await expect(price).toBeFocused();
+  expect(await page.evaluate(() => window.__game.model.state.gems)).toBe(20);
+  await price.tap();
+  await confirm.tap();
+  await expect(house(page)).toBeVisible();
+  expect(
+    await page.evaluate(() => {
+      const { model: m } = window.__game;
+      return [m.state.gems, m.petProgress.levels.lassi, !!m.petProgress.research];
+    }),
+  ).toEqual([0, 2, false]);
 });

@@ -124,15 +124,24 @@ try {
         };
       });
     await ready();
-    await fieldTap(24, 23);
-    await tap('magic-items');
-    await tap('item-potion:builder-potion');
-    await expect(page.locator('[data-item="builder-potion"]')).toContainText('left');
-    await shot('potion');
-    await tap('close');
+    if (baselineDist) {
+      await fieldTap(24, 23);
+      await tap('magic-items');
+      await tap('item-potion:builder-potion');
+      await expect(page.locator('[data-item="builder-potion"]')).toContainText('left');
+      await shot('potion');
+      await tap('close');
+    }
     await fieldTap(17.5, 21.5);
     const before = await read();
     await tap('upgrade:2');
+    if (!baselineDist) {
+      await tap('confirm-upgrade');
+      await tap('builders');
+      await page.locator('[data-work-boost="builders"]').tap();
+      await shot('potion');
+      await tap('confirm-work-potion');
+    }
     const booked = await read();
     expect(booked).toMatchObject({
       level: 1,
@@ -140,12 +149,13 @@ try {
       potions: 0,
       end: before.clock + 15_000,
     });
-    await tap('builders');
+    if (baselineDist) await tap('builders');
     const countdown = page.locator('.builder-menu [data-action="select-building:2"] em');
-    await expect(countdown).toHaveText('15s');
+    await expect(countdown).toHaveText(baselineDist ? '15s' : '2s');
     await page.clock.setFixedTime(booked.clock + 1000);
     await expect.poll(async () => (await read()).end).toBe(booked.end - 9000);
-    await expect(countdown).toHaveText(baselineDist ? '14s' : '5s');
+    await expect(countdown).toHaveText(baselineDist ? '14s' : '1s');
+    if (!baselineDist) await expect(page.locator('[data-next-builder-finish]')).toHaveText('1s');
     await shot('ticking');
     // The next navigation uses the ordinary pagehide save, then simulates 400ms away.
     await page.goto('about:blank');
@@ -160,6 +170,7 @@ try {
     });
     await tap('builders');
     await expect(countdown).toHaveText('1s');
+    if (!baselineDist) await expect(page.locator('[data-next-builder-finish]')).toHaveText('1s');
     await shot('reloaded');
     await page.clock.setFixedTime(booked.clock + 1500);
     await expect(countdown).toHaveCount(0);
@@ -174,7 +185,7 @@ try {
       JSON.stringify({
         label,
         firstDeadline: booked.end,
-        displayed: baselineDist ? '14s' : '5s',
+        displayed: baselineDist ? '14s' : '1s',
         afterReload: '1s',
       }),
     );

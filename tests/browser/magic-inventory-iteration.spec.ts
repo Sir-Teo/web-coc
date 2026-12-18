@@ -93,7 +93,9 @@ test('every item jump and all 21 sale actions, legacy surplus and Magic Snack', 
     const sell = ctl(page, kind, `item-sell:${kind}`);
     if (!d.gemValue) {
       await expect(sell).toHaveCount(0);
-      await expect(ctl(page, kind, kind === 'mighty-morsel' ? 'morsel-review' : `snack-use:${kind}`)).toBeEnabled();
+      await expect(
+        ctl(page, kind, kind === 'mighty-morsel' ? 'morsel-review' : `snack-use:${kind}`),
+      ).toBeEnabled();
       continue;
     }
     const before = await page.evaluate(
@@ -530,4 +532,92 @@ test('APK inventory grid, sale dismissal and stale Rune receipt', async ({ page 
   await dialog.getByRole('button', { name: 'Close dialog' }).tap();
   await expect(card(page, 'rune-of-gold')).toContainText('99 Gold');
   expect(await page.evaluate(() => window.__game.model.magicItemCount('rune-of-gold'))).toBe(1);
+});
+
+test('switching items retains the tray and keeps Use and Sell fully reachable', async ({
+  page,
+}, info) => {
+  await boot(page);
+  await page.evaluate(() => {
+    const { model, hud } = window.__game;
+    model.addMagicItem('rune-of-gold', 1);
+    model.addMagicItem('builder-potion', 2);
+    hud.render();
+  });
+  const tray = panel(page).locator('.inventory-tray');
+  const original = await tray.elementHandle();
+  for (const [width, height] of [
+    [568, 320],
+    [320, 480],
+    [390, 844],
+    [844, 390],
+    [1024, 768],
+  ]) {
+    await page.setViewportSize({ width, height });
+    for (const kind of ['builder-potion', 'rune-of-gold']) {
+      await jump(page, kind);
+      expect(await original!.evaluate((el) => el.isConnected)).toBe(true);
+      await expect(tray.locator('[aria-pressed="true"]')).toHaveAttribute(
+        'data-action',
+        'item-view:' + kind,
+      );
+      const actions = card(page, kind).locator('.inventory-dual button');
+      await expect(actions).toHaveCount(2);
+      for (const button of await actions.all()) {
+        await expect(button).toBeInViewport({ ratio: 1 });
+        expect(
+          await button.evaluate((el) => {
+            const rect = el.getBoundingClientRect();
+            return (
+              rect.height >= 44 &&
+              [rect.top + 2, rect.bottom - 2].every((y) =>
+                el.contains(document.elementFromPoint(rect.x + rect.width / 2, y)),
+              )
+            );
+          }),
+        ).toBe(true);
+      }
+      if (width === 390 && kind === 'rune-of-gold') {
+        await page.evaluate(() =>
+          window.__game.hud.toast('Greedy Raven is ready at the Pet House!'),
+        );
+        const toast = page.locator('#toast.show');
+        await expect(toast).toBeVisible();
+        await expect
+          .poll(async () => {
+            const notice = await toast.boundingBox();
+            const frame = await panel(page).boundingBox();
+            return notice!.y + notice!.height <= frame!.y || notice!.y >= frame!.y + frame!.height;
+          })
+          .toBe(true);
+      }
+      await page.screenshot({ path: info.outputPath(kind + '-' + width + '.png') });
+      expect(
+        await card(page, kind).evaluate((el) => {
+          const { hud } = window.__game;
+          hud.updateLive();
+          const observer = new MutationObserver(() => {});
+          observer.observe(el, {
+            attributes: true,
+            subtree: true,
+            childList: true,
+            characterData: true,
+          });
+          hud.updateLive();
+          const writes = observer.takeRecords().length;
+          observer.disconnect();
+          return writes;
+        }),
+      ).toBe(0);
+    }
+  }
+  await tray.evaluate((el) => (el.scrollTop = el.scrollHeight));
+  const offset = await tray.evaluate((el) => el.scrollTop);
+  expect(offset).toBeGreaterThan(0);
+  // Tap at the actual screen position without Playwright auto-scrolling the tile.
+  const last = tray.locator('button').last();
+  const box = (await last.boundingBox())!;
+  await page.touchscreen.tap(box.x + box.width / 2, box.y + box.height / 2);
+  await expect(last).toHaveAttribute('aria-pressed', 'true');
+  expect(await tray.evaluate((el) => el.scrollTop)).toBe(offset);
 });

@@ -9,6 +9,19 @@ The village counter opens a scrollable list directly under the builder. The poin
 
 Buildings of one kind, level and charge stage share a row. Repeated taps cycle through their eligible building IDs. Selecting an existing building opens its village actions. A new construction row opens its Shop tile. Neither selection spends resources. The normal upgrade review handles confirmation and [gem purchases](GEM-PURCHASES.md).
 
+After a guided Town Hall 2 upgrade, the [opening mission data](../reference/campaign/opening-raid-19.json) points to the Builder counter while no popup is open. The hint survives reload, hides at Town Hall 3 and retires at Town Hall 4. Opening Builders dismisses it locally. Existing villages and skipped tutorials do not enroll. The web game has no server HUD migration flag.
+
+The map, queue, selection, building details and Finish review predict when work
+will complete using the offline simulation. The estimate includes Builder
+Potions, Builder Bites, scheduled snack uses and the Apprentice assigned to
+that exact job, including repeat shifts. Jobs sort by predicted finish.
+Progress bars measure completed work and gem quotes use outstanding work.
+For example, a 10× potion takes a one-hour wait down to six minutes. At the
+moment of activation, the job still has an hour of work left. Android timer
+formatting and the live server's gem pricing under boosts remain unverified.
+
+The open queue reuses its list during passive ticks. Changes to the village, balances, Builder Potion stock, boost or predicted finish times trigger a fresh evaluation. Selecting a suggestion always checks the current village again.
+
 The neighboring [researcher counter](RESEARCH-QUEUE.md) shares the bubble frame and opens its own Laboratory queue.
 
 ## Package evidence
@@ -37,11 +50,19 @@ The web game uses these eligibility and ranking rules.
 
 - Suggested are affordable rows only, cheapest first, at most five; a gem price counts as dearer than any resource price.
 - Rows include regular building upgrades that could become available with a free builder, sufficient resources, or storage upgrades. Regular upgrades at a level ceiling or blocked by a Town Hall merge or Hero Hall prerequisite stay out. A fully upgraded building can still offer an eligible Supercharge.
-- Resource-funded wall upgrades need a free builder but finish immediately without reserving a timed job; walls are not listed. New traps, Builder's Huts, the Crafting Station and the Helper Hut are built without a builder and are not offered as new buildings (trap upgrades, which take one, are listed); nor are kinds made by merging (their upgrades are).
+- Resource-funded wall upgrades need a free builder but finish immediately without reserving a timed job; walls are not listed. New traps, Builder's Huts, the Crafting Station, the Helper Hut, the Guardian Shrine and the Clan Castle are built without a builder and are not offered as new buildings (trap upgrades, which take one, are listed); nor are kinds made by merging (their upgrades are).
 
 Every row and header action is at least 44 pixels tall. Narrow phones use two-column cards so full names and prices wrap instead of truncating. Timers update in place; changes in availability or deadline order retain the same action nodes and preserve keyboard focus and the scroll anchor.
 
 ## Tests
+
+The [menu sweep](../tests/browser/builder-menu-iteration.spec.ts) covers
+seven Town Hall tiers through 19, four village profiles and five screen
+sizes. It opens 34 distinct construction shortcuts and 50 upgrade shortcuts.
+Squad Barracks and Spiky Tower have both. Firecracker Tower starts with a
+merge, so only its upgrade appears. The [forecast tests](../tests/builder-forecast.test.ts)
+check exact completion boundaries and verify that assembling a queue with
+100 Cannons reads builder capacity once.
 
 `tests/builder-menu.test.ts` checks the client headings, the work list and its order, suggestions (affordable, cheapest first, at most five), grouping by kind and level, new buildings, and the exclusions. `tests/browser/builder-menu.spec.ts`, at phone size with touch, opens the menu with a Gold Storage upgrading, checks the three headings and row heights, taps the shared Cannon row twice and lands on each Cannon in turn, opens the upgrading storage from its row and the Shop from More builders.
 

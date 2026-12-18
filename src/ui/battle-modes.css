@@ -20,9 +20,6 @@
   button:focus-visible {
     outline-offset: -3px;
   }
-  button:active {
-    filter: brightness(1.2);
-  }
   button:disabled {
     filter: grayscale(1);
     opacity: 0.85;

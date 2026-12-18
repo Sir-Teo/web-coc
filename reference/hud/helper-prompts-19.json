@@ -1,0 +1,436 @@
+{
+  "version": "19.32.20",
+  "displaySha256": "173525eb0fa6110dfc4d8917ec533e21d2b5b3c276e20d07c108862799daefe4",
+  "textsSha256": "0eb64e4c542d782b21ec5594c4c5f58513b91c612810201360db9c1c9ec5fe4c",
+  "panels": {
+    "assign": {
+      "export": "villager_assign_confirm_popup",
+      "root": 12171,
+      "slots": {
+        "bounds": {
+          "id": 11688,
+          "x": -355.8,
+          "y": -276.95,
+          "bounds": [
+            -330.8,
+            -283.57,
+            329.2,
+            251.63
+          ]
+        },
+        "title": {
+          "id": 11764,
+          "x": 75.3,
+          "y": -205.85,
+          "bounds": [
+            -217.7,
+            -224.85,
+            199.3,
+            -169.85
+          ]
+        },
+        "button_confirm": {
+          "id": 12022,
+          "x": 0.45,
+          "y": 142.55
+        },
+        "text_info": {
+          "id": 11765,
+          "x": -179.7,
+          "y": -136.55,
+          "bounds": [
+            -262.7,
+            -107.55,
+            266.3,
+            -22.55
+          ]
+        },
+        "text_time": {
+          "id": 11766,
+          "x": -179.7,
+          "y": -51.15,
+          "bounds": [
+            -262.7,
+            -22.15,
+            266.3,
+            35.85
+          ]
+        },
+        "label_time": {
+          "id": 12167,
+          "x": -207.3,
+          "y": -140.25
+        },
+        "assign_info": {
+          "id": 12170,
+          "x": -4.7,
+          "y": 67.55
+        },
+        "close_button": {
+          "id": 6816,
+          "x": 241.9,
+          "y": -200.75
+        }
+      },
+      "button": {
+        "TID_CONFIRM": {
+          "id": 11690,
+          "x": 82.75,
+          "y": -11.7,
+          "bounds": [
+            -54.25,
+            -34.7,
+            103.75,
+            31.3
+          ]
+        },
+        "icon": {
+          "id": 11691,
+          "x": -107.6,
+          "y": -30.65,
+          "bounds": [
+            -109.6,
+            -32.65,
+            -54.6,
+            29.35
+          ]
+        }
+      }
+    },
+    "cancel": {
+      "export": "villager_cancel_confirm_popup",
+      "root": 12031,
+      "slots": {
+        "bounds": {
+          "id": 11701,
+          "x": -355.8,
+          "y": -276.95,
+          "bounds": [
+            -330.8,
+            -264.81,
+            329.2,
+            241.7
+          ]
+        },
+        "title": {
+          "id": 11689,
+          "x": 75.3,
+          "y": -177.9,
+          "bounds": [
+            -217.7,
+            -196.9,
+            199.3,
+            -141.9
+          ]
+        },
+        "button_confirm": {
+          "id": 12030,
+          "x": 0.0,
+          "y": 137.45
+        },
+        "text_info": {
+          "id": 11704,
+          "x": -182.25,
+          "y": -93.35,
+          "bounds": [
+            -265.25,
+            -105.35,
+            263.75,
+            2.65
+          ]
+        },
+        "text_secondary": {
+          "id": 11705,
+          "x": -182.25,
+          "y": 18.65,
+          "bounds": [
+            -265.25,
+            6.65,
+            263.75,
+            90.65
+          ]
+        },
+        "close_button": {
+          "id": 6816,
+          "x": 241.9,
+          "y": -173.25
+        }
+      },
+      "button": {
+        "TID_CONFIRM": {
+          "id": 11690,
+          "x": 56.6,
+          "y": -11.7,
+          "bounds": [
+            -80.4,
+            -34.7,
+            77.6,
+            31.3
+          ]
+        }
+      }
+    },
+    "convert": {
+      "export": "villager_convert_confirm_popup",
+      "root": 12029,
+      "slots": {
+        "bounds": {
+          "id": 11688,
+          "x": -355.8,
+          "y": -276.95,
+          "bounds": [
+            -330.8,
+            -283.57,
+            329.2,
+            251.63
+          ]
+        },
+        "title": {
+          "id": 11689,
+          "x": 75.3,
+          "y": -205.85,
+          "bounds": [
+            -217.7,
+            -224.85,
+            199.3,
+            -169.85
+          ]
+        },
+        "button_confirm": {
+          "id": 12022,
+          "x": 0.45,
+          "y": 142.85
+        },
+        "text_info": {
+          "id": 11692,
+          "x": -182.9,
+          "y": -170.4,
+          "bounds": [
+            -265.9,
+            -141.4,
+            263.1,
+            -82.4
+          ]
+        },
+        "text_time": {
+          "id": 11693,
+          "x": -179.7,
+          "y": 11.85,
+          "bounds": [
+            -262.7,
+            47.85,
+            266.3,
+            98.85
+          ]
+        },
+        "close_button": {
+          "id": 6816,
+          "x": 241.9,
+          "y": -200.75
+        },
+        "convert_info": {
+          "id": 12028,
+          "x": 0.75,
+          "y": -24.95
+        }
+      },
+      "button": {
+        "TID_CONFIRM": {
+          "id": 11690,
+          "x": 82.75,
+          "y": -11.7,
+          "bounds": [
+            -54.25,
+            -34.7,
+            103.75,
+            31.3
+          ]
+        },
+        "icon": {
+          "id": 11691,
+          "x": -107.6,
+          "y": -30.65,
+          "bounds": [
+            -109.6,
+            -32.65,
+            -54.6,
+            29.35
+          ]
+        }
+      }
+    }
+  },
+  "labels": {
+    "builder": "Assign the Builder's Apprentice?",
+    "lab": "Assign the Lab Assistant?",
+    "convert": "Assign the Alchemist?",
+    "stop": "Stop Recurrence?",
+    "repeat": "Keep assigned until upgrade is complete.",
+    "question": "Do you want to remove the <villager> from the recurrent job on <building>?\nYou can assign the <villager> again when they are available to work.",
+    "confirm": "Confirm"
+  },
+  "textures": {
+    "ui_6.sctx": "14fd80d78e2f2e6e0ebc290b621471648f80be1d4514f302ce1fde4b870f18d8",
+    "ui_7.sctx": "22ed827187c16e9024bafd8ec199a5d7f2e6c19588e2742ede18b02297fd6c25",
+    "ui_3.sctx": "3981e7909934d4fb6492ae6c8c2f8de7146b6b6e21194c144586717162c137e0",
+    "ui_2.sctx": "d0e484bb227819b62f75e690a88993c4f66123d865c54f0492913726fc339129",
+    "ui_5.sctx": "5203e3f658d0acbafb43feffbe137cd5d71aae8480fa5f0f8558d2eb3838ed5c"
+  },
+  "assets": {
+    "assign-frame": {
+      "source": [
+        8677,
+        7540,
+        3831
+      ],
+      "path": "assets/hud-native/v19/helper-assign-frame.png",
+      "size": [
+        564,
+        447
+      ],
+      "sha256": "95ac67d033cdc3aee8fce490588ea3737ab1350ba1d6abf98cee3e3ee66d9223"
+    },
+    "assign-button": {
+      "source": [
+        4073
+      ],
+      "path": "assets/hud-native/v19/helper-assign-button.png",
+      "size": [
+        226,
+        80
+      ],
+      "sha256": "284f4d34ea5e9b6f7ff376cfbfc48d47aedbc2cd9dccb436e5e8e91ae3964d5c"
+    },
+    "off": {
+      "source": {
+        "clip": 12169,
+        "frame": 0
+      },
+      "path": "assets/hud-native/v19/helper-off.png",
+      "size": [
+        45,
+        45
+      ],
+      "sha256": "d9b34f7ed1cb0dc51afb3ea6345f7d0acaa1abe25181fbe712665d485fc547bd"
+    },
+    "on": {
+      "source": {
+        "clip": 12169,
+        "frame": 1
+      },
+      "path": "assets/hud-native/v19/helper-on.png",
+      "size": [
+        45,
+        45
+      ],
+      "sha256": "6cd633eb174c99e45429c500d63875f627dc11fb10e9f86aee6db261e5bb757d"
+    },
+    "cancel-frame": {
+      "source": [
+        8677,
+        7540,
+        3831
+      ],
+      "path": "assets/hud-native/v19/helper-cancel-frame.png",
+      "size": [
+        564,
+        415
+      ],
+      "sha256": "2cb815b3700d0032f46d031effc865cf5c02a2da84a03b31cf9c94e26d2bd992"
+    },
+    "cancel-button": {
+      "source": [
+        4073
+      ],
+      "path": "assets/hud-native/v19/helper-cancel-button.png",
+      "size": [
+        190,
+        80
+      ],
+      "sha256": "908a05e9c45f28660bf830e7ea0b89270e2e6878a2ab3f5a92a4cba451cc167d"
+    },
+    "convert-frame": {
+      "source": [
+        8677,
+        7540,
+        3831
+      ],
+      "path": "assets/hud-native/v19/helper-convert-frame.png",
+      "size": [
+        564,
+        447
+      ],
+      "sha256": "536bd2952f355871a8d3eac59e436eb6659b0dbe5691834883c1d3d0e54a067f"
+    },
+    "exchange": {
+      "source": [
+        12025,
+        12025,
+        12027
+      ],
+      "path": "assets/hud-native/v19/helper-exchange.png",
+      "size": [
+        499,
+        114
+      ],
+      "sha256": "6a0bbf58653abcbc71ec604c5e0dc01c3b39596a2db20384e266b8a1b25543bc"
+    }
+  },
+  "conversion": {
+    "icon_from": {
+      "id": 11695,
+      "x": -152.9,
+      "y": -36.1,
+      "bounds": [
+        -154.9,
+        -32.1,
+        -100.9,
+        14.9
+      ]
+    },
+    "icon_to": {
+      "id": 11695,
+      "x": 99.5,
+      "y": -36.1,
+      "bounds": [
+        97.5,
+        -32.1,
+        151.5,
+        14.9
+      ]
+    },
+    "amount_from": {
+      "id": 11697,
+      "x": -217.75,
+      "y": 18.45,
+      "bounds": [
+        -219.75,
+        16.45,
+        -45.75,
+        38.45
+      ]
+    },
+    "amount_to": {
+      "id": 11697,
+      "x": 42.1,
+      "y": 18.05,
+      "bounds": [
+        40.1,
+        16.05,
+        214.1,
+        38.05
+      ]
+    },
+    "amount_bonus": {
+      "id": 11699,
+      "x": 42.1,
+      "y": 40.75,
+      "bounds": [
+        40.1,
+        38.75,
+        214.1,
+        57.75
+      ]
+    }
+  }
+}

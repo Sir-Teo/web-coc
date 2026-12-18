@@ -101,8 +101,10 @@ individual iteration. Commit: `Refine village HUD labels and collection feedback
 
 Reviewed all five instructions and the opening practice raid against the
 existing save-derived progress predicates and [REA first-session evidence](REA-FIDELITY-AUDIT.md#first-session-builders-huts).
-The retained reference does not establish the original opening dialogue or
-scene sequence. This pass improves the web coach rather than copying one.
+The supplied version 19 mission table now establishes the [opening sequence](CAMPAIGN-RULES.md#opening-missions).
+New villages follow 12 steps from Cannon placement through the Town Hall 2 upgrade. The coach
+checks the highlighted control again when the loading screen releases input.
+The earlier coach described below remains available to existing saves.
 
 - The first step identifies the opening raid as a risk-free practice preview.
   Watch and Skip retain clear touch targets, and playback speed, status, and
@@ -1163,8 +1165,8 @@ quotes instead of a separate UI progression table.
   their actual eligibility; the work-in-progress state shows a timer and
   progress, book availability, and the model's cancellation refund. The
   existing automatic lineup replacement order and Warden mode are unchanged.
-- Non-King upgrades can use the model's existing gem shortfall route when the
-  cost fits storage; the King retains his existing resource-only gate. A
+- All six heroes can use the gem shortfall route when the
+  full cost fits storage. A
   shortfall action says Review missing resources and presents the estimate;
   the retry rechecks the reviewed level, Hall, builder and storage before
   accepting gems. The King and other heroes use the same existing cost and
@@ -1384,8 +1386,7 @@ recurring and stopped assignments, all construction/upgrade/research targets,
 and the six directions of resource conversion. The retained
 [Helper Hut catalog](../reference/helpers/README.md) and
 [helper mechanics](HELPERS.md), including the additive potion timing audit,
-provide the level, gate, cost, work and conversion inputs. The catalog's
-Prospector is not a playable feature in this version.
+provide the level, gate, cost, work and conversion inputs. The [Prospector](HELPERS.md#prospector) card now previews all ore pairs. Its active season flow uses a local fixture in tests.
 
 - The locked, missing and constructing facility states have their actual
   Town Hall progression, Shop and Locate routes. A helper index shows the
@@ -1757,9 +1758,8 @@ resource price curves, storage rule and the existing shortfall prompt. The
 same offer serves all fifteen existing model routes: Shop building and
 decoration placement, obstacle clearing, building and wall upgrades, gear-up,
 Laboratory research, defense merge, Crafted Defense module, Guardian,
-supercharge and Town Hall weapon upgrades, Super Troop boost, non-King hero
-upgrade and pet research. The King retains the resource-only gate documented
-in iteration 21; no separate gem purchase for him was introduced.
+supercharge and Town Hall weapon upgrades, Super Troop boost, all six Home Village hero
+upgrades and pet research.
 
 - The dialog identifies the refused action and its whole price, current
   resources, maximum storage, missing resources, gem cost, current wallet

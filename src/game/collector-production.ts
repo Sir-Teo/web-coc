@@ -6,8 +6,22 @@ export type CollectorKind = keyof typeof profile.production;
 export const isCollector = (kind: string): kind is CollectorKind =>
   kind === 'goldmine' || kind === 'collector' || kind === 'darkdrill';
 
+// The renderer reads these values on every visible reservoir. Share immutable
+// level data across frames, while keeping balances and boost state live.
+function productionLevels(kind: CollectorKind) {
+  return profile.production[kind].map(([per100Hours, capacity, threshold]) => ({
+    base: Object.freeze({ perHour: per100Hours / 100, capacity }),
+    threshold,
+  }));
+}
+const levels = {
+  goldmine: productionLevels('goldmine'),
+  collector: productionLevels('collector'),
+  darkdrill: productionLevels('darkdrill'),
+};
+
 function productionRow(kind: CollectorKind, level: number) {
-  const rows = profile.production[kind];
+  const rows = levels[kind];
   const index =
     kind === 'darkdrill'
       ? level - 1
@@ -19,9 +33,10 @@ function productionRow(kind: CollectorKind, level: number) {
 
 /** Simulation, info panels and full indicators share the charged reservoir capacity. */
 export function collectorProduction(kind: CollectorKind, level: number, supercharge = 0) {
-  const [per100Hours, capacity] = productionRow(kind, level);
+  const { base } = productionRow(kind, level);
+  if (!supercharge) return base;
   const charged = superchargeBonus(kind, supercharge);
-  return { perHour: per100Hours / 100 + charged.production, capacity: capacity + charged.capacity };
+  return { perHour: base.perHour + charged.production, capacity: base.capacity + charged.capacity };
 }
 
 /** ResourceIconLimit affects the floating button only. The building panel can collect earlier. */
@@ -31,10 +46,15 @@ export function collectionIndicator(
   stored: number,
   supercharge = 0,
 ) {
-  const [, capacity, threshold] = productionRow(kind, level);
+  const { base, threshold } = productionRow(kind, level);
   if (stored < threshold) return null;
-  return stored >= capacity + superchargeBonus(kind, supercharge).capacity ? 'full' : 'ready';
+  return stored >= base.capacity + superchargeBonus(kind, supercharge).capacity ? 'full' : 'ready';
 }
+
+// Source rates are integral units per 100 hours. One millisecond of production
+// therefore adds an integer number of these subunits. Even the largest full
+// reservoir fits well inside Number.MAX_SAFE_INTEGER at this scale.
+const PRODUCTION_SCALE = 100 * 3600 * 1000;
 
 /** Preserve legacy overflow until collection makes room for production. */
 export function produceCollector(
@@ -46,8 +66,12 @@ export function produceCollector(
 ) {
   const { perHour, capacity } = collectorProduction(kind, level, supercharge);
   const safeStored = !Number.isFinite(stored) || stored < 0 ? 0 : stored;
-  const safeSeconds = !Number.isFinite(seconds) || seconds < 0 ? 0 : seconds;
-  return Math.max(safeStored, Math.min(capacity, safeStored + (safeSeconds * perHour) / 3600));
+  if (safeStored >= capacity || !Number.isFinite(seconds) || seconds <= 0) return safeStored;
+  const rate = Math.round(perHour * 100);
+  const earned = Math.round(seconds * 1000 * rate);
+  if (earned <= 0) return safeStored;
+  const total = Math.round(safeStored * PRODUCTION_SCALE) + earned;
+  return Math.min(total, capacity * PRODUCTION_SCALE) / PRODUCTION_SCALE;
 }
 
 // A collector upgraded during a potion loses the remaining boost. Use the same

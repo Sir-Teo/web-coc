@@ -55,7 +55,9 @@ def generate(archive):
                 'Review replay timer positions')
     heading = ui.text_field(timer['time_title']['id'])
     meta['clock'] = dict(start=strings['TID_BATTLE_START_TIME'], end=strings['TID_BATTLE_TIME_TITLE'],
-                         replay=strings['TID_REPLAY_TIME'], slots=timer, replaySlots=replay_timer,
+                         replay=strings['TID_REPLAY_TIME'],
+                         minutes=strings['TID_TIME_MINS'], seconds=strings['TID_TIME_SECS'],
+                         slots=timer, replaySlots=replay_timer,
                          titleColor='#%06x' % (heading['fontColor'] & 0xffffff),
                          titleSize=heading['fontSize'], timeSize=ui.text_field(timer['time']['id'])['fontSize'])
     draw, asset = ui_renderer(archive, ui, meta, 'score')
@@ -70,11 +72,13 @@ def generate(archive):
             meta[name+'Bounds'] = crop(layers)
         yield asset(name, draw(layers), [parent, shape])
     # Clip 6052 first shows an empty socket, then a blank separator. Keep
-    # the flash, scale and tint on the star itself. Omit the additive flare.
+    # the rotating rays separate so the browser can add them over the star and map.
     clip = ui.clip(star)
     require(len(clip['frames']) == 24 and not clip['frames'][1], 'Review score star frames')
     size = 48
     sheet = Image.new('RGBA', (size * 22, size))
+    glow_size = 64
+    glow = Image.new('RGBA', (glow_size * 22, glow_size))
     for index in range(2, 24):
         layers = frame_layers(ui, 'flash', star, [5440], index)
         x, y = np.floor(np.min([extent(d)[0] for d in layers], axis=0) + .001).astype(int)
@@ -82,8 +86,19 @@ def generate(archive):
         require(x >= -24 and y >= -24 and x+frame.width <= 24 and y+frame.height <= 24,
                 'Score star exceeds frame')
         sheet.paste(frame, ((index-2)*size + 24 + x, 24 + y))
+        face, rays = ui.instances(star, index)
+        require(face['id'] == 5440 and rays['id'] == 5987 and rays['blend'] == 8,
+                'Review score star additive layer')
+        if rays['color'][0][3] == 0:
+            continue
+        layers = list(ui.draw_list(rays['id'], rays['frame'], rays['matrix'], rays['color']))
+        x, y, right, bottom = crop(layers)
+        radius = glow_size // 2
+        require(min(x, y) >= -radius and max(right, bottom) <= radius, 'Score rays exceed frame')
+        glow.paste(draw(layers), ((index-2)*glow_size + radius + x, radius + y))
     meta['flash'] = dict(frames=22, fps=clip['fps'], size=size)
     yield asset('flash', sheet, [star, 5440])
+    yield asset('glow', glow, [star, 5987])
     # The large star rotates about one pivot. Preserve its unwrapped angle
     # curve as keyframes instead of shipping 120 nearly identical images.
     clip = ui.clip(feedback)

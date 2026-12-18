@@ -28,7 +28,7 @@ See [achievements](../../docs/ACHIEVEMENTS.md) for what this village counts.
 
 Run `python3 scripts/import-apk-achievements.py "$APK" --check` with the
 dependencies in `scripts/native_art/requirements.txt`. Omit `--check` to write
-the [19.32.20 display record](ui-19.json) and eleven small PNGs.
+the [19.32.20 display record](ui-19.json) and thirteen small PNGs.
 
 The supplied `logic/achievements.csv` matches the pinned table byte for byte.
 `ShowValue` is false for account linking and the two slayer objectives.
@@ -38,8 +38,19 @@ Their frames span 988 and 914 source units. The separate `achievement_item`
 export belongs to a different layout and is outside this profile import.
 
 The importer reads the empty and full endpoints of the 200-frame progress
-bar. The browser scales the fill with the current count. It also reads the
-84-frame, 60 fps `achievement_slider_3_stars` and samples the horizontal motion.
-The web notice uses the same hold position and timing with simplified star
-motion. The trigger on newly eligible tiers and the narrow two-line row are
-web adaptations. The Android runtime binding has not been verified.
+bar. The browser scales the fill with the current count.
+
+The three notice clips (18523, 18522 and 18521) last 84 frames at 60 fps.
+The importer verifies that their shared layers match in every frame.
+It stores the horizontal slide, star translations relative to the moving
+plate, rotation and scale coefficients, and opacity. Identical resting
+poses and offscreen frames before the drop are omitted. The third star
+uses its own image (16055). Only the third tier has the glow (16054),
+visible on frames 34 through 73.
+
+The web layout shortens the middle of each backing strip by 55 units
+so the right cap remains visible beside the controls. A short portrait
+screen uses a compact row. The browser interpolates the recorded poses
+and shows the resting position immediately when motion is reduced.
+The trigger on newly eligible tiers and the position between the tool
+rails are web choices. The Android runtime binding remains unverified.

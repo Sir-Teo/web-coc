@@ -76,7 +76,8 @@ star. The Campaign tab retains the same lessons at their saved stage numbers.
 - **Starter Challenges.** Their two Practice tasks ("Win 3x/9x total Stars from Practice Levels") now count the best stars on each level (see [STARTER-CHALLENGES.md](STARTER-CHALLENGES.md)).
 
 - **Defending heroes.** Sixteen lessons contain 34 Hero Banners. In Scout, tap a defender's
-  name and level to highlight the corresponding post. The same post appears in battle.
+  name and level to highlight the corresponding post and its [alert radius](NATIVE-HEROES.md#inspecting-a-hero-banner).
+  Tap again to clear the circle. The same post appears in battle.
   Hog Rush places the King's banner at source tile (17, 24). After the two-tile board
   border, its footprint starts at (19, 26) and the King guards its center at (20, 27).
   Banners survive attacks and stay out of the destruction total. The web game applies its

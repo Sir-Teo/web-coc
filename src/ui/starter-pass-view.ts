@@ -7,12 +7,43 @@ import {
   type StarterGrant,
   type StarterChallenge,
 } from '../game/starter-challenges';
+import { MAGIC_ITEM_KINDS } from '../game/magic-items';
 import type { GameModel } from '../game/model';
 
 export const starterRewardName = (grant: StarterGrant) =>
   grant.reward.kind === 'item'
     ? (grant.reward.item ?? 'Magic item')
     : ({ gold: 'Gold', elixir: 'Elixir', gems: 'Gems' } as const)[grant.reward.kind];
+const availablePoints = STARTER_CHALLENGES.reduce(
+  (sum, c) => sum + (challengeUnavailable(c) ? 0 : c.score),
+  0,
+);
+
+// Construction, achievements, battles and claims publish structural changes.
+// Wallet, inventory and counted progress may also change during a live review.
+export function watchStarterPass(m: GameModel) {
+  const state = m.state;
+  const revision = m.structuralRevision;
+  const hall = m.townhall;
+  const level = hall?.level;
+  const { gold, elixir, gems, starter } = state;
+  const claimed = starter?.claimed.length;
+  const ended = starter?.ended;
+  const counts = STARTER_CHALLENGES.map(c => starter?.counts[c.id]);
+  const items = MAGIC_ITEM_KINDS.map(k => m.magicItemCount(k));
+  return () => {
+    if (state !== m.state || revision !== m.structuralRevision || level !== hall?.level ||
+        gold !== state.gold || elixir !== state.elixir || gems !== state.gems ||
+        starter !== state.starter || claimed !== starter?.claimed.length || ended !== starter?.ended)
+      return false;
+    for (let i = 0; i < items.length; i++)
+      if (items[i] !== m.magicItemCount(MAGIC_ITEM_KINDS[i])) return false;
+    for (let i = 0; i < counts.length; i++)
+      if (counts[i] !== starter?.counts[STARTER_CHALLENGES[i].id]) return false;
+    return true;
+  };
+}
+
 /** A single read of the model's revealed challenge progress and exact current reward outcomes. */
 export function starterPassView(model: GameModel) {
   const townhall = model.townhallLevel;
@@ -83,10 +114,7 @@ export function starterPassView(model: GameModel) {
     completed: challenges.filter((c) => c.done).length,
     revealed: challenges.length,
     unrevealed: STARTER_CHALLENGES.length - challenges.length,
-    availablePoints: STARTER_CHALLENGES.filter((c) => !challengeUnavailable(c)).reduce(
-      (sum, c) => sum + c.score,
-      0,
-    ),
+    availablePoints,
     unavailable: challenges.filter((c) => c.unavailable).length,
   };
 }

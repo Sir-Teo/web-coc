@@ -10,7 +10,7 @@ from PIL import Image
 from native_art.apk import attachment_source
 from native_art.bundle import ROOT, digest
 from native_art.hud import capture
-from native_art.sc6 import SC6, require
+from native_art.sc6 import SC6, rasterize, require
 from native_art.source_csv import decoded_rows, records
 from native_art.ui_atlas import Atlas
 
@@ -26,7 +26,10 @@ def collection_rules(archive, metadata):
     definitions = records(decoded_rows(resources))
     metadata.update(globalsSha256=digest(table), buildingsSha256=digest(resources),
                     textsSha256=digest(texts), rule=rule, collectAll=True,
-                    label=labels['TID_BUTTON_COLLECT'], producers={})
+                    label=labels['TID_BUTTON_COLLECT'],
+                    storageFull=labels['TID_RESOURCE_STORAGE_FULL'],
+                    partialPurchase=labels['TID_BUY_RESOURCES_STORAGE_FULL'].replace(r'\n', ' '),
+                    producers={})
     for name, key, resource in [('Gold Mine', 'goldmine', 'Gold'),
                                 ('Elixir Collector', 'collector', 'Elixir'),
                                 ('Dark Elixir Drill', 'darkdrill', 'DarkElixir')]:
@@ -34,6 +37,34 @@ def collection_rules(archive, metadata):
         require({r.get('ProducesResource') for r in rows if r.get('ProducesResource')} == {resource},
                 'Review resource type for ' + name)
         metadata['producers'][key] = resource
+
+
+def flight_icons(archive, sc, textures, metadata):
+    # Keep the authored origin at the center of each cell, including the coin's
+    # asymmetric shadow. The "2" exports belong to the second village.
+    path = 'assets/hud-native/v19/collection-flight.png'
+    sheet = Image.new('RGBA', (52 * 3, 52))
+    frames = {}
+    for index, (kind, stem) in enumerate([('gold', 'gold'), ('elixir', 'elixir'),
+                                           ('dark', 'dark_elixir')]):
+        name = 'icon_' + stem + '1_fly_to_hud'
+        root = sc.exports[name]
+        require(len(sc.clip(root)['frames']) == 1, 'Review wallet flight clip')
+        layers = list(sc.draw_list(root, 0))
+        for key, *_ in layers:
+            if key not in textures:
+                atlas = sc.textures[key]['external']
+                _, data = attachment_source(archive, 'sc/' + atlas)
+                metadata['textures'][atlas] = digest(data)
+                textures[key] = Atlas(data)
+        image = rasterize(layers, textures, [-26, -26, 26, 26])
+        sheet.paste(image, (52 * index, 0))
+        frames[kind] = dict(index=index, export=name, id=root)
+    encoded = BytesIO()
+    sheet.save(encoded, format='PNG')
+    data = encoded.getvalue()
+    metadata['flight'] = dict(path=path, frames=frames, size=52, sha256=digest(data))
+    return ROOT / 'public' / path, data
 
 
 def generate(archive):
@@ -77,6 +108,7 @@ def generate(archive):
     metadata.update(frameWidth=w, frameHeight=h, sha256=digest(data))
     yield ROOT / 'public' / path, data
     collection_rules(archive, metadata)
+    yield flight_icons(archive, sc, textures, metadata)
     yield ROOT / 'reference/hud/collection-19.json', (json.dumps(metadata, indent=2)+'\n').encode()
 
 
@@ -93,4 +125,4 @@ if __name__ == '__main__':
         else:
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_bytes(data)
-    print('6 indicators and collection rules,', sum(len(data) for _, data in outputs[:-1]), 'PNG bytes')
+    print('6 indicators, 3 flight icons and collection rules,', sum(len(data) for _, data in outputs[:-1]), 'PNG bytes')

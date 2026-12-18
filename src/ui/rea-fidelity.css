@@ -130,10 +130,6 @@ textarea:focus-visible,
   filter: brightness(1.1);
 }
 
-.status-chips button:active:not(:disabled) {
-  transform: translateY(1px);
-}
-
 .status-chips svg {
   color: #ffd978;
   filter: drop-shadow(0 1px 1px #1d140a);
@@ -147,31 +143,6 @@ textarea:focus-visible,
 /* ============================================================================
    Top-Right Resource Bars & Clash Glossy Resource Icons
    ============================================================================ */
-.resource-bar.resource-bump {
-  animation: coc-resource-bump 0.34s cubic-bezier(0.22, 1.35, 0.36, 1);
-}
-
-.resource-flight.gold {
-  background: radial-gradient(circle at 35% 30%, #fffbc4 0%, #ffd53d 55%, #c97f0a 100%);
-  box-shadow:
-    0 0 6px #ffd84daa,
-    inset 0 1px 1px #ffffffcc;
-}
-
-.resource-flight.elixir {
-  background: radial-gradient(circle at 35% 30%, #ffe8ff 0%, #e552f2 55%, #8c169e 100%);
-  box-shadow:
-    0 0 6px #ea66ffaa,
-    inset 0 1px 1px #ffffffcc;
-}
-
-.resource-flight.dark {
-  background: radial-gradient(circle at 35% 30%, #d4c2f5 0%, #5c3c8c 55%, #1d0e33 100%);
-  box-shadow:
-    0 0 6px #9c7cd4aa,
-    inset 0 1px 1px #ffffff88;
-}
-
 .resources {
   padding-top: 2px;
 }
@@ -636,7 +607,6 @@ textarea:focus-visible,
     0 2px 5px #2c211026;
 }
 
-
 .shop-tile {
   background: linear-gradient(180deg, #fffdf4 0%, #f4e7c6 100%);
   border-color: #baa577;
@@ -903,8 +873,7 @@ textarea:focus-visible,
 /* Magic Items, Trader, Treasury, Helpers & Crafting */
 .magic-item,
 .helper-card,
-.crafted-card,
-.recipe-card {
+.crafted-card {
   background: linear-gradient(180deg, #fffdf4 0%, #f2e5c2 100%);
   border: 2px solid #c4b082;
   border-bottom-width: 3px;
@@ -1406,32 +1375,6 @@ textarea:focus-visible,
 }
 
 /* ============================================================================
-   Clash Keyframes (GPU-friendly transform & opacity only)
-   ============================================================================ */
-@keyframes coc-clock-urgent {
-  0%,
-  100% {
-    transform: scale(1);
-  }
-  50% {
-    transform: scale(1.06);
-  }
-}
-
-
-@keyframes coc-resource-bump {
-  0% {
-    transform: scale(1);
-  }
-  42% {
-    transform: scale(1.06);
-  }
-  100% {
-    transform: scale(1);
-  }
-}
-
-/* ============================================================================
    Clash Cloud-Parting Transition Veil (non-blocking)
    ============================================================================ */
 .cloud-veil {
@@ -1600,10 +1543,6 @@ textarea:focus-visible,
 .canvas-place-btn:disabled {
   filter: grayscale(0.75) brightness(0.78);
   cursor: not-allowed;
-}
-
-.canvas-place-btn:active:not(:disabled) {
-  transform: translateY(2px);
 }
 
 .hero-ability-pill {
@@ -1779,7 +1718,6 @@ textarea:focus-visible,
   .army-chip {
     transition: none;
   }
-  .resource-bar.resource-bump,
   .cloud-veil.parting .cloud-bank,
   .cloud-veil.parting .cloud-sunburst {
     animation: none;
@@ -1809,7 +1747,6 @@ textarea:focus-visible,
   transition: none;
 }
 
-.reduce-motion .resource-bar.resource-bump,
 .reduce-motion .cloud-veil.parting .cloud-bank,
 .reduce-motion .cloud-veil.parting .cloud-sunburst {
   animation: none;

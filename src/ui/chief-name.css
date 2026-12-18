@@ -101,9 +101,6 @@
       &:disabled {
         filter: grayscale(1);
       }
-      &:active:enabled {
-        transform: translateY(1px);
-      }
       img {
         height: 63%;
       }

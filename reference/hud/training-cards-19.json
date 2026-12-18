@@ -374,6 +374,20 @@
       ],
       "sha256": "eefb6e4b6877c8a22ea4897e8cc00afb8d4b483a61b7f50bee1db7dd31f18385"
     },
+    "spell-info": {
+      "source": {
+        "clip": 22490,
+        "layers": [
+          21094
+        ]
+      },
+      "path": "assets/hud-native/v19/training-spell-info.png",
+      "size": [
+        24,
+        24
+      ],
+      "sha256": "633cfcd39dad113ee76c5ce01b30f3e69ef5fe941a6b626393779d94b7a3f092"
+    },
     "timer": {
       "source": {
         "clip": 22487,

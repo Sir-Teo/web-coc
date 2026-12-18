@@ -114,7 +114,11 @@ export function campPlan(
   return result;
 }
 
-export function campPose(actor: CampActor, seconds: number) {
+export function campPose(
+  actor: CampActor,
+  seconds: number,
+  out = { x: 0, y: 0, facing: 0, moving: false },
+) {
   const route = actor.route;
   const travel = seconds * TROOPS[actor.kind].speed * 0.55 + actor.phase;
   const block = travel % (route.length * 1.45);
@@ -123,10 +127,9 @@ export function campPose(actor: CampActor, seconds: number) {
   const from = route[index],
     to = route[(index + 1) % route.length];
   const progress = Math.min(1, fraction);
-  return {
-    x: from.x + (to.x - from.x) * progress + actor.offsetX,
-    y: from.y + (to.y - from.y) * progress + actor.offsetY,
-    facing: Math.sign(to.x - from.x - (to.y - from.y)),
-    moving: route.length > 1 && fraction < 1,
-  };
+  out.x = from.x + (to.x - from.x) * progress + actor.offsetX;
+  out.y = from.y + (to.y - from.y) * progress + actor.offsetY;
+  out.facing = Math.sign(to.x - from.x - (to.y - from.y));
+  out.moving = route.length > 1 && fraction < 1;
+  return out;
 }

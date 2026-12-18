@@ -71,6 +71,46 @@ def meter_layout(ui, meta, lines):
               '  }', '}']
 
 
+def warden_layout(ui, meta, lines):
+    """Register the switch to the card and the locked mode to each portrait."""
+    assets = meta['assets']
+    for key in ('swap', 'stance'):
+        require(assets[key+'-air']['source']['crop'] == assets[key+'-ground']['source']['crop'],
+                'Review Warden mode crops')
+    face = assets['hero']['source']['crop']
+    swap = project(placement(ui, meta['clips']['hero_slot'], 'swap_button'),
+                   assets['swap-ground']['source']['crop'])
+    emblem = assets['stance-ground']['source']['crop']
+    normal = assets['warden']['source']
+    art = crop(frame_layers(ui, 'warden', normal['clip'], normal['layers']))
+    mode = project(placement(ui, normal['clip'], 'alt_mode'), emblem)
+    active = meta['meters']['portraits']['warden']
+    ability = project(placement(ui, active['clip'], 'alt_mode'), emblem)
+    meta['registration']['warden'] = dict(swap=swap, art=art, mode=mode, ability=ability)
+
+    # The ordinary portrait is contained inside the standard fixed-aspect icon.
+    l, t, r, b = meta['slots']['hero_slot']['icon']['bounds']
+    scale = min((r-l)/(art[2]-art[0]), (b-t)/(art[3]-art[1]))
+    x = (l+r-scale*(art[0]+art[2]))/2
+    y = (t+b-scale*(art[1]+art[3]))/2
+    box = project(np.array([[scale, 0, x], [0, scale, y]]), mode)
+    # Ability cards can be compressed into a second row. Use the portrait's
+    # fitted unit in CSS so the emblem follows the art at either aspect.
+    x = ability[0] - min(active['art'][0], active['bar'][0])
+    y = ability[1] - min(active['art'][1], active['bar'][1])
+    lines += [
+        '#deployment-cards .warden-slot {',
+        '  .warden-stance { '+rect(box, face)+' }',
+        "  [data-hero-state='ability-ready'] .warden-stance {",
+        f'    left: calc(var(--x) + {x:g} * var(--unit));',
+        f'    top: calc(var(--y) + {y:g} * var(--unit));',
+        f'    width: calc({ability[2]-ability[0]:g} * var(--unit));',
+        f'    height: calc({ability[3]-ability[1]:g} * var(--unit));',
+        '  }',
+        '  &:has(.warden-swap:not([hidden])) .warden-stance { '+rect(swap, face)+' }',
+        '}']
+
+
 def layout_css(ui, meta):
     slots, clips = meta['slots'], meta['clips']
     face = meta['assets']['unit']['source']['crop']
@@ -134,6 +174,7 @@ def layout_css(ui, meta):
         '#deployment-cards .troop-card.selected:not(:disabled) .deployment-face::after {',
         '  '+rect(boxes['highlight'], face), '}']
     meter_layout(ui, meta, lines)
+    warden_layout(ui, meta, lines)
     return ('\n'.join(lines)+'\n').encode()
 
 

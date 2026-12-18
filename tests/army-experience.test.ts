@@ -1,10 +1,28 @@
 import { developedSave } from './fixtures/developed-village';
 import { describe, it, expect } from 'vitest';
-import { GameModel, initialSave, makeBuilding } from '../src/game/model';
+import { DEPLOYMENT_BOUNDARY_WARNING, GameModel, initialSave, makeBuilding } from '../src/game/model';
 import { emptyArmy, emptySpells } from '../src/game/army';
 import { validateSave, migrateSave } from '../src/game/save';
 
 describe('instant army preparation', () => {
+  it('keeps legal edge bursts quiet and refuses a blocked center exactly once', () => {
+    const m = new GameModel();
+    m.state.army = { ...emptyArmy(), swordsman: 8 };
+    m.startCampaign(0);
+    m.activeTroop = 'swordsman';
+    const messages: string[] = [];
+    m.onToast = (message) => messages.push(message);
+    expect(m.deployMany(0.75, 13, 4)).toBe(0);
+    expect(messages).toEqual([DEPLOYMENT_BOUNDARY_WARNING]);
+    expect(m.battle!.started).toBe(false);
+    expect(m.deployMany(1, 13, 4)).toBe(4);
+    expect(messages).toEqual([DEPLOYMENT_BOUNDARY_WARNING]);
+    expect(m.battle!.units.map(({ x, y }) => [x, y])).toEqual([
+      [1, 13], [1, 13.55], [1, 13], [1, 12.45],
+    ]);
+    expect(m.state.army.swordsman).toBe(4);
+  });
+
   it('publishes once per rapid deployment while recording each placement in order', () => {
     function start() {
       const model = new GameModel();

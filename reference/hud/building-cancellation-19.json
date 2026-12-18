@@ -78,5 +78,99 @@
       ],
       "sha256": "047ead2235d4de9ae3ec9b24ac5ba798ba82746cd705e1015427df4805b43880"
     }
+  },
+  "fields": {
+    "title": {
+      "id": 16929,
+      "font": "Supercell-Magic",
+      "bounds": [
+        -2,
+        -2,
+        419,
+        41
+      ],
+      "fontColor": 4294967295,
+      "outlineColor": 4278190080,
+      "text": "",
+      "typography": "",
+      "styles": 115,
+      "align": 2,
+      "fontSize": 20,
+      "outlineAngle": 2
+    },
+    "text": {
+      "id": 16928,
+      "font": "CCBackBeat Light",
+      "bounds": [
+        -2,
+        -2,
+        396,
+        107
+      ],
+      "fontColor": 4281545523,
+      "outlineColor": 0,
+      "text": "",
+      "typography": "",
+      "styles": 113,
+      "align": 18,
+      "fontSize": 18,
+      "outlineAngle": 2
+    },
+    "cancel": {
+      "id": 15231,
+      "font": "Supercell-Magic",
+      "bounds": [
+        -9,
+        -2,
+        157,
+        28
+      ],
+      "fontColor": 4294967295,
+      "outlineColor": 4278190080,
+      "text": "",
+      "typography": "",
+      "styles": 98,
+      "align": 18,
+      "fontSize": 18,
+      "outlineAngle": 0
+    },
+    "okay": {
+      "id": 15232,
+      "font": "Supercell-Magic",
+      "bounds": [
+        -9,
+        -2,
+        156,
+        28
+      ],
+      "fontColor": 4294967295,
+      "outlineColor": 4278190080,
+      "text": "",
+      "typography": "",
+      "styles": 98,
+      "align": 18,
+      "fontSize": 18,
+      "outlineAngle": 0
+    }
+  },
+  "bounds": {
+    "frame": [
+      -226,
+      -142,
+      224,
+      138
+    ],
+    "cancel": [
+      -190,
+      34,
+      -12,
+      115
+    ],
+    "okay": [
+      11,
+      33,
+      185,
+      113
+    ]
   }
 }

@@ -1,3 +1,4 @@
+import { nonWallBuildings } from './building-lists';
 import { battleMapSize } from './grid';
 import { poisonAvoidanceTarget } from './poison-avoidance';
 import { defenderHitPoisonScales } from './defender-hit-poison';
@@ -58,7 +59,11 @@ export function stepDefendingHeroes(battle: Battle, dt: number, effect: (fx: FX)
       row = heroRow(d.hero, d.level);
     const alert = tiles(row, 'AlertRadius') || 12,
       leash = tiles(row, 'MaxSearchRadiusForDefender') || 10;
+    const guard = battle.nativeHeroGuard;
     const radius = d.alerted ? leash : alert;
+    // The search radius limits replacement targets. Dropping a locked target
+    // still inside the alert ring would reacquire it every other step.
+    const retain = guard ? alert : radius;
     const elapsed = battle.elapsed;
     const homeX = d.home.x,
       homeY = d.home.y;
@@ -76,11 +81,11 @@ export function stepDefendingHeroes(battle: Battle, dt: number, effect: (fx: FX)
         const hx = current.x - homeX,
           hy = current.y - homeY;
         if (
-          hx <= radius &&
-          hx >= -radius &&
-          hy <= radius &&
-          hy >= -radius &&
-          distance2D(hx, hy) <= radius
+          hx <= retain &&
+          hx >= -retain &&
+          hy <= retain &&
+          hy >= -retain &&
+          distance2D(hx, hy) <= retain
         )
           target = current;
       }
@@ -107,6 +112,12 @@ export function stepDefendingHeroes(battle: Battle, dt: number, effect: (fx: FX)
         }
       }
     }
+    const changed = d.target !== (target?.id ?? null);
+    if (guard && changed && (d.target !== null || d.x !== homeX || d.y !== homeY)) {
+      // Stop following the old victim or returning to the banner on a new lock.
+      d.path = [];
+      d.pathAt = 0;
+    }
     d.target = target?.id ?? null;
     d.alerted = !!target;
     const wasAvoiding = !!d.avoidingPoison;
@@ -126,11 +137,20 @@ export function stepDefendingHeroes(battle: Battle, dt: number, effect: (fx: FX)
       ? Math.max(0.05, 1 + (poison?.attack ?? 0))
       : 1 - (poison?.attack ?? 0);
     const attackScale = hitPoison ? Math.min(areaAttackScale, hitPoison.attack) : areaAttackScale;
-    d.cooldown -= activeDt * attackScale * frost.attack;
+    const attackDt = activeDt * attackScale * frost.attack;
+    if (guard && changed && target) d.cooldown = Math.max(d.cooldown, stats.newTargetDelay);
+    // Preserve the fractional remainder of an active swing. Time spent ready
+    // outside attack range cannot be cashed in as several consecutive hits.
+    const cooling = d.cooldown > 0;
+    d.cooldown -= attackDt;
+    if (guard && (!cooling || !target || distance > stats.range))
+      d.cooldown = Math.max(0, d.cooldown);
     if (target && distance <= stats.range) {
       d.attacking = true;
-      if (d.cooldown <= 0) {
+      if (guard && d.path.length) d.path = [];
+      if (d.cooldown <= (guard ? 1e-9 : 0)) {
         d.cooldown += stats.rate;
+        if (guard && d.cooldown < 0) d.cooldown = 0;
         hurtUnit(
           battle,
           target,
@@ -142,19 +162,23 @@ export function stepDefendingHeroes(battle: Battle, dt: number, effect: (fx: FX)
       }
       continue;
     }
-    if (distance < 0.05) {
+    const returning = guard && !target && !escape;
+    if (distance < (returning ? 1e-9 : 0.05)) {
       if (escape) d.path = [];
       continue;
     }
     d.pathAt -= activeDt;
     if (d.mode === 'air') d.path = [point];
     else if (d.pathAt <= 0 || !d.path.length) {
-      const dummy = { ...battle.buildings[0], x: point.x, y: point.y, kind: 'wall' as const };
+      // Follow the unit's actual position and return to the center of the post.
+      const goal = guard || escape
+        ? point
+        : { ...battle.buildings[0], x: point.x, y: point.y, kind: 'wall' as const };
       d.path = findPath(
         d,
-        escape ?? dummy,
-        battle.buildings.filter((b) => b.hp > 0 && b.kind !== 'wall'),
-        target ? stats.range : 0.1,
+        goal,
+        nonWallBuildings(battle),
+        target ? stats.range : returning ? 0 : 0.1,
         false,
         [],
         false,

@@ -290,6 +290,7 @@ test('regular raid quotes agree across the scout, live battle, confirmation, rec
   );
   await page.locator('[data-action="end"]').tap();
   await expect(page.locator('[data-result-loot="gold"] b')).toHaveText(amount(quote.gain));
+  await expect(page.locator('[data-result-league="gold"] b')).toHaveText(amount(quote.bonus));
   await page.locator('.result-modal').evaluate(async (panel) => {
     await document.fonts.ready;
     await Promise.all(Array.from(panel.querySelectorAll('img'), (img) => img.decode()));
@@ -305,5 +306,54 @@ test('regular raid quotes agree across the scout, live battle, confirmation, rec
   await page.locator('[data-action="battle-log"]').tap();
   await expect(page.locator('.raid-record').first().locator('[data-log-loot="gold"] b')).toHaveText(
     amount(quote.gain),
+  );
+});
+
+test('regular raid shows bonus overflow even when raid loot fits', async ({ page, browserName }) => {
+  await openVillage(page, 'tap');
+  await page.evaluate(() => {
+    const { model, hud } = window.__game;
+    model.townhall!.level = 6;
+    model.state.gold = model.state.elixir = 1000;
+    hud.render();
+  });
+  await page.locator('.attack-btn').tap();
+  await page.locator('.mode-find').tap();
+  await expect(page.locator('.scouting-hud-top')).toHaveAttribute('data-scout-art', 'ready');
+  const lost = await page.evaluate(() => {
+    const { model: m, hud } = window.__game;
+    m.discardRecording();
+    const b = m.battle!;
+    b.started = true;
+    m.damage(b.buildings.find((item) => item.kind === 'townhall')!, 1e7);
+    m.refreshBattleScore();
+    m.state.gold = m.resourceCap('gold') - b.loot.gold - 1;
+    if (m.battleSettlementQuote()?.lostLoot) throw Error('Expected all raid loot to fit');
+    hud.render();
+    return m.ladderReward!.rows[0].lost;
+  });
+  expect(lost).toBeGreaterThan(0);
+  await page.locator('#battle-exit').tap();
+  await expect(page.locator('[data-surrender-loot-note]')).toContainText('Storage limits');
+  await expect(page.locator('[data-surrender-bonus]')).toContainText(
+    'Bonus lost to full storage: ' + lost.toLocaleString('en-US'),
+  );
+  await page.locator('[data-action="end"]').tap();
+  await expect(page.locator('[data-result-league="gold"] b')).toHaveText('1');
+  await expect(page.locator('.result-winnings .loot-overflow-note')).toContainText(
+    'Bonus ' + lost.toLocaleString('en-US'),
+  );
+  for (const [width, height] of [[320, 480], [667, 320], [1280, 800]]) {
+    await page.setViewportSize({ width, height });
+    await expect(page.locator('.result-league')).toBeInViewport({ ratio: 1 });
+    await expect(page.locator('.result-modal [data-action="home"]')).toBeInViewport();
+    await page.screenshot({ path: `${out}/bonus-${width}-${browserName}.png` });
+  }
+  await page.locator('.result-modal [data-action="home"]').tap();
+  await page.locator('[data-action="battle-log"]').tap();
+  const record = page.locator('.raid-record').first();
+  await record.locator('[data-action^="log-stats:"]').tap();
+  await expect(record.locator('[data-log-bonus="gold"]')).toHaveText(
+    `Gold +1 · ${lost.toLocaleString('en-US')} lost`,
   );
 });

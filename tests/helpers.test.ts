@@ -1,3 +1,5 @@
+import { convertOre, oreExchange, prospectorStatus } from '../src/game/prospector';
+import { ORE_KEYS } from '../src/game/equipment';
 import { describe, expect, it } from 'vitest';
 import catalog from '../reference/helpers/catalog.json' with { type: 'json' };
 import { GameModel, makeBuilding } from '../src/game/model';
@@ -249,5 +251,86 @@ describe('Helper Hut in the village', () => {
     expect(m.state.gold).toBe(gold - 150_000);
     expect(m.state.dark).toBe(m.resourceCap('dark'));
     expect(validateSave(JSON.parse(JSON.stringify(m.state)))).toBe(true);
+  });
+});
+
+describe('seasonal Prospector', () => {
+  function claimed() {
+    const m = village();
+    m.state.ores = { shiny: 2000, glowy: 120, starry: 2 };
+    m.state.prospector = { level: 1, expiresAt: m.clock + 48 * HOUR };
+    return m;
+  }
+  it('keeps season access separate from gems, permanent helpers and the Town Hall gate', () => {
+    const m = claimed();
+    const review = oreExchange(m, 'shiny', 'glowy').quote!;
+    const old = structuredClone(m.state);
+    delete m.state.prospector;
+    expect(prospectorStatus(m)).toBe('pass');
+    expect(convertOre(m, review)).toBe(false);
+    expect(m.state.gems).toBe(old.gems);
+    m.state.prospector = old.prospector;
+    m.townhall!.level = 9;
+    expect(convertOre(m, review)).toBe(false);
+    m.townhall!.level = 10;
+    m.helperHut!.constructing = true;
+    expect(convertOre(m, review)).toBe(false);
+    expect(m.ores).toEqual(old.ores);
+  });
+  it('covers all six directions at every season tier without allowing duplicate payouts', () => {
+    for (let level = 1; level <= 7; level++)
+      for (const from of ORE_KEYS)
+        for (const to of ORE_KEYS) {
+          const m = claimed();
+          m.state.prospector!.level = level;
+          const before = { ...m.ores };
+          const { quote } = oreExchange(m, from, to);
+          if (from === to) {
+            expect(quote).toBeUndefined();
+            continue;
+          }
+          expect(quote).toMatchObject({ take: before[from], give: before[to] });
+          expect(convertOre(m, quote!)).toBe(true);
+          expect(convertOre(m, quote!)).toBe(false);
+          expect(m.ores).toEqual({ ...before, [from]: 0, [to]: before[to] * 2 });
+        }
+  });
+  it('fits only whole exchanges and rejects balance or season changes after review', () => {
+    const m = claimed();
+    m.state.ores!.glowy = m.oreCapacity.glowy - 5;
+    const review = oreExchange(m, 'shiny', 'glowy').quote!;
+    expect(review).toMatchObject({ take: 50, give: 3 });
+    m.state.ores!.shiny++;
+    expect(convertOre(m, review)).toBe(false);
+    m.state.ores!.shiny--;
+    m.state.prospector!.expiresAt++;
+    expect(convertOre(m, review)).toBe(false);
+    m.state.ores!.glowy += 3;
+    expect(oreExchange(m, 'shiny', 'glowy').quote).toBeUndefined();
+    m.state.ores!.shiny = 999;
+    expect(oreExchange(m, 'shiny', 'starry').quote).toBeUndefined();
+  });
+  it('persists the cooldown across reload and expires at the exact season boundary', () => {
+    const m = claimed();
+    expect(convertOre(m, oreExchange(m, 'shiny', 'starry').quote!)).toBe(true);
+    const save = JSON.parse(JSON.stringify(m.state));
+    expect(validateSave(save)).toBe(true);
+    const ready = m.clock + 82804000;
+    const resumed = new GameModel(save, ready - 1);
+    expect(prospectorStatus(resumed)).toBe('resting');
+    resumed.tick(ready);
+    expect(prospectorStatus(resumed)).toBe('ready');
+    const review = oreExchange(resumed, 'starry', 'glowy').quote!;
+    resumed.tick(resumed.state.prospector!.expiresAt);
+    expect(convertOre(resumed, review)).toBe(false);
+    expect(prospectorStatus(resumed)).toBe('pass');
+    for (const invalid of [
+      { level: 8 },
+      { level: 0 },
+      { expiresAt: -1 },
+      { readyAt: 0.5 },
+      { expiresAt: Infinity },
+    ])
+      expect(validateSave({ ...save, prospector: { ...save.prospector, ...invalid } })).toBe(false);
   });
 });

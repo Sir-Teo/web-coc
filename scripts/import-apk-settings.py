@@ -49,15 +49,25 @@ def generate(archive):
     # These are raw client values. The slider timeline does not encode the
     # mapping between a frame, a device class and a rendered card size.
     client = records(decoded_rows(archive.read('assets/csv/client_globals.csv')))
+    meta['deploymentSize'] = {}
     for device, limits in [('PHONE', (80, 150)), ('TABLET', (60, 135))]:
         values = tuple(int(client[f'ATTACK_BAR_{edge}_{device}'][0]['NumberValue'])
                        for edge in ('MIN', 'MAX'))
         require(values == limits, f'Review {device} attack bar limits: {values}')
+        meta['deploymentSize'][device.lower()] = dict(min=values[0], max=values[1])
     require(ui.clip(state)['labels'] == ['active', 'inactive'], 'Review two row switch')
     meta.update(popup=popup, adjust=adjust, oneRow=placements(ui, ui.exports['attack_ui_size_popup_one_row']))
     meta['labels'].update(SIZE=labels['TID_SETTING_DEPLOYMENT_BAR_SIZE'],
                           ADJUST=labels['TID_SETTING_DEPLOYMENT_BAR_SIZE_BUTTON'],
                           RESET=labels['TID_BUTTONS_SETTINGS_RESET'])
+    meta['textSizes'] = {key: ui.text_field(slot['id'])['fontSize'] for key, slot in [
+        ('settings', slots['title']), ('adjust', adjust['title']),
+        ('twoRows', adjust['use_two_rows_text']), ('row', row['Text']),
+        ('audio', audio['TID_SETTINGS_MUSIC'])]}
+    scale_slot = ui.clip(popup)['names'].index('slider')
+    matrix, = [ui.matrix(ui.clip(popup)['bank'], m)
+               for index, m, _ in ui.clip(popup)['frames'][0] if index == scale_slot]
+    meta['sliderScale'] = float(matrix[0, 0])
     draw, asset = ui_renderer(archive, ui, meta, 'settings')
     # Omit hit regions and live text. The last slider frame gives the full fill strip.
     layers = [

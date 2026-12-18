@@ -49,7 +49,13 @@
       paint-order: stroke fill;
       overflow-wrap: anywhere;
     }
-    img {
+    /* research.spell_big uses a 208 × 225 slot within the 343px portrait well. */
+    > img.lab-spell {
+      width: min(65%, 208px);
+      height: min(86%, 225px);
+      align-self: center;
+    }
+    > img {
       object-fit: contain;
       width: 100%;
       height: 100%;
@@ -57,16 +63,60 @@
       filter: drop-shadow(0 3px 2px #30190c66);
     }
   }
-  .lab-benefits {
+  .lab-review-content {
     overflow: auto;
+    scrollbar-width: thin;
+  }
+  .lab-review-content .unit-ability {
+    margin: 0 4px 5px;
+    scroll-margin-bottom: 5px;
+  }
+  .lab-review-content:not(:has(.unit-ability)) .lab-benefits {
+    min-height: 100%;
+  }
+  .lab-benefits {
     padding: 3% 5%;
     display: flex;
     flex-direction: column;
     gap: clamp(5px, 1.8dvh, 16px);
-    scrollbar-width: thin;
     p {
       margin: auto 0 0;
     }
+  }
+  /* new_research_screen_2 / research places ability_unlocked (18828)
+     under the portrait. Keep it in the scroll area on short screens. */
+  @media (370px <= height < 520px) {
+    @container laboratory (min-width: 560px) {
+      .research-review:has(.unit-ability) .unit-ability {
+        padding-block: 4px 6px;
+        small { font-size: 10px; }
+        strong { font-size: 13px; }
+        p { font-size: 12px; }
+      }
+    }
+  }
+  @media (min-height: 370px) {
+    @container laboratory (min-width: 560px) {
+      .research-review:has(.unit-ability) {
+        grid-template-rows: minmax(0, 1fr) auto var(--foot);
+        .lab-review-content {
+          display: contents;
+        }
+        .lab-benefits {
+          grid-area: 1 / 2 / 3 / 3;
+          overflow: auto;
+          scrollbar-width: thin;
+        }
+        .unit-ability {
+          grid-area: 2 / 1;
+          margin: 0;
+          border-radius: 0;
+        }
+      }
+    }
+  }
+  .lab-squad-space {
+    color: #316810;
   }
   .lab-stats {
     display: grid;
@@ -74,6 +124,7 @@
     grid-template-columns: minmax(0, 1fr);
   }
   .lab-stat {
+    scroll-margin-block: 5px;
     display: flex;
     align-items: center;
     gap: 2.5%;
@@ -100,6 +151,9 @@
     em {
       color: #316810;
       font-style: normal;
+    }
+    em.lab-drain {
+      color: inherit;
     }
     .stat-bar {
       flex-basis: 100%;
@@ -187,10 +241,34 @@
     aspect-ratio: 174 / 45;
     background: url('/assets/hud-native/v19/queue-dial.png') center / 100% 100%;
   }
+  /* Leave room for the four primary comparisons above the fixed buy row. */
+  @media (orientation: landscape) and (max-height: 500px) {
+    .lab-benefits:has(.lab-stat:nth-child(4), .lab-squad-space) {
+      padding: 5px 3%;
+      gap: 5px;
+      font-size: clamp(12px, 2cqi, 15px);
+      h2 {
+        font-size: clamp(14px, 2.6cqi, 18px);
+      }
+      .lab-stats {
+        gap: 3px;
+      }
+      .lab-stat {
+        min-height: clamp(35px, 12dvh, 52px);
+        padding: 3px 2% 6px;
+        img {
+          width: clamp(22px, 4cqi, 32px);
+        }
+      }
+    }
+  }
   @container laboratory (width < 480px) {
     .research-review {
       grid-template-columns: 1fr;
       grid-template-rows: minmax(0, 42%) minmax(0, 1fr) var(--foot);
+      &:has(.lab-stat:nth-child(4)) {
+        grid-template-rows: clamp(116px, 100% - var(--foot) - 252px, 42%) minmax(0, 1fr) var(--foot);
+      }
     }
     .lab-controls {
       .game-btn {

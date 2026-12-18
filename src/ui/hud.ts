@@ -4,7 +4,9 @@ import { levelBoost } from './level-boost';
 import { castleModeButton, castleDefense } from './castle-defense';
 import { castleCapacityRows, statIcon } from './building-stats';
 import { sharedArmyField, sharedArmyHint, sharedArmyPreview, sharedCode } from './shared-army';
-import { recipeCard } from './recipe-card';
+import { heroTiles, presetUnitFace, recipeCapacity, recipeCard, recipeHeroTile } from './recipe-card';
+import { castlePlanView } from './recipe-castle';
+import { cookbook } from '../../reference/hud/army-19.json';
 import { RecipeEditor } from './recipe-editor';
 import { bindRecipeOrder, toggleRecipeDestinations } from './recipe-order';
 import { armyNavigation } from './army-navigation';
@@ -13,24 +15,54 @@ import { SHIFT_DIRECTIONS, type ShiftDirection } from '../game/editor-layout';
 import { replayHUD, patchReplayHUD, mountReplayHints } from './replay-hud';
 import { snackReceipt } from './snacks';
 import { battleResultWindow, presentResult } from './battle-result-window';
-import { BattleFeedback, battleScore, scoreGoals } from './battle-score';
-import { deploymentCard, deploymentLabel, deploymentLevel, patchDeploymentSelection, patchRecallFace, RECALL_CARD_ART, villageCard } from './deployment-card';
-import { heroCard, heroDeck, patchHeroCard } from './hero-deployment';
+import { BattleFeedback, battleScore } from './battle-score';
+import { deploymentCard, deploymentLabel, deploymentLevel, deploymentMeter, patchDeploymentMeter, patchDeploymentSelection, patchRecallFace, RECALL_CARD_ART, villageCard } from './deployment-card';
+import { heroCard, heroDeck, heroDeploymentHint, patchHeroCard } from './hero-deployment';
 import { DeploymentPager } from './deployment-pager';
 import { armyOverview } from './army-overview';
 import { armyGlyph, armyCapacityButton, lineupBar, updateArmyCapacity, updateLineup } from './army-lineup';
 import { projectTime, remainingTime } from './project-time';
 import { priceResource, shopCards } from './shop-cards';
-import { decorationMenu, obstacleMenu, updateObstacleTimer } from './village-object-menu';
-import { currentObject, objectDecision, reviewObject, type ObjectDecision } from './object-decision';
+import {
+  bannerInfo,
+  selectedBanner,
+  updateBannerInfo,
+  decorationMenu,
+  obstacleMenu,
+  updateObstacleTimer,
+} from './village-object-menu';
+import {
+  currentObject,
+  objectDecision,
+  reviewObject,
+  type ObjectDecision,
+} from './object-decision';
 import { effectPicker, effectReview, effectConfirm } from './charge-effects';
 import { SPARKY } from '../game/sparky-stones';
-import { buildCatalog, defaultBuildFilter, isBuildFiltered, type BuildFilter } from './build-catalog';
 import {
-  BUILD_LINKS, buildHeader, buildTools, filterPanel,
-  villageActivities, villageArt, villageFace, villageProfile, villageRoster,
+  buildCatalog,
+  defaultBuildFilter,
+  isBuildFiltered,
+  type BuildFilter,
+} from './build-catalog';
+import {
+  BUILD_LINKS,
+  buildHeader,
+  buildTools,
+  filterPanel,
+  villageActivities,
+  villageArt,
+  villageFace,
+  villageProfile,
+  villageRoster,
 } from './village-controls';
-import { completedTutorial, stepCount, villageCoach, visibleCoachTarget } from './village-coach';
+import {
+  completedTutorial,
+  openingButtons,
+  stepCount as stepTotal,
+  villageCoach,
+  visibleCoachTarget,
+} from './village-coach';
 import { focusMark, restoreFocusMark, type FocusMark } from './hud-focus';
 import type { PanelId, PanelText } from './panel-catalog';
 import { panelFrame } from './panel-frame';
@@ -47,7 +79,16 @@ import {
 } from './upgrade-window';
 import { buildingItemActions, selectedItemBuilding } from './building-items';
 import { inventoryIcon } from './magic-inventory';
-import { wallText, buildingButton, buildingTitle, chargeAction, chargeMarkers, type BuildingFace } from './building-menu';
+import {
+  actionCaption,
+  wallText,
+  helperShortcuts,
+  buildingButton,
+  buildingTitle,
+  chargeAction,
+  chargeMarkers,
+  type BuildingFace,
+} from './building-menu';
 import { damageNumber, button, html, n, setText } from './menu-controls';
 import { MenuPath, type Drawer, type Panel, type PanelReturn } from './menu-path';
 import {
@@ -59,29 +100,55 @@ import {
   sortedVillageBuildings,
   type BuildingListCategory,
 } from './building-list';
+import { fillScale, shopPurchasePresentation } from './hud-state';
 import {
-  fillScale,
-  shopPurchasePresentation,
-} from './hud-state';
-import {
-  villageWallet, ResourceDetails, patchStorageMeter, storageMeter, walletAmountClass,
+  villageWallet,
+  ResourceDetails,
+  patchStorageMeter,
+  storageMeter,
+  walletAmountClass,
 } from './village-wallet';
-import { localBoostEnd, purchaseCollectorBoost, reviewCollectorBoost, type CollectorBoostReview } from '../game/collector-boost';
-import { collectorBoostActions, collectorBoostDialog, updateCollectorBoost } from './collector-boost';
+import {
+  localBoostEnd,
+  purchaseCollectorBoost,
+  reviewCollectorBoost,
+  type CollectorBoostReview,
+} from '../game/collector-boost';
+import {
+  collectorBoostActions,
+  collectorBoostDialog,
+  collectorDetails,
+  updateCollectorBoost,
+  updateCollectorDetails,
+} from './collector-boost';
 import { collectShortcut, contextCollectButton, patchCollection } from './village-collection';
 import { portraitMode } from '../game/home-expansion';
 import { buildingPortrait, ownedPortrait } from './building-portrait-art';
 import {
-  boostedFinish, potionControl, potionCurrent, potionDialog, reviewPotion, updatePotionDialog,
-  type PotionReview, type WorkBoost,
+  potionControl,
+  potionCurrent,
+  potionDialog,
+  reviewPotion,
+  updatePotionDialog,
+  type PotionReview,
+  type WorkBoost,
 } from './work-potions';
 import { laboratoryCatalog, laboratoryReview, moveLabPage, updateLabPages } from './laboratory';
-import { prepareResearchReview, researchQueue, researchQuote } from './research-queue';
-import { builderJobProgress, builderQueue, workerCounter } from './builder-queue';
+import {
+  prepareResearchReview,
+  researchQueue,
+  researchQuote,
+  researchLimits,
+} from './research-queue';
+import {
+  builderJobProgress,
+  builderQueue,
+  builderTime,
+  watchBuilderQueue,
+  workerCounter,
+} from './builder-queue';
 import { CloudTransition } from './cloud-transition';
 import { heroRosterIcon, petRosterIcon, rosterIcon, siegeIcon } from './roster-art';
-import { eternalTomeRemaining } from './eternal-tome-feedback';
-import { rageVialRemaining } from './rage-vial-feedback';
 import type { SiegeCargoEntry } from '../game/siege-cargo';
 import { canOpenPracticeCargo, practiceCargoView, changePracticeCargo, recipeCargo } from './practice-cargo-view';
 import { armyLink } from '../game/army-share';
@@ -97,10 +164,9 @@ import { createMergeReview, mergeReviewView, type PendingMergeReview } from './m
 import type { PresetHero } from '../game/army';
 import { SQUAD_KEYS, SQUADS, isSquad, type SquadKind } from '../game/squads';
 import { squadInfo, squadCard } from './squad-cards';
-import { trainingCards, type ArmyFill } from './training-card';
+import { patchFill, trainingCards, type ArmyFill } from './training-card';
 import { boostOptions, boostDialog, sameBoost, stopReview, stopDialog, type BoostReview, type StopReview } from './super-boost';
 import { isSiege } from '../game/special-troops';
-import { phoenixLifeFraction } from '../game/native-status';
 import { SPLIT_HOG_KINDS, isSplitHog, type DeployTroopKind } from '../game/recalled-split-troops';
 import { guideRingExtent } from '../game/practice-framing';
 import { bindPracticeArrow } from './practice-arrow';
@@ -133,14 +199,12 @@ import {
   battleSpellView,
   recallDeployment,
   battleHeroView,
-  portalFeedback,
-  axeFeedback,
+  allForcesSpent,
   battleHeroHotkey,
   battleLegacyHeroView,
-  heroRevivalPending,
 } from './battle-live-view';
-import { battleSpeedControl, battleControls, practiceGuideBanner, practiceRestartAvailable, practiceRestartWindow, type PracticeRestart, playTutorialButton, exitCopy, placementHint, surrenderWindow, patchSurrender } from './battle-controls';
-import { battleClock, battleClockLabel, battleClockValue, clock } from './battle-clock';
+import { battleSpeedControl, battleControls, practiceGuideBanner, practiceRestartAvailable, practiceRestartWindow, type PracticeRestart, playTutorialButton, exitCopy, allForcesDeployed, placementHint, surrenderWindow, patchSurrender } from './battle-controls';
+import { battleClock, battleClockLabel, battleClockValue, battleCountdown, clock } from './battle-clock';
 import { battleResultView, nextResultScout } from './battle-result-view';
 import { battleLogWindow } from './battle-log-window';
 import { battleLogRow, recordedCargoDraft } from './battle-log-view';
@@ -180,15 +244,41 @@ import {
 } from '../game/skeleton-stats';
 import { SPELL_LEVELS } from '../game/spell-progression';
 import { OBSTACLES } from '../game/obstacles';
-import { bannerKey, PLACED_OBJECTS, DECORATION_TEXTS } from '../game/decorations';
+import { bannerKey, bannerRadius, PLACED_OBJECTS, DECORATION_TEXTS } from '../game/decorations';
 import { TRADER_GEM_TOWN_HALL, TRADER_TOWN_HALL, traderWeek } from '../game/trader';
-import { traderDealView, weeklyCountdown, weeklyDealsView, weeklyResetDate } from './weekly-deals';
+import { checkTraderReview, openTraderReview } from './trader-review';
+import {
+  currentPaidDeal,
+  paidDealReview,
+  traderDealView,
+  weeklyCountdown,
+  weeklyDealsUnchanged,
+  weeklyDealsView,
+  weeklyResetDate,
+} from './weekly-deals';
 import { GEM_TEXTS, TREASURE_PACKS, type GemResource } from '../game/gem-costs';
 import { reviewTreasure, treasureReviewView, type TreasureReview } from './treasure-review';
-import { emptyOffer, gemOfferTitle, gemOfferBody, patchGemOffer, toggleGemDetails } from './gem-offer';
 import {
-  finishAction, patchSpeedup, reviewSpeedup, speedupBody, speedupQuote,
-  type SpeedupQuote, type SpeedupReview,
+  emptyOffer,
+  gemOfferTitle,
+  gemOfferBody,
+  patchGemOffer,
+  toggleGemDetails,
+} from './gem-offer';
+import {
+  finishFace,
+  finishOffer,
+  patchFinishOffer,
+  patchSpeedup,
+  reviewObstacleSpeedup,
+  reviewHeroSpeedup,
+  reviewPetSpeedup,
+  reviewResearchSpeedup,
+  reviewSpeedup,
+  speedupBody,
+  speedupQuote,
+  type SpeedupQuote,
+  type SpeedupReview,
 } from './building-speedup';
 import { upgradeCancellation, type UpgradeCancellation } from '../game/building-job';
 import { prepareDecisionArt, stopUpgradeBody, updateStopUpgrade } from './building-cancellation';
@@ -213,6 +303,7 @@ import { Fullscreen, safariTab } from './fullscreen';
 import { trapDialogTab, typingTarget } from './keyboard';
 import { heroGallery, showHeroSwap, hallTabs, scrollHeroes, patchHeroTile, rememberHeroGallery, returnToHeroTile, toggleHallDefence } from './hero-gallery';
 import { activationInstructions } from './hero-activation';
+import { buildingFinishAt, heroFinishAt, laboratoryFinishAt } from '../game/work-forecast';
 import { heroDisplaySetup, heroHallState, heroHallUpgradeView } from './hero-hall';
 import { journeyTrack, scrollJourney, dismissJourneyReview, requestJourneyReward } from './journey-track';
 import { journeyView, journeyRewardPreview, journeySnapshot } from './journey-view';
@@ -247,20 +338,33 @@ import {
   type HeroKind,
   type PetKind,
 } from '../game/native-hero-data';
+import { JOURNEY_QUEST_STARS, JOURNEY_TIERS, JOURNEY_TOWN_HALL } from '../game/heroes-journey';
 import {
-  JOURNEY_QUEST_STARS,
-  JOURNEY_TIERS,
-  JOURNEY_TOWN_HALL,
-} from '../game/heroes-journey';
+  applyHelperReview,
+  helperDialog,
+  reviewAssignment,
+  reviewConversion,
+  reviewStop,
+  updateHelperDialog,
+  type HelperReview,
+} from './helper-review';
+import { ProspectorView } from './prospector';
 import { morselControls, reviewMorsel, updateMorsel } from './morsel';
-import { boostItem, MORSEL, MAGIC_ITEMS, MAGIC_ITEM_KINDS, validMagicItem } from '../game/magic-items';
-import { inventoryWindow, patchInventory, revealInventoryTile } from './inventory-window';
+import {
+  boostItem,
+  MORSEL,
+  MAGIC_ITEMS,
+  MAGIC_ITEM_KINDS,
+  validMagicItem,
+} from '../game/magic-items';
+import { inventoryWindow, patchInventory, revealInventoryTile, selectInventoryTile } from './inventory-window';
 import {
   inventoryPrompt, reviewItem, updateInventoryPrompt, useReviewedItem, type InventoryReview,
 } from './inventory-review';
 import {
   conversionQuote,
   conversionResourceName,
+  helperHutRefs,
   helperSessionPreview,
   helperTargetDetail,
 } from './helper-hut';
@@ -308,10 +412,8 @@ import {
   type TownHallTier,
 } from './townhall-progression';
 import {
-  armySpace,
   emptyArmy,
   emptySpells,
-  spellSpace,
   moveSlotEntries,
   type ArmyPreset,
 } from '../game/army';
@@ -352,7 +454,6 @@ import {
   type RaidRecord,
   makeBuilding,
   formatTime,
-  BATTLE_SECONDS,
   nextBattleSpeed,
   PREP_SECONDS,
   DEPLOYMENT_BOUNDARY_WARNING,
@@ -411,7 +512,7 @@ import {
 } from '../game/save';
 import { STAR_BONUS_STARS, TOWN_HALL_BOOST_MULTIPLIER, TREASURY_RESOURCES, type Treasury } from '../game/leagues';
 import { bonusLocked, castleRepair, lockedStarBonus } from './castle-repair';
-import { starBonusInfo, bonusOverviewButton, showCurrentBonus, starBonusOverview } from './star-bonus-overview';
+import { bonusStars, updateBonusStars, starBonusInfo, bonusOverviewButton, showCurrentBonus, starBonusOverview } from './star-bonus-overview';
 import { TreasuryDeposit } from './treasury-deposit';
 import { bonusReceiptSummary, TREASURY_NAMES } from './treasury-view';
 import { patchTreasury, treasuryTabs, treasuryWindow, type TreasuryReceipt } from './treasury-window';
@@ -430,15 +531,27 @@ import { layoutSlotView, sharedLayoutView } from './layout-slot-view';
 import { nameText } from '../game/chief-name';
 import { NameDialog, nameSetting, updateNameSetting } from './chief-name';
 import { settingsRows, settingsSaveStatus } from './settings-view';
-import { deploymentAttributes, deploymentSizeWindow, settingsWindow, updateDeploymentSize } from './settings-window';
+import { deploymentAttributes, deploymentSizeWindow, resizeDeployment, settingsWindow, updateDeploymentSize } from './settings-window';
 import { backupReviewView } from './backup-review-view';
-import { GUIDE_TOPICS, GUIDE_VILLAGE, GUIDE_TOUCH, GUIDE_KEYS, guideBattleModes } from './guide-view';
 import {
-  STARTER_TIERS,
-  type StarterGrant,
-} from '../game/starter-challenges';
-import { starterPassView } from './starter-pass-view';
-import { starterLauncher, starterProfileCard, starterPassBody, patchStarterPass, updateStarterArrows, focusStarterReward } from './starter-pass';
+  GUIDE_TOPICS,
+  GUIDE_VILLAGE,
+  GUIDE_TOUCH,
+  GUIDE_KEYS,
+  guideBattleModes,
+} from './guide-view';
+import { STARTER_TIERS, type StarterGrant } from '../game/starter-challenges';
+import { starterPassView, watchStarterPass } from './starter-pass-view';
+import {
+  type StarterTab,
+  selectStarterTab,
+  starterLauncher,
+  starterProfileCard,
+  starterPassBody,
+  patchStarterPass,
+  updateStarterArrows,
+  focusStarterReward,
+} from './starter-pass';
 // A facility gate and its destination share the same catalog key.
 const FACILITIES: Partial<Record<NonNullable<Panel>, BuildingKind>> = {
   research: 'laboratory',
@@ -492,7 +605,6 @@ const armyAction = (action: string, art: string, label: string, tone: string, di
     `game-btn ${tone}`,
     `title="${label}" aria-label="${label}"${disabled ? ' disabled' : ''}`,
   );
-const pct = (v: number) => `${Math.max(0, Math.min(100, Number.isNaN(v) ? 0 : v))}%`;
 /** The one place that says what a building level actually buys you. */
 export function statRows(
   building: Building,
@@ -889,18 +1001,23 @@ type DrawerParts = {
 };
 /** Elements updateLive() patches, looked up once per rebuild instead of every 250 ms. */
 type ArmyShow = 'all' | 'unlocked' | 'ready';
+type BuildingRow = { button: HTMLButtonElement; status: HTMLElement };
 type LiveRefs = {
+  helperHut?: ReturnType<typeof helperHutRefs>;
+  hutTimers?: { el: HTMLElement; end: number; seconds: number }[];
   journey?: { timer: HTMLElement | null; notes: HTMLElement[]; balances?: string };
-  buildingListRows: { button: HTMLButtonElement; status: HTMLElement }[];
+  buildingListRows: BuildingRow[];
+  buildingListWatch?: { revision: number; timers: (BuildingRow & { building: Building })[] };
   heroTimers: HTMLElement[];
-  helperTimers: HTMLElement[];
-  helperJobTimes: HTMLElement[];
   heroGems: HTMLElement[];
-  petTimers: HTMLElement[];
   petGems: HTMLElement[];
   heroCards: HTMLButtonElement[];
   tray: HTMLElement | null;
-  trayButtons: HTMLButtonElement[];
+  trayButtons: {
+    el: HTMLButtonElement;
+    action: string;
+    previous?: ReturnType<typeof battleTroopView | typeof battleSpellView | typeof battleSquadView>;
+  }[];
   deployLabel: HTMLElement | null;
   resources: HTMLElement[];
   collectButton: HTMLElement | null;
@@ -909,15 +1026,14 @@ type LiveRefs = {
   obstacleTimes: HTMLElement[];
   upgrades: HTMLElement[];
   finishes: HTMLElement[];
-  research: HTMLElement | null;
+  researchTimers: HTMLElement[];
   researchCost: HTMLElement | null;
   boostTimers: HTMLElement[];
-  armyCounts: HTMLElement[];
+  armyCounts: { el: HTMLElement; tile: HTMLElement; type: string; kind: string; fill: HTMLButtonElement }[];
   armyCapacityButtons: HTMLElement[];
   siegeReserve: HTMLElement | null;
   contextJob: HTMLProgressElement | null;
   contextCollect: HTMLButtonElement | null;
-  queue: HTMLElement | null;
   attackFooter: HTMLElement | null;
   battleTimer: HTMLElement | null;
   battlePhase: HTMLElement | null;
@@ -926,7 +1042,6 @@ type LiveRefs = {
   destructionFill: HTMLElement | null;
   battleExit: HTMLElement | null;
   battleStars: HTMLElement | null;
-  battleGoals: HTMLElement | null;
 };
 type RepeatAttack = Pick<Battle, 'index' | 'catalog'> & { match?: 'ladder' | 'casual' };
 
@@ -973,6 +1088,7 @@ export class HUD {
   private editorCollapsed = false;
   private inventoryScroll = 0;
   onLayoutFinished = () => {};
+  private readonly compactDeployment = window.matchMedia('(max-width: 700px), (hover: none) and (pointer: coarse)');
   private readonly landscape = window.matchMedia('(min-width: 568px) and (min-aspect-ratio: 4/3)');
   private renderedShopTab: string | null = null;
   /** The decoration whose Stash the context card is asking to confirm. */
@@ -1007,6 +1123,8 @@ export class HUD {
   private cookbookFilter: CookbookFilter = 'all';
   private cookbookCastleOpen = new Set<string>();
   private cookbookStripScroll = new Map<string, number>();
+  // A HUD rebuild (rotation, recall, settings) must not restart the notice.
+  private readonly deploymentNoticeEnd = new WeakMap<Battle, number>();
   private toastTimer?: ReturnType<typeof setTimeout>;
   private toastScope?: { battle: Battle | null; editing: boolean; step?: PracticeStep };
   private deferredResultToast?: string;
@@ -1027,10 +1145,10 @@ export class HUD {
     this.repeatPointer = pointerId;
     this.repeatControl = control;
     const action = control.dataset.action!;
+    const [command, kind] = action.split(':');
     const tick = () => {
       if (!control.isConnected || control.matches(':disabled')) return this.stopRepeat();
       this.repeatedClick = true;
-      const [command, kind] = action.split(':');
       const m = this.model;
       if (
         (command === 'train' && !m.troopRoom(kind as TroopKind | SquadKind)) ||
@@ -1044,8 +1162,11 @@ export class HUD {
         return;
       }
       this.action(action);
-      if (this.drawerPanel === 'army') updateLineup(this.drawerEl, m, hudAsset, heroPortrait);
-      this.updateLive();
+      // Recipe adjustments patch only the draft until Save.
+      if (command !== 'recipe-adjust') {
+        if (this.drawerPanel === 'army') updateLineup(this.drawerEl, m, hudAsset, heroRosterIcon);
+        this.updateLive();
+      }
       this.repeatTimer = setTimeout(tick, 110);
     };
     this.repeatTimer = setTimeout(tick, 450);
@@ -1084,6 +1205,7 @@ export class HUD {
   private lastAnchorTop = -1;
   /** The card the last anchor position was written to; a rebuilt card must be placed again. */
   private anchorCard: HTMLElement | null = null;
+  private contextCard: HTMLElement | null = null;
   private observedAnchor: HTMLElement | null = null;
   private anchorResize?: ResizeObserver;
   private anchorWidth = 470;
@@ -1107,12 +1229,14 @@ export class HUD {
   private liveRefs: LiveRefs | null = null;
   private pendingUpgrade?: UpgradeReview;
   private collectorBoost?: CollectorBoostReview;
+  private helperPrompt?: { review: HelperReview; origin: PanelReturn };
   private potion?: { review: PotionReview; origin?: PanelReturn };
   private pendingStop?: UpgradeCancellation;
   private speedup?: { review: SpeedupReview; displayed: SpeedupQuote; origin?: PanelReturn };
   private upgradeFooterMarkup = '';
   private infoActionMarkup = '';
   private builderMenuKey = '';
+  private builderWatch?: ReturnType<typeof watchBuilderQueue>;
   private researchQueueKey = '';
   private progressionJump = 0;
   private progressionOverviewKey = '';
@@ -1185,6 +1309,15 @@ export class HUD {
         strip.scrollLeft += e.deltaY * step;
       },
       { signal, passive: false },
+    );
+    this.drawerEl.addEventListener(
+      'toggle',
+      (event) => {
+        const info = event.target;
+        if (info instanceof HTMLDetailsElement && info.open && info.classList.contains('shop-info'))
+          this.revealShopInfo(info);
+      },
+      { capture: true, signal },
     );
     // Keep the coach ring on the visible target when scrolling without a render.
     this.drawerEl.addEventListener('animationend', (e) => {
@@ -1297,7 +1430,10 @@ export class HUD {
     const releaseAction = (e: PointerEvent) => {
       if (e.pointerId === this.repeatPointer) this.stopRepeat();
       this.pressedActions.delete(e.pointerId);
-      if (e.type === 'pointercancel') this.cancelledActionPointers.delete(e.pointerId);
+      // A release outside the HUD cannot click the original action. WebKit
+      // can reuse that mouse ID for the synthetic click of a later touch.
+      if (e.type === 'pointercancel' || !this.root.contains(e.target as Node))
+        this.cancelledActionPointers.delete(e.pointerId);
       // The browser dispatches click after pointerup; render on the next frame.
       if (!this.pressedActions.size && this.renderPending) this.scheduleRender();
     };
@@ -1341,12 +1477,25 @@ export class HUD {
         if (this.isWorkQueue()) this.positionWorkQueue();
         this.canvasPlacementBoxes = null;
         this.positionCanvasPlaceActions(this.scene.ghostScreenPoint());
+        if (this.panel === 'deployment-size' || model.battle)
+          resizeDeployment(this.root, model.state.settings);
         // Narrowing the viewport can leave the selected deployment card offscreen.
         // Move only the tray, keeping both the selection and the battlefield in place.
         this.deploymentPager.revealSelected();
+        if (this.panel === 'achievements' && document.activeElement?.closest('.star-bonus')) {
+          // A rotation reflows the profile rows above the focused reward.
+          requestAnimationFrame(() => {
+            const target = document.activeElement;
+            if (this.panel === 'achievements' && target?.closest('.star-bonus'))
+              target.scrollIntoView({ block: target.matches('.star-bonus-head') ? 'start' : 'nearest' });
+          });
+        }
         if (this.panel === 'research') updateLabPages(this.modalEl);
         if (this.panel === 'starter') updateStarterArrows(this.modalEl);
-        if (this.drawerPanel === 'shop') this.revealShopCategory();
+        if (this.drawerPanel === 'shop') {
+          this.revealShopCategory();
+          this.revealShopInfo();
+        }
         // The card's size and the HUD floor are measured again on the next frame.
         this.anchorCard = null;
         this.markCoachTarget();
@@ -1590,6 +1739,7 @@ export class HUD {
     this.deploymentPager.disconnect();
     this.campaignMapObserver?.disconnect();
     this.anchorResize?.disconnect();
+    this.scene.buildingMenuBounds = null;
     this.stopRepeat();
     this.cancelDrawerDrag?.();
     this.stopLiveTimer?.();
@@ -1691,12 +1841,12 @@ export class HUD {
     return this.safeInsets;
   }
   positionContext() {
-    const card = this.contextEl.querySelector<HTMLElement>(
-      '.building-context[data-anchor]:not(.building-menu)',
-    );
+    // Context replacement already found the card. Avoid querying the DOM on every frame.
+    const card = this.contextCard;
     if (card !== this.observedAnchor) {
       this.anchorResize?.disconnect();
       this.observedAnchor = card;
+      this.scene.buildingMenuBounds = null;
       if (card && typeof ResizeObserver !== 'undefined') {
         this.anchorResize ??= new ResizeObserver(() => {
           this.anchorCard = null;
@@ -1709,6 +1859,12 @@ export class HUD {
       this.anchorCard = null;
       this.lastAnchorLeft = -1;
       this.lastAnchorTop = -1;
+      return;
+    }
+    if (this.scene.buildingMenuBounds && this.anchorCard === card) return;
+    if (card.classList.contains('building-menu')) {
+      this.anchorCard = card;
+      this.scene.buildingMenuBounds = card.getBoundingClientRect();
       return;
     }
     // #context is rebuilt with innerHTML: a new card has no inline position yet. Its size and
@@ -1890,10 +2046,22 @@ export class HUD {
         : null;
     this.show(previous.panel, previous.path);
     this.modalScrollBody()?.scrollTo(...previous.scroll);
-    if (previous.panel === 'research') updateLabPages(this.modalEl);
     if (previous.panel === 'blacksmith' && previous.focus?.action?.startsWith('unit-preview:'))
       revealEquipment(this.modalEl, 'detail');
     restoreFocusMark(previous.focus);
+    if (previous.panel === 'research') {
+      // Rotation can change the number of rows and the scroll axis during review.
+      const card = document.activeElement?.closest('.training-card');
+      const grid = card?.closest('.research-grid');
+      if (card && grid && this.modalEl.contains(grid)) {
+        const box = card.getBoundingClientRect();
+        const viewport = grid.getBoundingClientRect();
+        if (box.left < viewport.left - 1 || box.right > viewport.right + 1 ||
+            box.top < viewport.top - 1 || box.bottom > viewport.bottom + 1)
+          card.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+      }
+      updateLabPages(this.modalEl);
+    }
     if (previous.panel === 'campaign' && previous.focus?.action === 'campaign-snack' &&
         !this.modalEl.querySelector('.attack-snack:not([hidden])'))
       this.modalEl.querySelector<HTMLButtonElement>('.attack-bonus')?.focus({ preventScroll: true });
@@ -1913,12 +2081,14 @@ export class HUD {
       this.focusTraderDeal(previous.focus.action.slice('trader-manage:'.length));
   }
   private panelBack() {
+    if (this.panel === 'trader' && this.dealReview) return this.leaveDealReview();
     const previous = this.menuPath.backFrom(this.panel);
     if (previous && !this.model.battle) this.restorePanel(previous);
   }
   private show(panel: Panel, returning?: MenuPath) {
     if (this.applyingVillage && panel !== 'import-confirm') return;
     if (this.panel !== panel) this.backupImportTicket++;
+    if (panel === 'helpers') this.prospector = new ProspectorView();
     if (panel !== 'change-name') this.nameDialog = undefined;
     if (panel !== 'army-presets') this.recipeEditor = undefined;
     if (this.panel === 'layouts' || panel === 'layouts') {
@@ -1931,14 +2101,18 @@ export class HUD {
       this.surrenderBattle = battle;
     } else if (this.panel === 'surrender') this.surrenderBattle = undefined;
     if (panel === 'starter' && this.panel !== panel && !returning) {
+      this.model.acknowledgeStarterHint('launcher');
+      this.starterTab = this.model.state.starterHint === 'rewards' ? 'challenges' : 'rewards';
       this.starterReceipt = undefined;
       this.starterRewardJump = 0;
+      this.starterTrackOffset = 0;
       this.starterGroupJump = this.model.townhallLevel;
       this.starterView = undefined;
     }
     if (panel === 'achievements' && this.panel !== panel && !returning) {
       this.achievementReceipt = undefined;
       this.bonusReceipt = undefined;
+      this.bonusChanged = false;
     }
     if (panel === 'treasury' && this.panel !== panel && !returning && this.menuPath.backFrom(this.panel)?.panel !== 'treasury')
       this.treasuryReceipt = undefined;
@@ -2010,7 +2184,13 @@ export class HUD {
     if (panel !== 'building-upgrade' && this.shortfallReturn?.panel !== 'building-upgrade')
       this.pendingUpgrade = undefined;
     if (panel !== 'collector-boost') this.collectorBoost = undefined;
+    if (panel !== 'helper-review') this.helperPrompt = undefined;
     if (panel !== 'work-potion') this.potion = undefined;
+    if (panel !== 'trader' && this.dealReview) {
+      this.dealReview.dialog.close();
+      this.dealReview = undefined;
+    }
+    if (panel !== 'builders') this.builderWatch = undefined;
     if (panel !== 'magic-items') this.inventoryReview = undefined;
     if (panel === 'magic-items' && this.panel !== panel && !returning) this.magicSelection = undefined;
     if (panel !== 'speedup') this.speedup = undefined;
@@ -2022,7 +2202,7 @@ export class HUD {
     if (panel) {
       this.drawerPanel = null;
       const keepMapSelection =
-        panel === 'buildings' &&
+        (panel === 'buildings' || (panel === 'info' && !!selectedBanner(this.model))) &&
         !this.model.battle &&
         !this.model.placement &&
         !this.model.decorationPlacement &&
@@ -2044,6 +2224,7 @@ export class HUD {
     }
   }
   private closePanel() {
+    if (this.panel === 'trader' && this.dealReview) return this.leaveDealReview();
     if (this.applyingVillage) return;
     if (this.panel === 'change-name') {
       this.nameDialog = undefined;
@@ -2057,6 +2238,12 @@ export class HUD {
     if (this.panel === 'layouts') this.layoutShareTicket++;
     if (this.panel === 'surrender') this.surrenderBattle = undefined;
     if (this.panel === 'practice-restart') this.practiceReview = undefined;
+    if (this.panel === 'helper-review' && this.helperPrompt && !this.model.battle) {
+      const { origin, review } = this.helperPrompt;
+      this.restorePanel(origin);
+      if (!this.modalEl.contains(document.activeElement)) this.focusHelperCard(review.kind);
+      return;
+    }
     if (this.panel === 'speedup' || this.panel === 'work-potion') {
       const origin = this.panel === 'speedup' ? this.speedup?.origin : this.potion?.origin;
       this.speedup = undefined;
@@ -2672,6 +2859,7 @@ export class HUD {
           view.canReview &&
           candidate?.canReview &&
           candidate.reviewed === p.reviewed &&
+          candidate.fillInstead === view.fillInstead &&
           candidate.quote.amount === view.quote.amount &&
           candidate.quote.gems === view.quote.gems
         ) this.treasureConfirm = reviewTreasure(m, p.resource, p.share);
@@ -2700,7 +2888,12 @@ export class HUD {
         break;
       }
       case 'gem-details':
-        if (this.panel === 'shortfall' || this.panel === 'treasure' || this.panel === 'speedup')
+        if (
+          this.panel === 'shortfall' ||
+          this.panel === 'treasure' ||
+          this.panel === 'speedup' ||
+          this.dealReview
+        )
           toggleGemDetails(this.modalEl);
         break;
       case 'shortfall-review': {
@@ -3006,7 +3199,7 @@ export class HUD {
         }
         break;
       case 'obstacle-finish':
-        m.finishObstacleRemoval(Number(arg));
+        if (!this.panel) this.showSpeedup(reviewObstacleSpeedup(m, Number(arg)));
         break;
       case 'close-drawer':
         this.closeDrawer();
@@ -3035,6 +3228,9 @@ export class HUD {
       case 'hall-defence-close':
       case 'hall-defence':
         if (this.panel === 'heroes') toggleHallDefence(this.modalEl, m);
+        break;
+      case 'banner-info':
+        if (m.selectedDecoration?.id === Number(arg) && selectedBanner(m)) this.show('info');
         break;
       case 'banner-remove': {
         const post = m.selectedDecoration;
@@ -3078,6 +3274,10 @@ export class HUD {
         const kind = arg as HeroKind;
         if (this.panel !== 'heroes' || !HERO_KINDS.includes(kind)) break;
         this.heroHallJump = kind;
+        if (verb === 'hall-review' && m.heroProgress(kind)?.upgradeEnd) {
+          this.showSpeedup(reviewHeroSpeedup(m, kind));
+          break;
+        }
         if (verb === 'hall-return') returnToHeroTile(this.modalEl, kind);
         else if (verb === 'hall-cancel') this.action(`hero-cancel-request:${kind}`);
         else {
@@ -3197,10 +3397,33 @@ export class HUD {
         this.show('trader-equipment');
         break;
       case 'trader-buy': {
-        const week = this.actionSource?.dataset.dealWeek;
-        m.buyDeal(arg, week === undefined ? undefined : Number(week));
+        if (this.panel !== 'trader' || this.dealReview) break;
+        const root = this.actionSource?.closest<HTMLElement>('[data-panel="trader"]');
+        if (!root || !this.modalEl.contains(root)) break;
+        const week = Number(this.actionSource?.dataset.dealWeek);
+        const deal = m.traderDeals.find((d) => d.id === arg);
+        if (deal?.gems) {
+          const quote = paidDealReview(m, arg, week);
+          if (quote) {
+            const dialog = openTraderReview(root, quote, this.traderArt(quote), () =>
+              this.leaveDealReview(),
+            );
+            this.dealReview = { quote, dialog };
+          } else {
+            this.render();
+            this.focusTraderDeal(arg);
+          }
+          break;
+        }
+        m.buyDeal(arg, week);
         this.render();
         if (this.panel === 'trader') this.focusTraderDeal(arg);
+        break;
+      }
+      case 'trader-cancel':
+      case 'trader-confirm': {
+        if (this.panel === 'trader' && this.dealReview)
+          this.leaveDealReview(this.actionSource?.dataset.action === 'trader-confirm');
         break;
       }
       case 'trader-manage': {
@@ -3217,6 +3440,31 @@ export class HUD {
         } else this.show('blacksmith');
         break;
       }
+      case 'starter-tab': {
+        if (
+          this.panel !== 'starter' ||
+          !m.starterActive ||
+          (arg !== 'rewards' && arg !== 'challenges')
+        )
+          break;
+        if (this.starterTab === arg) break;
+        if (arg === 'challenges')
+          this.starterTrackOffset = this.modalEl.querySelector('.starter-track')?.scrollLeft ?? 0;
+        this.starterTab = arg;
+        if (arg === 'rewards' && m.state.starterHint === 'rewards') {
+          m.acknowledgeStarterHint('rewards');
+          this.render();
+        } else selectStarterTab(this.modalEl, arg);
+        this.modalScrollBody()?.scrollTo(0, 0);
+        if (arg === 'rewards') {
+          this.modalEl.querySelector('.starter-track')?.scrollTo(this.starterTrackOffset, 0);
+          updateStarterArrows(this.modalEl);
+        }
+        this.modalEl
+          .querySelector<HTMLElement>(`#starter-tab-${arg}`)
+          ?.focus({ preventScroll: true });
+        break;
+      }
       case 'starter-move': {
         if (this.panel !== 'starter' || (arg !== 'left' && arg !== 'right')) break;
         const index = updateStarterArrows(this.modalEl, arg);
@@ -3230,7 +3478,7 @@ export class HUD {
         break;
       }
       case 'starter-claim': {
-        if (this.panel !== 'starter') break;
+        if (this.panel !== 'starter' || this.starterTab !== 'rewards') break;
         const index = Number(arg),
           row = this.starterView?.tiers[index];
         if (row?.status === 'ready' && m.claimStarterTier(index, row.grant)) this.starterReceipt = row.grant;
@@ -3419,9 +3667,13 @@ export class HUD {
         this.craftingStation = Number(arg);
         this.show('crafting');
         break;
-      case 'helpers':
+      case 'helpers': {
+        const role = arg || 'builder';
+        if (role !== 'prospector' && !HELPER_KINDS.includes(role as HelperKind)) break;
         this.show('helpers');
+        if (this.panel === 'helpers') this.focusHelperCard(role as HelperKind | 'prospector');
         break;
+      }
       case 'helper-buy': {
         const kind = arg as HelperKind;
         if (HELPER_KINDS.includes(kind) && m.buyHelper(kind)) {
@@ -3453,34 +3705,59 @@ export class HUD {
         }
         break;
       case 'alchemy-convert':
-        if (m.convertResources(this.alchemyFrom, this.alchemyTo, this.alchemyTake())) {
-          this.alchemyAmount = null;
-          this.audio.play('collect');
-          this.render();
-          this.focusHelperCard('alchemist');
-        }
+        this.reviewHelper(
+          reviewConversion(m, this.alchemyFrom, this.alchemyTo, this.alchemyAmount),
+        );
         break;
       case 'helper-stop': {
         const kind = arg as HelperKind;
-        if (HELPER_KINDS.includes(kind) && m.stopHelperRepeat(kind)) {
-          this.helperRepeat[kind] = false;
-          this.render();
-          this.focusHelperCard(kind);
-        }
+        if (HELPER_KINDS.includes(kind)) this.reviewHelper(reviewStop(m, kind));
         break;
       }
       case 'helper-assign': {
-        const [kind, id] = [
-          arg.slice(0, arg.indexOf('.')) as HelperKind,
-          arg.slice(arg.indexOf('.') + 1),
-        ];
+        const kind = arg.slice(0, arg.indexOf('.')) as HelperKind;
+        const id = arg.slice(arg.indexOf('.') + 1);
         if (!HELPER_KINDS.includes(kind)) break;
         const job = m.helperJobs(kind).find((j) => helperJobId(j.target) === id);
-        if (job && m.assignHelper(kind, job.target, this.helperRepeat[kind])) {
-          this.audio.play('build');
-          this.render();
-          this.focusHelperCard(kind);
+        if (job) this.reviewHelper(reviewAssignment(m, kind, job, this.helperRepeat[kind]));
+        break;
+      }
+      case 'helper-review-repeat': {
+        const review = this.helperPrompt?.review;
+        if (this.panel === 'helper-review' && review?.action === 'assign') {
+          review.repeat = !review.repeat;
+          this.modalEl
+            .querySelector('.helper-check')
+            ?.setAttribute('aria-pressed', String(review.repeat));
         }
+        break;
+      }
+      case 'confirm-helper': {
+        if (this.panel !== 'helper-review' || !this.helperPrompt) break;
+        const { review } = this.helperPrompt;
+        if (!applyHelperReview(m, review)) {
+          updateHelperDialog(this.modalEl, m, review);
+          break;
+        }
+        if (review.action === 'convert') {
+          this.alchemyAmount = null;
+          this.audio.play('collect');
+        } else if (review.action === 'assign') {
+          this.helperRepeat[review.kind] = review.repeat;
+          this.audio.play('build');
+        } else this.helperRepeat[review.kind] = false;
+        this.closePanel();
+        this.focusHelperCard(review.kind);
+        break;
+      }
+      case 'prospector': {
+        if (this.panel !== 'helpers' || !m.helperHut) break;
+        if (arg !== 'jump') {
+          if (this.prospector.action(m, arg)) this.audio.play('collect');
+          this.render();
+        }
+        const focus = arg === 'review' ? 'confirm' : arg === 'cancel' ? 'review' : arg;
+        this.focusHelperCard('prospector', arg === 'jump' ? undefined : `prospector:${focus}`);
         break;
       }
       case 'helper-jump':
@@ -3656,11 +3933,8 @@ export class HUD {
         break;
       }
       case 'hero-finish': {
-        const kind = (HERO_KINDS as string[]).includes(arg) ? (arg as HeroKind) : 'king';
-        if (m.finishRosterHero(kind) && this.panel === 'heroes') {
-          this.render();
-          this.focusHeroCard(kind, `hero-upgrade:${kind}`);
-        }
+        if (this.panel === 'heroes' && (HERO_KINDS as string[]).includes(arg))
+          this.showSpeedup(reviewHeroSpeedup(m, arg as HeroKind));
         break;
       }
       case 'warden-mode':
@@ -3722,18 +3996,12 @@ export class HUD {
         }
         break;
       }
-      case 'pet-finish': {
-        const pending = m.petProgress.research?.kind,
-          source = this.actionSource?.closest<HTMLElement>('[data-pet]')?.dataset.pet;
-        if (
-          pending &&
-          (!source || source === pending) &&
-          m.finishPetResearch() &&
-          this.panel === 'pets'
-        ) {
-          this.render();
-          this.focusPetCard(pending, `pet-research:${pending}`);
-        }
+      case 'pet-finish':
+      case 'pet-job-finish': {
+        const pending = m.petProgress.research?.kind;
+        const source = this.actionSource?.closest<HTMLElement>('[data-pet]')?.dataset.pet;
+        if (this.panel === 'pets' && pending && (verb === 'pet-job-finish' || source === pending))
+          this.showSpeedup(reviewPetSpeedup(m));
         break;
       }
       case 'pet-assign': {
@@ -3935,6 +4203,7 @@ export class HUD {
         if (!m.battle && (m.laboratory || m.state.research)) this.show('research-queue');
         break;
       case 'builders':
+        m.acknowledgeBuilderHint();
         this.show('builders');
         break;
       case 'builder-option': {
@@ -4064,6 +4333,19 @@ export class HUD {
       case 'campaign-continue': {
         const next = this.campaignPanel.next;
         if (next !== null) this.revealCampaignStage(next);
+        break;
+      }
+      case 'coach-speedup': {
+        if (this.panel || this.drawerPanel || m.editing || m.state.openingStep !== 1) break;
+        const cannon = m.state.buildings.find((b) => b.id === Number(arg));
+        if (cannon?.kind === 'cannon' && cannon.constructing) this.openSpeedup(cannon);
+        break;
+      }
+      case 'coach-attack': {
+        if (this.panel || this.drawerPanel || m.state.openingStep !== 3) break;
+        const step = villageCoach(m, null, this.tab);
+        if (step?.attack !== undefined && step.attack === Number(arg))
+          this.action(`attack:${step.attack}`);
         break;
       }
       case 'coach-reveal': {
@@ -4220,7 +4502,11 @@ export class HUD {
         break;
       }
       case 'research-finish':
-        m.finishResearch();
+        if (
+          this.panel === 'research' ||
+          (this.panel === 'research-review' && this.reviewedResearch === m.state.research?.kind)
+        )
+          this.showSpeedup(reviewResearchSpeedup(m));
         break;
       case 'train-five':
         if (isSquad(arg)) m.trainSquad(arg, 5);
@@ -4796,7 +5082,9 @@ export class HUD {
       case 'campaign':
         if (this.panel === 'campaign-scout') this.returnFromScout();
         else {
-          this.campaignPanel.openFromVillage(!m.state.tutorial && !m.goblinStars);
+          this.campaignPanel.openFromVillage(
+            !m.state.tutorial && (!m.goblinStars || m.state.openingStep === 10),
+          );
           this.show('campaign');
         }
         break;
@@ -4807,6 +5095,9 @@ export class HUD {
         if (this.panel !== 'achievements' || !this.bonusReview) break;
         const review = this.bonusReview;
         const taken = m.collectStarBonus(review);
+        this.bonusChanged = !taken && m.starBonusReady && !m.battle;
+        // A changed quote must stay visible alongside the corrected amounts.
+        if (this.bonusChanged) this.toast('');
         if (taken) {
           this.bonusReceipt = review;
           this.treasuryDeposit.queue(review.deposit);
@@ -5076,7 +5367,6 @@ export class HUD {
         if (m.battle === this.hudBattle && m.nextLadderMatch()) {
           this.scene.interruptDeploymentInput();
           this.resultShown = false;
-          this.lastCountdownSec = -1;
           this.render();
         }
         break;
@@ -5304,12 +5594,46 @@ export class HUD {
           this.updateSpeedup();
           break;
         }
+        if ('obstacle' in review) {
+          if (m.finishObstacleRemoval(review.id)) this.closePanel();
+          break;
+        }
+        if ('lab' in review) {
+          m.finishResearch();
+          this.closePanel();
+          const target =
+            this.modalEl.querySelector<HTMLElement>(
+              `[data-action="research-start:${review.kind}"]:enabled`,
+            ) ?? this.modalEl.querySelector<HTMLElement>('.lab-portrait h3');
+          target?.focus({ preventScroll: true });
+          break;
+        }
+        if ('pet' in review) {
+          if (m.finishPetResearch()) {
+            this.closePanel();
+            this.focusPetCard(review.pet, `pet-research:${review.pet}`);
+          }
+          break;
+        }
+        if ('hero' in review) {
+          if (m.finishRosterHero(review.hero)) {
+            this.closePanel();
+            this.focusHeroCard(review.hero, `hero-upgrade:${review.hero}`);
+          }
+          break;
+        }
         const b = review.building;
         const module = b.moduleUpgrade;
         m.finish(b.id);
         this.closePanel();
         if (origin?.panel === 'crafting' && module)
-          this.focusCraftModule(module.kind, module.module, `craft-module:${module.kind}-${module.module}`);
+          this.focusCraftModule(
+            module.kind,
+            module.module,
+            `craft-module:${module.kind}-${module.module}`,
+          );
+        else if (!origin && b.kind === 'cannon' && m.state.openingStep === 2)
+          this.hudEl.querySelector<HTMLElement>('.coach-watch')?.focus({ preventScroll: true });
         else if (!origin)
           this.contextEl.querySelector<HTMLElement>('[data-action="info"]')?.focus({ preventScroll: true });
         break;
@@ -5505,6 +5829,19 @@ export class HUD {
         this.audio.music(m.state.settings.music);
         m.changed();
         break;
+      case 'coach-name':
+        if (!this.panel && m.state.openingStep === 11) {
+          this.nameDialog = NameDialog.open(m);
+          if (this.nameDialog) this.show('change-name');
+        }
+        break;
+      case 'coach-upgrade':
+        if (!this.panel && m.state.openingStep === 12 && m.townhall && !m.townhall.upgradeEnd) {
+          m.selected = m.townhall.id;
+          this.pendingUpgrade = reviewUpgrade(m, m.townhall);
+          this.show('building-upgrade');
+        }
+        break;
       case 'change-name':
         if (this.panel !== 'settings' || this.settingsRenderedState !== m.state) break;
         this.nameDialog = NameDialog.open(m);
@@ -5527,15 +5864,14 @@ export class HUD {
         if (this.panel === 'settings' && this.settingsRenderedState === m.state && !m.battle)
           this.show('deployment-size');
         break;
-      case 'reset-deployment-size':
-        {
-          const slider = this.modalEl.querySelector<HTMLInputElement>('#deployment-size');
-          if (slider && this.settingsInputCurrent(slider)) {
-            updateDeploymentSize(slider, m.state.settings, true);
-            m.settingAdjusted();
-          }
-          break;
+      case 'reset-deployment-size': {
+        const slider = this.modalEl.querySelector<HTMLInputElement>('#deployment-size');
+        if (slider && this.settingsInputCurrent(slider)) {
+          updateDeploymentSize(slider, m.state.settings, true);
+          m.settingAdjusted();
         }
+        break;
+      }
       case 'battle-fast-forward':
         m.toggleDefaultOnSetting('battleFastForward');
         break;
@@ -5676,8 +6012,7 @@ export class HUD {
         if (this.panel === 'help') this.closePanel();
         break;
       case 'skip-tutorial':
-        m.state.tutorial = true;
-        m.changed();
+        m.skipTutorial();
         this.render();
         this.hudEl.querySelector<HTMLElement>('[data-action="help"]')?.focus({ preventScroll: true });
         break;
@@ -5787,6 +6122,9 @@ export class HUD {
       saved = false;
     }
     this.setSaveState(saved);
+    // Imports and Undo replace the army after boot. An installing worker
+    // reads the new roster on takeover, an active one needs a fresh list.
+    if (offlineStatus() !== 'unsupported') retryOfflineWarm();
     // A structural change keeps the timed save retrying until a write succeeds.
     this.model.changed();
     this.applyingVillage = false;
@@ -6066,6 +6404,8 @@ export class HUD {
         this.action('native-ore-cancel');
       } else if (this.panel) {
         this.closePanel();
+      } else if (this.drawerPanel === 'shop' && this.closeShopInfo()) {
+        e.preventDefault();
       } else if (this.drawerPanel === 'army' && this.armyOverviewReturn) {
         this.action('army-catalog');
       } else if (this.drawerPanel) {
@@ -6080,7 +6420,8 @@ export class HUD {
       else this.model.cancel();
     }
     if ((this.panel || result) && e.key === 'Tab') {
-      const dialog = this.modalEl.querySelector<HTMLElement>('[role="dialog"]');
+      const dialog =
+        this.dealReview?.dialog ?? this.modalEl.querySelector<HTMLElement>('[role="dialog"]');
       const resultHeading = result && document.activeElement?.id === 'result-title';
       if (dialog) trapDialogTab(e, dialog, resultHeading);
     }
@@ -6183,16 +6524,11 @@ export class HUD {
       this.updateLive();
       return;
     }
-    const drawerBody = this.drawerEl.querySelector('.drawer-body');
-    const scrollBody = this.modalScrollBody();
-    const modalScroll = scrollBody?.scrollTop ?? 0;
-    const catalogLeft = scrollBody?.matches('.research-grid') ? scrollBody.scrollLeft : 0;
-    const rewardTrack = this.panel === 'starter' ? '.starter-track' : this.panel === 'journey' ? '.journey-track' : null;
-    const trackScroll = rewardTrack ? this.modalEl.querySelector<HTMLElement>(rewardTrack)?.scrollLeft ?? 0 : 0;
+    const drawerBody = this.drawerMarkup ? this.drawerEl.querySelector('.drawer-body') : null;
     const previousStarterState =
-      this.modalEl.querySelector<HTMLElement>('.starter-body')?.dataset.starterState;
-    for (const strip of Array.from(this.modalEl.querySelectorAll<HTMLElement>('.cookbook-body .quick-composition-strip')))
-      if (!strip.closest('[hidden]')) this.cookbookStripScroll.set(strip.id, strip.scrollLeft);
+      this.panel === 'starter'
+        ? this.modalEl.querySelector<HTMLElement>('.starter-body')?.dataset.starterState
+        : undefined;
     const armyDrawer = this.drawerPanel === 'army';
     let drawerScroll = armyDrawer ? 0 : (drawerBody?.scrollLeft ?? 0);
     let drawerScrollY = 0;
@@ -6209,11 +6545,13 @@ export class HUD {
       if (nextShopTab) drawerScroll = this.shopTabScroll.get(nextShopTab) ?? 0;
     }
     let drawerRebuilt = false;
-    const categoryScroll = this.drawerEl.querySelector('.shop-tabs')?.scrollLeft ?? 0;
+    const categoryScroll = nextShopTab
+      ? (this.drawerEl.querySelector('.shop-tabs')?.scrollLeft ?? 0)
+      : 0;
     // Preserve the position across HUD rebuilds within a raid. A rematch can
     // replace the battle before the village HUD has had a chance to render.
     const armyScroll =
-      b === this.hudBattle ? (this.hudEl.querySelector('.army-tray')?.scrollLeft ?? 0) : 0;
+      b && b === this.hudBattle ? (this.hudEl.querySelector('.army-tray')?.scrollLeft ?? 0) : 0;
     const active = document.activeElement;
     const focused = focusMark(active);
     const expiredHeroCancel =
@@ -6234,25 +6572,51 @@ export class HUD {
     if (!retainReplay) {
       const hudMarkup = b ? this.battleHUD() : this.homeHUD();
       const previous = this.hudMarkup;
-      const patchHome = Array.isArray(hudMarkup) && Array.isArray(previous) &&
-        previous.length === hudMarkup.length && this.hudEl.children.length === previous.length;
-      if (m.replay || (patchHome ? hudMarkup.some((part, i) => part !== previous[i]) : hudMarkup !== previous)) {
-        const tray=this.hudEl.querySelector<HTMLElement>('.editor-cards');
-        if (!m.state.editorStored) this.inventoryScroll=0;
-        else if (tray) this.inventoryScroll=tray.scrollLeft;
+      const patchHome =
+        Array.isArray(hudMarkup) &&
+        Array.isArray(previous) &&
+        previous.length === hudMarkup.length &&
+        this.hudEl.children.length === previous.length;
+      if (
+        m.replay ||
+        (patchHome ? hudMarkup.some((part, i) => part !== previous[i]) : hudMarkup !== previous)
+      ) {
+        const startingBattle =
+          !!b?.started && b === this.hudBattle && !!this.hudEl.querySelector('.scouting-hud-top');
+        const tray = this.hudEl.querySelector<HTMLElement>('.editor-cards');
+        if (!m.state.editorStored) this.inventoryScroll = 0;
+        else if (tray) this.inventoryScroll = tray.scrollLeft;
         // Each village section is a single root. Keep independent targets mounted
         // through changes to a neighboring counter, timer or activity badge.
         if (patchHome) {
           hudMarkup.forEach((part, i) => {
             if (part !== previous[i]) this.hudEl.children[i].outerHTML = part;
           });
+        } else if (startingBattle && typeof hudMarkup === 'string') {
+          // The first drop changes the header and controls. Keep the scroll
+          // position and focused card when the roster itself hasn't changed.
+          const template = document.createElement('template');
+          template.innerHTML = hudMarkup;
+          const bottom = this.hudEl.querySelector('.battle-bottom');
+          const strip = bottom?.querySelector('.deployment-strip');
+          const next = template.content.querySelector('.deployment-strip');
+          const actions = (root: Element) =>
+            Array.from(root.querySelectorAll<HTMLElement>('[data-action]'), el => el.dataset.action).join('|');
+          if (bottom && strip && next && actions(strip) === actions(next)) {
+            const controls = next.parentElement!;
+            next.remove();
+            for (const el of Array.from(bottom.children)) if (el !== strip) el.remove();
+            strip.before(...Array.from(controls.children));
+            controls.remove();
+            this.hudEl.querySelector('.scouting-hud-top')!.replaceWith(template.content);
+          } else this.hudEl.replaceChildren(template.content);
         } else this.hudEl.innerHTML = typeof hudMarkup === 'string' ? hudMarkup : hudMarkup.join('');
         if (this.inventoryScroll) {
           const next=this.hudEl.querySelector<HTMLElement>('.editor-cards');
           if (next) next.scrollLeft=this.inventoryScroll;
         }
         if (m.replay) mountReplayHints(this.hudEl, this.model);
-        if (b || this.hudBattle) this.deploymentPager.mount(this.hudEl);
+        if (b || this.hudBattle) this.deploymentPager.mount(this.hudEl, startingBattle);
         this.root.classList.toggle('village-view', !!this.hudEl.querySelector('.player-hud'));
         // The wallet may grow a new resource row without changing the selected card.
         this.anchorCard = null;
@@ -6262,6 +6626,7 @@ export class HUD {
       }
     }
     if (this.hasRendered && b !== this.hudBattle) {
+      this.lastCountdownSec = -1;
       this.battleFeedback.reset(b?.stars);
       this.clouds.play(m.reducedMotion);
       this.audio.playCloudSweep();
@@ -6281,11 +6646,12 @@ export class HUD {
     this.hudReplayDuration = m.replay?.duration;
     const contextMarkup = this.context();
     if (contextMarkup !== this.contextMarkup) {
-      const oldCard = this.contextEl.querySelector<HTMLElement>('.building-context[data-anchor]');
+      const oldCard = this.contextCard;
       const oldAnchor = oldCard?.dataset.anchor,
         oldTop = oldCard?.scrollTop ?? 0;
       this.contextEl.innerHTML = contextMarkup;
       const next = this.contextEl.querySelector<HTMLElement>('.building-context[data-anchor]');
+      this.contextCard = next;
       if (next) prepareDecisionArt(next);
       if (next && next.dataset.anchor === oldAnchor && oldTop) next.scrollTop = oldTop;
       this.contextMarkup = contextMarkup;
@@ -6318,7 +6684,7 @@ export class HUD {
     this.renderedShopTab = drawerMarkup ? nextShopTab : null;
     if (drawerMarkup && armyDrawer) {
       if (this.drawerParts?.fills) this.updateArmyFill(this.drawerParts.fills);
-      updateLineup(this.drawerEl, m, hudAsset, heroPortrait);
+      updateLineup(this.drawerEl, m, hudAsset, heroRosterIcon);
     }
     this.drawerEl.classList.toggle('dragging', this.dragging);
     this.root.classList.toggle('drawer-open', !!this.drawerPanel && !b);
@@ -6345,9 +6711,13 @@ export class HUD {
     // when a balance changes back would overwrite the cached quote without
     // updating its mounted button. Let updateLive below reconcile the same job.
     const sameOffer =
-      this.panel === this.lastPanel && !this.resultShown && (
-        this.isWorkQueue() ||
+      this.panel === this.lastPanel &&
+      !this.resultShown &&
+      (this.isWorkQueue() ||
+        (this.panel === 'trader' &&
+          (this.dealReview || this.traderLayout === this.traderLayoutKey())) ||
         (this.panel === 'surrender' && this.surrenderBattle === b && !!this.modalMarkup) ||
+        (this.panel === 'helper-review' && this.helperPrompt) ||
         (this.panel === 'work-potion' && this.potion) ||
         (this.panel === 'speedup' && this.speedup) ||
         (this.panel === 'treasure' && this.displayedPack &&
@@ -6355,6 +6725,8 @@ export class HUD {
         (this.panel === 'shortfall' && this.displayedOffer && this.model.shortfall &&
           this.displayedOffer.reviewed === this.shortfallReview)
       );
+    const priorInventory = this.inventoryView;
+    if (this.panel !== 'magic-items' || this.inventoryReview) this.inventoryView = undefined;
     const displayedPass = this.starterView;
     const modalMarkup = result && this.panel !== 'practice-restart' ? battleResultWindow(m, clock) : sameOffer ? this.modalMarkup
       : this.panel ? this.modal(this.panel) : '';
@@ -6362,15 +6734,39 @@ export class HUD {
       const root = this.modalEl;
       const updatingOpenDialog =
         !!this.modalMarkup &&
-        (result ? this.resultShown && this.resultBattle === b : this.panel !== null && this.panel === this.lastPanel);
+        (result
+          ? this.resultShown && this.resultBattle === b
+          : this.panel !== null && this.panel === this.lastPanel);
+      // Only a changed, already-open dialog needs scroll measurements.
+      const scrollBody = updatingOpenDialog ? this.modalScrollBody() : null;
+      const modalScroll = scrollBody?.scrollTop ?? 0;
+      const catalogLeft = scrollBody?.matches('.research-grid') ? scrollBody.scrollLeft : 0;
+      const rewardTrack =
+        this.panel === 'starter'
+          ? '.starter-track'
+          : this.panel === 'journey'
+            ? '.journey-track'
+            : null;
+      const trackScroll =
+        updatingOpenDialog && rewardTrack
+          ? (root.querySelector<HTMLElement>(rewardTrack)?.scrollLeft ?? 0)
+          : 0;
+      if (this.lastPanel === 'cookbook') {
+        for (const strip of Array.from(
+          root.querySelectorAll<HTMLElement>('.cookbook-body :is(.recipe-castle .quick-composition-strip, .recipe-lane > .quick-composition, .recipe-lineup)'),
+        ))
+          if (!strip.closest('[hidden]')) this.cookbookStripScroll.set(strip.id, strip.scrollLeft);
+      }
       const patched =
         updatingOpenDialog &&
         !result &&
         (this.panel === 'campaign'
           ? this.campaignPanel.patch(this.modalEl, modalMarkup)
-          : this.panel === 'practice-cargo'
-            ? this.patchPracticeCargo()
-            : false);
+          : this.panel === 'magic-items' && !this.inventoryReview
+            ? selectInventoryTile(root, priorInventory, this.inventoryView)
+            : this.panel === 'practice-cargo'
+              ? this.patchPracticeCargo()
+              : false);
       if (!patched) {
         const restore = !updatingOpenDialog ? undefined
           : this.panel === 'blacksmith' ? rememberEquipment(root)
@@ -6381,7 +6777,7 @@ export class HUD {
       }
       this.observeCampaignMaps();
       // Updating research, settings or results must not fade/shrink an already open dialog.
-      if (updatingOpenDialog)
+      if (updatingOpenDialog || (this.lastPanel === 'speedup' && this.panel && !result))
         root.querySelectorAll<HTMLElement>('.modal, .modal-backdrop').forEach((el) => {
           el.style.animation = 'none';
         });
@@ -6399,35 +6795,42 @@ export class HUD {
       if (this.panel === 'blacksmith' || this.panel === 'trader-equipment') this.modalEl.querySelector<HTMLElement>('.shop-tabs [aria-selected="true"]')?.scrollIntoView({block:'nearest',inline:'nearest'});
       if (this.panel === 'cookbook') {
         this.patchCookbookFilter();
-        for (const strip of Array.from(root.querySelectorAll<HTMLElement>('.cookbook-body .quick-composition-strip')))
+        for (const strip of Array.from(root.querySelectorAll<HTMLElement>('.cookbook-body :is(.recipe-castle .quick-composition-strip, .recipe-lane > .quick-composition, .recipe-lineup)')))
           strip.scrollLeft = this.cookbookStripScroll.get(strip.id) ?? 0;
       }
       // A different window starts at its own beginning; a live update must
       // not move the reader. Back/confirmation routes restore their own view.
-      this.modalScrollBody()?.scrollTo(updatingOpenDialog ? catalogLeft : 0, updatingOpenDialog ? modalScroll : 0);
+      if (modalMarkup && (patched || catalogLeft || modalScroll))
+        this.modalScrollBody()?.scrollTo(catalogLeft, modalScroll);
       if (this.panel === 'bonus-tiers') showCurrentBonus(this.modalEl);
       if (rewardTrack && updatingOpenDialog)
         this.modalEl.querySelector<HTMLElement>(rewardTrack)?.scrollTo(trackScroll, 0);
       if (this.panel === 'starter') updateStarterArrows(this.modalEl);
-      else this.starterView = undefined;
+      else {
+        this.starterView = undefined;
+        this.starterCurrent = undefined;
+      }
       rebuilt = true;
     } else if (this.panel === 'starter') {
       // An unchanged HTML string may describe an earlier storage balance.
       // Diff the next live update against the controls still on screen.
       this.starterView = displayedPass;
+      this.starterCurrent = undefined;
     }
     // A Town Hall upgrade can change the selected pin's warning even when the
     // rest of the campaign markup is unchanged.
     if (this.panel === 'campaign') this.campaignPanel.refreshPin(this.modalEl, m);
     if (rebuilt) this.liveRefs = null;
-    const armyTray = this.hudEl.querySelector('.army-tray');
+    const armyTray = b ? this.hudEl.querySelector('.army-tray') : null;
     if (armyTray && armyTray.scrollLeft !== armyScroll) armyTray.scrollLeft = armyScroll;
-    const body = this.drawerEl.querySelector('.drawer-body');
     // A patched Army drawer keeps its scroll container. Reading and writing its offsets
     // forces layout on every troop edit, even while its position stays the same.
-    if (body && drawerChanged && (!armyDrawer || drawerRebuilt)) {
-      body.scrollLeft = drawerScroll;
-      body.scrollTop = drawerScrollY;
+    if (drawerChanged && drawerMarkup && (!armyDrawer || drawerRebuilt)) {
+      const body = this.drawerEl.querySelector('.drawer-body');
+      if (body) {
+        body.scrollLeft = drawerScroll;
+        body.scrollTop = drawerScrollY;
+      }
     }
     if (drawerChanged && nextShopTab) this.revealShopCategory(categoryScroll);
     this.positionContext();
@@ -6435,6 +6838,7 @@ export class HUD {
     this.scheduleToastPosition();
     // Every step satisfied: retire the coaching for good.
     if (!m.state.tutorial && !b && completedTutorial(m)) {
+      delete m.state.openingMissions;
       m.state.tutorial = true;
       this.toast('That is the whole loop, Chief. The valley is yours from here.');
     }
@@ -6451,7 +6855,7 @@ export class HUD {
     if (panelChanged && this.panel) {
       if (this.panel === 'surrender')
         this.modalEl.querySelector<HTMLElement>('[data-surrender-keep]')?.focus({ preventScroll: true });
-      else this.modalEl.querySelector<HTMLElement>('.modal [data-action="close"]')?.focus();
+      else if (this.panel !== 'bonus-tiers') this.modalEl.querySelector<HTMLElement>('.modal [data-action="close"]')?.focus();
     } else if (drawerSwitched) {
       // Opening moves focus into the sheet; closing returns it to the launcher if it was lost
       // (the launcher itself may have been rebuilt meanwhile).
@@ -6615,11 +7019,7 @@ export class HUD {
       const action = control.dataset.action;
       const fill = action && fills.get(action);
       if (!fill) return;
-      const label = fill.room ? `Fill +${fill.room}` : 'Fill';
-      if (control.textContent !== label) control.textContent = label;
-      if (control.disabled !== !fill.room) control.disabled = !fill.room;
-      if (control.getAttribute('aria-label') !== fill.description)
-        control.setAttribute('aria-label', fill.description);
+      patchFill(control, fill);
     });
   }
   /**
@@ -6635,14 +7035,72 @@ export class HUD {
     const step = villageCoach(this.model, this.drawerPanel, this.tab);
     if (!step) return '';
     const { number, target, reveal, body } = step;
-    const shortcut = reveal ? button('coach-reveal', reveal, 'game-btn orange coach-reveal', 'hidden') : '';
-    return `<section class="coach-banner" aria-label="Getting started, step ${number} of ${stepCount}" data-coach-step="${number}" data-coach="${html(target)}" data-instruction="${html(body)}"><span class="coach-step" aria-hidden="true">${number}<i>/${stepCount}</i></span><div class="coach-copy"><b>${step.title}</b><small>${body}</small></div>${shortcut}${step.watch ? button('goblin-raid', `${icon('Play', 16)} Watch`, 'game-btn orange coach-watch', 'aria-description="Watch the opening practice raid; nothing is spent"') : ''}${button('skip-tutorial', 'Skip', 'coach-skip', 'title="Dismiss getting started" aria-description="Dismiss getting started; your village progress is kept"')}</section>`;
+    const stepCount = stepTotal(this.model);
+    let mission = '';
+    if (step.speedup !== undefined) {
+      mission = button(
+        step.action,
+        `${resource('gems')} ${n(step.speedup)}`,
+        'game-btn green coach-speedup',
+        `aria-label="Review finishing the Cannon for ${step.speedup} gem${step.speedup === 1 ? '' : 's'}"`,
+      );
+    } else if (step.attack !== undefined) {
+      mission = button(
+        `coach-attack:${step.attack}`,
+        html(openingButtons.attack),
+        'game-btn orange coach-attack',
+        'aria-description="Start the Payback attack"',
+      );
+    } else if (step.action) {
+      const price =
+        step.build && step.build !== 'townhall'
+          ? buildPrice(step.build, this.model.countOf(step.build))
+          : undefined;
+      const label = price
+        ? price.cost
+          ? `${resource(price.resource)} ${n(price.cost)}`
+          : 'Free'
+        : step.build
+          ? 'Upgrade'
+          : 'Name';
+      mission = button(
+        step.action,
+        label,
+        `game-btn green ${step.build === 'cannon' ? 'coach-cannon' : 'coach-mission'}`,
+        `aria-label="${html(step.title)}${price ? ` for ${n(price.cost)} ${price.resource}` : ''}"`,
+      );
+    }
+    const defense = step.watch
+      ? button(
+          'goblin-raid',
+          this.model.state.openingStep === 2
+            ? html(openingButtons.defend)
+            : `${icon('Play', 16)} Watch`,
+          'game-btn orange coach-watch',
+          'aria-description="Watch the opening practice raid; nothing is spent"',
+        )
+      : '';
+    const shortcut = reveal
+      ? button('coach-reveal', reveal, 'game-btn orange coach-reveal', 'hidden')
+      : '';
+    return `<section class="coach-banner" aria-label="Getting started, step ${number} of ${stepCount}" data-coach-step="${number}" data-coach="${html(target)}" data-instruction="${html(body)}"><span class="coach-step" aria-hidden="true">${number}<i>/${stepCount}</i></span><div class="coach-copy"><b>${step.title}</b><small>${html(body)}</small></div>${mission}${shortcut}${defense}${button('skip-tutorial', 'Skip', 'coach-skip', 'title="Dismiss getting started" aria-description="Dismiss getting started; your village progress is kept"')}</section>`;
   }
   /** Rings the control the current step is about, without touching its layout. */
-  private markCoachTarget() {
+  markCoachTarget() {
     const banner = this.hudEl.querySelector<HTMLElement>('[data-coach]');
+    const hint =
+      this.model.showBuilderHint &&
+      !this.panel &&
+      !this.drawerPanel &&
+      !this.scene.uiBlocked &&
+      !this.model.battle &&
+      !this.model.editing &&
+      !this.model.placement &&
+      !this.model.decorationPlacement &&
+      !this.model.selectedObstacle;
     const active = banner && !this.scene.uiBlocked;
     let target = active ? visibleCoachTarget(this.root, banner.dataset.coach ?? '') : undefined;
+    if (hint) target = visibleCoachTarget(this.hudEl, '.worker-count');
     const reveal = banner?.querySelector<HTMLElement>('.coach-reveal');
     if (active && reveal) {
       let instruction = banner.dataset.instruction;
@@ -6665,7 +7123,14 @@ export class HUD {
       setText(banner.querySelector('small'), instruction ?? '');
     }
     const announcer = this.root.querySelector('#coach-announcer');
-    setText(announcer, active ? `Step ${banner.dataset.coachStep} of ${stepCount}. ${banner.querySelector('b')?.textContent}. ${banner.querySelector('small')?.textContent}` : '');
+    setText(
+      announcer,
+      hint && target
+        ? 'Open Builders to see suggested upgrades and construction times.'
+        : active
+          ? `Step ${banner.dataset.coachStep} of ${stepTotal(this.model)}. ${banner.querySelector('b')?.textContent}. ${banner.querySelector('small')?.textContent}`
+          : '',
+    );
     for (const el of Array.from(this.root.querySelectorAll('.coach-target')))
       if (el !== target) el.classList.remove('coach-target');
     target?.classList.add('coach-target');
@@ -6673,6 +7138,7 @@ export class HUD {
     // opacity (no per-frame repaint of box-shadow) and survives #hud rebuilds unrestarted.
     const ring = this.root.querySelector<HTMLElement>('#coach-ring');
     if (!ring) return;
+    ring.toggleAttribute('data-builder-hint', hint && !!target);
     const rect = target ? target.getBoundingClientRect() : null;
     if (!rect || !rect.width || !rect.height) {
       ring.hidden = true;
@@ -6683,6 +7149,7 @@ export class HUD {
     if (ring.hidden) ring.hidden = false;
     if (ring.dataset.box === next) return;
     ring.dataset.box = next;
+    ring.style.setProperty('--coach-left', `${Math.round(rect.left)}px`);
     ring.style.left = `${Math.round(rect.left)}px`;
     ring.style.top = `${Math.round(rect.top)}px`;
     ring.style.width = `${Math.round(rect.width)}px`;
@@ -6726,7 +7193,7 @@ export class HUD {
       villageWallet(m),
       villageActivities(m, ready),
       `<div class="right-tools"><button class="hud-art-button square-btn village-store" data-action="resource-shop" aria-label="Shop for resources" title="Open Treasure">${villageFace('shop')}</button><button class="hud-art-button square-btn small native-settings-btn" data-action="settings" aria-label="Settings" title="Settings">${villageFace('settings')}</button><button class="square-btn camera-toggle" data-action="toggle-camera" aria-label="Camera controls" title="Camera controls" aria-controls="village-camera" aria-expanded="${this.cameraExpanded}">${icon('LocateFixed', 24)}</button><div class="camera-tools" id="village-camera"><button data-action="zoom-in" aria-label="Zoom in">${icon('Plus', 20)}</button><button data-action="recenter" aria-label="Center village">${icon('LocateFixed', 18)}</button><button data-action="zoom-out" aria-label="Zoom out">${icon('Minus', 20)}</button></div></div>`,
-      `<div class="bottom-left"><button class="hud-art-button attack-btn" data-action="campaign">${m.starBonusUnlocked ? '<i class="battle-bonus-counter" aria-hidden="true"></i>' : ''}${villageFace('battle', NATIVE_CAMPAIGN.some((_, i) => !s.nativeCampaign?.stars[i] && this.model.campaignOpen(i) && !campaignPending(i)) ? '!' : undefined)}</button>${roster && m.starterActive ? starterLauncher(passReady) : ''}</div>`,
+      `<div class="bottom-left"><button class="hud-art-button attack-btn" data-action="campaign">${m.starBonusUnlocked ? '<i class="battle-bonus-counter" aria-hidden="true"></i>' : ''}${villageFace('battle', NATIVE_CAMPAIGN.some((_, i) => !s.nativeCampaign?.stars[i] && this.model.campaignOpen(i) && !campaignPending(i)) ? '!' : undefined)}</button>${roster && m.starterActive ? starterLauncher(passReady, s.starterHint === 'launcher' && !m.showBuilderHint && !this.panel && !this.drawerPanel) : ''}</div>`,
       `<div class="bottom-center">${roster}</div>`,
       `<div class="bottom-right">${collectShortcut()}<button class="hud-art-button shop-btn ${this.drawerPanel === 'shop' ? 'open' : ''}" data-action="shop">${villageFace('build')}</button></div>`,
       this.coach(),
@@ -6791,8 +7258,7 @@ export class HUD {
     return deploymentCard(this.model, kind, isSplitHog(kind) ? RECALL_CARD_ART[kind] : hudAsset(kind));
   }
 
-  private deploymentCards(b: Battle) {
-    const heroes = heroDeck(this.model);
+  private deploymentCards(b: Battle, heroes: ReturnType<typeof heroDeck>) {
     const lesson = b.fixedArmy && !this.model.replay && (b.trial ?? practiceLevelAt(b.index));
     if (lesson) return lesson.lineup.map((card) => {
       if ('hero' in card) {
@@ -6828,7 +7294,7 @@ export class HUD {
         ? `Destroy ${name} now and deploy its cargo.`
         : `Destroy ${name} now. Already released troops and shots remain active.`);
     const health = Math.max(0, Math.min(100, (unit.hp / unit.maxHp) * 100));
-    return `<button class="troop-card siege-release-card" data-action="siege-end" data-siege-kind="${unit.kind}" data-siege-id="${unit.id}" data-card-state="${issue ? 'guide-locked' : loaded ? 'cargo-ready' : 'siege-active'}" aria-label="End ${name}${loaded ? ' and release cargo' : ''}" aria-description="${html(title)}" title="${html(title)}" ${issue ? 'disabled' : ''}><span class="deployment-face" data-slot="siege"><span class="tray-identity">${html(name.split(' ').at(-1)!)}</span><img src="${siegeIcon(unit.kind as TroopKind, 'release')}" alt="" draggable="false">${deploymentLevel(level)}<span class="hero-health" role="progressbar" aria-label="${html(name)} health" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(health)}"><i style="width:${pct(health)}"></i></span><span class="troop-name">${issue ? 'Follow guide' : label}</span></span></button>`;
+    return `<button class="troop-card siege-release-card" data-action="siege-end" data-siege-kind="${unit.kind}" data-siege-id="${unit.id}" data-card-state="${issue ? 'guide-locked' : loaded ? 'cargo-ready' : 'siege-active'}" aria-label="End ${name}${loaded ? ' and release cargo' : ''}" aria-description="${html(title)}" title="${html(title)}" ${issue ? 'disabled' : ''}><span class="deployment-face" data-slot="siege"><span class="tray-identity">${html(name.split(' ').at(-1)!)}</span><img src="${siegeIcon(unit.kind as TroopKind, 'release')}" alt="" draggable="false">${deploymentLevel(level)}${deploymentMeter(name + ' health', health)}<span class="troop-name">${issue ? 'Follow guide' : label}</span></span></button>`;
   }
   /** The Crafting Station card opens its panel. */
   private craftingButton(b: Building) {
@@ -6946,7 +7412,7 @@ export class HUD {
         if (view.state === 'running') {
           setText(
             row.querySelector('[data-crafting-timer]'),
-            time(((b.upgradeEnd ?? m.clock) - m.clock) / 1000),
+            time((buildingFinishAt(m, b) - m.clock) / 1000),
           );
           const progress = row.querySelector<HTMLProgressElement>('[data-craft-progress]');
           if (progress) progress.value = this.contextJobProgress(b);
@@ -6974,7 +7440,7 @@ export class HUD {
     const b = this.activeCraftingStation();
     if (!b || b.constructing) {
       const existing = b ?? m.state.buildings.find((v) => v.kind === 'craftingstation');
-      return `<div class="modal-body crafting-body"><section class="crafting-empty"><span class="helper-glyph">${icon('Hammer', 30)}</span><h2>${b?.constructing ? 'Crafting Station under construction' : existing ? 'Choose the station in your village' : 'Crafting Station is not built'}</h2><p>${b?.constructing ? `Module work opens once the station is complete.${b.upgradeEnd ? ` Time remaining: <b data-upgrade="${b.id}">${time((b.upgradeEnd - m.clock) / 1000)}</b>.` : ''}` : existing ? 'Open the available Crafting Station to select a defense.' : m.townhallLevel < CRAFTING_STATION.townHall ? `Available at Town Hall ${CRAFTING_STATION.townHall}. Your Town Hall is level ${m.townhallLevel}.` : 'Place the free Crafting Station from the Shop.'}</p>${existing ? (b ? button(`select-building:${b.id}`, 'Locate station', 'game-btn blue') : button(`crafting:${existing.id}`, 'Open Crafting Station', 'game-btn blue')) : m.townhallLevel < CRAFTING_STATION.townHall ? button('progression', 'Town Hall progression', 'game-btn blue') : this.facilityLink()}</section></div>`;
+      return `<div class="modal-body crafting-body"><section class="crafting-empty"><span class="helper-glyph">${icon('Hammer', 30)}</span><h2>${b?.constructing ? 'Crafting Station under construction' : existing ? 'Choose the station in your village' : 'Crafting Station is not built'}</h2><p>${b?.constructing ? `Module work opens once the station is complete.${b.upgradeEnd ? ` Time remaining: <b data-upgrade="${b.id}">${time((buildingFinishAt(m, b) - m.clock) / 1000)}</b>.` : ''}` : existing ? 'Open the available Crafting Station to select a defense.' : m.townhallLevel < CRAFTING_STATION.townHall ? `Available at Town Hall ${CRAFTING_STATION.townHall}. Your Town Hall is level ${m.townhallLevel}.` : 'Place the free Crafting Station from the Shop.'}</p>${existing ? (b ? button(`select-building:${b.id}`, 'Locate station', 'game-btn blue') : button(`crafting:${existing.id}`, 'Open Crafting Station', 'game-btn blue')) : m.townhallLevel < CRAFTING_STATION.townHall ? button('progression', 'Town Hall progression', 'game-btn blue') : this.facilityLink()}</section></div>`;
     }
     const running = craftingRunningJob(b);
     const cards = CRAFTED_KINDS.map((kind) => {
@@ -6998,7 +7464,7 @@ export class HUD {
           const finishCost = running ? m.finishCost(b) : 0;
           const book = running ? m.booksFor({ building: b.id })[0] : undefined;
           const action = running
-            ? `<div class="crafted-job"><span class="crafted-state">${icon('Clock3', 15)} <b data-crafting-timer>${time(((b.upgradeEnd ?? m.clock) - m.clock) / 1000)}</b> left</span>${b.upgradeStart !== undefined ? `<progress max="100" value="${this.contextJobProgress(b)}" data-craft-progress aria-label="Module upgrade progress"></progress>` : ''}<div class="crafted-job-actions">${button(`craft-finish:${id}`, `Finish ${gem} <span data-craft-finish-cost>${n(finishCost)}</span>`, `game-btn ${m.state.gems >= finishCost ? 'green' : 'stone'}`, `data-craft-level="${view.level}" ${m.state.gems >= finishCost ? '' : 'disabled'} aria-label="Finish ${html(title)} ${html(mod.name)} for ${n(finishCost)} gems" aria-describedby="craft-finish-note-${id}"`)}${book ? button(`craft-book:${id}`, `${icon('BookOpen', 17)} ${html(MAGIC_ITEMS[book].name)} (${m.magicItemCount(book)})`, 'game-btn blue', `data-craft-level="${view.level}" aria-label="Finish ${html(title)} ${html(mod.name)} with ${html(MAGIC_ITEMS[book].name)}"`) : ''}</div><small id="craft-finish-note-${id}" data-craft-finish-note>${html(this.craftingFinishNote(b))}</small></div>`
+            ? `<div class="crafted-job"><span class="crafted-state">${icon('Clock3', 15)} <b data-crafting-timer>${time((buildingFinishAt(m, b) - m.clock) / 1000)}</b> left</span>${b.upgradeStart !== undefined ? `<progress max="100" value="${this.contextJobProgress(b)}" data-craft-progress aria-label="Module upgrade progress"></progress>` : ''}<div class="crafted-job-actions">${button(`craft-finish:${id}`, `Finish ${gem} <span data-craft-finish-cost>${n(finishCost)}</span>`, `game-btn ${m.state.gems >= finishCost ? 'green' : 'stone'}`, `data-craft-level="${view.level}" ${m.state.gems >= finishCost ? '' : 'disabled'} aria-label="Finish ${html(title)} ${html(mod.name)} for ${n(finishCost)} gems" aria-describedby="craft-finish-note-${id}"`)}${book ? button(`craft-book:${id}`, `${icon('BookOpen', 17)} ${html(MAGIC_ITEMS[book].name)} (${m.magicItemCount(book)})`, 'game-btn blue', `data-craft-level="${view.level}" aria-label="Finish ${html(title)} ${html(mod.name)} with ${html(MAGIC_ITEMS[book].name)}"`) : ''}</div><small id="craft-finish-note-${id}" data-craft-finish-note>${html(this.craftingFinishNote(b))}</small></div>`
             : q
               ? button(
                   `craft-module:${id}`,
@@ -7022,17 +7488,23 @@ export class HUD {
     alchemist: false,
   };
   /** The Alchemist's chosen conversion; a null amount means as much as she can take. */
+  private prospector = new ProspectorView();
   private alchemyFrom: ConvertResource = 'gold';
   private alchemyTo: ConvertResource = 'elixir';
   private alchemyAmount: number | null = null;
   private alchemyPreview() {
     return conversionQuote(this.model, this.alchemyFrom, this.alchemyTo, this.alchemyAmount);
   }
-  private alchemyTake() {
-    return this.alchemyPreview().take;
+  private reviewHelper(review: HelperReview | undefined) {
+    if (this.panel !== 'helpers' || !review) return;
+    this.toast('');
+    this.helperPrompt = { review, origin: this.capturePanel('helpers') };
+    this.show('helper-review');
   }
-  private focusHelperCard(kind: HelperKind, preferredAction?: string) {
-    const card = this.modalEl.querySelector<HTMLElement>(`[data-helper="${kind}"]`);
+  private focusHelperCard(kind: HelperKind | 'prospector', preferredAction?: string) {
+    const card = this.modalEl.querySelector<HTMLElement>(
+      kind === 'prospector' ? '[data-prospector]' : `[data-helper="${kind}"]`,
+    );
     const target =
       (preferredAction &&
         card?.querySelector<HTMLElement>(`[data-action="${preferredAction}"]:enabled`)) ||
@@ -7095,34 +7567,36 @@ export class HUD {
         : 'No gems needed.')
     );
   }
-  private patchHelperHut() {
+  private patchHelperHut(refs: ReturnType<typeof helperHutRefs>) {
     const m = this.model;
-    setText(this.modalEl.querySelector('[data-helper-gems]'), n(m.state.gems));
-    for (const kind of HELPER_KINDS) {
+    if (refs.prospector && !this.prospector.patch(m, refs.prospector)) this.scheduleRender();
+    setText(refs.gems, n(m.state.gems));
+    for (const { kind, jobs, saved, buy, note, timer, progress } of refs.cards) {
       const h = m.helper(kind);
-      const card = this.modalEl.querySelector<HTMLElement>(`[data-helper="${kind}"]`);
-      if (!card) continue;
-      setText(card.querySelector('[data-helper-saved]'), time(h?.saved ?? 0));
-      const buy = card.querySelector<HTMLButtonElement>(`[data-action="helper-buy:${kind}"]`);
-      if (buy) buy.disabled = !!m.helperBlocker(kind);
-      setText(card.querySelector('[data-helper-purchase-note]'), this.helperPurchaseNote(kind));
-      const jobs = m.helperJobs(kind);
-      const matching =
-        h?.job && jobs.find((j) => helperJobId(j.target) === helperJobId(h.job!.target));
-      if (matching && h && helperWorking(kind, h)) {
-        const preview = helperSessionPreview(
-          m,
-          kind,
-          matching.end,
-          (helperWorkEnd(kind, h)! - m.clock) / 1000,
-        );
-        setText(card.querySelector('[data-helper-timer]'), time(preview.elapsed));
-        setText(card.querySelector('[data-helper-current-saving]'), time(preview.saved));
+      setText(saved, time(h?.saved ?? 0));
+      if (buy) {
+        const blocked = !!m.helperBlocker(kind);
+        if (buy.disabled !== blocked) buy.disabled = blocked;
       }
-      for (const j of jobs) {
-        const id = `${kind}.${helperJobId(j.target)}`;
-        const preview = helperSessionPreview(m, kind, j.end);
-        setText(card.querySelector(`[data-helper-saving="${id}"]`), time(preview.saved));
+      setText(note, this.helperPurchaseNote(kind));
+      if (!h) continue;
+      const working = helperWorking(kind, h);
+      if (!working && h.readyAt) setText(timer, time((h.readyAt - m.clock) / 1000));
+      if (!jobs.size) continue;
+      const assigned = h.job && helperJobId(h.job.target);
+      for (const j of m.helperJobs(kind)) {
+        const target = helperJobId(j.target);
+        if (assigned && target !== assigned) continue;
+        const fields = jobs.get(`${kind}.${target}`);
+        if (!fields) continue;
+        const preview = helperSessionPreview(m, kind, j);
+        setText(fields.time, time(preview.remaining));
+        if (!assigned) {
+          setText(fields.saving, time(preview.saved));
+        } else if (working) {
+          setText(timer, time(preview.elapsed));
+          setText(progress, time(preview.saved));
+        }
       }
     }
     this.patchAlchemy();
@@ -7133,7 +7607,7 @@ export class HUD {
     if (!m.helperHut) {
       const hut = m.state.buildings.find((b) => b.kind === 'helperhut');
       const canBuild = m.townhallLevel >= 9;
-      return `<div class="modal-body helpers-body"><section class="helper-empty"><span class="helper-glyph">${icon('Users', 30)}</span><h2>${hut ? 'Helper Hut under construction' : 'Helper Hut is not built'}</h2><p>${hut ? `Finish building the Helper Hut to hire helpers.${hut.upgradeEnd ? ` Time remaining: <b data-upgrade="${hut.id}">${time((hut.upgradeEnd - m.clock) / 1000)}</b>.` : ''}` : canBuild ? 'Build the Helper Hut to begin hiring and assigning helpers.' : `Available from Town Hall 9. Your Town Hall is level ${m.townhallLevel}.`}</p>${hut ? button(`select-building:${hut.id}`, 'Locate Helper Hut', 'game-btn blue') : canBuild ? this.facilityLink() : button('progression', 'Town Hall progression', 'game-btn blue')}</section></div>`;
+      return `<div class="modal-body helpers-body"><section class="helper-empty"><span class="helper-glyph">${icon('Users', 30)}</span><h2>${hut ? 'Helper Hut under construction' : 'Helper Hut is not built'}</h2><p>${hut ? `Finish building the Helper Hut to hire helpers.${hut.upgradeEnd ? ` Time remaining: <b data-upgrade="${hut.id}">${time((buildingFinishAt(m, hut) - m.clock) / 1000)}</b>.` : ''}` : canBuild ? 'Build the Helper Hut to begin hiring and assigning helpers.' : `Available from Town Hall 9. Your Town Hall is level ${m.townhallLevel}.`}</p>${hut ? button(`select-building:${hut.id}`, 'Locate Helper Hut', 'game-btn blue') : canBuild ? this.facilityLink() : button('progression', 'Town Hall progression', 'game-btn blue')}</section></div>`;
     }
     const cards = HELPER_KINDS.map((kind) => {
       const h = m.helper(kind);
@@ -7144,10 +7618,7 @@ export class HUD {
       const jobs = m.helperJobs(kind);
       const current =
         h?.job && jobs.find((j) => helperJobId(j.target) === helperJobId(h.job!.target));
-      const currentPreview =
-        working && h && current
-          ? helperSessionPreview(m, kind, current.end, (helperWorkEnd(kind, h)! - m.clock) / 1000)
-          : undefined;
+      const currentPreview = h && current ? helperSessionPreview(m, kind, current) : undefined;
       const status = !h
         ? `${icon('LockKeyhole', 15)} Locked`
         : working
@@ -7155,11 +7626,12 @@ export class HUD {
           : ready
             ? `${icon('Check', 15)} Ready to work!`
             : `${icon('Clock3', 15)} Available in: <b data-helper-timer="${kind}">${time((h.readyAt! - m.clock) / 1000)}</b>`;
-      const job = h?.job && (working || h.job.repeat)
-        ? `<section class="helper-assignment"><p class="helper-job">${working ? 'Working on' : 'Returns to'} <b>${html(current?.name ?? 'an upgrade')}</b>${h.job.repeat ? ' every day until it completes.' : '.'}</p>${current ? `<small>${html(helperTargetDetail(m, current.target))}</small><small>Upgrade time left: <b data-helper-job="${kind}.${helperJobId(current.target)}">${time((current.end - m.clock) / 1000)}</b></small>` : ''}${currentPreview ? `<small>Remaining helper progress this session: <b data-helper-current-saving>${time(currentPreview.saved)}</b></small>` : ''}${h.job.repeat ? button(`helper-stop:${kind}`, 'Stop recurrence', 'game-btn stone', 'aria-description="Today’s work continues if already in progress"') : ''}</section>`
-        : h && !ready && kind !== 'alchemist'
-          ? '<p class="helper-job">Resting after its last assignment. A new job can be chosen once the timer ends.</p>'
-          : '';
+      const job =
+        h?.job && (working || h.job.repeat)
+          ? `<section class="helper-assignment"><p class="helper-job">${working ? 'Working on' : 'Returns to'} <b>${html(current?.name ?? 'an upgrade')}</b>${h.job.repeat ? ' every day until it completes.' : '.'}</p>${current ? `<small>${html(helperTargetDetail(m, current.target))}</small><small>Upgrade time left: <b data-helper-job="${kind}.${helperJobId(current.target)}">${time(currentPreview!.remaining)}</b></small>` : ''}${working && currentPreview ? `<small>Remaining helper progress this session: <b data-helper-current-saving>${time(currentPreview.saved)}</b></small>` : ''}${h.job.repeat ? button(`helper-stop:${kind}`, 'Stop recurrence', 'game-btn stone', 'aria-description="Today’s work continues if already in progress"') : ''}</section>`
+          : h && !ready && kind !== 'alchemist'
+            ? '<p class="helper-job">Resting after its last assignment. A new job can be chosen once the timer ends.</p>'
+            : '';
       const list =
         h && ready && !h.job
           ? jobs.length
@@ -7167,7 +7639,8 @@ export class HUD {
                 .map((j) => {
                   const id = `${kind}.${helperJobId(j.target)}`;
                   const detail = helperTargetDetail(m, j.target);
-                  return `<li><span><b>${html(j.name)}</b><small>${html(detail)}</small><small><span data-helper-job="${id}">${time((j.end - m.clock) / 1000)}</span> left · <b data-helper-saving="${id}">${time(helperSessionPreview(m, kind, j.end).saved)}</b> helper progress</small></span>${button(`helper-assign:${id}`, 'Assign', 'game-btn green', `aria-label="Assign the ${html(helperName(kind))} to ${html(j.name)}, ${html(detail)}"`)}</li>`;
+                  const preview = helperSessionPreview(m, kind, j);
+                  return `<li><span><b>${html(j.name)}</b><small>${html(detail)}</small><small><span data-helper-job="${id}">${time(preview.remaining)}</span> left · <b data-helper-saving="${id}">${time(preview.saved)}</b> helper progress</small></span>${button(`helper-assign:${id}`, 'Assign', 'game-btn green', `aria-label="Assign the ${html(helperName(kind))} to ${html(j.name)}, ${html(detail)}"`)}</li>`;
                 })
                 .join('')}</ul>`
             : `<p class="helper-job">${kind === 'lab' ? 'Start a Laboratory research upgrade to assign the Lab Assistant.' : 'Start a Builder upgrade to assign the Builder’s Apprentice.'}</p>`
@@ -7196,7 +7669,18 @@ export class HUD {
           : `${job}${list}`;
       return `<article data-helper="${kind}" class="helper-card ${!h ? 'locked' : working ? 'working' : ready ? 'ready' : 'resting'}"><header><img class="helper-portrait" src="/assets/hud-native/v19/menu-${kind}.png" alt="" draggable="false"><div><h3 tabindex="-1">${html(helperName(kind))}</h3><small>${h ? `Level ${h.level} / ${helperMaxLevel(kind)}` : `Town Hall ${row.townHall}`}</small></div><span class="helper-status">${status}</span></header><p class="helper-info">${html(helperInfo(kind))}</p>${!h ? '<small class="helper-heading">Level 1 preview</small>' : ''}<dl class="helper-stats">${stats}</dl>${body}<footer>${buy}</footer></article>`;
     });
-    return `<div class="helper-toolbar"><div><b>${HELPER_KINDS.filter((k) => m.helper(k)).length} / ${HELPER_KINDS.length} hired</b><span>${gem} <b data-helper-gems>${n(m.state.gems)}</b> gems</span></div><nav aria-label="Jump to helper">${HELPER_KINDS.map((kind) => button(`helper-jump:${kind}`, kind === 'builder' ? 'Apprentice' : kind === 'lab' ? 'Lab Assistant' : 'Alchemist', 'game-btn stone', `aria-label="Jump to ${html(helperName(kind))}"`)).join('')}</nav></div><div class="modal-body helpers-body">${cards.join('')}<p class="crafting-note">Helpers have a daily work and rest cycle. Assignments accelerate existing upgrades; conversions happen immediately.</p></div>`;
+    const jump = (kind: HelperKind | 'prospector') => {
+      const seasonal = kind === 'prospector';
+      const name = seasonal ? 'Prospector' : html(helperName(kind));
+      const art = `<img src="/assets/hud-native/v19/menu-${kind}.png" alt="" draggable="false">`;
+      return button(
+        seasonal ? 'prospector:jump' : `helper-jump:${kind}`,
+        `${art}<span>${kind === 'builder' ? 'Apprentice' : name}</span>`,
+        'game-btn stone',
+        `aria-label="Jump to ${name}" title="${name}"`,
+      );
+    };
+    return `<div class="helper-toolbar"><div><b>${HELPER_KINDS.filter((k) => m.helper(k)).length} / ${HELPER_KINDS.length} hired</b><span>${gem} <b data-helper-gems>${n(m.state.gems)}</b> gems</span></div><nav aria-label="Jump to helper">${HELPER_KINDS.map(jump).join('')}${jump('prospector')}</nav></div><div class="modal-body helpers-body">${cards.join('')}${this.prospector.card(m)}<p class="crafting-note">Helpers have a daily work and rest cycle. Assignments accelerate existing upgrades; conversions happen immediately.</p></div>`;
   }
   private guardianButtons(b: Building) {
     if (b.kind === 'townhall' && b.level === 19 && !this.model.guardianHome)
@@ -7254,7 +7738,7 @@ export class HUD {
                   : row.state === 'working'
                     ? 'Working'
                     : 'Under construction';
-        return `<li data-merge-input="${index}" data-input-state="${row.state}" data-input-id="${b?.id ?? ''}"><div class="merge-input-top"><img src="${hudAsset(input.kind, input.level)}" alt=""><div><span>${html(input.geared ? `Geared-up ${name}` : name)}</span><small>Level ${input.level} · ${input.geared ? 'Geared-up' : 'Standard (not geared-up)'}</small></div></div><strong class="merge-input-state">${state}</strong><small>${html(row.notes.join(' · '))}</small>${b ? `<small class="merge-input-owned">Owned: level ${b.level} · Tile ${b.x}, ${b.y}${b.geared ? ' · Geared-up' : ''}</small>${b.upgradeEnd ? `<small>Time left: <b data-upgrade="${b.id}">${time((b.upgradeEnd - m.clock) / 1000)}</b></small>` : ''}${button(`select-building:${b.id}`, `${icon('LocateFixed', 15)} Locate ${html(name)}`, 'game-btn stone', `aria-label="Locate ${html(name)} at tile ${b.x}, ${b.y}"`)}` : '<small>Build or finish another required defense.</small>'}</li>`;
+        return `<li data-merge-input="${index}" data-input-state="${row.state}" data-input-id="${b?.id ?? ''}"><div class="merge-input-top"><img src="${hudAsset(input.kind, input.level)}" alt=""><div><span>${html(input.geared ? `Geared-up ${name}` : name)}</span><small>Level ${input.level} · ${input.geared ? 'Geared-up' : 'Standard (not geared-up)'}</small></div></div><strong class="merge-input-state">${state}</strong><small>${html(row.notes.join(' · '))}</small>${b ? `<small class="merge-input-owned">Owned: level ${b.level} · Tile ${b.x}, ${b.y}${b.geared ? ' · Geared-up' : ''}</small>${b.upgradeEnd ? `<small>Time left: <b data-upgrade="${b.id}">${time((buildingFinishAt(m, b) - m.clock) / 1000)}</b></small>` : ''}${button(`select-building:${b.id}`, `${icon('LocateFixed', 15)} Locate ${html(name)}`, 'game-btn stone', `aria-label="Locate ${html(name)} at tile ${b.x}, ${b.y}"`)}` : '<small>Build or finish another required defense.</small>'}</li>`;
       })
       .join('');
     const preview = makeBuilding(0, kind, 0, 0, 1);
@@ -7419,15 +7903,16 @@ export class HUD {
     const price = m.placement
       ? buildPrice(m.placement, m.countOf(m.placement))
       : decoration || undefined;
-    const quote = moving
-      ? 'Free move'
-      : decoration && decoration.defender
-        ? 'Defensive post'
-      : stashed
-        ? 'Free from stash'
-        : price
-          ? `${n(price.cost)} ${priceResource(price.resource)}${m.placement === 'wall' ? ' each' : ' on placement'}`
-          : '';
+    const quote =
+      decoration && decoration.defender
+        ? `Alert radius · ${bannerRadius(decoration.defender)} tiles`
+        : moving
+          ? 'Free move'
+          : stashed
+            ? 'Free from stash'
+            : price
+              ? `${n(price.cost)} ${priceResource(price.resource)}${m.placement === 'wall' ? ' each' : ' on placement'}`
+              : '';
     return `<section class="placement-banner${m.editing ? ' placement-in-editor' : ''}" aria-label="Placement controls" data-placement-kind="${m.placement || m.decorationPlacement || movingObstacle?.kind}" data-placement-mode="${moving ? 'move' : stashed ? 'stash' : 'buy'}"><div class="placement-copy"><b>${moving ? 'Move' : 'Place'} ${html(d.name)}</b><small class="placement-quote">${d.size}×${d.size} ${d.size === 1 ? 'tile' : 'tiles'} · ${html(quote)}</small></div><small class="placement-status" data-placement-state="aim">Choose a tile on the map</small></section>`;
   }
   private placementBlocker(): string | null {
@@ -7494,12 +7979,12 @@ export class HUD {
       glyph: string,
       label: string,
       extra: string,
-      face?: BuildingFace,
+      face?: 'rotate' | 'spelltower',
     ) =>
       buildingButton(
         face ?? 'utility',
         action,
-        face ? label : `${icon(glyph, 21)}<span>${label}</span>`,
+        face ? actionCaption(face, label) : `${icon(glyph, 21)}<span>${label}</span>`,
         'game-btn',
         extra,
       );
@@ -7597,7 +8082,7 @@ export class HUD {
           : 'ready';
     const hall = requiredTownHall(b.kind, b.level + 1);
     const jobProgress = job
-      ? `<small class="context-job-label">${html(job)} · <b data-upgrade="${b.id}">${constructionTime((b.upgradeEnd! - m.clock) / 1000)}</b></small><progress class="context-job-progress" max="100" value="${this.contextJobProgress(b)}" data-context-job="${b.id}" aria-label="${html(job)}"></progress>`
+      ? `<small class="context-job-label">${html(job)} · <b data-upgrade="${b.id}">${constructionTime((buildingFinishAt(m, b) - m.clock) / 1000)}</b></small><progress class="context-job-progress" max="100" value="${this.contextJobProgress(b)}" data-context-job="${b.id}" aria-label="${html(job)}"></progress>`
       : '';
     const markers = chargeMarkers(b);
     const cap = b.upgradeEnd || markers
@@ -7612,12 +8097,17 @@ export class HUD {
       : '';
     const art = ownedPortrait(b);
     const actions = [
-      buildingButton('info', 'info', 'Info'),
-      buildingButton('move', `move:${b.id}`, 'Move'),
+      buildingButton('info', 'info', actionCaption('info')),
+      buildingButton('move', `move:${b.id}`, actionCaption('move', 'Move')),
       rotate,
       b.upgradeEnd && upgradeCancellation(m, b)
-        ? buildingButton('cancel', `stop-upgrade:${b.id}`, html(GEM_TEXTS.cancel), 'game-btn',
-            `aria-label="Cancel ${html(d.name)} upgrade" aria-description="Review the refund before stopping"`)
+        ? buildingButton(
+            'cancel',
+            `stop-upgrade:${b.id}`,
+            actionCaption('cancel'),
+            'game-btn',
+            `aria-label="Cancel ${html(d.name)} upgrade" aria-description="Review the refund before stopping"`,
+          )
         : '',
       b.upgradeEnd ? this.contextFinishButton(b) : capped || gated ? '' : this.upgradeControl(b),
       buildingItemActions(m, b, capped || gated),
@@ -7645,13 +8135,16 @@ export class HUD {
     const badge = (show: boolean) => (show ? '<span class="notification">!</span>' : '');
     switch (b.kind) {
       case 'blacksmith':
-        return buildingButton('blacksmith', 'blacksmith', 'Equipment');
+        return buildingButton('blacksmith', 'blacksmith', actionCaption('blacksmith'));
       case 'clancastle': {
         if (b.constructing || b.npc) return '';
         const full = TREASURY_RESOURCES.some(
           (k) => m.treasury[k] > 0 && m.treasury[k] >= m.treasuryCapacity[k],
         );
-        return castleModeButton(m) + buildingButton('treasury', 'treasury', 'Treasury' + badge(full));
+        return (
+          castleModeButton(m) +
+          buildingButton('treasury', 'treasury', actionCaption('treasury') + badge(full))
+        );
       }
       case 'herohall':
         return (
@@ -7666,14 +8159,18 @@ export class HUD {
             ? buildingButton(
                 'chiefs_journey',
                 'journey',
-                'Journey' + badge(!!m.journeyClaimable.length || !!(m.blacksmith && m.journey.pendingChests?.length)),
+                actionCaption('chiefs_journey', 'Journey') +
+                  badge(
+                    !!m.journeyClaimable.length ||
+                      !!(m.blacksmith && m.journey.pendingChests?.length),
+                  ),
               )
             : '')
         );
       case 'pethouse':
-        return buildingButton('pets', 'pets', 'Pets');
+        return buildingButton('pets', 'pets', actionCaption('pets'));
       case 'helperhut':
-        return buildingButton('villager', 'helpers', 'Helpers' + badge(!!m.helpersIdle));
+        return b.constructing ? '' : helperShortcuts(m);
       case 'townhall':
         return buildingButton(
           'utility',
@@ -7682,7 +8179,7 @@ export class HUD {
           'game-btn',
         );
       case 'laboratory':
-        return buildingButton('upgrade_troop', 'research', 'Research');
+        return buildingButton('upgrade_troop', 'research', actionCaption('upgrade_troop'));
       default:
         return '';
     }
@@ -7703,14 +8200,6 @@ export class HUD {
                 ? 'all'
                 : undefined;
     if (!family) return '';
-    const label =
-      family === 'spells'
-        ? 'Spells'
-        : family === 'siege'
-          ? 'Siege'
-          : family === 'all'
-            ? 'Army'
-            : 'Train';
     const name =
       family === 'squads' ? 'Train squads' :
       family === 'all'
@@ -7723,7 +8212,7 @@ export class HUD {
     return buildingButton(
       'train',
       'army',
-      label,
+      actionCaption('train'),
       'game-btn',
       `data-army-family="${family}" aria-label="${name}"`,
     );
@@ -7741,16 +8230,18 @@ export class HUD {
     );
   }
   private contextFinishButton(b: Building) {
-    const m = this.model,
-      price = m.finishCost(b),
-      short = m.state.gems < price;
-    const reason = short ? `Need ${n(price - m.state.gems)} more gems` : 'Finish this job now';
+    const m = this.model;
+    const { price, short, reason, label } = finishOffer(
+      BUILDINGS[b.kind].name,
+      m.finishCost(b),
+      m.state.gems,
+    );
     return buildingButton(
       'speed_up',
       `finish:${b.id}`,
-      `<span>${html(finishAction)}</span><span class="finish-price"><i data-finish="${b.id}">${price}</i></span><small class="context-quote-note" data-finish-note>${short ? 'Need gems' : ''}</small>`,
+      finishFace(b.id, price, short),
       'game-btn context-finish',
-      `data-context-finish="${b.id}" data-quote-state="${short ? 'short' : 'ready'}" ${short ? 'disabled' : ''} aria-label="Finish ${html(BUILDINGS[b.kind].name)} for ${price} gems" aria-description="${reason}" title="${reason}"`,
+      `data-context-finish="${b.id}" data-quote-state="${short ? 'short' : 'ready'}" ${short ? 'disabled' : ''} aria-label="${html(label)}" aria-description="${html(reason)}" title="${html(reason)}"`,
     );
   }
   private contextQuoteFacts(
@@ -7759,7 +8250,7 @@ export class HUD {
   ) {
     const m = this.model;
     const currency = quote.resource === 'dark' ? 'dark_elixir' : quote.resource;
-    return `<small class="upgrade-facts"><span class="${quote.cost >= 10000000 ? 'long-price' : ''}" title="${GEM_TEXTS[quote.resource]}"><img class="action-price" src="/assets/hud-native/v19/action-price-${currency}.png" alt=""> ${n(quote.cost)}</span><span title="Duration">${icon('Clock3', 12)} ${projectTime(quote.seconds)}</span>${builders ? `<span title="Free builders">${icon('Hammer', 12)} ${Math.max(0, m.builders - m.busy)}/${m.builders}</span>` : ''}</small>`;
+    return `<small class="upgrade-facts"><span data-currency="${currency}" data-digits="${String(quote.cost).length}" class="${quote.cost >= 10000000 ? 'long-price' : ''}" title="${GEM_TEXTS[quote.resource]}"><img class="action-price" src="/assets/hud-native/v19/action-price-${currency}.png" alt=""> <i class="upgrade-amount">${n(quote.cost)}</i></span><span title="Duration">${icon('Clock3', 12)} ${projectTime(quote.seconds)}</span>${builders ? `<span title="Free builders">${icon('Hammer', 12)} ${Math.max(0, m.builders - m.busy)}/${m.builders}</span>` : ''}</small>`;
   }
   private contextPaidButton(
     face: BuildingFace,
@@ -7850,8 +8341,7 @@ export class HUD {
     const m = this.model;
     const walls = m.selectedWalls,
       ids = walls.map((b) => b.id);
-    const gold = m.wallUpgradeQuote(ids, 'gold'),
-      pink = m.wallUpgradeQuote(ids, 'elixir');
+    const { gold, elixir: pink } = m.wallUpgradeOffers(ids);
     const low = Math.min(...walls.map((b) => b.level)),
       high = Math.max(...walls.map((b) => b.level));
     const rowAvailable = m.wallAxis
@@ -7868,7 +8358,7 @@ export class HUD {
       buildingButton(
         quote.walls.length > 1 ? 'upgrade_multi' : 'upgrade',
         `wall-upgrade:${kind}`,
-        `<span>Upgrade</span><small class="finish-price"><img class="action-price" src="/assets/hud-native/v19/action-price-${kind}.png" alt="">${n(quote.cost)}</small>`,
+        `<span>Upgrade</span><small class="wall-price${quote.cost >= 10000000 ? ' long-price' : ''}" data-currency="${kind}" data-digits="${String(quote.cost).length}"><img class="action-price" src="/assets/hud-native/v19/action-price-${kind}.png" alt=""><i class="upgrade-amount">${n(quote.cost)}</i></small>`,
         'game-btn',
         `data-quote-state="${quote.short ? 'short' : 'ready'}" ${quote.issue && !quote.short ? 'disabled' : ''} aria-label="Upgrade ${quote.walls.length} ${quote.walls.length === 1 ? 'wall' : 'walls'} with ${kind}" aria-description="${n(quote.cost)} ${kind}${quote.issue ? ' · ' + html(quote.issue) : ''}"${quote.issue ? ` title="${html(quote.issue)}"` : ''}`,
       );
@@ -7885,13 +8375,24 @@ export class HUD {
             ? 'Upgrade storage to hold the quoted amount, or select fewer walls.'
             : 'Instant upgrade · Requires one free builder');
     const tools = [
-      buildingButton('info', 'info', 'Info'),
+      buildingButton('info', 'info', actionCaption('info')),
       walls.length === 1
-        ? buildingButton('move', `move:${anchor.id}`, 'Move')
+        ? buildingButton('move', `move:${anchor.id}`, actionCaption('move', 'Move'))
         : buildingButton('select_more', 'wall-single', 'Single wall'),
-      buildingButton('select_more', 'wall-row', m.wallAxis ? 'Other row' : html(wallText.select), 'game-btn',
-        rowAvailable ? '' : `disabled aria-description="${m.wallAxis ? 'No perpendicular row at the selected wall' : 'Connect at least two walls to select a row'}"`),
-      m.wallAxis ? buildingButton('move', 'wall-move', 'Move row') : m.editing ? removeBuilding(anchor) : '',
+      buildingButton(
+        'select_more',
+        'wall-row',
+        m.wallAxis ? 'Other row' : html(wallText.select),
+        'game-btn',
+        rowAvailable
+          ? ''
+          : `disabled aria-description="${m.wallAxis ? 'No perpendicular row at the selected wall' : 'Connect at least two walls to select a row'}"`,
+      ),
+      m.wallAxis
+        ? buildingButton('move', 'wall-move', actionCaption('move', 'Move row'))
+        : m.editing
+          ? removeBuilding(anchor)
+          : '',
     ].join('');
     const upgrades = m.editing ? '' : [
       gold.walls.length ? purchase('gold', gold) : '',
@@ -7960,7 +8461,7 @@ export class HUD {
     const m = this.model,
       view = journeyView(m);
     if (!view.open)
-      return `<div class="modal-body journey-body journey-gate" data-journey-gate="${view.gate}"><section class="journey-locked"><h2>${icon('LockKeyhole', 23)} Hero’s Journey locked</h2><p>Hero’s Journey opens at Town Hall ${JOURNEY_TOWN_HALL} with a completed Hero Hall. Your Town Hall: ${m.townhallLevel}.</p>${view.gate === 'townhall' ? button('progression', 'Town Hall progression', 'game-btn blue') : view.gate === 'building' && view.building ? `<p>Hero Hall under construction · <b data-upgrade="${view.building.id}">${time(((view.building.upgradeEnd ?? m.clock) - m.clock) / 1000)}</b> left.</p>${button(`select-building:${view.building.id}`, 'Locate Hero Hall', 'game-btn blue')}` : `<p>Build and finish the Hero Hall first.</p>${this.facilityLink()}`}</section></div>`;
+      return `<div class="modal-body journey-body journey-gate" data-journey-gate="${view.gate}"><section class="journey-locked"><h2>${icon('LockKeyhole', 23)} Hero’s Journey locked</h2><p>Hero’s Journey opens at Town Hall ${JOURNEY_TOWN_HALL} with a completed Hero Hall. Your Town Hall: ${m.townhallLevel}.</p>${view.gate === 'townhall' ? button('progression', 'Town Hall progression', 'game-btn blue') : view.gate === 'building' && view.building ? `<p>Hero Hall under construction · <b data-upgrade="${view.building.id}">${time((buildingFinishAt(m, view.building) - m.clock) / 1000)}</b> left.</p>${button(`select-building:${view.building.id}`, 'Locate Hero Hall', 'game-btn blue')}` : `<p>Build and finish the Hero Hall first.</p>${this.facilityLink()}`}</section></div>`;
     const quest = view.active
       ? this.journeyQuestCard(view.active)
       : '<section class="journey-quest journey-quest-idle"><h3>No active Hero Quest</h3><p>Start a reached Quest milestone to earn stars with its required hero or equipment. Only one quest can run at a time.</p></section>';
@@ -8007,7 +8508,7 @@ export class HUD {
       }
     const header = `${enemy}
  ${battleClock(b, scout
-    ? `<small data-scout-clock-note>${scout.artNotice && scout.timed ? 'Paused · art pending' : 'Scouting · 1×'}</small>`
+    ? `<small data-scout-clock-note>${scout.artNotice && scout.timed ? 'Countdown paused' : ''}</small>`
     : live ? `<small data-live-clock-note>${this.liveClockNote(live)}</small>` : '', null, scout?.clockNote)}
  ${wallet || (scout ? battleScore(b, '', 'scout') : '')}
  ${m.practiceGuide ? practiceGuideBanner(m, scout?.artNotice) : scout ? this.scoutingBanner(scout) : playTutorialButton(m)}`;
@@ -8017,18 +8518,19 @@ export class HUD {
         ? `<div class="battle-live-top" data-live-mode="${live.mode}">${header}</div>`
         : header;
     if (m.replay) return clockedHeader;
+    const heroes = heroDeck(m);
     return `${clockedHeader}
       <div class="battle-bottom">
         ${scout ? '' : battleScore(b, fillScale(b.destruction))}
         ${battleControls(b, m.searchCost, scout?.exitNote)}
         ${battleSpeedControl(m, scout?.speedNote)}
         <div class="deployment-message">
-          <div class="deploy-label" role="status">${this.deployHint()}</div>
-          <div class="battle-tip">${icon('MousePointer2', 19)}<span>Troops <b>1–7, Q, E, Z</b> · Spells <b>8, 9, 0</b> · Heroes <b>H</b> · Drag the base to move the camera</span></div>
+          <div class="deploy-label" role="status">${this.deployHint(heroes)}</div>
+          <div class="battle-tip">${icon('MousePointer2', 19)}<span>Use the keys shown on the cards · Drag to move the camera</span></div>
         </div>
         <div class="deploy-tray deployment-strip">
           <button class="tray-scroll" data-action="deployment-scroll:left" aria-label="Scroll army left" aria-controls="deployment-cards"></button>
-          <div class="army-tray" id="deployment-cards" ${deploymentAttributes(m.state.settings)} role="group" aria-label="Deployment army">${this.deploymentCards(b)}</div>
+          <div class="army-tray" id="deployment-cards" ${deploymentAttributes(m.state.settings)} role="group" aria-label="Deployment army">${this.deploymentCards(b, heroes)}</div>
           <button class="tray-scroll" data-action="deployment-scroll:right" aria-label="Scroll army right" aria-controls="deployment-cards"></button>
         </div>
       </div>`;
@@ -8036,9 +8538,9 @@ export class HUD {
 
   private liveClockNote(view: NonNullable<ReturnType<typeof battleLiveView>>) {
     return this.scene.scoutingArtNotice()
-      ? 'Paused · art pending'
+      ? 'Battle paused'
       : view.timed
-        ? `Combat · ${this.model.battleSpeed}×`
+        ? ''
         : `Elapsed ${clock(view.elapsed)}`;
   }
   private patchLiveBattle() {
@@ -8066,19 +8568,25 @@ export class HUD {
     const view = this.replayView();
     if (view) patchReplayHUD(this.hudEl, view, this.pressedActions.size > 0, this.replayInputAt);
   }
-  private deployHint() {
+  private deployHint(heroes?: ReturnType<typeof heroDeck>) {
     const m = this.model,
       b = m.battle!;
-    if (m.activeHeroKind) return this.nativeDeploymentHint(m.activeHeroKind);
-    if (m.activeHero) return this.kingDeploymentHint();
     if (m.activeSpell === 'revive' && b.nativeReviveTargets)
       return 'Revive · Tap a knocked-out Hero card or the battlefield';
     if (m.activeSpell) return `Tap the battlefield to cast ${SPELLS[m.activeSpell].name}`;
-    if (m.activeSquad)
-      return `${SQUADS[m.activeSquad].name} · ${b.remaining[m.activeSquad] ? 'Tap to deploy' : 'All deployed'}`;
-    if (!m.troopSelected) return 'Select a troop, hero or spell';
-    if (isSplitHog(m.activeTroop))
-      return `${TROOPS[m.activeTroop].name} · ${m.troopRemaining(m.activeTroop) ? 'Recalled · Tap, hold or drag to redeploy' : 'All redeployed'}`;
+    const selected = heroes?.find(card => card.view.selected);
+    if (selected) return heroDeploymentHint(selected, !this.compactDeployment.matches);
+    if (m.activeSquad) {
+      const name = SQUADS[m.activeSquad].name;
+      if (b.remaining[m.activeSquad]) return name + ' · Tap to deploy';
+      return allForcesSpent(b) ? allForcesDeployed : name + ' · All deployed';
+    }
+    if (!m.troopSelected) return allForcesSpent(b) ? allForcesDeployed : 'Select a troop, hero or spell';
+    if (isSplitHog(m.activeTroop)) {
+      const name = TROOPS[m.activeTroop].name;
+      if (m.troopRemaining(m.activeTroop)) return name + ' · Recalled · Tap, hold or drag to redeploy';
+      return allForcesSpent(b) ? allForcesDeployed : name + ' · All redeployed';
+    }
     const siege = m.deployedSiege;
     if (siege?.kind === m.activeTroop)
       return this.siegeHasCargo(siege.id)
@@ -8086,57 +8594,22 @@ export class HUD {
         : `${TROOPS[siege.kind].name} · End siege destroys this machine`;
     if (this.siegeUnavailable(m.activeTroop))
       return `${TROOPS[m.activeTroop].name} · Only one siege machine per attack`;
-    if (b.remaining[m.activeTroop] <= 0)
+    if (b.remaining[m.activeTroop] <= 0) {
+      if (allForcesSpent(b)) return allForcesDeployed;
       return b.carriedArmy[m.activeTroop] > 0
         ? `${TROOPS[m.activeTroop].name} · All deployed`
         : 'Select a troop, hero or spell';
-    return `${TROOPS[m.activeTroop].name} · ${TROOPS[m.activeTroop].prefersResources ? 'Resources ×2' : TROOPS[m.activeTroop].wallBreaker ? 'Walls ×40' : TROOPS[m.activeTroop].prefersDefenses ? 'Targets defenses' : TROOPS[m.activeTroop].role.toLowerCase()} · ${placementHint}`;
-  }
-  private nativeDeploymentHint(kind: HeroKind) {
-    const battle = this.model.battle,
-      hero = battle?.nativeHeroes?.find((h) => h.kind === kind),
-      unit = battle?.units.find((u) => u.id === hero?.unitId);
-    const tome = battle && hero ? eternalTomeRemaining(battle, hero, unit) : 0;
-    const vial = battle ? rageVialRemaining(battle, unit) : 0;
-    const name = HERO_SOURCE[kind];
-    const portal = battle && hero && portalFeedback(hero, unit, battle.elapsed);
-    if (portal) return `${name} · ${portal.hint}`;
-    const shield = unit?.native?.effects?.brooch;
-    const axe = hero && battle && unit && unit.hp > 0 && axeFeedback(hero, battle.elapsed);
-    if (axe) return `${name} · ${axe.hint}`;
-    if (shield && unit && unit.hp > 0)
-      return `${name} · Shield Brooch · ${shield.remaining ? n(Math.ceil(shield.remaining)) + ' remaining' : 'Burst'}`;
-    const status =
-      !battle || !hero || hero.unitId === null
-        ? 'Tap outside the red boundary to deploy'
-        : heroRevivalPending(battle, hero, unit)
-          ? 'Reviving'
-          : unit && unit.hp <= 0
-            ? 'Defeated · Returns next attack'
-            : tome
-              ? `Eternal Tome active · ${tome}s`
-              : unit && phoenixLifeFraction(unit, battle.elapsed) !== undefined
-                ? `Phoenix revival · ${hero.abilityUsed ? 'Ability used' : 'Ability available'}`
-                : vial
-                  ? 'Rage Vial active'
-                  : hero.abilityUsed
-                    ? 'Ability used · Fighting'
-                    : `Tap ${kind === 'king' ? 'his' : 'its'} card or press H to activate`;
-    return `${name} · ${status}`;
-  }
-  private kingDeploymentHint() {
-    const battle = this.model.battle,
-      hero = battle?.hero,
-      unit = battle?.units.find((u) => u.id === hero?.unitId);
-    const status =
-      !hero || hero.unitId === null
-        ? 'Tap outside the red boundary to deploy'
-        : unit && unit.hp <= 0
-          ? 'Defeated · Returns next attack'
-          : hero.abilityUsed
-            ? 'Ability used · Fighting'
-            : 'Tap his card or press H to activate';
-    return `Barbarian King · ${status}`;
+    }
+    const troop = TROOPS[m.activeTroop];
+    const role = troop.prefersResources
+      ? 'Resources ×2'
+      : troop.wallBreaker
+        ? 'Walls ×40'
+        : troop.prefersDefenses
+          ? 'Targets defenses'
+          : troop.role.toLowerCase();
+    const air = troop.flying && !role.startsWith('air') ? 'Air · ' : '';
+    return `${troop.name} · ${air}${role} · ${placementHint}`;
   }
   /** Home village tray: the saved lineup with levels; opens the Hero Hall. */
   private rosterCards() {
@@ -8177,8 +8650,9 @@ export class HUD {
       card.focus({ preventScroll: true });
     }
   }
-  private builderMenu(menu = builderMenu(this.model)) {
-    this.builderMenuKey = this.builderMenuSignature(menu);
+  private builderMenu(menu = builderMenu(this.model), key = this.builderMenuSignature(menu)) {
+    this.builderMenuKey = key;
+    this.builderWatch = watchBuilderQueue(this.model, menu);
     return builderQueue(this.model, menu);
   }
 
@@ -8279,19 +8753,24 @@ export class HUD {
   private updateBuilderMenu() {
     const content = this.modalEl.querySelector<HTMLElement>('.builder-menu');
     if (!content) return false;
-    const menu = builderMenu(this.model);
-    const key = this.builderMenuSignature(menu);
-    if (key !== this.builderMenuKey) {
-      this.patchWorkQueue(content, this.builderMenu(menu));
-      return true;
+    if (!this.builderWatch?.current(this.model)) {
+      const menu = builderMenu(this.model);
+      const key = this.builderMenuSignature(menu);
+      if (key !== this.builderMenuKey) {
+        this.patchWorkQueue(content, this.builderMenu(menu, key));
+        return true;
+      }
+      this.builderWatch = watchBuilderQueue(this.model, menu);
     }
     // Only the timers, accessible countdowns, and job bars change on ordinary ticks.
-    for (const j of menu.jobs) {
+    for (const j of this.builderWatch.jobs) {
       const row = content.querySelector<HTMLButtonElement>(
         `[data-builder-job="${j.hero ? `hero:${j.hero}` : `building:${j.id}`}"]`,
       );
       if (!row) continue;
-      const timeLeft = time((j.end - this.model.clock) / 1000);
+      const timeLeft = builderTime(this.model, j);
+      if (j === this.builderWatch.jobs[0])
+        setText(content.querySelector('[data-next-builder-finish]'), timeLeft);
       const name = row.querySelector('.builder-option-main > small')?.textContent ?? j.detail;
       const label = `${j.name}, ${name}, ${timeLeft} left`;
       if (row.getAttribute('aria-label') !== label) row.setAttribute('aria-label', label);
@@ -8326,10 +8805,10 @@ export class HUD {
     return p ? GEM_TEXTS.packHeader.replace('<resource>', GEM_TEXTS[p.resource]) : 'Treasure';
   }
   private displayedPack: ReturnType<typeof treasureReviewView> | null = null;
-  private patchTreasure() {
+  private patchTreasure(limits?: ReturnType<GameModel['resourceCaps']>) {
     const p = this.treasureConfirm;
     if (!p || this.pressedActions.size) return;
-    const view = treasureReviewView(this.model, p);
+    const view = treasureReviewView(this.model, p, limits?.[p.resource]);
     const last = this.displayedPack;
     if (
       last?.reviewed === view.reviewed &&
@@ -8391,6 +8870,31 @@ export class HUD {
   /** The Trader's Weekly Deals: the free one, then this week's Gem offers. */
   private treasuryReceipt?: TreasuryReceipt;
 
+  private dealReview?: {
+    quote: NonNullable<ReturnType<typeof paidDealReview>>;
+    dialog: HTMLDialogElement;
+  };
+  private traderLayout = '';
+
+  private traderLayoutKey() {
+    const m = this.model;
+    return `${traderWeek(m.clock)}/${m.townhallLevel}/${!!m.blacksmith}`;
+  }
+
+  private leaveDealReview(confirm = false) {
+    if (!this.dealReview) return;
+    const { quote, dialog } = this.dealReview;
+    this.dealReview = undefined;
+    dialog.close();
+    dialog.remove();
+    if (confirm && !dialog.hasAttribute('data-expired')) {
+      if (currentPaidDeal(this.model, quote)) this.model.buyDeal(quote.deal.id, quote.week);
+      else this.toast('Deal or balance changed. Review the offer again.');
+    }
+    this.render();
+    this.focusTraderDeal(quote.deal.id);
+  }
+
   private focusTraderDeal(id: string) {
     const card = this.modalEl.querySelector<HTMLElement>(`[data-deal="${id}"]`);
     const target =
@@ -8418,7 +8922,7 @@ export class HUD {
         : view.state === 'storage'
           ? 'Storage Full'
           : view.state === 'gems'
-            ? 'Need gems'
+            ? `Need ${n(view.missingGems)} gems`
             : 'Locked';
   }
   private traderNote(view: ReturnType<typeof traderDealView>) {
@@ -8446,10 +8950,24 @@ export class HUD {
         )
       : '';
   }
+  // A live countdown should not rebuild the seven quotes or write to a
+  // held button. Key the snapshot by the mounted list so returns start fresh.
+  private traderViews = new WeakMap<HTMLElement, ReturnType<typeof weeklyDealsView>>();
+
   private patchTrader() {
+    if (this.dealReview) {
+      checkTraderReview(this.model, this.dealReview.quote, this.dealReview.dialog);
+      return;
+    }
     const m = this.model,
       body = this.modalEl.querySelector<HTMLElement>('.weekly-deals-body');
     if (!body) return;
+    const previous = this.traderViews.get(body);
+    setText(
+      this.modalEl.querySelector('[data-panel="trader"] .modal-header p'),
+      this.panelText.deals(),
+    );
+    if (previous && weeklyDealsUnchanged(m, previous)) return;
     const summary = weeklyDealsView(m);
     // A rotation changes the cards, not just their countdown. Rebuild after a pending press,
     // while the purchase command itself rejects a button from the older week.
@@ -8460,10 +8978,7 @@ export class HUD {
       this.scheduleRender();
       return;
     }
-    setText(
-      this.modalEl.querySelector('[data-panel="trader"] .modal-header p'),
-      this.panelText.deals(),
-    );
+    this.traderViews.set(body, summary);
     setText(this.modalEl.querySelector('[data-trader-gems]'), n(summary.gems));
     setText(
       this.modalEl.querySelector('[data-trader-stock]'),
@@ -8482,15 +8997,10 @@ export class HUD {
       setText(card.querySelector('[data-deal-capacity]'), n(view.capacity));
       setText(card.querySelector('[data-deal-room]'), n(view.room));
       setText(card.querySelector('[data-deal-note]'), this.traderNote(view));
-      const progress = card.querySelector<HTMLProgressElement>('[data-deal-progress]');
-      if (progress) progress.value = view.left;
       const buy = card.querySelector<HTMLButtonElement>('[data-action^="trader-buy:"]');
       if (buy) {
         const focused = document.activeElement === buy;
         buy.disabled = view.state !== 'ready';
-        buy.classList.toggle('green', !buy.disabled);
-        buy.classList.toggle('stone', buy.disabled);
-        buy.setAttribute('aria-description', this.traderNote(view));
         if (focused && buy.disabled) this.focusTraderDeal(view.deal.id);
       }
       const manage = card.querySelector<HTMLElement>('[data-deal-manage]');
@@ -8501,8 +9011,18 @@ export class HUD {
       }
     }
   }
+  private traderArt(view: ReturnType<typeof traderDealView>) {
+    const item = view.item ? MAGIC_ITEMS[view.item] : undefined;
+    return item?.icon
+      ? `<img src="/${item.icon.path}" alt="" width="54" height="54" loading="lazy">`
+      : view.ore
+        ? `<img src="/assets/hud-native/v19/trader-${view.ore}.png" alt="">`
+        : icon('Sparkles', 30);
+  }
+
   private trader() {
     if (this.panel === 'trader-equipment') return this.traderEquipment();
+    this.traderLayout = this.traderLayoutKey();
     const m = this.model,
       summary = weeklyDealsView(m),
       gate = this.traderGateText();
@@ -8510,22 +9030,40 @@ export class HUD {
       .map((view) => {
         const d = view.deal;
         const item = view.item ? MAGIC_ITEMS[view.item] : undefined;
-        const art = item?.icon
-          ? `<img src="/${item.icon.path}" alt="" width="54" height="54" loading="lazy">`
-          : view.ore
-            ? oreImage(view.ore)
-            : icon('Sparkles', 30);
+        const art = this.traderArt(view);
         const description = item
           ? item.description
           : m.blacksmith
             ? 'Used for Hero Equipment upgrades at the Blacksmith.'
             : 'Ore can be held before building the Blacksmith and used for equipment later.';
-        const price = d.gems ? `${gem} ${n(d.gems)}` : 'Free';
+        const price = d.gems ? `<span>${n(d.gems)}</span><i aria-hidden="true"></i>` : 'Free';
         const label = `Buy ${d.amount} ${view.name} ${d.gems ? `for ${n(d.gems)} gems` : 'for free'}`;
-        return `<article class="magic-item trader-deal weekly-deal" data-deal="${d.id}" data-deal-state="${view.state}"><div class="weekly-deal-art">${art}</div><div class="weekly-deal-content"><h3 id="trader-heading-${d.id}" tabindex="-1">${n(d.amount)}× ${html(view.name)} <b data-deal-stock>${view.left}/${d.quantity} left</b></h3><p>${html(description)}</p><span class="weekly-deal-status" data-deal-status>${html(this.traderStatus(view))}</span></div><div class="weekly-deal-details"><div class="weekly-stock"><label for="trader-stock-${d.id}">Weekly stock</label><progress id="trader-stock-${d.id}" data-deal-progress max="${d.quantity}" value="${view.left}" aria-label="${html(view.name)} purchases remaining this week"></progress></div><div class="weekly-storage"><span>${view.item ? 'Inventory' : 'Ore storage'}: <b data-deal-held>${n(view.held)}</b> / <b data-deal-capacity>${n(view.capacity)}</b></span><span>Room: <b data-deal-room>${n(view.room)}</b></span></div><div class="weekly-price"><div><small>Bundle price</small><b>${price}</b></div>${button(`trader-buy:${d.id}`, price, `game-btn ${view.state === 'ready' ? 'green' : 'stone'}`, `data-deal-week="${summary.week}" ${view.state === 'ready' ? '' : 'disabled'} aria-label="${html(label)}" aria-description="${html(this.traderNote(view))}" aria-describedby="trader-note-${d.id}"`)}</div><p id="trader-note-${d.id}" class="weekly-note" data-deal-note>${html(this.traderNote(view))}</p><div data-deal-manage>${this.traderManageButton(view, summary.week)}</div></div></article>`;
+        const note = this.traderNote(view);
+        return `<article class="trader-deal weekly-deal" data-deal="${d.id}" data-deal-state="${view.state}">
+          <div class="weekly-face">
+            <h3 id="trader-heading-${d.id}" tabindex="-1">
+              <span class="weekly-amount"><span>${n(d.amount)}×</span></span> ${html(view.name)}
+            </h3>
+            <div class="weekly-deal-art">${art}</div>
+            <details class="weekly-info">
+              <summary aria-label="Information about ${html(view.name)}"></summary>
+              <div class="weekly-description" tabindex="0" role="region" aria-labelledby="trader-heading-${d.id}">
+                <p>${html(description)}</p>
+                <p>${view.item ? 'Inventory' : 'Ore storage'} <b data-deal-held>${n(view.held)}</b> / <b data-deal-capacity>${n(view.capacity)}</b> · Room <b data-deal-room>${n(view.room)}</b></p>
+                <p id="trader-note-${d.id}" data-deal-note>${html(note)}</p>
+              </div>
+            </details>
+            <div class="weekly-availability">
+              <span data-deal-status>${html(this.traderStatus(view))}</span>
+              <b data-deal-stock>${view.left}/${d.quantity} left</b>
+            </div>
+            ${button(`trader-buy:${d.id}`, price, 'weekly-price', `data-deal-week="${summary.week}" ${view.state === 'ready' ? '' : 'disabled'} aria-label="${html(label)}" aria-describedby="trader-note-${d.id}"`)}
+          </div>
+          <div data-deal-manage>${this.traderManageButton(view, summary.week)}</div>
+        </article>`;
       })
       .join('');
-    return `<section class="weekly-deals-toolbar" aria-label="Weekly offer summary"><div><b>Next reset</b><small>${html(weeklyResetDate(summary.reset))}</small></div><div><span><b data-trader-ready>${summary.ready}</b> of ${summary.deals.length} offers available</span><small><b data-trader-stock>${summary.left} / ${summary.total}</b> purchases left</small></div><div class="trader-wallet">${gem} <b data-trader-gems>${n(summary.gems)}</b> gems</div></section><div class="modal-body magic-items-body weekly-deals-body" data-trader-week="${summary.week}">${gate ? `<section class="weekly-gate"><p><b data-trader-gate-note>${html(gate)}</b> Your Town Hall is level <span data-trader-th>${m.townhallLevel}</span>.</p>${button('progression', 'Town Hall progression', 'game-btn blue')}</section>` : ''}<p class="weekly-intro">Each purchase gives the full listed bundle. The offers and purchase limits refresh together every Tuesday.</p><div class="magic-item-grid">${cards}</div><p class="weekly-intro">Raid Medal deals require Clan Capital, which is not available here.</p></div><footer class="modal-footer trader-footer weekly-deals-footer">${button('trader-equipment', `${icon('Anvil', 16)} Epic Equipment`, 'game-btn orange')}${button('magic-items', `${icon('Sparkles', 16)} Magic items`, 'game-btn stone')}</footer>`;
+    return `<section class="weekly-deals-toolbar" aria-label="Weekly offer summary"><div><b>Next reset</b><small>${html(weeklyResetDate(summary.reset))}</small></div><div><span><b data-trader-ready>${summary.ready}</b> of ${summary.deals.length} offers available</span><small><b data-trader-stock>${summary.left} / ${summary.total}</b> purchases left</small></div><div class="trader-wallet">${gem} <b data-trader-gems>${n(summary.gems)}</b> gems</div></section><div class="modal-body magic-items-body weekly-deals-body" data-trader-week="${summary.week}">${gate ? `<section class="weekly-gate"><p><b data-trader-gate-note>${html(gate)}</b> Your Town Hall is level <span data-trader-th>${m.townhallLevel}</span>.</p>${button('progression', 'Town Hall progression', 'game-btn blue')}</section>` : ''}<div class="magic-item-grid">${cards}</div><p class="weekly-intro">Each purchase gives the full listed bundle. The offers and purchase limits refresh together every Tuesday.</p><p class="weekly-intro">Raid Medal deals require Clan Capital, which is not available here.</p></div><footer class="modal-footer trader-footer weekly-deals-footer">${button('trader-equipment', `${icon('Anvil', 16)} Epic Equipment`, 'game-btn orange')}${button('magic-items', `${icon('Sparkles', 16)} Magic items`, 'game-btn stone')}</footer>`;
   }
   private focusEpicCard(slug: string) {
     const heading = this.modalEl.querySelector<HTMLElement>(`#epic-shop-heading-${slug}`);
@@ -8556,7 +9094,7 @@ export class HUD {
       case 'gems':
         return `Not enough gems · Need ${n(view.missingGems)} more.`;
       default:
-        return `After purchase: ${n(view.afterGems)} gems remaining. Unlocks at level 1; your equipment slots stay unchanged.`;
+        return `After purchase: ${n(view.afterGems)} gems remaining.`;
     }
   }
   private epicEquipText(view: ReturnType<typeof epicShopItemView>) {
@@ -8578,8 +9116,9 @@ export class HUD {
           : `Blacksmith cap ${view.cap} · Maximum level ${view.max}`;
   }
   private epicHeroTabs(roster: ReturnType<typeof epicShopRoster>) {
-    return `<div class="shop-tabs epic-shop-tabs" role="tablist" aria-label="Epic equipment by hero">${roster.map(({ hero, catalog, owned }) => button(`trader-equipment-hero:${hero}`, `<span>${html(HERO_SOURCE[hero].replace('Barbarian ', ''))}</span><small data-epic-tab-count="${hero}">${owned}/${catalog.length} owned</small>`, `tab ${this.inspectedSmithHero === hero ? 'active' : ''}`, `id="trader-equipment-hero-tab-${hero}" role="tab" aria-selected="${this.inspectedSmithHero === hero}" tabindex="${this.inspectedSmithHero === hero ? 0 : -1}" aria-controls="trader-equipment-hero-panel"`)).join('')}</div>`;
+    return `<div class="shop-tabs epic-shop-tabs" role="tablist" aria-label="Epic equipment by hero">${roster.map(({ hero, catalog, owned }) => button(`trader-equipment-hero:${hero}`, `<img src="${heroPortrait(hero, this.model.wardenMode)}" alt=""><span>${html(HERO_SOURCE[hero].split(' ').pop()!)}</span><small data-epic-tab-count="${hero}"><b>${owned}/${catalog.length}</b><span> owned</span></small>`, `tab ${this.inspectedSmithHero === hero ? 'active' : ''}`, `title="${html(HERO_SOURCE[hero])}" aria-label="${html(HERO_SOURCE[hero])}" id="trader-equipment-hero-tab-${hero}" role="tab" aria-selected="${this.inspectedSmithHero === hero}" tabindex="${this.inspectedSmithHero === hero ? 0 : -1}" aria-controls="trader-equipment-hero-panel"`)).join('')}</div>`;
   }
+  private epicUpdates = new WeakMap<HTMLElement, string>();
   private patchEpicShop() {
     const m = this.model,
       body = this.modalEl.querySelector<HTMLElement>('.trader-equipment-body');
@@ -8596,6 +9135,19 @@ export class HUD {
       this.scheduleRender();
       return;
     }
+    // Only the selected hero needs level and slot details. Other tabs show totals.
+    const gear = m.state.gear;
+    const revision = [
+      m.state.gems,
+      !!m.battle,
+      m.blacksmithLevel,
+      m.wardenMode,
+      ...roster.map((r) => r.owned),
+      ...(selected?.catalog.map((slug) => gear?.levels[slug]) ?? []),
+      ...(selected ? (gear?.loadouts[selected.hero] ?? []) : []),
+    ].join('|');
+    if (this.epicUpdates.get(body) === revision) return;
+    this.epicUpdates.set(body, revision);
     setText(this.modalEl.querySelector('[data-epic-wallet]'), n(m.state.gems));
     setText(
       this.modalEl.querySelector('[data-epic-total]'),
@@ -8607,14 +9159,17 @@ export class HUD {
     );
     for (const r of roster)
       setText(
-        this.modalEl.querySelector(`[data-epic-tab-count="${r.hero}"]`),
-        `${r.owned}/${r.catalog.length} owned`,
+        this.modalEl.querySelector(`[data-epic-tab-count="${r.hero}"] b`),
+        `${r.owned}/${r.catalog.length}`,
       );
     for (const slug of selected?.catalog ?? []) {
       const card = body.querySelector<HTMLElement>(`[data-epic="${slug}"]`),
         view = epicShopItemView(m, slug);
       if (!card) continue;
-      if (card.dataset.epicLevel !== String(view.level ?? 0)) {
+      if (
+        card.dataset.epicLevel !== String(view.level ?? 0) ||
+        card.dataset.epicSlot !== String(view.equippedSlot)
+      ) {
         this.scheduleRender();
         continue;
       }
@@ -8643,26 +9198,27 @@ export class HUD {
     const selected = roster.find((r) => r.hero === this.inspectedSmithHero),
       hero = selected?.hero,
       catalog = selected?.catalog ?? [];
-    const summary = `<div class="epic-shop-summary"><div><b data-epic-total>${roster.reduce((n, r) => n + r.owned, 0)} / ${roster.reduce((n, r) => n + r.catalog.length, 0)}</b> Epic items owned<small>Recruited heroes · separate from Weekly Deals</small></div><div class="trader-wallet">${gem} <span><b data-epic-wallet>${n(m.state.gems)}</b> gems</span></div></div>`;
+    const summary = `<div class="epic-shop-summary"><div><b data-epic-total>${roster.reduce((n, r) => n + r.owned, 0)} / ${roster.reduce((n, r) => n + r.catalog.length, 0)}</b> owned</div><div class="trader-wallet">${gem} <span><b data-epic-wallet>${n(m.state.gems)}</b></span></div></div>`;
     const forgeBuilding = m.state.buildings.find((b) => b.kind === 'blacksmith');
     const gate =
       forge === 'ready'
         ? ''
-        : `<section class="epic-shop-gate"><p>${forge === 'constructing' ? `Blacksmith under construction${forgeBuilding?.upgradeEnd ? ` · <b data-upgrade="${forgeBuilding.id}">${time((forgeBuilding.upgradeEnd - m.clock) / 1000)}</b> left` : ''}. Complete it to buy Epic items.` : 'Build a Blacksmith at Town Hall 8 to purchase Epic equipment.'}</p>${forge === 'constructing' && forgeBuilding ? button(`select-building:${forgeBuilding.id}`, 'Locate Blacksmith', 'game-btn blue') : m.townhallLevel < 8 ? button('progression', 'Town Hall progression', 'game-btn blue') : button('blacksmith', 'Blacksmith requirements', 'game-btn blue')}</section>`;
+        : `<section class="epic-shop-gate"><p>${forge === 'constructing' ? `Blacksmith under construction${forgeBuilding?.upgradeEnd ? ` · <b data-upgrade="${forgeBuilding.id}">${time((buildingFinishAt(m, forgeBuilding) - m.clock) / 1000)}</b> left` : ''}. Complete it to buy Epic items.` : 'Build a Blacksmith at Town Hall 8 to purchase Epic equipment.'}</p>${forge === 'constructing' && forgeBuilding ? button(`select-building:${forgeBuilding.id}`, 'Locate Blacksmith', 'game-btn blue') : m.townhallLevel < 8 ? button('progression', 'Town Hall progression', 'game-btn blue') : button('blacksmith', 'Blacksmith requirements', 'game-btn blue')}</section>`;
     const cards = catalog
       .map((slug) => {
         const view = epicShopItemView(m, slug),
           preview = epicShopPreview(slug, view.inspectLevel),
           name = nativeItemName(slug);
         const price = `${gem} ${n(EPIC_ITEM_GEMS)}`;
-        return `<article class="magic-item trader-epic epic-shop-card" data-epic="${slug}" data-epic-state="${view.state}" data-epic-level="${view.level ?? 0}"><div class="epic-shop-art">${nativeItemImage(slug)}</div><div class="epic-shop-title"><h3 id="epic-shop-heading-${slug}" tabindex="-1">${html(name)} <b>${view.owned ? `Level ${view.level}` : 'Epic'}</b></h3><small class="epic-shop-owner">${html(HERO_SOURCE[hero!])} · ${preview.passive ? 'Passive' : 'Active ability'} · Epic</small><strong class="epic-shop-status" data-epic-equip>${html(this.epicEquipText(view))}</strong></div><div class="epic-shop-card-details"><p>${html(preview.description)}</p>${preview.attributes.length ? `<dl class="epic-shop-attributes" aria-label="${html(name)} level ${view.inspectLevel} preview">${preview.attributes.map(([label, value]) => `<div><dt>${html(label)}</dt><dd>${html(value)}</dd></div>`).join('')}</dl>` : ''}<p class="epic-shop-cap" data-epic-cap>${html(this.epicCapText(view))}</p><div class="epic-shop-actions">${button(`epic-buy:${slug}`, view.owned ? 'Owned' : price, `game-btn ${view.canBuyEpic ? 'green' : 'stone'}`, `${view.canBuyEpic ? '' : 'disabled'} aria-label="${html(view.owned ? `${name}: owned` : `Buy ${name} for ${n(EPIC_ITEM_GEMS)} gems`)}" aria-description="${html(this.epicShopNote(view))}" aria-describedby="epic-shop-note-${slug}"`)}${button(`native-item:${slug}`, 'Details', 'game-btn stone', `aria-label="Details for ${html(name)}"`)}</div><p class="epic-shop-note" id="epic-shop-note-${slug}" data-epic-note>${html(this.epicShopNote(view))}</p></div></article>`;
+        return `<article class="magic-item trader-epic epic-shop-card" data-epic="${slug}" data-epic-state="${view.state}" data-epic-level="${view.level ?? 0}" data-epic-slot="${view.equippedSlot}"><div class="epic-shop-art equipment-face" ${view.equippedSlot >= 0 ? 'data-item-state="equipped"' : ''}>${nativeItemImage(slug)}${view.owned ? `<span class="equipment-level" data-max="${view.level === view.max}">${view.level}</span>` : ''}${view.equippedSlot >= 0 ? '<span class="equipment-badge" aria-hidden="true"></span>' : ''}</div><div class="epic-shop-title"><h3 id="epic-shop-heading-${slug}" tabindex="-1">${html(name)} <b>${view.owned ? `Level ${view.level}` : 'Epic'}</b></h3><small class="epic-shop-owner">${preview.passive ? 'Passive ability' : 'Active ability'}</small><strong class="epic-shop-status" data-epic-equip>${html(this.epicEquipText(view))}</strong></div><div class="epic-shop-card-details"><p>${html(preview.description)}</p>${preview.attributes.length ? `<dl class="epic-shop-attributes" aria-label="${html(name)} level ${view.inspectLevel} preview">${preview.attributes.map(([label, value]) => `<div><dt>${html(label)}</dt><dd>${html(value)}</dd></div>`).join('')}</dl>` : ''}<p class="epic-shop-cap" data-epic-cap>${html(this.epicCapText(view))}</p><div class="epic-shop-actions">${button(`epic-buy:${slug}`, view.owned ? 'Owned' : price, `game-btn ${view.canBuyEpic ? 'green' : 'stone'}`, `${view.canBuyEpic ? '' : 'disabled'} aria-label="${html(view.owned ? `${name}: owned` : `Buy ${name} for ${n(EPIC_ITEM_GEMS)} gems`)}" aria-description="${html(this.epicShopNote(view))}" aria-describedby="epic-shop-note-${slug}"`)}${button(`native-item:${slug}`, 'Details', 'game-btn stone', `aria-label="Details for ${html(name)}"`)}</div><p class="epic-shop-note" id="epic-shop-note-${slug}" data-epic-note>${html(this.epicShopNote(view))}</p></div></article>`;
       })
       .join('');
-    return `<div class="epic-shop-toolbar">${summary}${roster.length ? this.epicHeroTabs(roster) : ''}</div><div class="modal-body trader-equipment-body epic-shop-body" data-epic-roster="${roster.map((r) => r.hero).join(',')}" data-epic-forge="${forge}" data-epic-townhall="${m.townhallLevel}" data-epic-hero="${hero ?? ''}"${hero ? ` id="trader-equipment-hero-panel" role="tabpanel" aria-labelledby="trader-equipment-hero-tab-${hero}"` : ''}>${gate}${hero ? `<div class="epic-shop-roster-title"><h2>${html(HERO_SOURCE[hero])}</h2><b data-epic-selected-total>${selected!.owned} / ${catalog.length}</b> owned</div><div class="magic-item-grid">${cards || '<p class="army-empty">This hero has no Epic equipment.</p>'}</div>` : `<section class="epic-shop-empty"><p>Recruit a hero at the Hero Hall to see its Epic equipment.</p>${button('heroes', 'Hero Hall', 'game-btn blue')}</section>`}<p class="epic-shop-note">Purchasing equipment does not equip it or change weekly offer stock. Manage upgrades and slots in its Details.</p></div><footer class="modal-footer trader-footer epic-shop-footer">${button('trader', `${icon('ShoppingBasket', 16)} Weekly Deals`, 'game-btn stone')}<span>Permanent level 1 unlock · ${n(EPIC_ITEM_GEMS)} gems each</span></footer>`;
+    return `<div class="epic-shop-toolbar">${summary}${roster.length ? this.epicHeroTabs(roster) : ''}</div><div class="modal-body trader-equipment-body epic-shop-body" data-epic-roster="${roster.map((r) => r.hero).join(',')}" data-epic-forge="${forge}" data-epic-townhall="${m.townhallLevel}" data-epic-hero="${hero ?? ''}"${hero ? ` id="trader-equipment-hero-panel" role="tabpanel" aria-labelledby="trader-equipment-hero-tab-${hero}"` : ''}>${gate}${hero ? `<div class="epic-shop-roster-title"><h2>${html(HERO_SOURCE[hero])}</h2><b data-epic-selected-total>${selected!.owned} / ${catalog.length}</b> owned</div><div class="magic-item-grid">${cards || '<p class="army-empty">This hero has no Epic equipment.</p>'}</div>` : `<section class="epic-shop-empty"><p>Recruit a hero at the Hero Hall to see its Epic equipment.</p>${button('heroes', 'Hero Hall', 'game-btn blue')}</section>`}<p class="epic-shop-note">Purchasing equipment does not equip it or change weekly offer stock. Manage upgrades and slots in its Details.</p></div><footer class="modal-footer trader-footer epic-shop-footer">${button('trader', `${icon('ShoppingBasket', 16)} Weekly Deals`, 'game-btn stone')}<span>Open Details to equip or upgrade</span></footer>`;
   }
   private magicSelection?: string;
   private inventoryReview?: InventoryReview;
 
+  private inventoryView?: ReturnType<typeof inventoryWindow>;
   private focusMagicCard(kind: string, action?: string) {
     if (this.toastScope) this.toast('');
     this.magicSelection = kind;
@@ -8683,18 +9239,22 @@ export class HUD {
 
   private reviewInventory(kind: string, action: string, key?: string) {
     if (this.inventoryReview || !validMagicItem(kind)) return;
-    const building = !this.panel && (action === `item-rune:${kind}` || action === `item-potion:${kind}`)
-      ? this.itemLauncher(kind)
-      : undefined;
-    if (!building && (this.panel !== 'magic-items' ||
-      this.actionSource?.closest<HTMLElement>('[data-item]')?.dataset.item !== kind)) return;
-    const review = reviewItem(this.model, kind, action, key);
+    const building =
+      !this.panel && (action === `item-rune:${kind}` || action === `item-potion:${kind}`)
+        ? this.itemLauncher(kind)
+        : undefined;
+    if (
+      !building &&
+      (this.panel !== 'magic-items' ||
+        this.actionSource?.closest<HTMLElement>('[data-item]')?.dataset.item !== kind)
+    )
+      return;
+    const review = reviewItem(this.model, kind, action, key, building);
     if (!review) {
       if (!building) this.focusMagicCard(kind);
       return;
     }
     if (this.toastScope) this.toast('');
-    review.building = building;
     this.inventoryReview = review;
     if (building) this.show('magic-items');
     else this.render();
@@ -8736,7 +9296,7 @@ export class HUD {
       { hall, building, state } = heroHallState(m);
     if (!hall) {
       const constructing = state === 'building' && building;
-      return `<div class="modal-body hero-body hero-hall-empty" data-hall-state="${state}"><div class="hero-portrait"><img src="${hudAsset('king')}" alt="Barbarian King"></div><h2>${constructing ? 'Hero Hall under construction' : 'Meet the Barbarian King'}</h2><p>${constructing ? `Your Hero Hall will unlock its first hero when construction completes. Time left: <b data-upgrade="${building.id}">${time(((building.upgradeEnd ?? m.clock) - m.clock) / 1000)}</b>.` : `Build a Hero Hall at Town Hall 4 to unlock your first hero. ${state === 'locked' ? 'Your Town Hall is level ' + m.townhallLevel + '.' : 'Find the Hero Hall under Build → Army.'}`}</p><p>Heroes fight without using army housing and return at full health for each new attack.</p>${constructing ? button(`select-building:${building.id}`, 'Locate Hero Hall', 'game-btn blue') : this.facilityLink()}</div>`;
+      return `<div class="modal-body hero-body hero-hall-empty" data-hall-state="${state}"><div class="hero-portrait"><img src="${hudAsset('king')}" alt="Barbarian King"></div><h2>${constructing ? 'Hero Hall under construction' : 'Meet the Barbarian King'}</h2><p>${constructing ? `Your Hero Hall will unlock its first hero when construction completes. Time left: <b data-upgrade="${building.id}">${time((buildingFinishAt(m, building) - m.clock) / 1000)}</b>.` : `Build a Hero Hall at Town Hall 4 to unlock your first hero. ${state === 'locked' ? 'Your Town Hall is level ' + m.townhallLevel + '.' : 'Find the Hero Hall under Build → Army.'}`}</p><p>Heroes fight without using army housing and return at full health for each new attack.</p>${constructing ? button(`select-building:${building.id}`, 'Locate Hero Hall', 'game-btn blue') : this.facilityLink()}</div>`;
     }
     const slots = m.heroSlotCount,
       lineup = m.heroLineup,
@@ -8754,7 +9314,7 @@ export class HUD {
     const heroBoost = levelBoost(m, 'heroes');
     return `<div class="modal-body hero-body hero-hall-body" data-hall-state="ready">${heroGallery(m, lineup, views)}
       <div class="hero-hall-toolbar"><div class="hero-hall-summary"><b>Hero Hall ${hall.level}</b><span>${ready.size}/${slots} ready · ${lineup.length} selected</span></div><div class="hero-hall-jump"><label for="hero-hall-jump">Jump to hero</label><select id="hero-hall-jump" aria-label="Jump to hero">${options}</select>${button('hero-jump', 'View', 'game-btn stone', 'aria-label="View selected hero"')}</div></div>
-      <section class="hero-hall-lineup"><h2>Battle lineup</h2><p>${slots} battle slot${slots === 1 ? '' : 's'} · ${lineup.length} selected · ${ready.size} ready to deploy. Heroes use no army space and return at full health for every attack.</p><ol>${roster}</ol>${hall.upgradeEnd ? `<p>Hero Hall upgrading to level ${hall.level + 1} · <b data-upgrade="${hall.id}">${time((hall.upgradeEnd - m.clock) / 1000)}</b> left. New unlocks become available when it finishes.</p>` : ''}</section>${heroBoost ? `<p class="hero-hall-potion">${icon('Sparkles', 14)} ${heroBoost.name} · ${heroBoost.left} · heroes fight at their Town Hall maximum.</p>` : ''}${HERO_KINDS.map((kind) => this.heroRosterCard(kind, ready.get(kind), views.get(kind))).join('')}<footer class="hero-hall-footer"><span>${m.armyReady ? 'Practice without spending your army.' : 'Prepare troops or a ready hero to practice.'}</span>${button('practice', 'Practice with this army', 'game-btn blue', m.armyReady ? '' : 'disabled')}</footer></div>`;
+      <section class="hero-hall-lineup"><h2>Battle lineup</h2><p>${slots} battle slot${slots === 1 ? '' : 's'} · ${lineup.length} selected · ${ready.size} ready to deploy. Heroes use no army space and return at full health for every attack.</p><ol>${roster}</ol>${hall.upgradeEnd ? `<p>Hero Hall upgrading to level ${hall.level + 1} · <b data-upgrade="${hall.id}">${time((buildingFinishAt(m, hall) - m.clock) / 1000)}</b> left. New unlocks become available when it finishes.</p>` : ''}</section>${heroBoost ? `<p class="hero-hall-potion">${icon('Sparkles', 14)} ${heroBoost.name} · ${heroBoost.left} · heroes fight at their Town Hall maximum.</p>` : ''}${HERO_KINDS.map((kind) => this.heroRosterCard(kind, ready.get(kind), views.get(kind))).join('')}<footer class="hero-hall-footer"><span>${m.armyReady ? 'Practice without spending your army.' : 'Prepare troops or a ready hero to practice.'}</span>${button('practice', 'Practice with this army', 'game-btn blue', m.armyReady ? '' : 'disabled')}</footer></div>`;
   }
   private heroSwapTarget(lineup: HeroKind[], incoming: HeroKind) {
     const m = this.model;
@@ -8779,8 +9339,6 @@ export class HUD {
     if (view.state === 'busy') return 'All builders are busy.';
     if (view.state === 'storage')
       return `Storage cannot hold the full ${view.currency} cost. Upgrade storage first.`;
-    if (view.state === 'short')
-      return `Need ${n(view.missing)} more ${view.currency}. Collect resources first.`;
     if (view.state === 'offer')
       return `Need ${n(view.missing)} more ${view.currency}. Review a separate offer for ${n(view.gems)} gems before starting.`;
     return 'Resources and a builder are available.';
@@ -8810,7 +9368,7 @@ export class HUD {
               ),
             )
           : 0;
-      return `<section class="hero-upgrade hero-hall-upgrade" id="hero-review-${kind}" tabindex="-1" data-hero-upgrade-state="working"><h3>Upgrading to level ${hero.level + 1}</h3><p>${html(HERO_SOURCE[kind])} upgrade completes in <b data-hero-timer="${kind}">${time((hero.upgradeEnd! - m.clock) / 1000)}</b></p><progress data-hero-job-progress="${kind}" max="100" value="${progress}" aria-label="${html(HERO_SOURCE[kind])} upgrade progress"></progress><p class="hero-hall-job-note">${html(this.heroUpgradeMessage(view, kind))}</p><div class="hero-hall-action-grid">${button(`hero-finish:${kind}`, `Finish ${gem} <span data-hero-gems="${kind}">${view.finishCost}</span>`, `game-btn ${view.canFinish ? 'green' : 'stone'}`, `${view.canFinish ? '' : 'disabled'} aria-description="${view.canFinish ? 'Finish this upgrade now' : `Need ${n(view.finishCost - m.state.gems)} more gems`}"`)}${book ? button(`book-hero:${kind}`, `<img class="hall-item" src="/assets/magic-items-native/${book}.png" alt=""> ${html(MAGIC_ITEMS[book].name)}`, 'game-btn blue') : ''}${cancel}</div><p class="hero-hall-job-note" data-hero-finish-note>${view.canFinish ? 'Finish instantly with gems.' : `Need ${n(Math.max(0, view.finishCost - m.state.gems))} more gems to finish.`}</p></section>`;
+      return `<section class="hero-upgrade hero-hall-upgrade" id="hero-review-${kind}" tabindex="-1" data-hero-upgrade-state="working"><h3>Upgrading to level ${hero.level + 1}</h3><p>${html(HERO_SOURCE[kind])} upgrade completes in <b data-hero-timer="${kind}">${time((view.finishAt - m.clock) / 1000)}</b></p><progress data-hero-job-progress="${kind}" max="100" value="${progress}" aria-label="${html(HERO_SOURCE[kind])} upgrade progress"></progress><p class="hero-hall-job-note">${html(this.heroUpgradeMessage(view, kind))}</p><div class="hero-hall-action-grid">${button(`hero-finish:${kind}`, `Finish ${gem} <span data-hero-gems="${kind}">${view.finishCost}</span>`, `game-btn ${view.canFinish ? 'green' : 'stone'}`, `${view.canFinish ? '' : 'disabled'} aria-description="${view.canFinish ? 'Finish this upgrade now' : `Need ${n(view.finishCost - m.state.gems)} more gems`}"`)}${book ? button(`book-hero:${kind}`, `<img class="hall-item" src="/assets/magic-items-native/${book}.png" alt=""> ${html(MAGIC_ITEMS[book].name)}`, 'game-btn blue') : ''}${cancel}</div><p class="hero-hall-job-note" data-hero-finish-note>${view.canFinish ? 'Finish instantly with gems.' : `Need ${n(Math.max(0, view.finishCost - m.state.gems))} more gems to finish.`}</p></section>`;
     }
     if (view.capped || !quote)
       return `<section class="hero-upgrade hero-hall-upgrade" id="hero-review-${kind}" tabindex="-1" data-hero-upgrade-state="${view.state}"><h3>Hero level</h3><p class="max-level">${html(this.heroUpgradeMessage(view, kind))}</p></section>`;
@@ -8865,7 +9423,10 @@ export class HUD {
         section = card.querySelector<HTMLElement>('[data-hero-upgrade-state]');
       if (!view || !section) continue;
       patchHeroTile(this.modalEl, m, kind, view);
-      section.dataset.heroUpgradeState = view.state;
+      if (view.finishAt)
+        setText(section.querySelector('[data-hero-timer]'), time((view.finishAt - m.clock) / 1000));
+      if (section.dataset.heroUpgradeState !== view.state)
+        section.dataset.heroUpgradeState = view.state;
       setText(
         section.querySelector('[data-hero-builders]'),
         `1 · ${view.freeBuilders} of ${m.builders} free`,
@@ -8886,7 +9447,7 @@ export class HUD {
       ) => {
         if (!btn) return;
         const focused = document.activeElement === btn;
-        btn.disabled = !enabled;
+        if (btn.disabled === enabled) btn.disabled = !enabled;
         for (const c of ['green', 'blue', 'stone'])
           btn.classList.toggle(c, c === (enabled ? color : 'stone'));
         if (btn.getAttribute('aria-description') !== reason)
@@ -8920,8 +9481,8 @@ export class HUD {
         'blue',
       );
       const bar = section.querySelector<HTMLProgressElement>('[data-hero-job-progress]');
-      if (bar && view.hero.upgradeStart !== undefined && view.hero.upgradeEnd)
-        bar.value = Math.max(
+      if (bar && view.hero.upgradeStart !== undefined && view.hero.upgradeEnd) {
+        const progress = Math.max(
           0,
           Math.min(
             100,
@@ -8929,6 +9490,8 @@ export class HUD {
               Math.max(1, view.hero.upgradeEnd - view.hero.upgradeStart),
           ),
         );
+        if (bar.value !== progress) bar.value = progress;
+      }
     }
   }
   private focusPetCard(kind: PetKind, preferredAction?: string) {
@@ -9000,7 +9563,7 @@ export class HUD {
             (100 * (m.clock - research.start)) / Math.max(1, research.end - research.start),
           ),
         );
-      return `<section class="hero-upgrade pet-research-card" data-pet-research-state="working"><h3>Researching to level ${(view.level ?? 0) + 1}</h3><p>Unavailable for attacks. Upgrade completes in <b data-pet-timer>${time((research.end - m.clock) / 1000)}</b>${boostedFinish(m,'pets')}</p><progress max="100" value="${progress}" data-pet-job-progress aria-label="${html(PET_DISPLAY[kind])} research progress"></progress><div class="pet-research-actions">${potionControl(m, 'pets')}${button('pet-finish', `Finish ${gem} <span data-pet-gems>${view.finishCost}</span>`, `game-btn ${view.canFinish ? 'green' : 'stone'}`, `${view.canFinish ? '' : 'disabled'} aria-description="${view.canFinish ? 'Finish this pet research now' : `Need ${n(Math.max(0, view.finishCost - m.state.gems))} more gems`}"`)}${book ? button('book-pet', `${icon('BookOpen', 17)} ${html(MAGIC_ITEMS[book].name)}`, 'game-btn blue') : ''}</div><p data-pet-finish-note>${view.canFinish ? 'Finish instantly with gems.' : `Need ${n(Math.max(0, view.finishCost - m.state.gems))} more gems to finish.`}</p></section>`;
+      return `<section class="hero-upgrade pet-research-card" data-pet-research-state="working"><h3>Researching to level ${(view.level ?? 0) + 1}</h3><p>Unavailable for attacks. Upgrade completes in <b data-pet-timer>${time((view.finishAt - m.clock) / 1000)}</b></p><progress max="100" value="${progress}" data-pet-job-progress aria-label="${html(PET_DISPLAY[kind])} research progress"></progress><div class="pet-research-actions">${potionControl(m, 'pets')}${button('pet-finish', `Finish ${gem} <span data-pet-gems>${view.finishCost}</span>`, `game-btn ${view.canFinish ? 'green' : 'stone'}`, `${view.canFinish ? '' : 'disabled'} aria-description="${view.canFinish ? 'Finish this pet research now' : `Need ${n(Math.max(0, view.finishCost - m.state.gems))} more gems`}"`)}${book ? button('book-pet', `${icon('BookOpen', 17)} ${html(MAGIC_ITEMS[book].name)}`, 'game-btn blue') : ''}</div><p data-pet-finish-note>${view.canFinish ? 'Finish instantly with gems.' : `Need ${n(Math.max(0, view.finishCost - m.state.gems))} more gems to finish.`}</p></section>`;
     }
     if (!quote || view.state === 'capped' || view.state === 'maximum')
       return `<section class="hero-upgrade pet-research-card" data-pet-research-state="${view.state}"><h3>Pet level</h3><p class="max-level">${html(this.petResearchNote(view))}</p></section>`;
@@ -9040,36 +9603,42 @@ export class HUD {
     const m = this.model,
       { house, building, state } = petHouseState(m);
     if (!house)
-      return `<div class="modal-body hero-body pet-house-empty" data-pet-house-state="${state}"><div class="hero-portrait"><img src="${petRosterIcon('lassi')}" alt="L.A.S.S.I"></div><h2>${state === 'building' ? 'Pet House under construction' : 'Meet your future companions'}</h2><p>${state === 'building' && building ? `Unlock the first pet when construction finishes. Time left: <b data-upgrade="${building.id}">${time(((building.upgradeEnd ?? m.clock) - m.clock) / 1000)}</b>.` : `Build a Pet House at Town Hall 14 to research pets and assign one to each hero. ${state === 'locked' ? `Your Town Hall is level ${m.townhallLevel}.` : 'Find the Pet House under Build → Army.'}`}</p><p>A pet deploys with its hero and stays by its side in battle.</p>${state === 'building' && building ? button(`select-building:${building.id}`, 'Locate Pet House', 'game-btn blue') : this.facilityLink()}</div>`;
+      return `<div class="modal-body hero-body pet-house-empty" data-pet-house-state="${state}"><div class="hero-portrait"><img src="${petRosterIcon('lassi')}" alt="L.A.S.S.I"></div><h2>${state === 'building' ? 'Pet House under construction' : 'Meet your future companions'}</h2><p>${state === 'building' && building ? `Unlock the first pet when construction finishes. Time left: <b data-upgrade="${building.id}">${time((buildingFinishAt(m, building) - m.clock) / 1000)}</b>.` : `Build a Pet House at Town Hall 14 to research pets and assign one to each hero. ${state === 'locked' ? `Your Town Hall is level ${m.townhallLevel}.` : 'Find the Pet House under Build → Army.'}`}</p><p>A pet deploys with its hero and stays by its side in battle.</p>${state === 'building' && building ? button(`select-building:${building.id}`, 'Locate Pet House', 'game-btn blue') : this.facilityLink()}</div>`;
     const pets = m.petProgress,
       views = PET_KINDS.map((k) => petHouseView(m, k)),
       owned = views.filter((view) => view.owned),
       ready = m.heroSetups().filter((h) => h.pet).length;
     return `<div class="modal-body hero-body pet-house-body" data-pet-house-state="ready">${petGallery(m, views)}
       <div class="pet-house-toolbar"><div class="pet-house-summary"><b>Pet House ${house.level}</b><span>${owned.length}/${PET_KINDS.length} unlocked · ${ready} ready</span></div><div class="pet-house-jump"><label for="pet-house-jump">Jump to pet</label><select id="pet-house-jump" aria-label="Jump to pet">${PET_KINDS.map((k) => `<option value="${k}" ${this.petHouseJump === k ? 'selected' : ''}>${html(PET_DISPLAY[k])}${pets.levels[k] === undefined ? ' · Locked' : ''}</option>`).join('')}</select>${button('pet-jump', 'View', 'game-btn stone', 'aria-label="View selected pet"')}</div></div>
-      <section class="pet-house-overview pet-pairings"><h2>Hero companions</h2>${house.upgradeEnd ? `<p>Pet House upgrading to level ${house.level + 1} · <b data-upgrade="${house.id}">${time((house.upgradeEnd - m.clock) / 1000)}</b> left.</p>` : ''}<p>${resource('dark')} <b data-resource="dark">${n(m.state.dark)}</b> Dark Elixir · ${gem} <b data-resource="gems">${n(m.state.gems)}</b> gems</p>${m.boostLeft('pets') ? `<p class="pet-potion-level">Pet Potion · <b data-boost-end="${m.state.boosts!.pets!.end}">${time(m.boostLeft('pets'))}</b> left · research accelerated.</p>` : ''}${m.boostLeft('heroes') ? `<p class="pet-potion-level">Hero Potion · <b data-boost-end="${m.state.boosts!.heroes!.end}">${time(m.boostLeft('heroes'))}</b> left · pets fight at their Town Hall maximum when available.</p>` : ''}<p>One pet per hero. Only ready heroes in the selected battle lineup deploy their available pet.</p><div>${
-      HERO_KINDS.filter((h) => m.heroProgress(h))
-        .map((hero) => {
-          const pet = pets.assigned[hero],
-            view = views.find((v) => v.kind === pet);
-          return `<article data-pet-pairing="${hero}"><img src="${heroPortrait(hero)}" alt=""><div><b>${html(HERO_SOURCE[hero])}</b><small>${pet ? html(PET_DISPLAY[pet]) : 'No pet assigned'}${view ? ` · ${view.deployment === 'ready' ? 'Ready' : html(this.petDeploymentText(view))}` : ''}</small></div></article>`;
-        })
-        .join('') || '<p>No recruited heroes.</p>'
-    }</div></section>${views.map((view) => this.petRosterCard(view)).join('')}</div>`;
+      <section class="pet-house-overview pet-pairings"><h2>Hero companions</h2>${house.upgradeEnd ? `<p>Pet House upgrading to level ${house.level + 1} · <b data-upgrade="${house.id}">${time((buildingFinishAt(m, house) - m.clock) / 1000)}</b> left.</p>` : ''}<p>${resource('dark')} <b data-resource="dark">${n(m.state.dark)}</b> Dark Elixir · ${gem} <b data-resource="gems">${n(m.state.gems)}</b> gems</p>${m.boostLeft('pets') ? `<p class="pet-potion-level">Pet Potion · <b data-boost-end="${m.state.boosts!.pets!.end}">${time(m.boostLeft('pets'))}</b> left · research accelerated.</p>` : ''}${m.boostLeft('heroes') ? `<p class="pet-potion-level">Hero Potion · <b data-boost-end="${m.state.boosts!.heroes!.end}">${time(m.boostLeft('heroes'))}</b> left · pets fight at their Town Hall maximum when available.</p>` : ''}<p>One pet per hero. Only ready heroes in the selected battle lineup deploy their available pet.</p><div>${
+        HERO_KINDS.filter((h) => m.heroProgress(h))
+          .map((hero) => {
+            const pet = pets.assigned[hero],
+              view = views.find((v) => v.kind === pet);
+            return `<article data-pet-pairing="${hero}"><img src="${heroPortrait(hero)}" alt=""><div><b>${html(HERO_SOURCE[hero])}</b><small>${pet ? html(PET_DISPLAY[pet]) : 'No pet assigned'}${view ? ` · ${view.deployment === 'ready' ? 'Ready' : html(this.petDeploymentText(view))}` : ''}</small></div></article>`;
+          })
+          .join('') || '<p>No recruited heroes.</p>'
+      }</div></section>${views.map((view) => this.petRosterCard(view)).join('')}</div>`;
   }
   private patchPetHouse() {
     const m = this.model,
       job = m.petProgress.research;
-    if (job)
-      setText(this.modalEl.querySelector('[data-pet-job-left]'), time((job.end - m.clock) / 1000));
     for (const card of Array.from(this.modalEl.querySelectorAll<HTMLElement>('[data-pet]'))) {
       const kind = card.dataset.pet;
       if (!validPet(kind)) continue;
       const view = petHouseView(m, kind),
         section = card.querySelector<HTMLElement>('[data-pet-research-state]');
       if (!section) continue;
-      this.modalEl.querySelector(`[data-pet-tile="${kind}"]`)?.classList.toggle('pet-short', !!view.missing);
-      section.dataset.petResearchState = view.state;
+      this.modalEl
+        .querySelector(`[data-pet-tile="${kind}"]`)
+        ?.classList.toggle('pet-short', !!view.missing);
+      if (section.dataset.petResearchState !== view.state)
+        section.dataset.petResearchState = view.state;
+      if (view.upgrading) {
+        const remaining = time((view.finishAt - m.clock) / 1000);
+        setText(this.modalEl.querySelector('[data-pet-job-left]'), remaining);
+        setText(section.querySelector('[data-pet-timer]'), remaining);
+      }
       const research = section.querySelector<HTMLButtonElement>(
           `[data-action="pet-research:${kind}"]`,
         ),
@@ -9078,7 +9647,7 @@ export class HUD {
       const patch = (btn: HTMLButtonElement | null, enabled: boolean, reason: string) => {
         if (!btn) return;
         const focused = document.activeElement === btn;
-        btn.disabled = !enabled;
+        if (btn.disabled === enabled) btn.disabled = !enabled;
         btn.classList.toggle('green', enabled);
         btn.classList.toggle('stone', !enabled);
         if (btn.getAttribute('aria-description') !== reason)
@@ -9114,11 +9683,13 @@ export class HUD {
           : `Need ${n(Math.max(0, view.finishCost - m.state.gems))} more gems to finish.`,
       );
       const bar = section.querySelector<HTMLProgressElement>('[data-pet-job-progress]');
-      if (bar && view.upgrading && job)
-        bar.value = Math.max(
+      if (bar && view.upgrading && job) {
+        const progress = Math.max(
           0,
           Math.min(100, (100 * (m.clock - job.start)) / Math.max(1, job.end - job.start)),
         );
+        if (bar.value !== progress) bar.value = progress;
+      }
     }
   }
   private assignEquipment(slug: string, slot: number) {
@@ -9489,6 +10060,26 @@ export class HUD {
     if (tab.right > bounds.right) categories.scrollLeft += tab.right - bounds.right;
     if (tab.left < bounds.left) categories.scrollLeft -= bounds.left - tab.left;
   }
+  private revealShopInfo(
+    info = this.drawerEl.querySelector<HTMLDetailsElement>('.shop-info[open]'),
+  ) {
+    const tile = info?.closest<HTMLElement>('.shop-tile');
+    const strip = tile?.closest<HTMLElement>('.shop-strip');
+    if (!tile || !strip) return;
+    const bounds = strip.getBoundingClientRect();
+    const card = tile.getBoundingClientRect();
+    if (card.left < bounds.left) strip.scrollLeft += Math.floor(card.left - bounds.left);
+    else if (card.right > bounds.right) strip.scrollLeft += Math.ceil(card.right - bounds.right);
+  }
+
+  private closeShopInfo() {
+    const info = this.drawerEl.querySelector<HTMLDetailsElement>('.shop-info[open]');
+    if (!info) return false;
+    info.open = false;
+    info.querySelector('summary')?.focus();
+    return true;
+  }
+
   /** Resource and builder shortcuts reveal the matching card, not the previous category offset. */
   private revealShopTile(selector: string) {
     const strip = this.drawerEl.querySelector<HTMLElement>('.shop-strip');
@@ -9575,9 +10166,11 @@ export class HUD {
 
   // ----------------------------------------------------------------- modals
   private readonly panelBodies: Record<PanelId, () => string | { body: string; confirm: string; title?: string }> = {
-    'magic-items': () => this.inventoryReview
-      ? inventoryPrompt(this.inventoryReview)
-      : treasuryTabs('magic-items') + inventoryWindow(this.model, this.magicSelection),
+    'magic-items': () => {
+      if (this.inventoryReview) return inventoryPrompt(this.inventoryReview);
+      this.inventoryView = inventoryWindow(this.model, this.magicSelection);
+      return treasuryTabs('magic-items') + this.inventoryView.body;
+    },
     'super-boost': () => boostDialog(this.model, this.boostReview!),
     'super-stop': () => stopDialog(this.stopBoostReview!),
     shortfall: () => this.shortfallBody(),
@@ -9585,6 +10178,7 @@ export class HUD {
     builders: () => this.builderMenu(),
     'research-queue': () => this.laboratoryMenu(),
     'collector-boost': () => collectorBoostDialog(this.collectorBoost!),
+    'helper-review': () => helperDialog(this.helperPrompt!.review),
     'work-potion': () => potionDialog(this.potion!.review),
     'build-filter': () => filterPanel(this.draftFilter, buildCatalog(this.model, this.tab, this.draftFilter).length),
     trader: () => this.trader(),
@@ -9638,14 +10232,14 @@ export class HUD {
     'stop-upgrade': () => stopUpgradeBody(this.pendingStop),
     speedup: () => {
       const pending = this.speedup;
-      if (!pending) return '<div class="modal-body">No active building job.</div>';
+      if (!pending) return '<div class="modal-body">No active job.</div>';
       pending.displayed = speedupQuote(this.model, pending.review);
       return speedupBody(pending.review, pending.displayed);
     },
     'building-upgrade': () => this.upgradeWindow(),
     info: () => this.info(),
     layouts: () => this.layoutPanel(),
-    surrender: () => surrenderWindow(this.model),
+    surrender: () => surrenderWindow(this.model, this.scene.scoutingArtNotice()),
     'practice-restart': () => practiceRestartWindow(this.practiceReview!.mode),
     'practice-cargo': () => this.practiceCargoPanel(),
     'recipe-confirm': () => this.confirmRecipe(),
@@ -9655,6 +10249,7 @@ export class HUD {
   };
 
   private readonly panelText: PanelText = {
+    bannerTitle: () => selectedBanner(this.model)?.post.name,
     roster: () => rosterName(this.inspectedRoster),
     troop: () => TROOPS[this.inspectedTroop].name,
     spell: () => SPELLS[this.inspectedSpell].name,
@@ -9708,8 +10303,7 @@ export class HUD {
     return `<details class="recipe-castle"${key !== 'castle' ? ` data-cookbook-castle="${key}"${this.cookbookCastleOpen.has(key) ? ' open' : ''}` : ''}><summary${named ? ` id="quick-castle-summary${key === 'castle' ? '' : `-${key}`}"` : ''}>${icon('ChevronRight', 15)} ${icon('Castle', 15)} Clan Castle · not used here</summary>${named ? this.quickArmyComposition(army, spells, key) : this.composition(army, spells)}</details>`;
   }
   /** A Quick army's heroes, items and pets, and what loading it here would change. */
-  private presetHeroes(preset: ArmyPreset, note = 'When used here:') {
-    const plan = this.model.presetHeroPlan(preset);
+  private presetHeroes(preset: ArmyPreset, note = 'When used here:', changes = this.model.presetHeroPlan(preset).changes) {
     const heroes = preset
       .heroes!.map((hero) => {
         const extras = [
@@ -9720,19 +10314,24 @@ export class HUD {
         return `<b>${HERO_SOURCE[hero.kind]}</b>${extras.length ? ` (${extras.map(html).join(', ')})` : ''}`;
       })
       .join(' · ');
-    return `<p class="preset-heroes">${icon('ShieldCheck', 14)} ${heroes}</p>${plan.changes.length ? `<p class="preset-empty">${note} ${plan.changes.map(html).join(' · ')}.</p>` : ''}`;
+    return `<p class="preset-heroes">${icon('ShieldCheck', 14)} ${heroes}</p>${changes.length ? `<p class="preset-empty">${note} ${changes.map(html).join(' · ')}.</p>` : ''}`;
   }
   /** Visible names and separate housing families, without changing recipe or battle-log cards. */
   private quickArmyComposition(army: Army, spells: SpellBook, key: string) {
+    const sharedStrip = key.startsWith('recipe-') || /^\d+$/.test(key);
     const tile = (kind: ResearchKind | SquadKind, count: number) => {
       const name = isSquad(kind) ? SQUADS[kind].name : isSpellKind(kind) ? SPELLS[kind].name : TROOPS[kind].name;
-      return `<span data-composition-kind="${kind}" role="listitem" title="${html(name)}" aria-label="${count} ${html(name)}"><img src="${isSquad(kind) ? '/' + SQUADS[kind].icon : hudAsset(kind)}" alt=""><b>×${n(count)}</b><small>${html(name)}</small></span>`;
+      const image = isSquad(kind) ? '/' + SQUADS[kind].icon : hudAsset(kind);
+      const face = sharedStrip
+        ? presetUnitFace(this.model, kind, image, count)
+        : `<img src="${image}" alt=""><b>×${n(count)}</b>`;
+      return `<span data-composition-kind="${kind}" role="listitem" title="${html(name)}" aria-label="${count} ${html(name)}">${face}<small>${html(name)}</small></span>`;
     };
     const heading = key.startsWith('castle') ? 'h5' : 'h4';
     const group = (name: string, family: string, kinds: (ResearchKind | SquadKind)[]) => kinds.length
-      ? `<div class="quick-composition-group"><${heading}>${name} · ${family === 'siege' ? `${presetSiege(army)} siege` : `${kinds.length} ${kinds.length === 1 ? 'type' : 'types'}`}${kinds.length > 4 ? ' · Scroll to see all' : ''}</${heading}><div class="composition quick-composition-strip" data-composition-family="${family}" role="list" aria-label="${name} in composition" id="quick-composition-${key}-${family}" tabindex="0">${kinds.map((kind) => tile(kind, isSpellKind(kind) ? spells[kind] : army[kind]!)).join('')}</div></div>`
+      ? `<div class="quick-composition-group"><${heading}>${name} · ${family === 'siege' ? `${presetSiege(army)} siege` : `${kinds.length} ${kinds.length === 1 ? 'type' : 'types'}`}${kinds.length > 4 ? ' · Scroll to see all' : ''}</${heading}><div class="composition quick-composition-strip" data-composition-family="${family}" role="list" aria-label="${name} in composition" id="quick-composition-${key}-${family}"${sharedStrip ? '' : ' tabindex="0"'}>${kinds.map((kind) => tile(kind, isSpellKind(kind) ? spells[kind] : army[kind]!)).join('')}</div></div>`
       : '';
-    return `<div class="quick-composition">${group('Troops', 'troops', TROOP_ORDER.filter(k => !isSiege(k) && army[k]))}${group('Squads', 'squads', SQUAD_KEYS.filter(k => army[k]))}${group('Spells', 'spells', SPELL_ORDER.filter(k => spells[k]))}${group('Siege machines', 'siege', TROOP_ORDER.filter(k => isSiege(k) && army[k]))}</div>`;
+    return `<div class="quick-composition"${sharedStrip ? ` id="lineup-${key}" tabindex="0" role="group" aria-label="Army composition"` : ''}>${group('Troops', 'troops', TROOP_ORDER.filter(k => !isSiege(k) && army[k]))}${group('Squads', 'squads', SQUAD_KEYS.filter(k => army[k]))}${group('Spells', 'spells', SPELL_ORDER.filter(k => spells[k]))}${group('Siege machines', 'siege', TROOP_ORDER.filter(k => isSiege(k) && army[k]))}</div>`;
   }
   private quickCapacity(army: Army, spells: SpellBook) {
     return `<div class="quick-capacities">${quickArmyCapacity(this.model, army, spells).map((v) =>
@@ -9881,7 +10480,7 @@ export class HUD {
       : `No recipes for Town Hall ${m.townhallLevel} yet.`;
     const occupied = (m.state.armyPresets ?? []).filter(Boolean).length;
     const filter = recipes.length ? `<div class="cookbook-filter"><label for="cookbook-filter">Show<select id="cookbook-filter">${COOKBOOK_FILTERS.map(([value,label]) => `<option value="${value}"${value === this.cookbookFilter ? ' selected' : ''}>${label}</option>`).join('')}</select></label><small role="status" data-cookbook-count>Showing ${recipes.length} of ${recipes.length} recipes</small></div>` : '';
-    return `<div class="cookbook-nav">${filter}</div><div class="modal-body preset-body cookbook-body"><div id="preset-panel-${this.panel}" role="tabpanel" aria-labelledby="preset-tab-${this.panel}"><section class="preset-current cookbook-overview"><h3>Town Hall ${m.townhallLevel} · ${recipes.length} ${recipes.length === 1 ? 'recipe' : 'recipes'}</h3><p>Current army · ${occupied} of 3 slots saved</p>${this.quickCapacity(m.state.army,m.state.spells)}${recipes.length ? '<p>Use replaces your army. Save keeps a copy in Saved Recipes.</p>' : ''}</section>${recipes.length ? `${recipes.map(recipe => this.recipeCard(recipe)).join('')}<div class="cookbook-filter-empty" hidden><p>No recipes match this filter.</p>${button('cookbook-filter-reset', 'Show all recipes', 'game-btn stone')}</div>` : `<div class="cookbook-empty"><p>${empty}</p><p>Save your own armies under Saved Recipes.</p></div>`}</div></div>`;
+    return `<div class="cookbook-nav">${filter}</div><div class="modal-body preset-body cookbook-body"><div id="preset-panel-${this.panel}" role="tabpanel" aria-labelledby="preset-tab-${this.panel}"><section class="cookbook-overview"><div><h3>Town Hall ${m.townhallLevel} · ${recipes.length} ${recipes.length === 1 ? 'recipe' : 'recipes'}</h3><p>Current army · ${occupied} of 3 slots saved</p></div>${recipeCapacity(quickArmyCapacity(m, m.state.army, m.state.spells))}${recipes.length ? '<p>Use replaces your army. Save keeps a copy in Saved Recipes.</p>' : ''}</section>${recipes.length ? `${recipes.map(recipe => this.recipeCard(recipe)).join('')}<div class="cookbook-filter-empty" hidden><p>No recipes match this filter.</p>${button('cookbook-filter-reset', 'Show all recipes', 'game-btn stone')}</div>` : `<div class="cookbook-empty"><p>${empty}</p><p>Save your own armies under Saved Recipes.</p></div>`}</div></div>`;
   }
   private recipeConfirmation?: { id: string; scroll: number };
   private returnToRecipe() {
@@ -9919,7 +10518,7 @@ export class HUD {
       const upgrade = m.heroProgress(hero.kind)?.upgradeEnd;
       const equipment = hero.items.map(slug => nativeItemName(slug));
       const pet = hero.pet ? PET_DISPLAY[hero.pet] : 'No pet assigned';
-      return `<article class="recipe-review-hero" data-review-hero="${hero.kind}" data-review-items="${html(hero.items.join(','))}" data-review-pet="${hero.pet ?? ''}" data-review-mode="${hero.wardenMode ?? ''}"><img src="${heroRosterIcon(hero.kind, hero.wardenMode)}" alt=""><div><strong>${HERO_SOURCE[hero.kind]}</strong>${upgrade ? '<small class="recipe-review-warning">Unavailable while upgrading</small>' : ''}<small>Equipment: ${equipment.length ? equipment.map(html).join(' · ') : 'None'}</small><small>Pet: ${html(pet)}</small>${hero.wardenMode ? `<small>${hero.wardenMode === 'air' ? 'Air' : 'Ground'} mode</small>` : ''}</div></article>`;
+      return `<article class="recipe-review-hero" data-review-hero="${hero.kind}" data-review-items="${html(hero.items.join(','))}" data-review-pet="${hero.pet ?? ''}" data-review-mode="${hero.wardenMode ?? ''}">${recipeHeroTile(hero)}<div class="recipe-review-details"><strong>${HERO_SOURCE[hero.kind]}</strong>${upgrade ? '<small class="recipe-review-warning">Unavailable while upgrading</small>' : ''}<small>Equipment: ${equipment.length ? equipment.map(html).join(' · ') : 'None'}</small><small>Pet: ${html(pet)}</small>${hero.wardenMode ? `<small>${hero.wardenMode === 'air' ? 'Air' : 'Ground'} mode</small>` : ''}</div></article>`;
     }).join('') : '<p>No heroes selected in this village.</p>'}</section>`;
   }
   private confirmRecipe() {
@@ -9937,21 +10536,67 @@ export class HUD {
           return `<div class="recipe-review-unit" data-review-unit="${unit.kind}" data-review-family="${kind}" data-before="${unit.before}" data-after="${unit.after}"><img src="${isSquad(unit.kind) ? '/' + SQUADS[unit.kind].icon : hudAsset(unit.kind)}" alt=""><strong>${html(name)}</strong><div class="recipe-review-count"><b aria-label="${unit.before} prepared, ${unit.after} after use">${n(unit.before)} → ${n(unit.after)}</b><small data-delta="${change > 0 ? 'added' : change < 0 ? 'removed' : 'same'}">${change > 0 ? `+${n(change)} added` : change < 0 ? `−${n(-change)} removed` : 'Unchanged'}</small></div></div>`;
         }).join('')}</section>`;
       };
-      return `<section class="recipe-review-intro"><span class="eyebrow">TOWN HALL ${m.townhallLevel} · RECIPE</span><h2>${html(recipe.name)}</h2><p>Use replaces your prepared army. No resources or gems are spent.</p></section>${issue ? `<p class="recipe-review-blocked" role="status">${html(issue)}</p>` : ''}<section class="recipe-review-section" data-recipe-comparison><h3>Army composition</h3><p class="recipe-review-caption">Prepared now → after using the recipe</p><div class="recipe-review-capacities">${review.capacities.map(cap => `<div class="quick-capacity" data-review-capacity="${cap.kind}" data-before="${cap.before}" data-after="${cap.amount}" data-limit="${cap.limit}" data-capacity-state="${cap.state}"><small>${cap.label}</small><b>${n(cap.before)} → ${n(cap.amount)}</b><small>Capacity ${n(cap.limit)}</small><span class="quick-capacity-meter" aria-hidden="true"><i style="width:${cap.percent}%"></i></span>${cap.state === 'over-capacity' ? '<small class="quick-capacity-note">Above capacity</small>' : ''}</div>`).join('')}</div>${review.queuedTroops || review.queuedSpells ? `<p class="recipe-review-queue" data-review-queue>Waiting preparation will be cleared: ${n(review.queuedTroops)} troop spaces · ${n(review.queuedSpells)} spell spaces.</p>` : ''}${family('troops','Troops')}${family('spells','Spells')}${family('siege','Siege machines')}</section><section class="recipe-review-section"><h3>Hero lineup and equipment</h3><div class="recipe-review-hero-grid">${this.reviewLineup('Current lineup','current',review.currentHeroes)}${this.reviewLineup('After using recipe','after',review.afterHeroes)}</div><div class="recipe-review-notes"><h4>Lineup adjustments</h4>${review.notes.length ? `<ul>${review.notes.map(note => `<li data-review-note>${html(note)}</li>`).join('')}</ul>` : '<p>No substitutions are currently needed.</p>'}</div></section>${this.castleComposition(recipe.castle,true,`castle-review-${recipe.id}`)}`;
+      return `<section class="recipe-review-intro ${recipe.creator ? 'creator' : 'event'}">
+          <h2>${html(recipe.name)}</h2>
+          <p>Use replaces your prepared army. No resources or gems are spent.</p>
+        </section>
+        ${review.queuedTroops || review.queuedSpells ? `<p class="recipe-review-queue" data-review-queue>Waiting preparation will be cleared: ${n(review.queuedTroops)} troop spaces · ${n(review.queuedSpells)} spell spaces.</p>` : ''}
+        <div class="recipe-review-notes"><h3>Lineup adjustments</h3>${review.notes.length ? `<ul>${review.notes.map(note => `<li data-review-note>${html(note)}</li>`).join('')}</ul>` : '<p>No substitutions are currently needed.</p>'}</div>
+        ${review.currentHeroes.length || review.afterHeroes.length
+          ? `<section class="recipe-review-section"><h3>Hero lineup and equipment</h3>
+              <div class="recipe-review-hero-grid">
+                ${this.reviewLineup('Current lineup', 'current', review.currentHeroes)}
+                ${this.reviewLineup('After using recipe', 'after', review.afterHeroes)}
+              </div>
+            </section>`
+          : ''}
+        <section class="recipe-review-section" data-recipe-comparison><h3>Army composition</h3><p class="recipe-review-caption">Prepared now → after using the recipe</p><div class="recipe-review-capacities">${review.capacities.map(cap => `<div class="quick-capacity" data-review-capacity="${cap.kind}" data-before="${cap.before}" data-after="${cap.amount}" data-limit="${cap.limit}" data-capacity-state="${cap.state}"><small>${cap.label}</small><b>${n(cap.before)} → ${n(cap.amount)}</b><small>Capacity ${n(cap.limit)}</small><span class="quick-capacity-meter" aria-hidden="true"><i style="width:${cap.percent}%"></i></span>${cap.state === 'over-capacity' ? '<small class="quick-capacity-note">Above capacity</small>' : ''}</div>`).join('')}</div>${family('troops','Troops')}${family('spells','Spells')}${family('siege','Siege machines')}</section>
+        ${this.castleComposition(recipe.castle,true,`castle-review-${recipe.id}`)}`;
     })() : `<section class="recipe-review-intro"><h2>Recipe no longer available</h2><p role="status">${html(issue ?? 'This recipe is no longer available.')}</p><p>Return to the Cookbook to choose a recipe for your current Town Hall. Your army has not changed.</p></section>`;
-    return `<div class="modal-body recipe-review-body" data-review-state="${issue ? recipe ? 'blocked' : 'stale' : review?.notes.length ? 'review' : 'ready'}">${content}</div><footer class="recipe-review-footer">${issue ? '<small class="recipe-review-warning">Cannot prepare this recipe. Review the requirements above.</small>' : '<small>Cancel does not apply this recipe.</small>'}<div class="confirm-actions recipe-review-actions">${button('recipe-confirm-cancel','Cancel','game-btn stone')}${button('recipe-confirm-use', 'Use army','game-btn green',`${issue ? 'disabled' : ''} aria-description="${html(issue ?? 'Replace your current army and apply the reviewed lineup')}"`)}</div></footer>`;
+    return `<div class="modal-body recipe-review-body" data-review-state="${issue ? recipe ? 'blocked' : 'stale' : review?.notes.length ? 'review' : 'ready'}">${content}</div><footer class="recipe-review-footer">${issue && recipe ? `<small class="recipe-review-blocked" role="status">${html(issue)}</small>` : ''}<div class="confirm-actions recipe-review-actions">${button('recipe-confirm-cancel','Cancel','game-btn red')}${button('recipe-confirm-use', 'Use army','game-btn green',`${issue ? 'disabled' : ''} aria-description="${html(issue ?? 'Replace your current army and apply the reviewed lineup')}"`)}</div></footer>`;
   }
   private recipeCard(recipe: ArmyRecipe) {
     const m = this.model, view = cookbookRecipeView(m, recipe);
     const creator = recipe.creator ? ARMY_RECIPE_TEXTS.creator.replace('<creator>', recipe.creator) : 'Featured';
-    const siege = presetSiege(recipe.army);
+    const capacities = quickArmyCapacity(m, recipe.army, recipe.spells);
+    const [troops, spells, siege] = capacities.map(value => value.amount);
+    const castle = castlePlanView(m, recipe.castle);
     const presets = m.state.armyPresets ?? [null, null, null];
     const free = m.freeRecipeSlot;
     const stateLabel = view.state === 'blocked' ? 'Cannot prepare' : view.state === 'review' ? 'Review lineup before use' : 'Ready to use';
     const save = free >= 0
-      ? `<div class="recipe-save-choice">${button(`recipe-save:${recipe.id}`, `${icon('Save',16)} ${ARMY_RECIPE_TEXTS.save}`, 'game-btn stone', `title="Save recipe in slot ${free+1}" aria-description="Save recipe in slot ${free+1}"`)}<small>Save to slot ${free+1}</small></div>`
+      ? `<div class="recipe-save-choice">${button(`recipe-save:${recipe.id}`, ARMY_RECIPE_TEXTS.save, 'recipe-action', `title="Save recipe in slot ${free+1}" aria-description="Save recipe in slot ${free+1}"`)}<small>Save to slot ${free+1}</small></div>`
       : `<div class="cookbook-overwrite"><p>Replace a saved recipe · Undo available in Saved Recipes</p><div class="recipe-slots">${[0,1,2].map(slot => `<div class="recipe-slot-choice">${button(`recipe-save:${recipe.id},${slot}`, String(slot+1), 'game-btn stone', `aria-label="Save over ${html(presets[slot]!.name)}" title="Replace recipe in slot ${slot+1}"`)}<small>${html(presets[slot]!.name)}</small></div>`).join('')}</div></div>`;
-    return `<article class="preset-card recipe-card" data-recipe="${recipe.id}" data-recipe-state="${view.state}" data-recipe-guide="${!!recipe.guide}" aria-labelledby="recipe-heading-${recipe.id}"><div class="recipe-head"><h3 id="recipe-heading-${recipe.id}" tabindex="-1">${html(recipe.name)}</h3><small>${html(creator)} · ${armySpace(recipe.army, this.model.state.squadLevels)} troop · ${spellSpace(recipe.spells)} spell spaces${siege ? ` · ${siege} siege` : ''}</small></div><div class="recipe-state-row"><strong class="recipe-state-label">${html(stateLabel)}</strong>${view.savedSlots.length ? `<span class="recipe-saved-note">Saved in slot${view.savedSlots.length === 1 ? '' : 's'} ${view.savedSlots.map(slot => slot+1).join(', ')}</span>` : ''}</div>${this.quickCapacity(recipe.army,recipe.spells)}${view.issue ? `<p class="quick-status-message bad">${html(view.issue)} You can still save this recipe for later.</p>` : view.changes.length ? `<p class="quick-status-message">${view.changes.length} lineup or loadout ${view.changes.length === 1 ? 'note' : 'notes'} to review before using this army.</p>` : '<p class="quick-status-message">All preparation and lineup requirements are met.</p>'}<div class="preset-actions cookbook-card-actions">${button(`recipe-use:${recipe.id}`, `${icon('Check',16)} ${view.issue ? ARMY_RECIPE_TEXTS.cannotTrain : 'Use army'}`, 'game-btn green', `${view.issue ? 'disabled' : ''} aria-description="${html(view.issue ?? (view.changes.length ? 'Review lineup changes before replacing your army' : 'Replace the current prepared army'))}"`)}${recipe.guide ? `<a class="game-btn stone" href="${html(recipe.guide)}" target="_blank" rel="noopener noreferrer" title="Opens the creator’s video in a new tab">${icon('Play',16)} Watch guide</a>` : ''}${save}</div>${this.quickArmyComposition(recipe.army,recipe.spells,`recipe-${recipe.id}`)}${recipe.heroes.length ? this.presetHeroes(recipe,ARMY_RECIPE_TEXTS.autofix) : ''}${this.castleComposition(recipe.castle,true,`castle-${recipe.id}`)}</article>`;
+    const use = button(`recipe-use:${recipe.id}`, view.issue ? ARMY_RECIPE_TEXTS.cannotTrain : 'Use army', 'recipe-action',
+      `${view.issue ? 'disabled' : ''} aria-description="${html(view.issue ?? (view.changes.length ? 'Review lineup changes before replacing your army' : 'Replace the current prepared army'))}"`);
+    const guide = recipe.guide
+      ? `<a class="recipe-action recipe-guide" href="${html(recipe.guide)}" target="_blank" rel="noopener noreferrer" aria-label="Watch guide" title="Opens the creator’s video in a new tab">${html(cookbook.guide)}</a>`
+      : '';
+    const status = view.issue
+      ? `${html(view.issue)} You can still save this recipe for later.`
+      : view.changes.length
+        ? `${view.changes.length} lineup or loadout ${view.changes.length === 1 ? 'note' : 'notes'} to review before using this army.`
+        : 'All preparation and lineup requirements are met.';
+    return `<article class="preset-card recipe-card" data-recipe="${recipe.id}" data-recipe-state="${view.state}" data-recipe-guide="${!!recipe.guide}" aria-labelledby="recipe-heading-${recipe.id}">
+      <div class="recipe-head${recipe.creator ? ' creator' : ''}">
+        <div><h3 id="recipe-heading-${recipe.id}" tabindex="-1">${html(recipe.name)}</h3>
+        <small>${html(creator)} · ${troops} troop · ${spells} spell spaces${siege ? ` · ${siege} siege` : ''}</small></div>
+        ${recipeCapacity(capacities, castle.badge)}
+      </div>
+      <div class="recipe-content">
+        <div class="recipe-lane">${this.quickArmyComposition(recipe.army, recipe.spells, `recipe-${recipe.id}`)}</div>
+        <div class="recipe-support">
+          ${recipe.heroes.length ? `<div class="recipe-lane recipe-heroes">${heroTiles(recipe, recipe.id)}${this.presetHeroes(recipe, ARMY_RECIPE_TEXTS.autofix, view.changes)}</div>` : ''}
+          ${this.castleComposition(recipe.castle, true, `castle-${recipe.id}`)}
+        </div>
+        <div class="recipe-state-row"><strong class="recipe-state-label">${stateLabel}</strong>
+          ${view.savedSlots.length ? `<span class="recipe-saved-note">Saved in slot${view.savedSlots.length === 1 ? '' : 's'} ${view.savedSlots.map(slot => slot+1).join(', ')}</span>` : ''}
+          <p class="quick-status-message${view.issue ? ' bad' : ''}">${status}</p>
+        </div>
+      </div>
+      <div class="cookbook-card-actions">${use}${free >= 0 ? save : ''}${guide}</div>
+      ${free < 0 ? save : ''}
+    </article>`;
   }
   /** Reveal a roster or detail selection, preserving a compatible catalog filter and scroll. */
   private openUnitInArmy(kind: ResearchKind) {
@@ -10017,7 +10662,10 @@ export class HUD {
 
   private openSpeedup(b: Building) {
     if (this.model.battle || !b.upgradeEnd || b.upgradeEnd <= this.model.clock) return;
-    const review = reviewSpeedup(b);
+    this.showSpeedup(reviewSpeedup(b));
+  }
+  private showSpeedup(review: SpeedupReview | undefined) {
+    if (!review) return;
     this.speedup = {
       review,
       displayed: speedupQuote(this.model, review),
@@ -10076,6 +10724,8 @@ export class HUD {
 
   private info() {
     const m = this.model;
+    const banner = selectedBanner(m);
+    if (banner) return bannerInfo(m, banner);
     const b = m.state.buildings.find((v) => v.id === m.selected);
     if (!b) return '<div class="modal-body"><p>Select a building first.</p></div>';
     const d = BUILDINGS[b.kind];
@@ -10094,13 +10744,22 @@ export class HUD {
     const merges = townHallUpgrade ? townHallMergeInputs(b.level + 1) : [];
     const nextUnlocks = this.facilityUnlockNames(b);
     this.infoActionMarkup = this.buildingDetailsAction(b);
-    return `<div class="modal-body info-body"><div class="building-profile"><div class="info-hero"><img src="${portrait}" alt="">${b.kind === 'spikytower' ? button('unit-preview:spikytower', '', 'unit-preview', 'aria-label="Watch Spiky Tower defend"') : ''}<div><span class="eyebrow">${d.category.toUpperCase()} · LEVEL ${b.level} OF ${d.maxLevel}</span><h2>${d.name}</h2><p>${d.description}</p><p class="info-meta">${d.size} × ${d.size} ${d.size === 1 ? 'tile' : 'tiles'}${b.supercharge ? ` · Supercharge ${b.supercharge}` : ''}${b.constructing ? ' · Under construction' : ''}</p>${b.kind === 'skeletontrap' ? `<p class="trap-note"><b>${b.skeletonMode === 'air' ? 'Air mode' : 'Ground mode'}</b> · Skeletons pursue ${b.skeletonMode === 'air' ? 'flying' : 'ground'} troops.</p>` : ''}${d.trap ? `<p class="trap-note">${b.kind === 'gigabomb' ? 'Visible to attackers.' : 'Hidden from attackers until triggered.'} One use per attack; automatically armed for the next practice. Traps do not count toward destruction.</p>` : ''}<div class="info-levels" aria-hidden="true">${Array.from({ length: d.maxLevel }, (_, i) => `<i class="${i < b.level ? 'on' : ''}"></i>`).join('')}</div></div></div>
+    return `<div class="modal-body info-body"><div class="building-profile"><div class="info-hero"><img src="${portrait}" alt="">${b.kind === 'spikytower' ? button('unit-preview:spikytower', '', 'unit-preview', 'aria-label="Watch Spiky Tower defend"') : ''}<div><span class="eyebrow">${d.category.toUpperCase()} · LEVEL ${b.level} OF ${d.maxLevel}</span><h2>${d.name}</h2><p>${d.description}</p><p class="info-meta">${d.size} × ${d.size} ${d.size === 1 ? 'tile' : 'tiles'}${b.supercharge ? ` · Supercharge ${b.supercharge}` : ''}${b.constructing ? ' · Under construction' : ''}</p>${b.kind === 'skeletontrap' ? `<p class="trap-note"><b>${b.skeletonMode === 'air' ? 'Air mode' : 'Ground mode'}</b> · Skeletons pursue ${b.skeletonMode === 'air' ? 'flying' : 'ground'} troops.</p>` : ''}${d.trap ? `<p class="trap-note">${b.kind === 'gigabomb' ? 'Visible to attackers.' : 'Hidden from attackers until triggered.'} One use per attack; automatically armed for the next practice. Traps do not count toward destruction.</p>` : ''}${collectorDetails(m, b)}<div class="info-levels" aria-hidden="true">${Array.from({ length: d.maxLevel }, (_, i) => `<i class="${i < b.level ? 'on' : ''}"></i>`).join('')}</div></div></div>
  <table class="info-table"><thead><tr><th scope="col">Stat</th><th scope="col">${b.constructing ? 'When complete' : `Level ${b.level}`}</th>${destination ? `<th scope="col">${destination.heading}</th>` : ''}</tr></thead>
- <tbody>${compared.map(({ icon: ic, label, current, next: after, change }) => {
-      const arrow = change === 'better' ? icon('ArrowBigUp', 13) : change === 'lower' ? icon('ArrowBigDown', 13) : '';
-      const comparison = destination ? `<td class="${change}">${html(after)}${arrow ? ` ${arrow}` : ''}</td>` : '';
-      return `<tr><td><span class="info-stat-label">${statIcon(b.kind, label, ic, 15)} <span>${html(label)}</span></span></td><td>${html(current)}</td>${comparison}</tr>`;
-    }).join('')}</tbody></table></div>
+ <tbody>${compared
+   .map(({ icon: ic, label, current, next: after, change }) => {
+     const arrow =
+       change === 'better'
+         ? icon('ArrowBigUp', 13)
+         : change === 'lower'
+           ? icon('ArrowBigDown', 13)
+           : '';
+     const comparison = destination
+       ? `<td class="${change}">${html(after)}${arrow ? ` ${arrow}` : ''}</td>`
+       : '';
+     return `<tr><td><span class="info-stat-label">${statIcon(b.kind, label, ic, 15)} <span>${label === 'Production' ? 'Base rate' : html(label)}</span></span></td><td>${html(current)}</td>${comparison}</tr>`;
+   })
+   .join('')}</tbody></table></div>
  ${b.kind === 'townhall' && m.starBonusBoosted ? hallBoostTiles(b.level, { end: m.starBonus.boostUntil!, now: m.clock }) : ''}
  ${this.buildingModeOptions(b)}
  ${b.kind === 'clancastle' && !b.constructing && !b.npc ? castleDefense(m, hudAsset) : ''}
@@ -10119,7 +10778,7 @@ export class HUD {
           : `Upgrading to level ${b.level + 1}`;
       const cost = m.finishCost(b),
         short = m.state.gems < cost;
-      return `<div class="info-cost info-job"><b>${html(status)}</b><span>${icon('Clock3', 15)} <b data-upgrade="${b.id}">${time((b.upgradeEnd - m.clock) / 1000)}</b></span></div>${b.upgradeStart !== undefined ? `<progress class="info-job-progress" data-info-job max="100" value="${this.contextJobProgress(b)}" aria-label="${html(status)} progress"></progress>` : ''}<p class="info-action-note" id="info-finish-note" data-info-finish-note>${short ? `Need ${n(cost - m.state.gems)} more gems` : 'Finish this job now'}</p>${button(`finish:${b.id}`, `Finish ${gem} <span data-finish="${b.id}">${cost}</span>`, `game-btn ${short ? 'stone' : 'green'}`, `data-context-finish data-quote-state="${short ? 'short' : 'ready'}" aria-label="Finish ${html(BUILDINGS[b.kind].name)} for ${cost} gems" aria-describedby="info-finish-note" ${short ? 'disabled' : ''}`)}`;
+      return `<div class="info-cost info-job"><b>${html(status)}</b><span>${icon('Clock3', 15)} <b data-upgrade="${b.id}">${time((buildingFinishAt(m, b) - m.clock) / 1000)}</b></span></div>${b.upgradeStart !== undefined ? `<progress class="info-job-progress" data-info-job max="100" value="${this.contextJobProgress(b)}" aria-label="${html(status)} progress"></progress>` : ''}<p class="info-action-note" id="info-finish-note" data-info-finish-note>${short ? `Need ${n(cost - m.state.gems)} more gems` : 'Finish this job now'}</p>${button(`finish:${b.id}`, `Finish ${gem} <span data-finish="${b.id}">${cost}</span>`, `game-btn ${short ? 'stone' : 'green'}`, `data-context-finish data-quote-state="${short ? 'short' : 'ready'}" aria-label="Finish ${html(BUILDINGS[b.kind].name)} for ${cost} gems" aria-describedby="info-finish-note" ${short ? 'disabled' : ''}`)}`;
     }
     if (b.level >= BUILDINGS[b.kind].maxLevel) {
       const charge = superchargeQuote(b.kind, b.supercharge ?? 0);
@@ -10130,14 +10789,14 @@ export class HUD {
       return `<span class="max-level locked">${icon('LockKeyhole', 15)} ${hall ? `Requires Town Hall ${hall}` : 'Maximum level for the available Town Hall tiers'}</span>`;
     }
     if (b.kind === 'wall') {
-      const cost = m.upgradeCost(b);
+      const offers = m.wallUpgradeOffers([b.id]);
+      const cost = offers.gold.walls.length ? offers.gold.cost : m.upgradeCost(b);
       const free = Math.max(0, m.builders - m.busy);
       const facts = `<span>${icon('Clock3', 15)} <b>Instant</b></span><span>${icon('Hammer', 15)} <b>${free} ${free === 1 ? 'builder' : 'builders'} free</b></span>`;
-      const ids = [b.id];
       const currencies = (b.level >= 4 ? ['gold', 'elixir'] : ['gold']) as ('gold' | 'elixir')[];
       return `<div class="info-cost"><span>${resource('gold')} ${b.level >= 4 ? resource('elixir') : ''} <b>${n(cost)} ${b.level >= 4 ? 'Gold or Elixir' : 'Gold'}</b></span>${facts}</div><div class="info-wall-actions">${currencies
         .map((currency) => {
-          const quote = m.wallUpgradeQuote(ids, currency),
+          const quote = offers[currency],
             label = currency === 'gold' ? 'Gold' : 'Elixir';
           const note = quote.issue ?? `Upgrade this wall with ${label.toLowerCase()}.`;
           return `<div class="info-wall-option"><p class="info-action-note" id="info-wall-${currency}-note">${html(note)}</p>${button(`${currency === 'gold' ? 'wall-info-upgrade' : 'wall-info-elixir'}:${b.id}`, `${icon('ArrowBigUp', 19)} Upgrade with ${label}`, `game-btn ${quote.issue ? 'stone' : 'green'}`, `aria-describedby="info-wall-${currency}-note" ${quote.issue && !quote.short ? 'disabled' : ''}`)}</div>`;
@@ -10251,38 +10910,33 @@ export class HUD {
     if (resetScroll) this.modalScrollBody()?.scrollTo(0, 0);
     updateLabPages(modal);
   }
-  private researchWalletSignature() {
-    const m = this.model;
-    return JSON.stringify([
-      m.state.elixir,
-      m.state.dark,
-      m.resourceCap('elixir'),
-      m.resourceCap('dark'),
-    ]);
+  private researchWalletSignature(limits = researchLimits(this.model)) {
+    const { elixir, dark } = this.model.state;
+    return `${elixir}/${dark}/${limits.elixir}/${limits.dark}/${limits.lab}`;
   }
   /** Passive resource changes update the displayed price state without remounting actions. */
   private updateResearchQuotes() {
-    const key = this.researchWalletSignature();
+    const limits = researchLimits(this.model);
+    const key = this.researchWalletSignature(limits);
     if (key === this.researchWalletKey) return;
     this.researchWalletKey = key;
     for (const card of Array.from(this.modalEl.querySelectorAll<HTMLElement>('[data-research-kind]'))) {
       const start = card.querySelector<HTMLButtonElement>('[data-action^="research-start:"]');
       if (!start) continue;
-      const q = researchQuote(this.model, card.dataset.researchKind as LabKind);
-      card.dataset.researchState = q.state;
-      start.disabled = q.disabled;
+      const q = researchQuote(this.model, card.dataset.researchKind as LabKind, limits);
+      if (card.dataset.researchState !== q.state) card.dataset.researchState = q.state;
+      if (start.disabled !== q.disabled) start.disabled = q.disabled;
       start.classList.toggle('stone', q.disabled || q.short);
       start.classList.toggle('green', !q.disabled && !q.short);
-      start.title = q.reason;
-      start.setAttribute('aria-description', q.reason);
+      if (start.title !== q.reason) start.title = q.reason;
+      if (start.getAttribute('aria-description') !== q.reason)
+        start.setAttribute('aria-description', q.reason);
       setText(card.querySelector('[data-research-reason]'), q.reason);
     }
   }
   private researchFinishStatus() {
     const m = this.model;
-    const cost = m.state.research
-      ? m.finishCost({ upgradeEnd: m.state.research.end } as Building)
-      : 0;
+    const cost = m.state.research ? m.finishCost({ upgradeEnd: m.state.research.end }) : 0;
     const missing = Math.max(0, cost - m.state.gems);
     const reason = missing ? `Need ${n(missing)} more gems` : 'Finish research now';
     return { cost, missing, reason };
@@ -10310,7 +10964,7 @@ export class HUD {
           ? `Research unlocks at Town Hall ${required}`
           : 'Build a Laboratory';
       const detail = building?.upgradeEnd
-        ? `Research opens when construction finishes in <b data-upgrade="${building.id}">${time((building.upgradeEnd - m.clock) / 1000)}</b>.`
+        ? `Research opens when construction finishes in <b data-upgrade="${building.id}">${time((buildingFinishAt(m, building) - m.clock) / 1000)}</b>.`
         : locked
           ? 'Upgrade your Town Hall, then build a Laboratory to research troop upgrades.'
           : 'Find the Laboratory under Build → Army.';
@@ -10321,8 +10975,14 @@ export class HUD {
           : this.facilityLink();
       return `<div class="modal-body confirm-body"><h2>${title}</h2><p>${detail}</p>${action}</div>`;
     }
-    this.researchWalletKey = this.researchWalletSignature();
-    return laboratoryCatalog(m, this.researchFilter.open, r ? this.researchFinishActions() : '');
+    const limits = researchLimits(m);
+    this.researchWalletKey = this.researchWalletSignature(limits);
+    return laboratoryCatalog(
+      m,
+      this.researchFilter.open,
+      r ? this.researchFinishActions() : '',
+      limits,
+    );
   }
   private campaignMapObserver?: IntersectionObserver;
   private observeCampaignMaps() {
@@ -10377,7 +11037,7 @@ export class HUD {
       if (clock?.getAttribute(name) !== view.clockNote) clock?.setAttribute(name, view.clockNote);
     setText(
       top.querySelector('[data-scout-clock-note]'),
-      view.artNotice && view.timed ? 'Paused · art pending' : 'Scouting · 1×',
+      view.artNotice && view.timed ? 'Countdown paused' : '',
     );
     const loading = top.querySelector<HTMLElement>('[data-guide-art]');
     if (loading) {
@@ -10694,6 +11354,7 @@ export class HUD {
   }
   private bonusReview: StarBonusReview | null = null;
   private bonusReceipt?: StarBonusReview;
+  private bonusChanged = false;
   private achievementReceipt?: AchievementReceipt;
   /** The Star Bonus line names both independent requirements, even when both are missing. */
   private starBonusStatus(view = starBonusProgress(this.model)) {
@@ -10710,7 +11371,7 @@ export class HUD {
   private starBonusNote(view: ReturnType<typeof starBonusView>) {
     if (view.hasLoss)
       return `Some rewards do not fit and will be lost. Collection uses ${STAR_BONUS_STARS} stars, even if nothing fits.`;
-    return 'All rewards fit at the current destination. Your Town Hall level and active boost determine the reward.';
+    return 'All rewards fit.';
   }
   private starBonusReceipt() {
     const receipt = this.bonusReceipt;
@@ -10721,11 +11382,12 @@ export class HUD {
   private starBonusCard() {
     if (!this.model.starBonusUnlocked) {
       this.bonusReview = null;
+      this.bonusChanged = false;
       return lockedStarBonus(this.model);
     }
     const view = starBonusView(this.model);
     this.bonusReview = view.review;
-    return `<section class="star-bonus${view.boostLeft ? ' boosted' : ''}" data-bonus-state="${view.state}"><header class="star-bonus-head" tabindex="-1">${icon('Star', 20)}<h2>Star Bonus</h2>${bonusOverviewButton()}</header><div class="star-bonus-progress" role="progressbar" aria-label="Banked stars toward Star Bonus" aria-valuemin="0" aria-valuemax="${STAR_BONUS_STARS}" aria-valuenow="${view.shown}"><div class="star-bonus-stars" aria-hidden="true">${Array.from({ length: STAR_BONUS_STARS }, (_, i) => `<span data-bonus-star="${i}" class="${i < view.shown ? 'filled' : ''}">★</span>`).join('')}</div><b data-star-bonus-status>${view.shown}/${STAR_BONUS_STARS} stars · ${html(this.starBonusStatus(view))}</b></div><p class="star-bonus-note" data-bonus-carried ${view.carried ? '' : 'hidden'}>${n(view.carried)} extra ${view.carried === 1 ? 'star' : 'stars'} carried forward.</p><p class="star-bonus-note boosted" data-bonus-boost ${view.boostLeft ? '' : 'hidden'}>${icon('Zap', 14)} ${TOWN_HALL_BOOST_MULTIPLIER}× Town Hall boost · <b data-bonus-boost-time>${time(view.boostLeft)}</b> left</p><p class="star-bonus-note">Gold, Elixir and Dark Elixir are banked in the Clan Castle’s Treasury. Ore goes to the Blacksmith.</p><table class="star-bonus-reward"><caption>Next reward at Town Hall <span data-bonus-level-label>${this.model.townhallLevel}</span></caption><thead><tr><th scope="col">Reward type</th><th scope="col">Reward</th><th scope="col">Fits</th><th scope="col">Lost</th></tr></thead><tbody>${view.rows.map((row) => `<tr data-bonus-resource="${row.kind}" ${row.reward ? '' : 'hidden'}><th scope="row">${row.ore ? oreImage(row.kind as (typeof ORE_KEYS)[number]) : resource(row.kind)} <span>${html(row.name)}</span></th><td data-star-bonus-reward>${n(row.reward)}</td><td data-star-bonus-fits>${n(row.fits)}</td><td data-star-bonus-lost>${n(row.lost)}</td></tr>`).join('')}</tbody></table><p class="star-bonus-note" data-bonus-note>${html(this.starBonusNote(view))}</p><div class="star-bonus-actions">${button('star-bonus', 'Collect', `game-btn ${view.canCollect ? 'green' : 'stone'}`, `${view.canCollect ? '' : 'disabled'} aria-label="Collect Star Bonus" aria-description="${html(this.starBonusStatus(view))}"`)}${button('bonus-treasury', 'View Treasury', 'game-btn blue', 'data-bonus-treasury')}</div>${this.starBonusReceipt()}</section>`;
+    return `<section class="star-bonus${view.boostLeft ? ' boosted' : ''}" data-bonus-state="${view.state}"><div class="bonus-cycle"><header id="profile-bonus-heading" class="star-bonus-head" tabindex="-1"><h2>Star Bonus</h2>${bonusOverviewButton()}</header>${this.bonusChanged ? '<p class="bonus-changed" role="alert">Reward changed. Check the new amounts before collecting.</p>' : ''}<div class="star-bonus-progress" role="progressbar" aria-label="Banked stars toward Star Bonus" aria-valuemin="0" aria-valuemax="${STAR_BONUS_STARS}" aria-valuenow="${view.shown}">${bonusStars(view.shown, !!this.model.starBonus.smallClaimed)}<b data-star-bonus-status>${view.shown}/${STAR_BONUS_STARS} stars · ${html(this.starBonusStatus(view))}</b></div><p class="star-bonus-note" data-bonus-carried ${view.carried ? '' : 'hidden'}>${n(view.carried)} extra ${view.carried === 1 ? 'star' : 'stars'} carried forward.</p><p class="star-bonus-note boosted" data-bonus-boost ${view.boostLeft ? '' : 'hidden'}>${icon('Zap', 14)} ${TOWN_HALL_BOOST_MULTIPLIER}× Town Hall boost · <b data-bonus-boost-time>${time(view.boostLeft)}</b> left</p><p class="star-bonus-note">Resources go to the Treasury. Ore goes to the Blacksmith.</p></div><div class="bonus-quote"><table class="star-bonus-reward"><caption>Next reward at Town Hall <span data-bonus-level-label>${this.model.townhallLevel}</span></caption><thead><tr><th scope="col">Type</th><th scope="col">Reward</th><th scope="col">Fits</th><th scope="col">Lost</th></tr></thead><tbody>${view.rows.map((row) => `<tr data-bonus-resource="${row.kind}" ${row.reward ? '' : 'hidden'}><th scope="row">${row.ore ? oreImage(row.kind as (typeof ORE_KEYS)[number]) : resource(row.kind)} <span>${html(row.name)}</span></th><td data-star-bonus-reward>${n(row.reward)}</td><td data-star-bonus-fits>${n(row.fits)}</td><td data-star-bonus-lost ${row.lost ? 'class="loss"' : ''}>${n(row.lost)}</td></tr>`).join('')}</tbody></table></div><div class="bonus-claim"><p class="star-bonus-note" data-bonus-note>${html(this.starBonusNote(view))}</p><div class="star-bonus-actions">${button('star-bonus', 'Collect', `game-btn ${view.canCollect ? 'green' : 'stone'}`, `${view.canCollect ? '' : 'disabled'} aria-label="Collect Star Bonus" aria-description="${html(this.starBonusStatus(view))}"`)}${button('bonus-treasury', 'View Treasury', 'game-btn blue', 'data-bonus-treasury')}</div></div>${this.starBonusReceipt()}</section>`;
   }
   private patchStarBonus() {
     const card = this.modalEl.querySelector<HTMLElement>('.star-bonus[data-bonus-state]');
@@ -10736,19 +11398,18 @@ export class HUD {
     if (locked) return;
     const view = starBonusView(this.model);
     this.bonusReview = view.review;
-    card.dataset.bonusState = view.state;
+    if (card.dataset.bonusState !== view.state) card.dataset.bonusState = view.state;
     setText(card.querySelector('[data-bonus-level-label]'), String(this.model.townhallLevel));
     card.classList.toggle('boosted', !!view.boostLeft);
-    card.querySelector('[role="progressbar"]')?.setAttribute('aria-valuenow', String(view.shown));
-    for (const star of Array.from(card.querySelectorAll<HTMLElement>('[data-bonus-star]')))
-      star.classList.toggle('filled', Number(star.dataset.bonusStar) < view.shown);
+    updateBonusStars(card, view.shown, !!this.model.starBonus.smallClaimed);
+    const status = this.starBonusStatus(view);
     setText(
       card.querySelector('[data-star-bonus-status]'),
-      `${view.shown}/${STAR_BONUS_STARS} stars · ${this.starBonusStatus(view)}`,
+      `${view.shown}/${STAR_BONUS_STARS} stars · ${status}`,
     );
     const carried = card.querySelector<HTMLElement>('[data-bonus-carried]');
     if (carried) {
-      carried.hidden = !view.carried;
+      carried.toggleAttribute('hidden', !view.carried);
       setText(
         carried,
         `${n(view.carried)} extra ${view.carried === 1 ? 'star' : 'stars'} carried forward.`,
@@ -10760,22 +11421,27 @@ export class HUD {
     for (const row of view.rows) {
       const el = card.querySelector<HTMLElement>(`[data-bonus-resource="${row.kind}"]`);
       if (!el) continue;
-      el.hidden = !row.reward;
+      el.toggleAttribute('hidden', !row.reward);
       setText(el.querySelector('[data-star-bonus-reward]'), n(row.reward));
       setText(el.querySelector('[data-star-bonus-fits]'), n(row.fits));
-      setText(el.querySelector('[data-star-bonus-lost]'), n(row.lost));
+      const lost = el.querySelector('[data-star-bonus-lost]');
+      lost?.classList.toggle('loss', row.lost > 0);
+      setText(lost, n(row.lost));
     }
     const collect = card.querySelector<HTMLButtonElement>('[data-action="star-bonus"]');
     if (collect) {
       const focused = document.activeElement === collect;
-      collect.disabled = !view.canCollect;
+      if (collect.disabled === view.canCollect) collect.disabled = !view.canCollect;
       collect.classList.toggle('green', view.canCollect);
       collect.classList.toggle('stone', !view.canCollect);
-      collect.setAttribute('aria-description', this.starBonusStatus(view));
+      if (collect.getAttribute('aria-description') !== status) collect.setAttribute('aria-description', status);
       if (focused && collect.disabled)
         card.querySelector<HTMLElement>('.star-bonus-head')?.focus({ preventScroll: true });
     }
   }
+  private starterTrackOffset = 0;
+  private starterCurrent?: () => boolean;
+  private starterTab: StarterTab = 'rewards';
   private starterReceipt?: StarterGrant;
   private starterView?: ReturnType<typeof starterPassView>;
   private starterRewardJump = 0;
@@ -10795,14 +11461,18 @@ export class HUD {
   private starterPass() {
     const view = starterPassView(this.model);
     this.starterView = view;
+    this.starterCurrent = watchStarterPass(this.model);
     return starterPassBody(view, {
       finalGrants: view.state === 'ended' ? this.model.starterFinalGrants : null,
       receipt: this.starterReceipt,
+      tab: this.starterTab,
+      hint: this.model.state.starterHint === 'rewards',
       selectedTier: this.starterRewardJump,
       selectedGroup: this.starterGroupJump,
     });
   }
   private patchStarter() {
+    if (this.starterCurrent?.()) return;
     const body = this.modalEl.querySelector<HTMLElement>('.starter-body');
     if (!body) return;
     const view = starterPassView(this.model);
@@ -10813,6 +11483,7 @@ export class HUD {
     }
     patchStarterPass(body, previous, view);
     this.starterView = view;
+    this.starterCurrent = watchStarterPass(this.model);
   }
   private achievements() {
     return playerProfile(
@@ -10833,60 +11504,80 @@ export class HUD {
   }
   /** Looks up every element updateLive() patches, once per rebuilt region. */
   private collectLiveRefs(): LiveRefs {
-    const all = <T extends HTMLElement = HTMLElement>(selector: string) =>
-      Array.from(this.root.querySelectorAll<T>(selector));
-    const one = <T extends HTMLElement = HTMLElement>(selector: string) =>
-      this.root.querySelector<T>(selector);
-    const tray = this.hudEl.querySelector<HTMLElement>('#deployment-cards');
+    const all = <T extends HTMLElement = HTMLElement>(selector: string, scope = this.root) =>
+      Array.from(scope.querySelectorAll<T>(selector));
+    const one = <T extends HTMLElement = HTMLElement>(selector: string, scope = this.hudEl) =>
+      scope.querySelector<T>(selector);
+    const battleElement = (selector: string) => (this.model.battle ? one(selector) : null);
+    const tray = battleElement('#deployment-cards');
     return {
-      buildingListRows: all<HTMLButtonElement>('[data-building-list-id]').map((button) => ({
+      buildingListRows: (this.panel === 'buildings'
+        ? all<HTMLButtonElement>('[data-building-list-id]', this.modalEl)
+        : []
+      ).map((button) => ({
         button,
         status: button.querySelector<HTMLElement>('[data-building-list-status]')!,
       })),
-      journey: this.panel === 'journey'
-        ? { timer: one('[data-journey-quest]'), notes: all('[data-journey-preview]') }
-        : undefined,
-      heroTimers: all('[data-hero-timer]'),
-      helperTimers: all('[data-helper-timer]'),
-      helperJobTimes: all('[data-helper-job]'),
-      heroGems: all('[data-hero-gems]'),
-      petTimers: all('[data-pet-timer]'),
-      petGems: all('[data-pet-gems]'),
-      heroCards: all<HTMLButtonElement>('.deploy-tray .hero-card'),
+      hutTimers:
+        this.contextCard?.dataset.buildingKind === 'helperhut'
+          ? all('[data-hut-end]', this.contextCard).map((el) => ({
+              el,
+              end: Number(el.dataset.hutEnd),
+              seconds: -1,
+            }))
+          : undefined,
+      helperHut: this.panel === 'helpers' ? helperHutRefs(this.modalEl) : undefined,
+      journey:
+        this.panel === 'journey'
+          ? {
+              timer: one('[data-journey-quest]', this.modalEl),
+              notes: all('[data-journey-preview]', this.modalEl),
+            }
+          : undefined,
+      heroTimers:
+        this.panel === 'builders' || this.panel === 'heroes'
+          ? all('[data-hero-timer]', this.modalEl)
+          : [],
+      heroGems: this.panel === 'heroes' ? all('[data-hero-gems]', this.modalEl) : [],
+      petGems: this.panel === 'pets' ? all('[data-pet-gems]', this.modalEl) : [],
+      heroCards: all<HTMLButtonElement>('.deploy-tray .hero-card', this.hudEl),
       tray,
       trayButtons: tray
         ? Array.from(
             tray.querySelectorAll<HTMLButtonElement>(
               '[data-action^="troop:"],[data-action^="squad:"],[data-action^="spell:"],[data-action="siege-end"]',
             ),
+            (el) => ({ el, action: el.dataset.action! }),
           )
         : [],
-      deployLabel: this.hudEl.querySelector<HTMLElement>('.deploy-label'),
+      deployLabel: battleElement('.deploy-label'),
       resources: all('[data-resource]'),
       collectButton: one('.collect-btn'),
-      storageMeters: all('[data-storage-meter]').map(storageMeter),
+      storageMeters: all('[data-storage-meter]', this.hudEl).map(storageMeter),
       bonusCounter: one('.battle-bonus-counter'),
-      obstacleTimes: all('[data-obstacle-time]'),
+      obstacleTimes: all('[data-obstacle-time]', this.contextEl),
       upgrades: all('[data-upgrade]'),
       finishes: all('[data-finish]'),
-      research: one('[data-research]'),
-      researchCost: one('[data-research-cost]'),
+      researchTimers: all('[data-research], [data-lab-countdown]', this.modalEl),
+      researchCost: one('[data-research-cost]', this.modalEl),
       boostTimers: all('[data-boost-end]'),
-      armyCounts: all('[data-army-count]'),
-      armyCapacityButtons: all('[data-army-capacity]'),
-      siegeReserve: one('[data-siege-reserve]'),
-      contextJob: one<HTMLProgressElement>('[data-context-job]'),
-      contextCollect: one<HTMLButtonElement>('[data-context-collect]'),
-      queue: one('[data-queue]'),
-      attackFooter: this.panel === 'campaign' ? one('.attack-footer') : null,
-      battleTimer: one('#battle-timer'),
-      battlePhase: one('.battle-clock > span'),
-      battlePrepFill: one('#battle-prep-fill'),
-      destructionValue: one('#destruction-value'),
-      destructionFill: one('#destruction-fill'),
-      battleExit: one('#battle-exit[data-action="surrender"] span'),
-      battleStars: one('#battle-stars'),
-      battleGoals: one('.destruction-milestones'),
+      armyCounts: all('[data-army-count]', this.drawerEl).map((el) => {
+        const [type, kind] = el.dataset.armyCount!.split(':');
+        const tile = el.closest<HTMLElement>('.army-tile')!;
+        return { el, type, kind, tile, fill: tile.querySelector<HTMLButtonElement>('[data-army-fill]')! };
+      }),
+      armyCapacityButtons: all('[data-army-capacity]', this.drawerEl),
+      siegeReserve: one('[data-siege-reserve]', this.drawerEl),
+      contextJob: one<HTMLProgressElement>('[data-context-job]', this.contextEl),
+      contextCollect: one<HTMLButtonElement>('[data-context-collect]', this.contextEl),
+      attackFooter: this.panel === 'campaign' ? one('.attack-footer', this.modalEl) : null,
+      battleTimer: battleElement('#battle-timer'),
+      battlePhase: battleElement('.battle-clock > span'),
+      battlePrepFill: battleElement('#battle-prep-fill'),
+      destructionValue: battleElement('#destruction-value'),
+      destructionFill: battleElement('#destruction-fill'),
+      battleExit: battleElement('#battle-exit[data-action="surrender"] span'),
+      battleStars: battleElement('#battle-stars'),
     };
   }
   private updateLive() {
@@ -10903,6 +11594,8 @@ export class HUD {
       updateStopUpgrade(this.modalEl, m, this.pendingStop);
     if (this.panel === 'collector-boost' && this.collectorBoost)
       updateCollectorBoost(this.modalEl, m, this.collectorBoost);
+    if (this.panel === 'helper-review' && this.helperPrompt)
+      updateHelperDialog(this.modalEl, m, this.helperPrompt.review);
     if (this.panel === 'work-potion' && this.potion)
       updatePotionDialog(this.modalEl, m, this.potion.review);
     if (this.panel === 'guardians')
@@ -10911,6 +11604,8 @@ export class HUD {
     if (this.panel === 'building-upgrade') this.updateUpgradeFooter();
     if (this.panel === 'info') {
       const b = m.state.buildings.find((v) => v.id === m.selected);
+      if (b) updateCollectorDetails(this.modalEl, m, b);
+      else updateBannerInfo(this.modalEl, m);
       const content = this.modalEl.querySelector<HTMLElement>('.info-action-content');
       if (b && content && !b.upgradeEnd) {
         const markup = this.buildingDetailsAction(b);
@@ -10938,19 +11633,34 @@ export class HUD {
       }
     }
     if (this.panel === 'buildings' && refs.buildingListRows.length) {
-      const byId = new Map(m.state.buildings.map((b) => [b.id, b]));
-      const read = buildingStatusReader(m);
-      for (const { button, status } of refs.buildingListRows) {
-        const b = byId.get(Number(button.dataset.buildingListId));
-        if (!b) continue;
-        const view = read(b);
-        setText(status, view.label);
-        if (button.dataset.buildingListState !== view.state)
-          button.dataset.buildingListState = view.state;
-        const label = `Locate ${BUILDINGS[b.kind].name}, level ${b.level}, ${buildingListTile(b)}, ${view.label}`;
-        if (button.getAttribute('aria-label') !== label) button.setAttribute('aria-label', label);
-        if (button.getAttribute('aria-description') !== view.detail)
-          button.setAttribute('aria-description', view.detail);
+      // Collector production and balance changes bump revision. Between those
+      // events only rows with a running countdown need another status read.
+      const watch = refs.buildingListWatch;
+      if (watch?.revision !== m.revision || watch.timers.length) {
+        const read = buildingStatusReader(m);
+        const update = ({ button, status }: BuildingRow, b: Building) => {
+          const view = read(b);
+          setText(status, view.label);
+          if (button.dataset.buildingListState !== view.state)
+            button.dataset.buildingListState = view.state;
+          const label = `Locate ${BUILDINGS[b.kind].name}, level ${b.level}, ${buildingListTile(b)}, ${view.label}`;
+          if (button.getAttribute('aria-label') !== label) button.setAttribute('aria-label', label);
+          if (button.getAttribute('aria-description') !== view.detail)
+            button.setAttribute('aria-description', view.detail);
+        };
+        if (watch?.revision === m.revision) {
+          for (const row of watch.timers) update(row, row.building);
+        } else {
+          const byId = new Map(m.state.buildings.map((b) => [b.id, b]));
+          const timers = [];
+          for (const row of refs.buildingListRows) {
+            const building = byId.get(Number(row.button.dataset.buildingListId));
+            if (!building) continue;
+            update(row, building);
+            if (building.upgradeEnd) timers.push({ ...row, building });
+          }
+          refs.buildingListWatch = { revision: m.revision, timers };
+        }
       }
     }
 
@@ -11015,16 +11725,20 @@ export class HUD {
     this.patchBattleScout();
     const liveBattle = this.patchLiveBattle();
     if (this.panel === 'surrender')
-      patchSurrender(this.modalEl, this.model, this.surrenderBattle, liveBattle);
-    // Legacy King and per-hero upgrade timers in the roster panel.
-    for (const el of refs.heroTimers) {
-      const kind = el.dataset.heroTimer;
-      const end =
-        kind && (HERO_KINDS as string[]).includes(kind)
-          ? m.heroProgress(kind as HeroKind)?.upgradeEnd
-          : m.state.king?.upgradeEnd;
-      if (end) setText(el, time((end - m.clock) / 1000));
-    }
+      patchSurrender(
+        this.modalEl,
+        this.model,
+        this.surrenderBattle,
+        liveBattle,
+        this.scene.scoutingArtNotice(),
+      );
+    // The roster refresh shares one forecast between each portrait and its details.
+    if (this.panel !== 'heroes')
+      for (const el of refs.heroTimers) {
+        const kind = (el.dataset.heroTimer || 'king') as HeroKind;
+        const end = m.heroProgress(kind)?.upgradeEnd;
+        if (end) setText(el, time(Math.ceil((heroFinishAt(m, kind, end) - m.clock) / 1000)));
+      }
     for (const el of refs.heroGems) {
       const kind = el.dataset.heroGems;
       const end =
@@ -11033,32 +11747,16 @@ export class HUD {
           : m.state.king?.upgradeEnd;
       if (end) setText(el, String(m.finishCost({ upgradeEnd: end } as Building)));
     }
-    // Helper Hut: a working helper's hour, a resting one's rest, and each job's time left.
-    for (const el of refs.helperTimers) {
-      const kind = el.dataset.helperTimer as HelperKind;
-      const h = m.helper(kind);
-      const end = h && (helperWorking(kind, h) ? helperWorkEnd(kind, h) : h.readyAt);
-      if (end) setText(el, time((end - m.clock) / 1000));
-    }
-    if (refs.helperJobTimes.length) {
-      const ends = new Map<string, number>(
-        HELPER_KINDS.flatMap((kind) =>
-          m.helperJobs(kind).map((j) => [`${kind}.${helperJobId(j.target)}`, j.end] as const),
-        ),
-      );
-      for (const el of refs.helperJobTimes) {
-        const end = ends.get(el.dataset.helperJob!);
-        if (end) setText(el, time((end - m.clock) / 1000));
-      }
-    }
     const petResearch = m.state.pets?.research;
     if (petResearch) {
-      for (const el of refs.petTimers) setText(el, time((petResearch.end - m.clock) / 1000));
       for (const el of refs.petGems)
         setText(el, String(m.finishCost({ upgradeEnd: petResearch.end } as Building)));
     }
-    if (m.battle && !m.replay && refs.heroCards.length) {
-      const heroes = heroDeck(m);
+    // A passive tick can run between two battles before the new HUD mounts.
+    // The previous cards may have different gear, pets or siege controls.
+    const mountedBattle = m.battle && m.battle === this.hudBattle && !m.replay;
+    const heroes = mountedBattle && refs.heroCards.length ? heroDeck(m) : undefined;
+    if (heroes) {
       for (const button of refs.heroCards) {
         if (!button.isConnected) continue;
         const card = heroes.find((hero) => hero.action === button.dataset.action);
@@ -11067,7 +11765,7 @@ export class HUD {
     }
     // Deploy tray counts: patched live so each deploy doesn't rebuild the whole
     // HUD. Mirrors troopCard/spellCard state (count, empty, disabled, selected).
-    if (m.battle && !m.replay && refs.trayButtons.length) {
+    if (mountedBattle && m.battle && refs.trayButtons.length) {
       const b = m.battle;
       const { tray } = refs;
       let added = false;
@@ -11090,8 +11788,8 @@ export class HUD {
       }
       let siegeCardsChanged = false;
       const siege = m.deployedSiege;
-      for (const el of refs.trayButtons) {
-        const action = el.dataset.action!;
+      for (const slot of refs.trayButtons) {
+        const { el, action } = slot;
         if (action === 'siege-end') {
           if (!siege || siege.kind !== el.dataset.siegeKind) {
             if (this.pressedActions.size) {
@@ -11102,30 +11800,21 @@ export class HUD {
             el.outerHTML = this.carriedTroop(kind);
             siegeCardsChanged = true;
           } else {
-            const health = el.querySelector<HTMLElement>('.hero-health i');
-            if (health) health.style.width = pct((siege.hp / siege.maxHp) * 100);
-            el.querySelector('.hero-health')?.setAttribute(
-              'aria-valuenow',
-              String(Math.max(0, Math.min(100, Math.round((siege.hp / siege.maxHp) * 100)))),
-            );
-            const issue = m.guideAbilityIssue({ troop: siege.kind as TroopKind });
-            const label = issue
-              ? 'Follow guide'
-              : this.siegeHasCargo(siege.id)
-                ? 'Release cargo'
-                : 'End siege';
+            const meter = el.querySelector<HTMLElement>('.hero-health');
+            if (meter) patchDeploymentMeter(meter, Math.max(0, Math.min(100, (siege.hp / siege.maxHp) * 100)));
             if (!this.pressedActions.size) {
-              el.disabled = !!issue;
-              setText(el.querySelector('.troop-name'), label);
-              el.dataset.cardState = issue
-                ? 'guide-locked'
-                : this.siegeHasCargo(siege.id)
-                  ? 'cargo-ready'
-                  : 'siege-active';
+              const issue = m.guideAbilityIssue({ troop: siege.kind as TroopKind });
+              const loaded = this.siegeHasCargo(siege.id);
+              const state = issue ? 'guide-locked' : loaded ? 'cargo-ready' : 'siege-active';
+              if (el.dataset.cardState === state && (!issue || el.title === issue)) continue;
+              if (el.disabled !== !!issue) el.disabled = !!issue;
+              setText(el.querySelector('.troop-name'), issue ? 'Follow guide' : loaded ? 'Release cargo' : 'End siege');
+              el.dataset.cardState = state;
               const name = TROOPS[siege.kind].name;
+              el.setAttribute('aria-label', `End ${name}${loaded ? ' and release cargo' : ''}`);
               const reason =
                 issue ??
-                (this.siegeHasCargo(siege.id)
+                (loaded
                   ? `Destroy ${name} now and deploy its cargo.`
                   : `Destroy ${name} now. Already released troops and shots remain active.`);
               for (const key of ['title', 'aria-description'])
@@ -11155,10 +11844,29 @@ export class HUD {
             continue;
           }
           patchRecallFace(el, returning, m);
+          slot.previous = undefined;
         }
-        const view = returning ?? (isSquad(squad)
-          ? battleSquadView(m, squad)
-          : troop ? battleTroopView(m, troop) : battleSpellView(m, spell!));
+        const view =
+          returning ??
+          (isSquad(squad)
+            ? battleSquadView(m, squad)
+            : troop
+              ? battleTroopView(m, troop)
+              : battleSpellView(m, spell!));
+        // A live refresh usually changes one stack. The action and face are
+        // stable until the tray is rebuilt or Recall replaces its contents.
+        const prev = slot.previous;
+        if (
+          prev &&
+          prev.count === view.count &&
+          prev.selected === view.selected &&
+          prev.level === view.level &&
+          prev.canSelect === view.canSelect &&
+          prev.state === view.state &&
+          prev.reason === view.reason
+        )
+          continue;
+        slot.previous = view;
         const { count, selected, state } = view;
         const unavailable = !view.canSelect;
         setText(el.querySelector('.slot-rank'), String(view.level));
@@ -11169,9 +11877,16 @@ export class HUD {
         if (el.dataset.cardState !== state) el.dataset.cardState = state;
         if(el.getAttribute('aria-pressed')!==String(selected))el.setAttribute('aria-pressed',String(selected));
         if (el.classList.contains('empty') !== unavailable) el.classList.toggle('empty');
-        patchDeploymentSelection(el, selected);
-        if (el.disabled !== unavailable) el.disabled = unavailable;
-        const label = 'label' in view ? view.label : deploymentLabel(troop ?? spell!, count, view.level, 'restricted' in view && view.restricted);
+        patchDeploymentSelection(el, selected, view.canSelect);
+        const label =
+          'label' in view
+            ? view.label
+            : deploymentLabel(
+                troop ?? spell!,
+                count,
+                view.level,
+                'restricted' in view && view.restricted,
+              );
         if (el.getAttribute('aria-label') !== label) el.setAttribute('aria-label', label);
       }
       if (siegeCardsChanged) refs = this.liveRefs = this.collectLiveRefs();
@@ -11192,18 +11907,29 @@ export class HUD {
         }
       }
     }
-    if (m.battle && !m.replay) setText(refs.deployLabel, this.deployHint());
+    if (mountedBattle && m.battle && refs.deployLabel) {
+      const hint = this.deployHint(heroes);
+      setText(refs.deployLabel, hint);
+      const end = this.deploymentNoticeEnd.get(m.battle);
+      const spent = hint === allForcesDeployed;
+      if (spent && end === undefined) this.deploymentNoticeEnd.set(m.battle, performance.now() + 2000);
+      if (!spent && end !== undefined) this.deploymentNoticeEnd.delete(m.battle);
+      refs.deployLabel.parentElement?.toggleAttribute('data-spent', spent && end !== undefined && performance.now() >= end);
+    }
     for (const el of refs.resources) {
       const amount = m.state[el.dataset.resource as 'gold' | 'elixir' | 'dark' | 'gems'];
-      setText(el, n(amount));
+      const formatted = n(amount);
+      setText(el, formatted);
       if (el.classList.contains('resource-amount')) {
-        const size = walletAmountClass(amount);
+        const size = walletAmountClass(formatted);
         if (el.dataset.walletSize !== size) el.dataset.walletSize = size;
       }
     }
-    patchCollection(m, refs.collectButton, refs.contextCollect);
-    for (const meter of refs.storageMeters) patchStorageMeter(m, meter);
-    this.resourceDetails.update();
+    const limits = refs.storageMeters.length ? m.resourceCaps() : undefined;
+    patchCollection(m, refs.collectButton, refs.contextCollect, limits);
+    if (limits)
+      for (const meter of refs.storageMeters) patchStorageMeter(m, meter, limits[meter.kind]);
+    this.resourceDetails.update(limits);
     if (refs.bonusCounter) {
       const counter = refs.bonusCounter;
       const stars = Math.min(m.starBonus.stars, STAR_BONUS_STARS);
@@ -11214,15 +11940,24 @@ export class HUD {
       }
     }
     // Army tile counts, patched while a held Add or Remove defers the drawer's redraw.
-    for (const el of refs.armyCounts) {
-      const [type, kind] = el.dataset.armyCount!.split(':');
+    // A held portrait defers rebuilding cards. Patch sibling actions in place.
+    const fills = this.repeatControl && this.renderedDrawerParts?.fills;
+    const free = fills && {
+      housing: m.capacity - m.armySize - m.queuedSize,
+      spell: m.spellCapacity - m.spellHousing - m.queuedSpellHousing,
+      siege: m.siegeCapacity - m.siegeCount,
+    };
+    for (const { el, type, kind, tile, fill } of refs.armyCounts) {
+      if (fills && free) {
+        const info = fills.get(fill.dataset.action!);
+        if (info) patchFill(fill, info, free[info.group]);
+      }
       const ready =
         type === 'troop' || type === 'squad'
           ? (m.state.army[kind as TroopKind] ?? 0)
           : (m.state.spells[kind as SpellKind] ?? 0);
       setText(el, String(ready));
-      const tile = el.closest<HTMLElement>('.army-tile');
-      if (tile && tile.dataset.armyPrepared !== String(ready > 0))
+      if (tile.dataset.armyPrepared !== String(ready > 0))
         tile.dataset.armyPrepared = String(ready > 0);
       if (tile?.dataset.armyState === 'ready' || tile?.dataset.armyState === 'prepared') {
         const state = ready ? 'prepared' : 'ready';
@@ -11234,7 +11969,7 @@ export class HUD {
     if (refs.siegeReserve)
       setText(refs.siegeReserve, `Siege reserve ${m.siegeCount}/${m.siegeCapacity}`);
     for (const el of refs.boostTimers)
-      setText(el, time(Math.max(0, Number(el.dataset.boostEnd) - m.clock) / 1000));
+      setText(el, time(Math.ceil(Math.max(0, Number(el.dataset.boostEnd) - m.clock) / 1000)));
     if (refs.attackFooter) patchAttackFooter(refs.attackFooter, m);
     if (this.panel === 'achievements') this.patchStarBonus();
     if (this.panel === 'campaign-scout') this.patchScout();
@@ -11246,34 +11981,25 @@ export class HUD {
       if (o && o.id === Number(el.dataset.obstacleTime)) updateObstacleTimer(m, el, o);
     }
     if (refs.upgrades.length || refs.finishes.length) {
-      const byId = new Map(m.state.buildings.map((v) => [v.id, v]));
+      // A selected job usually has just a countdown and a finish quote.
+      // Only index the village for lists with many simultaneous timers.
+      const buildings = m.state.buildings;
+      const byId =
+        refs.upgrades.length + refs.finishes.length > 4
+          ? new Map(buildings.map((v) => [v.id, v]))
+          : null;
+      const lookup = (id: number) => (byId ? byId.get(id) : buildings.find((v) => v.id === id));
       for (const el of refs.upgrades) {
-        const b = byId.get(Number(el.dataset.upgrade));
-        if (b?.upgradeEnd) setText(el, constructionTime((b.upgradeEnd - m.clock) / 1000));
+        const b = lookup(Number(el.dataset.upgrade));
+        if (b?.upgradeEnd) setText(el, constructionTime((buildingFinishAt(m, b) - m.clock) / 1000));
       }
       for (const el of refs.finishes) {
-        const b = byId.get(Number(el.dataset.finish));
+        const b = lookup(Number(el.dataset.finish));
         if (b?.upgradeEnd) {
           const cost = m.finishCost(b);
-          setText(el, String(cost));
           const finish = el.closest<HTMLButtonElement>('[data-context-finish]');
-          if (finish) {
-            const short = m.state.gems < cost,
-              state = short ? 'short' : 'ready';
-            const reason = short
-              ? `Need ${n(cost - m.state.gems)} more gems`
-              : 'Finish this job now';
-            if (finish.disabled !== short) finish.disabled = short;
-            if (finish.dataset.quoteState !== state) finish.dataset.quoteState = state;
-            const label = `Finish ${BUILDINGS[b.kind].name} for ${cost} gems`;
-            for (const [key, value] of [
-              ['aria-label', label],
-              ['aria-description', reason],
-              ['title', reason],
-            ])
-              if (finish.getAttribute(key) !== value) finish.setAttribute(key, value);
-            setText(finish.querySelector('[data-finish-note]'), short ? 'Need gems' : '');
-          }
+          if (finish) patchFinishOffer(finish, BUILDINGS[b.kind].name, cost, m.state.gems);
+          else setText(el, String(cost));
         }
       }
     }
@@ -11297,11 +12023,20 @@ export class HUD {
     if (refs.journey) this.patchJourney(refs.journey);
     if (this.panel === 'bonus-info') {
       const info = this.modalEl.querySelector<HTMLElement>('.bonus-info');
+      info?.querySelector('[data-pack-earned]')?.toggleAttribute('hidden', !m.starBonus.smallClaimed);
       if (info && (info.dataset.boost !== String(m.starBonusBoosted) ||
           info.dataset.tier !== String(m.townhallLevel))) this.scheduleRender();
     }
     if (this.panel === 'magic-items' || refs.journey) updateMorsel(this.modalEl, m);
-    if (this.panel === 'helpers') this.patchHelperHut();
+    if (refs.hutTimers) {
+      for (const timer of refs.hutTimers) {
+        const seconds = Math.max(0, Math.ceil((timer.end - m.clock) / 1000));
+        if (timer.seconds === seconds) continue;
+        timer.seconds = seconds;
+        setText(timer.el, time(seconds));
+      }
+    }
+    if (refs.helperHut) this.patchHelperHut(refs.helperHut);
     if (this.panel === 'crafting') this.patchCrafting();
     if (this.panel === 'magic-items') {
       if (this.inventoryReview) updateInventoryPrompt(this.modalEl, m, this.inventoryReview);
@@ -11311,28 +12046,27 @@ export class HUD {
     if (this.panel === 'trader-equipment') this.patchEpicShop();
     if (this.panel === 'treasury' && !patchTreasury(this.modalEl, this.model, this.starBonusStatus()))
       this.scheduleRender();
-    if (this.panel === 'treasure') this.patchTreasure();
+    if (this.panel === 'treasure') this.patchTreasure(limits);
     if (this.panel === 'shortfall') this.patchShortfall();
-    if (m.state.research) {
-      setText(refs.research, remainingTime((m.state.research.end - m.clock) / 1000));
+    if (m.state.research && refs.researchTimers.length) {
+      const remaining = remainingTime((laboratoryFinishAt(m) - m.clock) / 1000);
+      for (const timer of refs.researchTimers) setText(timer, remaining);
+    }
+    if (m.state.research && refs.researchCost) {
       const finish = this.researchFinishStatus();
       setText(refs.researchCost, String(finish.cost));
       const action = refs.researchCost?.closest('button');
       if (action) {
-        action.disabled = finish.missing > 0;
+        if (action.disabled !== finish.missing > 0) action.disabled = finish.missing > 0;
         action.classList.toggle('stone', finish.missing > 0);
         action.classList.toggle('green', finish.missing === 0);
-        action.title = finish.reason;
-        action.setAttribute('aria-label', `Finish research for ${n(finish.cost)} gems`);
-        action.setAttribute('aria-description', finish.reason);
+        if (action.title !== finish.reason) action.title = finish.reason;
+        const label = `Finish research for ${n(finish.cost)} gems`;
+        if (action.getAttribute('aria-label') !== label) action.setAttribute('aria-label', label);
+        if (action.getAttribute('aria-description') !== finish.reason)
+          action.setAttribute('aria-description', finish.reason);
         setText(this.modalEl.querySelector('[data-research-finish-note]'), finish.reason);
       }
-    }
-    if (refs.queue) {
-      let nextEnd = Infinity;
-      for (const q of m.state.queue) if (q.end < nextEnd) nextEnd = q.end;
-      for (const q of m.state.spellQueue) if (q.end < nextEnd) nextEnd = q.end;
-      if (nextEnd !== Infinity) setText(refs.queue, time((nextEnd - m.clock) / 1000));
     }
     if (m.replay) this.patchReplayUI();
     const b = m.battle;
@@ -11340,23 +12074,21 @@ export class HUD {
       setText(refs.battlePhase, battleClockLabel(b, m.replay));
       const clockBox = refs.battlePhase?.parentElement;
       clockBox?.classList.toggle('prep', !b.started && !m.replay);
-      const urgent =
-        !b.finished &&
-        !m.replay && timedBattle(b) &&
-        (b.started ? BATTLE_SECONDS - b.elapsed <= 30 : b.prep <= 10);
+      const seconds = battleCountdown(b, m.replay);
+      const urgent = !m.replay && seconds !== null && seconds > 0 && seconds <= (b.started ? 30 : 10);
       clockBox?.classList.toggle('urgent', urgent);
-      if (!b.finished && !m.replay && timedBattle(b)) {
-        const leftSec = Math.ceil(b.started ? BATTLE_SECONDS - b.elapsed : b.prep);
-        if (leftSec > 0 && leftSec <= 10 && leftSec !== this.lastCountdownSec) {
-          this.lastCountdownSec = leftSec;
-          this.audio.playCountdownTick(leftSec <= 3);
-        } else if (leftSec > 10) {
-          this.lastCountdownSec = -1;
-        }
-      } else {
+      setText(refs.battleTimer, battleClockValue(b, m.replay, seconds));
+      if (!urgent) {
         this.lastCountdownSec = -1;
+      } else if (seconds !== this.lastCountdownSec) {
+        this.lastCountdownSec = seconds;
+        if (seconds <= 10) this.audio.playCountdownTick(seconds <= 3);
+        if (!m.reducedMotion)
+          refs.battleTimer?.animate(
+            [{ transform: 'scale(1)' }, { transform: 'scale(1.06)' }, { transform: 'scale(1)' }],
+            { duration: 440 / (b.started ? m.battleSpeed : 1), easing: 'ease-in-out' },
+          );
       }
-      setText(refs.battleTimer, battleClockValue(b, m.replay));
       if (refs.battlePrepFill && !b.started && timedBattle(b)) {
         const nextPrep = fillScale((b.prep / PREP_SECONDS) * 100);
         if (refs.battlePrepFill.style.transform !== nextPrep)
@@ -11373,13 +12105,6 @@ export class HUD {
       }
       if (refs.battleExit) setText(refs.battleExit, exitCopy(b.stars).button);
       const stars = refs.battleStars;
-      const goals = refs.battleGoals;
-      // Seeking can swap the source of a star without changing its count.
-      const goalKey = b.stars * 3 + Number(b.destruction >= 50) + Number(b.destruction >= 100);
-      if (goals && goals.dataset.score !== String(goalKey)) {
-        goals.dataset.score = String(goalKey);
-        goals.innerHTML = scoreGoals(b);
-      }
       if (stars && this.battleFeedback.update(stars, b, m.replay, m.reducedMotion))
         this.audio.playStar(b.stars);
     }

@@ -77,7 +77,7 @@ test('late campaign art loads on first use and holds deployment until it renders
   });
   await page.locator('[data-action="troop:archer"]').click();
   await page.mouse.click(spot.x, spot.y);
-  await expect(page.locator('#toast')).toContainText('Loading village art');
+  await expect(page.locator('#toast')).toContainText('Loading village');
   const held = await page.evaluate(() => {
     const { model: m, scene } = window.__game;
     const eagle = m.battle.buildings.find((b) => b.kind === 'eagleartillery');

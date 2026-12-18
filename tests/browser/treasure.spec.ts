@@ -110,3 +110,35 @@ test('resource shortcuts open Treasure without collecting income or spending gem
   expect((await balances()).gold).toBeGreaterThan(before.gold);
   expect((await balances()).elixir).toBeGreaterThan(before.elixir);
 });
+
+test('a fixed pack with insufficient room offers an explicit fill, with cancel and exact payment', async ({
+  page,
+}) => {
+  const cap = await page.evaluate(() => {
+    const m = window.__game.model;
+    const cap = m.resourceCap('gold');
+    m.state.gold = cap - 23;
+    m.state.gems = 100;
+    m.changed();
+    return cap;
+  });
+  await page.locator('.shop-btn').tap();
+  await page.locator('[data-action="tab:Treasure"]').tap();
+  const tile = page.locator('[data-pack="gold-50"] button');
+  await expect(tile).toContainText('Fill instead');
+  await tile.tap();
+  await expect(page.locator('[data-treasure-line]')).toContainText(
+    'Do you want to buy only 23 Gold?',
+  );
+  await page.locator('.treasure-confirm-footer [data-action="close"]').tap();
+  const balances = () =>
+    page.evaluate(() => {
+      const { gold, gems } = window.__game.model.state;
+      return { gold, gems };
+    });
+  expect(await balances()).toEqual({ gold: cap - 23, gems: 100 });
+  await tile.tap();
+  await page.locator('[data-action="treasure-buy"]').tap();
+  await expect(tile).toBeDisabled();
+  expect(await balances()).toEqual({ gold: cap, gems: 99 });
+});

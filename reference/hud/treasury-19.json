@@ -4,7 +4,7 @@
   "textsSha256": "0eb64e4c542d782b21ec5594c4c5f58513b91c612810201360db9c1c9ec5fe4c",
   "globalsSha256": "d755ac25e7ff741bb4c5f7c68894ef6f23ed99e77aed2e32c58b8a2c3b79de6d",
   "townHallsSha256": "43e0e746843724fd57c99e09786d3fadced87848850334fcbe0e72c3cf3cf50e",
-  "verifiedThrough": 18,
+  "verifiedThrough": 19,
   "labels": {
     "TAB_TREASURY_RESOURCES": "Resources",
     "TAB_TREASURY_BOOSTERS": "Magic Items",
@@ -97,7 +97,8 @@
     "ui_1.sctx": "899036c7b65465ea3c3a9046959dfed6fa684fe7df3b72e785135a79a27bd372",
     "ui_0.sctx": "116593dceeb92a72ef9066e7ecee035dce6a2ce3373ae21af083d049ef9eee58",
     "ui_2.sctx": "d0e484bb227819b62f75e690a88993c4f66123d865c54f0492913726fc339129",
-    "ui_7.sctx": "22ed827187c16e9024bafd8ec199a5d7f2e6c19588e2742ede18b02297fd6c25"
+    "ui_7.sctx": "22ed827187c16e9024bafd8ec199a5d7f2e6c19588e2742ede18b02297fd6c25",
+    "ui_5.sctx": "5203e3f658d0acbafb43feffbe137cd5d71aae8480fa5f0f8558d2eb3838ed5c"
   },
   "assets": {
     "tab": {
@@ -147,6 +148,44 @@
         122
       ],
       "sha256": "a9f37d15211a5e0cc48e1e4a69fae42056e938419523339cb84f68a24adc2d46"
+    },
+    "halo": {
+      "source": [
+        17574,
+        532
+      ],
+      "path": "assets/hud-native/v19/treasury-halo.png",
+      "size": [
+        224,
+        214
+      ],
+      "sha256": "f1481e9a2cb774c54a563796620d6351b2891d9109b6cd29a191130064ffbfab"
+    },
+    "glint": {
+      "source": [
+        17941,
+        15659
+      ],
+      "path": "assets/hud-native/v19/treasury-glint.png",
+      "size": [
+        12,
+        12
+      ],
+      "sha256": "0bd7bda6d56d6760aacec261db93014783f118833df5609710233df6089d71a5"
+    }
+  },
+  "motion": {
+    "halo": {
+      "clip": 17574,
+      "frames": 194,
+      "fps": 60,
+      "blend": 0
+    },
+    "glint": {
+      "clip": 17941,
+      "frames": 193,
+      "fps": 60,
+      "blend": 8
     }
   }
 }

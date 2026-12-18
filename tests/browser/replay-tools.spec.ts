@@ -34,7 +34,7 @@ test('playback targets stay reachable at narrow portrait and landscape sizes', a
   // The recording starts with 2.5s scouting followed by 60s combat.
   await page.getByRole('slider', { name: 'Replay position' }).press('Home');
   await expect(page.locator('#replay-time')).toHaveText('0:00 / 1:02');
-  await expect(page.locator('#battle-timer')).toHaveText('1:02');
+  await expect(page.locator('#battle-timer')).toHaveText('1m 2s');
   for (const [width, height] of [
     [320, 740],
     [390, 844],

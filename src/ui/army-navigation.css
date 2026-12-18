@@ -3,12 +3,19 @@
 #drawer:has(> [data-drawer='army']),
 .modal-backdrop:has(> .training-window) {
   --edge: clamp(3px, 1vw, 12px);
+  /* Keep both the fixed drawer and the dialog on the same pixel edges. */
+  @supports (width: round(1vw, 1px)) {
+    --edge: clamp(3px, round(1vw, 1px), 12px);
+  }
   --training-height: min(690px, max(624px, 82vw));
   @media (orientation: portrait) {
     --training-height: min(840px, 96dvh);
   }
 }
 .modal-backdrop:has(> .training-window) {
+  /* All three tabs belong to the same window. Recreating the dialog on
+     a tab switch must not fade the village back through the cards. */
+  animation: none;
   --backdrop-pad: var(--edge);
   background: #0910049e;
 }

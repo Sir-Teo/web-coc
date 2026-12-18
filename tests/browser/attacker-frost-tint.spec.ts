@@ -69,7 +69,9 @@ for (const source of ['ghost', 'townhall'] as const)
             const sprite = scene.unitSprites.get(window.__frostAttacker.id);
             return (
               sprite?.visible &&
-              (hero ? sprite.texture.key !== 'troop-fallback' : sprite.texture.key === 'giant-walk')
+              (hero
+                ? sprite.texture.key !== 'troop-fallback'
+                : /^camp-giant(-[0-9]+)?-walk$/.test(sprite.texture.key))
             );
           }, hero);
           expect((await report()).fallback.tint).toBe(0xa8e6ff);

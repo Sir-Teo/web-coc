@@ -3,7 +3,7 @@ import { expect, test, type Page } from '@playwright/test';
 
 async function seek(page: Page, at: number) {
   return page.evaluate(async (at) => {
-    const { model, scene, hud } = window.__game;
+    const { model, scene } = window.__game;
     model.seekReplay(at);
     while (model.replay.seeking) model.step(0.05);
     model.changed();
@@ -19,10 +19,13 @@ async function seek(page: Page, at: number) {
     scene.cameras.main.setZoom(innerWidth === 390 ? 1.15 : 1.7).centerOn(point.x, point.y - 50);
     scene.drawOverlay(0);
     const card = document.createElement('div');
-    card.innerHTML = hud.nativeHeroCard('king');
+    const { heroCard, heroDeck, heroDeploymentHint } = await import('/src/ui/hero-deployment.ts');
+    const king = heroDeck(model).find((c) => c.view.kind === 'king')!;
+    card.innerHTML = heroCard(king);
     const bar = card.querySelector('.hero-health i');
     const packet = b.projectiles?.find((p) => p.native?.phoenixRevive);
     return {
+      fieldVisible: !!scene.attackerBars.get(owner.unitId)?.group.visible,
       hp: hero?.hp ?? null,
       hasEgg: !!egg,
       waitingBird: !!bird?.native?.phoenixWaiting,
@@ -35,7 +38,7 @@ async function seek(page: Page, at: number) {
       shot: packet?.native?.name ?? null,
       text: card.querySelector('.troop-name').textContent,
       state: card.querySelector('.hero-card').dataset.heroState,
-      hint: hud.nativeDeploymentHint('king'),
+      hint: heroDeploymentHint(king, false),
       width: parseFloat(bar.style.width),
       color: bar.style.backgroundColor,
     };
@@ -81,6 +84,7 @@ for (const { level, recall, width } of [
       { level, recall },
     );
     await page.waitForFunction(() => !window.__game.scene.battleArtPending());
+    await page.waitForFunction(() => window.__game.scene.textures.exists('defender-health'));
     const waiting = await seek(page, r.waiting);
     expect(waiting.hasEgg && waiting.waitingBird).toBe(true);
     expect(waiting.used).toBe(false);
@@ -110,6 +114,7 @@ for (const { level, recall, width } of [
     expect(inFlight.hint).toBe('Barbarian King · Reviving');
     const revived = await seek(page, r.revived);
     expect(revived.hp).toBe(1);
+    expect(revived.fieldVisible).toBe(true);
     expect(revived.life).toBeGreaterThan(0.95);
     expect(revived.text).toBe('Phoenix revival');
     expect(revived.hint).toBe('Barbarian King · Phoenix revival · Ability used');
@@ -132,6 +137,7 @@ for (const { level, recall, width } of [
       const recalled = await seek(page, r.recalled);
       const held = await seek(page, r.held);
       expect(recalled.hp).toBeNull();
+      expect(recalled.fieldVisible).toBe(false);
       expect(held.paused).toBe(recalled.paused);
       expect(held.width).toBe(recalled.width);
       expect(held).toMatchObject({state:'recalled',text:'Redeploy King'});
@@ -142,6 +148,7 @@ for (const { level, recall, width } of [
     }
     const expired = await seek(page, r.expired);
     expect(expired.hp).toBe(0);
+    expect(expired.fieldVisible).toBe(false);
     expect(expired.life).toBeNull();
     expect(expired.text).toBe('Defeated');
     expect(expired.birdAlive).toBe(true);

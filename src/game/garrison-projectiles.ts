@@ -20,12 +20,11 @@ export interface GarrisonShotPose {
 }
 /** Local body height of a struck troop above its ground point, before any air lift. */
 const TARGET_HEIGHT = 16;
+const ALTITUDE_SCALE = 0.6;
 
 /**
- * Original projectile meshes along their recorded tracking flight. Source StartHeight and
- * StartOffset use the character's local 0.6 world scale; a ballistic arc of BallisticHeight,
- * ScaleTimeline and the shadow export follow the projectile row. Screen projection and arc
- * shape are local interpretations, not native trajectory parity.
+ * Projectile size follows the character mesh. Launch height and ballistic
+ * rise use the separate vertical projection, as on the Archer Tower.
  */
 export function garrisonShotPose(
   shot: GarrisonShot,
@@ -57,10 +56,10 @@ export function garrisonShotPose(
   );
   const fromHeight = bounced
     ? TARGET_HEIGHT
-    : sourceNumber(row, 'StartHeight') * CHARACTER_SCALE + (shooterFlying ? lift : 0);
+    : sourceNumber(row, 'StartHeight') * ALTITUDE_SCALE + (shooterFlying ? lift : 0);
   const toHeight = TARGET_HEIGHT + (shot.air ? lift : 0);
   const arc =
-    4 * sourceNumber(row, 'BallisticHeight') * CHARACTER_SCALE * progress * (1 - progress);
+    4 * sourceNumber(row, 'BallisticHeight') * ALTITUDE_SCALE * progress * (1 - progress);
   const height = fromHeight * (1 - progress) + toHeight * progress + arc;
   const x = ground.x,
     y = ground.y - height;

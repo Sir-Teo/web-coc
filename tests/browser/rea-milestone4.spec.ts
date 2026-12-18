@@ -178,7 +178,7 @@ test('keeps Milestone 4 layouts overflow-free on 390x844 mobile portrait and 568
   });
   await expect(page.locator('.result-modal')).toBeVisible();
   await expect(page.locator('.result-milestones')).toBeHidden();
-  const returnBtn = page.locator('.result-actions button', { hasText: 'Return to village' });
+  const returnBtn = page.locator('.result-actions button', { hasText: 'Return Home' });
   const box = await returnBtn.boundingBox();
   expect(box).toBeTruthy();
   expect(box!.y + box!.height).toBeLessThanOrEqual(320);

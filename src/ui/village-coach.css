@@ -234,3 +234,22 @@
     opacity: 0;
   }
 }
+
+/* Keep the post-upgrade hint visible with reduced motion and leave the counter tappable. */
+#ui #coach-ring[data-builder-hint] {
+  animation: none;
+  opacity: 1;
+  border-color: transparent;
+  border-radius: 12px !important;
+  will-change: auto;
+}
+#coach-ring[data-builder-hint]::after {
+  content: '';
+  position: absolute;
+  inset: 50% auto auto max(-26px, calc(-1 * var(--coach-left)));
+  transform: translateY(-50%);
+  width: clamp(12px, var(--coach-left), 22px);
+  height: 18px;
+  background: linear-gradient(#fff79f, #ffb000);
+  clip-path: polygon(0 29%, 42% 29%, 42% 0, 100% 50%, 42% 100%, 42% 71%, 0 71%);
+}

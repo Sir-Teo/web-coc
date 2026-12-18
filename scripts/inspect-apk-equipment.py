@@ -148,8 +148,8 @@ def compare_queen_arrows(archive, items, comparison, original, abilities):
 
 def compare_icons(icons, items, old):
     """An export can be reused by a deprecated prototype. Exclude those before matching."""
-    roster = json.loads((REFERENCE / 'roster.json').read_text())
-    art = {r['name']: r for r in roster['portraits'] if r['category'] == 'equipment'}
+    roster = json.loads((REFERENCE / 'equipment-icons-18.json').read_text())
+    art = roster['exports']
     active = {k: v for k, v in icons.items() if not v['deprecated']}
     matches, missing = {}, []
     for name, levels in old.items():
@@ -157,7 +157,7 @@ def compare_icons(icons, items, old):
         if item.get('Deprecated', '').lower() == 'true':
             continue
         candidates = [k for k, v in active.items()
-                      if v['export'] in art[name]['exports'] and
+                      if v['export'] in art[name] and
                       v['hero'] == item['AllowedCharacters'].rstrip(';')]
         if len(candidates) == 1:
             matches[name] = candidates[0]

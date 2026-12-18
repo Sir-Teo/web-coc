@@ -1,3 +1,4 @@
+import { buildOpeningCannon, resumeOriginalCoach } from './opening-missions';
 import { expect, test } from '@playwright/test';
 import { useDevelopedVillage } from './developed-village';
 
@@ -8,7 +9,7 @@ test.use({
   reducedMotion: 'reduce',
 });
 
-const firstStep = 'Getting started, step 1 of 5';
+const firstStep = 'Getting started, step 1 of 12';
 
 test('opening coach remains readable and its controls stay out of the wallet at compact sizes', async ({
   page,
@@ -16,7 +17,7 @@ test('opening coach remains readable and its controls stay out of the wallet at 
   await page.goto('/?lazyart');
   await page.waitForFunction(() => window.__game?.scene.artSettled);
   const coach = page.getByRole('region', { name: firstStep });
-  const watch = coach.getByRole('button', { name: 'Watch', exact: true });
+  const watch = coach.locator('.coach-cannon');
   const skip = coach.getByRole('button', { name: 'Skip', exact: true });
   for (const [width, height] of [
     [320, 568],
@@ -50,13 +51,14 @@ test('opening coach remains readable and its controls stay out of the wallet at 
     await page.screenshot({ path: info.outputPath(`opening-${width}x${height}.png`) });
   }
   await page.setViewportSize({ width: 390, height: 844 });
-  await expect(page.locator('#coach-announcer')).toContainText('Step 1 of 5');
+  await expect(page.locator('#coach-announcer')).toContainText('Step 1 of 12');
   await page.getByRole('button', { name: 'Settings', exact: true }).tap();
   await expect(page.locator('.coach-target')).toHaveCount(0);
   await expect(page.locator('#coach-ring')).toBeHidden();
   await page.getByRole('button', { name: 'Close dialog' }).tap();
   await expect(watch).toHaveClass(/coach-target/);
-  await watch.tap();
+  await buildOpeningCannon(page);
+  await page.locator('.coach-watch').tap();
   const raid = page.getByRole('region', { name: 'Goblin raid' });
   await expect(raid).toBeVisible();
   const back = raid.getByRole('button', { name: 'Back to village' });
@@ -65,16 +67,17 @@ test('opening coach remains readable and its controls stay out of the wallet at 
   await speed.tap();
   await expect(speed).toHaveText('2×');
   await back.tap();
-  await expect(page.locator('.collect-btn')).toBeFocused();
-  await expect(page.locator('.coach-banner')).toHaveAttribute('data-coach-step', '2');
-  await expect(page.locator('#coach-announcer')).toContainText('Step 2 of 5');
+  await expect(page.locator('.attack-btn')).toBeFocused();
+  await expect(page.locator('.coach-banner')).toHaveAttribute('data-coach-step', '3');
+  await expect(page.locator('#coach-announcer')).toContainText('Step 3 of 12');
 });
 
-test('coach follows the visible Shop action, placement and Army management state', async ({
+test('resumed legacy coach follows the visible Shop action, placement and Army management state', async ({
   page,
 }, info) => {
   await page.goto('/?lazyart');
   await page.waitForFunction(() => window.__game?.scene.artSettled);
+  await resumeOriginalCoach(page);
   await page.locator('.coach-watch').tap();
   await page.getByRole('button', { name: 'Back to village' }).tap();
   await page.locator('.collect-btn').tap();

@@ -202,3 +202,29 @@ describe('Pet House 19.32', () => {
     expect(m.researchPet('lassi')).toBe(true);
   });
 });
+
+it('matches every inherited pet unlock gate and upgrade at every Pet House tier', () => {
+  let upgrades = 0;
+  for (const kind of PET_KINDS) {
+    const gates = Array.from({ length: petMaxLevel(kind) }, (_, i) =>
+      num(petRow(kind, i + 1), 'LaboratoryLevel'),
+    );
+    for (let house = 12; house >= 0; house--)
+      expect(petLevelCap(kind, house)).toBe(gates.filter((g) => g <= house).length);
+    const m = village(12, 19);
+    for (let level = 1; level < gates.length; level++) {
+      m.state.pets!.levels[kind] = level;
+      const quote = petUpgradeQuote(kind, level)!;
+      m.state.dark = quote.cost;
+      const busy = m.busy;
+      expect(m.researchPet(kind)).toBe(true);
+      expect(m.petProgress.research?.end).toBe(m.clock + quote.seconds * 1000);
+      expect(m.state.dark).toBe(0);
+      expect(m.busy).toBe(busy);
+      expect(m.researchPet(kind)).toBe(false);
+      delete m.state.pets!.research;
+      upgrades++;
+    }
+  }
+  expect(upgrades).toBe(148);
+});

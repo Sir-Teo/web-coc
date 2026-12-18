@@ -24,12 +24,13 @@
   header {
     flex: none;
     height: 6.2cqw;
-    display: flex;
-    justify-content: space-between;
+    display: grid;
+    grid-template-columns: max(44px, 4.75cqw) minmax(0, 1fr) max(44px, 4.75cqw);
     align-items: center;
     padding: 0 0.8%;
   }
   h1 {
+    grid-area: 1 / 2;
     font: clamp(14px, 2.07cqw, 20px)/1.1 var(--heading);
     margin: 0;
     text-align: center;
@@ -44,6 +45,8 @@
     }
   }
   .close-btn {
+    grid-area: 1 / 3;
+    justify-self: end;
     width: 4.75cqw;
     height: 4.75cqw;
     border: none;
@@ -57,6 +60,7 @@
     }
   }
   .panel-back-btn {
+    grid-area: 1 / 1;
     width: 44px;
     height: 44px;
   }

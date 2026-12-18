@@ -49,3 +49,26 @@ exercises all 36 supported achievements and 104 reward tiers, the 15 unavailable
 entries' explanation, the profile and its navigation. The authored interface
 adds section jumps and explicit claim feedback without changing the retained
 catalog's costs or rewards.
+
+## Star Bonus preview
+
+The profile uses the claim button and settled star poses from
+`starbonus_window_05`. The [importer](../scripts/import-apk-star-bonus.py)
+measures the four gaps between stars to reveal only complete stars at each
+step. The two-star check follows the saved small pack award. It stays off
+when stars accumulate during cooldown and the pack has yet to drop.
+
+The compact payout table and two-column landscape layout are web adaptations.
+They show reward, available room used and overflow together. If the displayed
+deposit changes before collection, a warning stays beside the refreshed
+amounts until the player collects or leaves the profile.
+
+The Town Hall Overview shows the base rewards for levels 1 through 19.
+Its selected card uses both light layers from `item_townhall_starbonus`.
+The importer compresses their vertical edges to fit the source transforms
+and blends them into the panel before adding the rim. The card widens
+slightly on short screens to keep the amounts legible.
+
+Swipe, scroll the wheel or use the arrow keys to browse. Home and End
+jump to the first and last tiers. Keyboard focus follows the browsed card
+while the white rim stays on the village's Town Hall.

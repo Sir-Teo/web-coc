@@ -169,14 +169,13 @@ export class GarrisonPresentation {
         () => garrisonStats(defender.kind, defender.level).flying,
         false,
       );
-      // Original shadows stay on the ground; flyers receive the local air lift and draw above
-      // rooftops, while ground troops sort with buildings by their projected ground point.
+      // Both layers are registered to ground. The source body already has flight height.
       shadow.render(layers?.shadow ?? [], point.x, point.y, flying ? -839 : point.y + 1.05);
       tag(shadow.objects, 'nativeGarrisonShadow', defender.id);
       view.render(
         layers?.body ?? [],
         point.x,
-        point.y - (flying ? lift : 0),
+        point.y - (flying && defender.hp <= 0 ? lift : 0),
         // Flyers sort inside the shared air band with the attacking air troops.
         flying ? unitDepth(point.y, defender.id, true) : point.y + 1.1,
         // Spell Tower concealment and Royal Ghost stealth share the strongest local cue.

@@ -226,6 +226,7 @@ export function rosterInfo(m: GameModel, kind: RosterKind, manage = false) {
     type,
     level,
     name: html(name),
+    abilitySource: validPet(kind) ? PET_SOURCE[kind] : name,
     portrait: '/' + source.path,
     preview: !m.battle,
     aria: `${name} statistics and requirements`,

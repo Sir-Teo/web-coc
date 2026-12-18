@@ -9,6 +9,15 @@
   border-image: url('/assets/hud-native/v19/settings-frame.png') 69 13 14 fill stretch;
   .modal-header {
     padding-inline: 4px 0;
+    @media (min-height: 690px) {
+      .close-btn {
+        width: 50px;
+        height: 52px;
+        margin-right: -1px;
+        top: 1px;
+      }
+      .panel-heading { translate: 0 4px; }
+    }
     .panel-heading {
       position: absolute;
       inset-inline: 54px;
@@ -132,14 +141,11 @@
     &.on {
       border-image-source: url('/assets/hud-native/v19/settings-on.png');
     }
-    &:active {
-      transform: translateY(1px);
-    }
   }
   .settings-audio {
     grid-template-columns: repeat(2, minmax(0, 300px));
     justify-content: center;
-    column-gap: clamp(14px, 7cqi, 58px);
+    column-gap: clamp(14px, 7cqi, 58.2px);
     h2 {
       grid-column: 1/-1;
     }
@@ -242,6 +248,9 @@
   border-image: url('/assets/hud-native/v19/settings-size-frame.png') 67 10 13 stretch;
   background: #cecac4;
   .modal-header {
+    .panel-heading h1 {
+      font-size: clamp(15px, 4.2cqi, 20px);
+    }
     .close-btn {
       background: none;
     }
@@ -315,7 +324,7 @@
     -webkit-text-stroke: 3px #241c15;
     h2 {
       margin: 0;
-      font: clamp(13px, 3vw, 20px) var(--heading);
+      font: clamp(13px, 3vw, 17px) var(--heading);
       paint-order: stroke fill;
     }
     button {
@@ -334,6 +343,43 @@
       }
       b {
         paint-order: stroke fill;
+      }
+    }
+  }
+  /* Use the original three painted plates at the 800 × 600 export size.
+     Smaller screens keep the independently flowing panels above. */
+  @media (min-width: 824px) and (min-height: 624px) {
+    border-image-slice: 67 10 13 fill;
+    .modal-header {
+      padding-right: 0;
+      .panel-heading { translate: 0 4px; }
+    }
+    .size-body {
+      padding: 13px 15px 14px;
+      grid-template-rows: 292px 88px 88px;
+      gap: 10px;
+      > div { background: none; }
+      .size-controls {
+        position: relative;
+        top: 6px;
+        padding-inline: 27px 21px;
+        gap: 35px;
+        output {
+          position: absolute;
+          inset: 2px 106px auto 27px;
+        }
+        input {
+          --thumb-width: 48px;
+          --thumb-height: 53px;
+          height: 53px;
+          top: 2px;
+          position: relative;
+        }
+      }
+      .size-rows {
+        padding-inline: 27px 23px;
+        position: relative;
+        top: 5px;
       }
     }
   }

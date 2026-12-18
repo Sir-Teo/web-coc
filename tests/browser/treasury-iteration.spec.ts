@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { homeLevels } from '../../src/game/home-expansion';
 import { TREASURY_RESOURCES, treasuryCapacity, type Treasury } from '../../src/game/leagues';
 test.use({
   viewport: { width: 390, height: 844 },
@@ -106,10 +107,12 @@ const bank = (page: Page) =>
     };
   });
 
-test('Treasury all 18 Town Hall caps, previews and actual partial receipts', async ({ page }) => {
+test('Treasury all playable Town Hall caps, previews and actual partial receipts', async ({
+  page,
+}) => {
   test.setTimeout(180000);
   await boot(page);
-  for (let th = 1; th <= 18; th++) {
+  for (let th = 1; th <= homeLevels.townhall.level; th++) {
     const before = await setup(page, th);
     expect(before.cap).toEqual(treasuryCapacity(th));
     await expect(panel(page).locator('[data-collection-state]')).toHaveAttribute(
@@ -415,4 +418,90 @@ test('Treasury tabs, resource details and collection remain usable across screen
   await page.locator('.treasury-tabs').getByText('Resources').tap();
   await expect(panel(page).locator('[data-receipt-moved="gold"]')).toHaveText('12,000');
   expect((await bank(page)).treasury.gold).toBe(4288000);
+});
+
+test('Treasury chest follows both APK clocks and meters stay live without replacing the art', async ({
+  page,
+}, info) => {
+  await boot(page);
+  await setup(page, 18);
+  const art = panel(page).locator('.treasury-illustration');
+  const tracks = () =>
+    art.evaluate((el) =>
+      el
+        .getAnimations({ subtree: true })
+        .map((animation) => Number(animation.effect!.getTiming().duration)),
+    );
+  expect(await tracks()).toEqual([]);
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await expect.poll(async () => (await tracks()).length).toBe(6);
+  const durations = await tracks();
+  for (const [i, duration] of durations.entries())
+    expect(duration).toBeCloseTo(((i < 2 ? 194 : 193) * 1000) / 60, 2);
+  const handle = await art.elementHandle();
+  await page.evaluate(() => {
+    const { model, hud } = window.__game;
+    const caps = model.treasuryCapacity;
+    model.state.treasury = { gold: caps.gold / 2, elixir: caps.elixir, dark: 0 };
+    hud.updateLive();
+  });
+  expect(await handle!.evaluate((el) => el.isConnected)).toBe(true);
+  for (const [kind, ratio] of [
+    ['gold', 0.5],
+    ['elixir', 1],
+    ['dark', 0],
+  ] as const) {
+    const bar = row(page, kind).locator('[data-treasury-bar]');
+    await expect
+      .poll(() =>
+        bar.evaluate(
+          (el) =>
+            el.querySelector('i')!.getBoundingClientRect().width / el.getBoundingClientRect().width,
+        ),
+      )
+      .toBeCloseTo(ratio, 2);
+  }
+  expect(
+    await panel(page).evaluate((el) => {
+      const { hud } = window.__game;
+      hud.updateLive();
+      const observer = new MutationObserver(() => {});
+      observer.observe(el, {
+        subtree: true,
+        attributes: true,
+        childList: true,
+        characterData: true,
+      });
+      hud.updateLive();
+      const writes = observer.takeRecords().length;
+      observer.disconnect();
+      return writes;
+    }),
+  ).toBe(0);
+  await art.evaluate((el) => {
+    for (const track of el.getAnimations({ subtree: true })) {
+      track.pause();
+      track.currentTime = (96 * 1000) / 60;
+    }
+  });
+  for (const [width, height] of [
+    [960, 600],
+    [390, 844],
+    [568, 320],
+    [320, 480],
+  ]) {
+    await page.setViewportSize({ width, height });
+    await expect(collect(page)).toBeInViewport({ ratio: 1 });
+    expect(
+      await panel(page)
+        .locator('.treasury-body')
+        .evaluate((el) => el.scrollWidth - el.clientWidth),
+    ).toBeLessThanOrEqual(1);
+    await page.screenshot({
+      path: info.outputPath('chest-' + width + '.png'),
+      animations: 'allow',
+    });
+  }
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await expect.poll(tracks).toEqual([]);
 });

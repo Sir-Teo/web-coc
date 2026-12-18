@@ -1,3 +1,4 @@
+import { buildingFinishAt, heroFinishAt } from './work-forecast';
 import { guardianLevelFor, trainingGuardian, GUARDIAN_NAMES } from './native-guardians';
 import catalog from '../../reference/builder-menu/queue-19.json' with { type: 'json' };
 import { craftedModules } from './crafted-defenses';
@@ -69,14 +70,17 @@ export function buildingJobDetail(b: Building) {
 
 export function builderMenu(m: GameModel) {
   const jobs: BuilderJob[] = [];
-  for (const b of m.state.buildings)
+  const counts = new Map<BuildingKind, number>();
+  for (const b of m.state.buildings) {
+    counts.set(b.kind, (counts.get(b.kind) ?? 0) + 1);
     if (b.upgradeEnd && b.kind !== 'wall')
       jobs.push({
         id: b.id,
         name: BUILDINGS[b.kind].name,
         detail: buildingJobDetail(b),
-        end: b.upgradeEnd,
+        end: buildingFinishAt(m, b),
       });
+  }
   const heroes: [HeroKind, { level: number; upgradeEnd?: number } | undefined][] = [
     ['king', m.state.king],
     ...(Object.entries(m.state.heroes ?? {}) as [
@@ -90,19 +94,16 @@ export function builderMenu(m: GameModel) {
         hero: kind,
         name: HERO_SOURCE[kind],
         detail: `Level ${hero.level + 1}`,
-        end: hero.upgradeEnd,
+        end: heroFinishAt(m, kind, hero.upgradeEnd),
       });
   jobs.sort((a, b) => a.end - b.end);
 
   // Group eligible work by kind and level. Keep a resource/builder blocker visible:
   // these options can become actionable without changing the Town Hall or its prerequisites.
   const groups = new Map<string, BuilderOption>();
-  const blocked = m.busy >= m.builders;
-  const capacity = {
-    gold: m.resourceCap('gold'),
-    elixir: m.resourceCap('elixir'),
-    dark: m.resourceCap('dark'),
-  };
+  const builders = m.builders;
+  const blocked = jobs.length >= builders;
+  const capacity = m.resourceCaps();
   const quote = (resource: Payment, cost: number) => {
     const missing = Math.max(0, cost - m.state[resource]);
     const state: BuilderOption['state'] =
@@ -118,7 +119,7 @@ export function builderMenu(m: GameModel) {
   for (const b of m.state.buildings) {
     // Walls finish instantly and do not reserve a timed builder job.
     if (b.npc || b.upgradeEnd || b.constructing || b.kind === 'wall') continue;
-    const charge = m.superchargeOffer(b);
+    const charge = m.superchargeOffer(b, blocked);
     if (charge && charge.issue?.kind !== 'locked') {
       const key = builderOptionKey({ kind: b.kind, level: b.level, charge: charge.charge });
       const group = groups.get(key);
@@ -136,7 +137,7 @@ export function builderMenu(m: GameModel) {
         });
       continue;
     }
-    const issue = m.upgradeIssue(b);
+    const issue = m.upgradeIssue(b, blocked ? builders : null);
     // Only resources or busy builders may stand in the way: those clear with time.
     if (issue && issue.kind !== 'builders' && issue.kind !== 'resources') continue;
     // The model reports builder occupancy before the Town Hall's merge gate.
@@ -165,10 +166,10 @@ export function builderMenu(m: GameModel) {
       kind === 'wall' ||
       !needsBuilder(kind) ||
       isMergedKind(kind) ||
-      m.countOf(kind) >= m.maxCount(kind)
+      (counts.get(kind) ?? 0) >= m.maxCount(kind)
     )
       continue;
-    const price = buildPrice(kind, m.countOf(kind));
+    const price = buildPrice(kind, counts.get(kind) ?? 0);
     groups.set(`${kind}:new`, {
       kind,
       level: 0,

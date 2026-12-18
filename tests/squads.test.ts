@@ -1,3 +1,5 @@
+import { laboratoryReview } from '../src/ui/laboratory';
+import { squadInfo } from '../src/ui/squad-cards';
 import { expect, it } from 'vitest';
 import { GameModel, makeBuilding } from '../src/game/model';
 import { decodeArmy, encodeArmy } from '../src/game/army-share';
@@ -29,6 +31,32 @@ function village(level = 12) {
   m.state.nextId = 6;
   return m;
 }
+
+it.each(SQUAD_KEYS)('shows earned and upcoming ability ranks separately for %s', kind => {
+  const m = village();
+  m.state.buildings.push(makeBuilding(6, 'laboratory', 14, 20, 17));
+  const { abilities, housing } = SQUADS[kind];
+  for (const level of [1, 2, 3]) {
+    m.state.squadLevels = { [kind]: level };
+    const details = squadInfo(m, kind);
+    expect(details.includes('class="unit-ability"')).toBe(level > 1);
+    const target = abilities[Math.min(level, 2) - 1];
+    const review = laboratoryReview(m, kind, () => '');
+    expect(review).toContain(target.name + ' · Lv ' + target.rank);
+    expect(review.includes('lab-squad-space')).toBe(housing[level - 1] > housing[level]);
+    expect(review).not.toMatch(/undefined|NaN|&lt;num&gt;/);
+  }
+});
+
+it('recalculates space freed when the army changes between identical reviews', () => {
+  const m = village();
+  m.state.squadLevels = { babydragonsquad: 2 };
+  const review = () => laboratoryReview(m, 'babydragonsquad', () => '');
+  expect(review()).toContain('Frees 2 spaces per squad</strong>');
+  m.state.army.babydragonsquad = 3;
+  expect(review()).toContain('6 in your army');
+  expect(review()).toContain('+50% attack speed');
+});
 
 it.each(SQUAD_KEYS)('gates and deploys the complete %s group', kind => {
   const level = SQUADS[kind].unlock;
@@ -276,6 +304,7 @@ it('ignores squadmates for Tantrum while nearby independent air units end it', (
   m.step(0.05);
   // The far end is five tiles away, beyond the package radius of 4.5.
   expect(b.units.map(u => u.native?.alone)).toEqual([false, false, true, false]);
+  b.units[3].native!.untargetable = true;
   b.units[3].x = b.units[1].x;
   b.units[3].y = b.units[1].y;
   m.step(0.05);

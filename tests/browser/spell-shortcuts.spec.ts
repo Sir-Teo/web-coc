@@ -37,7 +37,7 @@ test('spell shortcuts accept uppercase letters and keep toggle and dialog behavi
 }) => {
   test.setTimeout(120000);
   const bindings = await stage(page);
-  await expect(page.locator('.battle-tip')).toContainText('1–7, Q, E, Z');
+  await expect(page.locator('.battle-tip')).toContainText('Use the keys shown on the cards');
   const active = () => page.evaluate(() => window.__game.model.activeSpell);
   for (const { key, kind } of bindings) {
     const shortcut = /^[a-z]$/.test(key) ? `Shift+${key.toUpperCase()}` : key;

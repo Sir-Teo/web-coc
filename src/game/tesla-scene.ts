@@ -24,7 +24,8 @@ import {
   teslaHandlingPoses,
   type TeslaHandling,
 } from './tesla-effect-poses';
-import { TROOPS } from './data';
+import { TROOPS, type TroopKind } from './data';
+import { unitSheet } from './camp-sheets';
 import { troopArt } from './troop-art';
 import { KING_ART } from './king-art';
 import { TESLA_ART, TESLA_ART_LEVELS, teslaAsset, teslaTexture } from './tesla-art';
@@ -181,12 +182,12 @@ export class TeslaPresentation {
           const target = battleUnit(battle, shot.targetId);
           const end = iso(target?.x ?? shot.x, target?.y ?? shot.y);
           const impact = iso(shot.x, shot.y);
-          const lift =
-            (shot.targetHero
-              ? KING_ART.width
-              : TROOPS[shot.targetKind].width * troopArt(shot.targetKind).displayScale) *
-              0.45 +
-            (shot.toAir ? airLift : 0);
+          const level = target?.level ?? battle.troopLevels?.[shot.targetKind as TroopKind] ?? 1;
+          const sheet = shot.targetHero ? undefined : unitSheet(shot.targetKind, level);
+          const size = shot.targetHero
+            ? KING_ART.width
+            : TROOPS[shot.targetKind].width * troopArt(shot.targetKind).displayScale;
+          const lift = sheet?.center ?? (size * 0.45 + (shot.toAir ? airLift : 0));
           end.y -= lift;
           impact.y -= lift;
           const sourceTime = Math.min(elapsed, battle.teslas?.[tower.id]?.destroyedAt ?? elapsed);

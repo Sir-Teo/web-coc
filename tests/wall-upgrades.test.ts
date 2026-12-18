@@ -234,3 +234,23 @@ it('respects the shared 150-piece limit without partially charging a row or ring
   Object.assign(walls[150], { level: 20, hp: 15000, maxHp: 15000 });
   expect(validateSave(m.state)).toBe(false);
 });
+
+it('quotes both currencies in one pricing pass and rechecks the row at purchase', () => {
+  const m = village();
+  const walls = m.state.buildings.filter((b) => b.kind === 'wall').slice(0, 3);
+  walls.forEach((wall, i) => (wall.level = [4, 5, 8][i]));
+  const ids = walls.map((b) => b.id);
+  m.state.gold = 0;
+  const price = vi.spyOn(m, 'upgradeCost');
+  const offers = m.wallUpgradeOffers(ids);
+  expect(price).toHaveBeenCalledTimes(2);
+  expect(offers.gold).toEqual(m.wallUpgradeQuote(ids, 'gold'));
+  expect(offers.elixir).toEqual(m.wallUpgradeQuote(ids, 'elixir'));
+  expect(offers.gold.issue).toBeTruthy();
+  expect(offers.elixir.issue).toBeNull();
+  const before = m.state.elixir;
+  walls[1].level = 8;
+  m.upgradeWalls(ids, 'elixir');
+  expect(m.state.elixir).toBe(before - m.upgradeCost(makeBuilding(901, 'wall', 1, 1, 4)));
+  expect(walls.map((wall) => wall.level)).toEqual([5, 8, 8]);
+});

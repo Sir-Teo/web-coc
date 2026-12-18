@@ -13,6 +13,32 @@ from native_art.source_csv import decoded_rows, inherited_levels, records
 RESOURCES = {'Gold': 'gold', 'Elixir': 'elixir', 'DarkElixir': 'dark'}
 
 
+def verify_storage(buildings, families):
+    # The wallet combines the older tier tables with the current expansion.
+    # Check that composition directly instead of shipping another copy of it.
+    catalog = json.loads((ROOT / 'reference/townhall/catalog.json').read_bytes())['levels']
+    dark = json.loads((ROOT / 'reference/dark-storage/levels.json').read_bytes())
+    shared = None
+    for kind, keys in [('townhall', ('Gold', 'Elixir', 'DarkElixir')),
+                       ('goldstorage', ('Gold',)), ('elixirstorage', ('Elixir',)),
+                       ('darkstorage', ('DarkElixir',))]:
+        family = families[kind]
+        name = family['name']
+        source = inherited_levels(buildings[name])
+        archived = ([dict(storedDark=row['capacity']) for row in dark]
+                    if kind == 'darkstorage' else catalog[name])
+        rows = archived + [family['levels'][-1]]
+        require(len(rows) == len(family['levels']) == len(source), 'Review storage levels for ' + name)
+        for key in keys:
+            field = 'storedDark' if key == 'DarkElixir' else 'stored' + key
+            amounts = [int(row.get('MaxStored' + key, 0)) for row in source]
+            require(amounts == [row.get(field, 0) for row in rows], 'Review ' + name + ' ' + field)
+            if kind == 'goldstorage':
+                shared = amounts
+            if kind == 'elixirstorage':
+                require(amounts == shared, 'Gold and Elixir need separate storage curves')
+
+
 def compile_profile(archive):
     fingerprint = json.loads(archive.read('assets/fingerprint.json'))
     index = {entry['file']: entry['sha'] for entry in fingerprint['files']}
@@ -52,6 +78,7 @@ def compile_profile(archive):
     charges = {}
     # Limit live quotes to the levels the game can place, draw, save and replay.
     families = home_families(pins)
+    verify_storage(buildings, families)
     playable = len(families['townhall']['levels'])
     halls = inherited_levels([tiers[str(i)][0] for i in range(1, len(tiers)+1)])
     require(len(halls) >= playable, 'Missing Town Hall tiers')
@@ -62,6 +89,7 @@ def compile_profile(archive):
     workers = [int(globals_['WORKER_COST_' + suffix][0]['NumberValue'])
                for suffix in ('2ND', '3RD', '4TH', '5TH')]
     catalog, gear, merges, hall_merges, later = {}, {}, {}, {}, {}
+    hp_changes = {}
     for kind, family in families.items():
         name = family['name']
         raw = (traps if name in traps else buildings)[name]
@@ -98,6 +126,10 @@ def compile_profile(archive):
             th = max(1, int(row['TownHallLevel']))
             require(th == family['levels'][i]['townhall'], f'Check the gate for {name} {i+1}')
             gates.append(max(first, th))
+            # Existing levels can be rebalanced even when the APK adds a new tier.
+            archived_hp = family['levels'][i].get('hp')
+            if name in buildings and archived_hp is not None and int(row['Hitpoints']) != archived_hp:
+                hp_changes.setdefault(kind, {})[i+1] = int(row['Hitpoints'])
             if kind in production:
                 rate = int(row['ResourcePer100Hours'])
                 capacity = int(row['ResourceMax'])
@@ -136,7 +168,7 @@ def compile_profile(archive):
     profile = dict(version=fingerprint['version'], sources=pins, starting=starting,
                    workers=workers, production=production, supercharges=charges,
                    gear=gear, merges=merges, townHallMerges=hall_merges,
-                   townHallWeapons=hall_weapons, buildings=catalog)
+                   townHallWeapons=hall_weapons, hpChanges=hp_changes, buildings=catalog)
     return profile, later
 
 

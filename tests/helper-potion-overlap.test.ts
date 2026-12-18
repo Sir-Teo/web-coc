@@ -92,3 +92,24 @@ it('combines a Research Potion with the Lab Assistant and preserves other potion
   expect(m.troopLevel('archer')).toBe(2);
   expect(h.saved).toBe(7200);
 });
+
+it('finishes a boosted mine at the same instant offline, online and after reloading', () => {
+  const setup = () => {
+    const m = overlap();
+    m.state.buildings[0].upgradeEnd = START + 7.5 * HOUR;
+    m.state.snacks = { 'builder-bite': { start: START, end: START + HOUR, autoAt: [] } };
+    return m;
+  };
+  const offline = setup(),
+    frequent = setup(),
+    partial = setup();
+  offline.tick(START + HOUR);
+  for (let i = 1; i <= 60; i++) frequent.tick(START + i * 60000);
+  partial.tick(START + HOUR / 4);
+  const resumed = new GameModel(structuredClone(partial.state), START + HOUR);
+  for (const m of [offline, frequent, resumed]) {
+    // Base + Builder Potion + Builder Bite + Apprentice = 1 + 9 + 1 + 4.
+    expect(m.state.buildings[0].stored).toBe(2100);
+    expect(m.state.helpers!.builder!.saved).toBe(7200);
+  }
+});

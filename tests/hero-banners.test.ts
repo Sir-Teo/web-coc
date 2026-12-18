@@ -1,4 +1,6 @@
 import { expect, it } from 'vitest';
+import { HERO_KINDS, HERO_SOURCE, heroMaxLevel, heroRow } from '../src/game/native-hero-data';
+import { bannerInfo, selectedBanner } from '../src/ui/village-object-menu';
 import { GameModel, makeBuilding } from '../src/game/model';
 import { bannerKey, DECORATION_KINDS } from '../src/game/decorations';
 import { chargeTargets } from '../src/game/charge-effects';
@@ -105,4 +107,26 @@ it('keeps an upgrading hero’s banner on the board without spawning the defende
   expect(m.battle!.defenders ?? []).toHaveLength(0);
   expect(m.deployBlocked(9, 19)).toBe(true);
   expect(m.deployBlocked(5, 19)).toBe(false);
+});
+
+it.each(HERO_KINDS)('reports the posted %s base stats even with an attack boost', (kind) => {
+  const m = village(19, 13);
+  m.beginDecoration(bannerKey(kind));
+  expect(m.placeDecoration(8, 18)).toBe(true);
+  m.state.boosts = { heroes: { start: m.clock, end: m.clock + 3600000, applied: m.clock } };
+  const banner = selectedBanner(m)!;
+  expect(banner.post.name).toBe('Hero Banner: ' + HERO_SOURCE[kind]);
+  for (let level = 1; level <= heroMaxLevel(kind); level++) {
+    m.heroProgress(kind)!.level = level;
+    const row = heroRow(kind, level);
+    const markup = bannerInfo(m, banner);
+    expect(markup).toContain(`Level ${level}</th>`);
+    expect(markup).toContain(`Alert radius</td><td>${Number(row.AlertRadius) / 100} tiles`);
+    expect(markup).toContain(`Hitpoints</td><td>${Number(row.Hitpoints).toLocaleString('en-US')}`);
+    expect(markup).toContain(
+      `Damage per second</td><td>${Number(row.DPS).toLocaleString('en-US')}`,
+    );
+  }
+  m.stashDecoration(m.selectedDecoration!.id);
+  expect(selectedBanner(m)).toBeUndefined();
 });

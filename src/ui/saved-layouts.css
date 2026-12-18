@@ -206,9 +206,6 @@
       opacity: 0.65;
       cursor: default;
     }
-    &:enabled:active {
-      transform: scale(0.96);
-    }
   }
   .layout-secondary,
   .layout-actions,

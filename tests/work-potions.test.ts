@@ -76,3 +76,51 @@ it('builders include active hero upgrades and exclude Pet House and Laboratory j
   m.tick(m.clock + HOUR);
   expect(potionCurrent(m, review)).toBe(false);
 });
+
+it('quotes Study Soup alongside the potion and assistant without changing the live timers', () => {
+  const m = lab(15.5);
+  m.state.helpers = { lab: { level: 4 } };
+  startHelperJob('lab', m.state.helpers.lab!, { research: 'archer', level: 1 }, m.clock);
+  m.addMagicItem('study-soup');
+  expect(m.useSnack('study-soup')).toBe(true);
+  const original = structuredClone(m.state);
+  const [job] = potionPreview(m, 'laboratory');
+  expect(m.state).toEqual(original);
+  expect(job.before).toBe(m.clock + 8.5 * HOUR);
+  expect(job.after).toBe(m.clock + HOUR / 2);
+  expect(m.usePotion('research-potion')).toBe(true);
+  const snapshot = structuredClone(m.state);
+  expect(new GameModel(structuredClone(snapshot), job.after - 1).state.research).toBeDefined();
+  const done = new GameModel(snapshot, job.after);
+  expect(done.researchLevel('archer')).toBe(2);
+  expect(done.state.helpers!.lab!.saved).toBe(7200);
+});
+
+it('shares automatic Study Soup between lab and pets and respects the start and expiry', () => {
+  const m = lab(30);
+  const start = m.clock;
+  m.state.pets = {
+    levels: { lassi: 1 },
+    assigned: {},
+    research: { kind: 'lassi', start, end: start + 30 * HOUR },
+  };
+  m.addMagicItem('study-soup');
+  m.state.snacks!['study-soup']!.autoAt = [start + HOUR / 2];
+  for (const kind of ['pets', 'laboratory'] as const) {
+    const [job] = potionPreview(m, kind);
+    expect(job.before).toBe(start + 27 * HOUR);
+    expect(job.after).toBe(start + 4 * HOUR);
+  }
+  m.state.boosts = {
+    laboratory: { start, applied: start, end: start + HOUR },
+    pets: { start, applied: start, end: start + HOUR },
+  };
+  const offline = new GameModel(structuredClone(m.state), start + 2 * HOUR);
+  for (let i = 1; i <= 8; i++) m.tick(start + (i * HOUR) / 4);
+  for (const village of [offline, m]) {
+    expect(village.state.research!.end).toBe(start + 4 * HOUR);
+    expect(village.state.pets!.research!.end).toBe(start + 4 * HOUR);
+    expect(village.magicItemCount('study-soup')).toBe(0);
+    expect(village.state.snacks).toBeUndefined();
+  }
+});

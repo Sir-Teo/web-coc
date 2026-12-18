@@ -1,3 +1,4 @@
+import world from './world-scale.json' with { type: 'json' };
 import type { AudioManager } from './audio';
 import {
   ARCHER_TOWER_SOUNDS,
@@ -30,7 +31,7 @@ import {
   type NativeScenePose,
   type NativeMatrix,
 } from './native-mesh';
-const ROOT: NativeMatrix = [1.2, 0, 0, 0, 1.2, -96];
+const ROOT: NativeMatrix = [world.pixelsPerSourceUnit, 0, 0, 0, world.pixelsPerSourceUnit, -80 * world.pixelsPerSourceUnit];
 const transform = (poses: NativeScenePose[]): NativeScenePose[] =>
   poses.map((p) =>
     'group' in p

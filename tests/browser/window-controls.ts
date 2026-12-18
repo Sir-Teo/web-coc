@@ -31,7 +31,9 @@ export function windowControls(root: HTMLElement | SVGElement) {
       ? Math.round(titleBox.x + titleBox.width / 2 - headerBox.x - headerBox.width / 2)
       : null;
   if (
-    root.matches('[data-frame="template"], [data-frame="guide"], [data-frame="profile"]') &&
+    (root.matches('[data-frame="template"], [data-frame="guide"], [data-frame="profile"], .guide-window') ||
+      (titleBox && titleBox.width > 1 && root.matches('.modal:not([data-panel="layouts"], [data-panel="battle-log"])') &&
+        !header?.querySelector('.charge-progress, .hall-tabs'))) &&
     (offset === null || Math.abs(offset) > 1)
   )
     issues.push(`header title offset ${offset}px`);
@@ -91,8 +93,11 @@ export function windowControls(root: HTMLElement | SVGElement) {
           if (text.right > b.right + 1 || text.left < b.left - 1) labels.push(action);
         }
       }
-      if (b.width < 43.5 || b.height < 43.5)
+      if (b.width < 43.5 || b.height < 43.5) {
         small.push(`${action} ${Math.round(b.width)}×${Math.round(b.height)}`);
+        if (el.matches('.army-tile .shop-buy') && matchMedia('(pointer: coarse)').matches)
+          issues.push(`undersized Army offer ${action}`);
+      }
       if (el.matches(':disabled')) continue;
       enabled++;
       if (el.contains(center(el))) continue;

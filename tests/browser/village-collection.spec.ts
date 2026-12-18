@@ -274,3 +274,30 @@ test('village indicators use each producer threshold, swap in place at capacity 
     return [state.gold, state.elixir, state.dark, ...[201, 202, 203, 204].map(id => scene.bubbles.has(id))];
   })).toEqual([0, 15, 0, true, false, true, false]);
 });
+
+test('a live hour pays the full mine rate through the wallet and persists exactly once', async ({ page }) => {
+  await page.clock.setFixedTime(Date.now());
+  await page.goto('/?lazyart');
+  await page.waitForFunction(() => window.__game?.scene.artSettled);
+  await page.locator('[data-action="skip-tutorial"]').tap();
+  await page.evaluate(() => {
+    const { model: m } = window.__game;
+    const mine = m.state.buildings.find(b => b.kind === 'goldmine')!;
+    mine.level = 1;
+    m.state.gold = 0;
+    for (const b of m.state.buildings) b.stored = 0;
+    const start = m.clock;
+    for (let second = 1; second <= 3600; second++) m.tick(start + second * 1000);
+    m.changed();
+  });
+  const collect = page.locator('.collect-btn');
+  const amount = page.locator('.resources [data-resource="gold"]');
+  await expect(collect).toHaveAttribute('aria-description', /200 Gold/);
+  await collect.tap();
+  await expect(amount).toHaveText('200');
+  await expect(page.locator('.resource-bar.gold [role="progressbar"]')).toHaveAttribute('aria-valuenow', '200');
+  await page.reload();
+  await page.waitForFunction(() => window.__game?.scene.artSettled);
+  await expect(amount).toHaveText('200');
+  await expect(collect).toHaveAttribute('data-collect-state', 'waiting');
+});

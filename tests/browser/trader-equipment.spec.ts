@@ -56,7 +56,7 @@ for (const width of [390, 1440])
     await expect
       .poll(() =>
         spiky
-          .locator('img')
+          .locator('.epic-shop-art img')
           .evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth > 0),
       )
       .toBe(true);

@@ -1,0 +1,113 @@
+{
+  "version": "19.32.20",
+  "sources": {
+    "logic/missions.csv": "e1c0646dcd53af63be069c2d656b37e0f12571d9f15dcf935d55c0127be3d633",
+    "localization/texts.csv": "0eb64e4c542d782b21ec5594c4c5f58513b91c612810201360db9c1c9ec5fe4c",
+    "logic/npcs.csv": "78e53575226808ce0d757a9d4c6b76a603d0f788792feea958a84877501ba678",
+    "logic/characters.csv": "1555bab2a34b6534a3f34a58daf4afc70c65c9b07da52fb95bfeb77faf596503"
+  },
+  "defense": "Cannon",
+  "reward": "Wizard",
+  "rewardCount": 3,
+  "attackIndex": 0,
+  "npc": "TutorialNPC",
+  "unit": "Tutorial Goblin",
+  "missions": [
+    {
+      "name": "step1 cannon",
+      "building": "cannon",
+      "count": 1,
+      "level": 1
+    },
+    {
+      "name": "step2 defend"
+    },
+    {
+      "name": "step3 first attack",
+      "attack": 0
+    },
+    {
+      "name": "step4 second builder",
+      "building": "builder",
+      "count": 2,
+      "level": 1
+    },
+    {
+      "name": "step5 elixir pump",
+      "building": "collector",
+      "count": 1,
+      "level": 1
+    },
+    {
+      "name": "step6 elixir storage",
+      "building": "elixirstorage",
+      "count": 1,
+      "level": 1,
+      "resource": "elixir",
+      "amount": 1500
+    },
+    {
+      "name": "step7 gold storage",
+      "building": "goldstorage",
+      "count": 1,
+      "level": 1,
+      "resource": "gold",
+      "amount": 1500
+    },
+    {
+      "name": "step8 barrack",
+      "building": "barracks",
+      "count": 1,
+      "level": 1
+    },
+    {
+      "name": "step9 train warriors",
+      "train": 20
+    },
+    {
+      "name": "step10 second attack",
+      "attack": 1
+    },
+    {
+      "name": "step11 change name",
+      "resource": "elixir",
+      "amount": 400
+    },
+    {
+      "name": "step12 upgrade town hall",
+      "building": "townhall",
+      "count": 1,
+      "level": 2,
+      "resource": "gold",
+      "amount": 900
+    }
+  ],
+  "coach": {
+    "build": "Oh no, GOBLINS! Quickly, set up a Cannon to defend the Village!",
+    "place": "Place the Cannon in the Village. We must protect the Town Hall!",
+    "speedup": "Chief, you can spend some Gems to speed things up!",
+    "defend": "Bring it on!",
+    "attack": "Attack!"
+  },
+  "builderHint": {
+    "target": "UI:HUD.buildermenu",
+    "direction": "right",
+    "belowTownHall": 3,
+    "retireAt": 4
+  },
+  "starterHints": [
+    {
+      "name": "starter challenge intro",
+      "target": "UI:HUD.seasonchallenges",
+      "direction": "down"
+    },
+    {
+      "name": "starter challenge rewards",
+      "target": "UI:Popup.tab1",
+      "direction": "up"
+    }
+  ],
+  "count": 6,
+  "hp": 1,
+  "speed": 7.5
+}

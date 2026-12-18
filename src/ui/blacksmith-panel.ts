@@ -1,3 +1,4 @@
+import { buildingFinishAt } from '../game/work-forecast';
 import { ORE_KEYS, ORES } from '../game/equipment';
 import { EPIC_ITEM_GEMS, formatTime, type GameModel } from '../game/model';
 import {
@@ -178,7 +179,7 @@ function inventory(m: GameModel, hero: HeroKind, view: View, facilityLink: strin
     ? ''
     : `<div class="equipment-locked">${
         building?.constructing
-          ? `<span>Blacksmith under construction · <b data-upgrade="${building.id}">${formatTime(((building.upgradeEnd ?? m.clock) - m.clock) / 1000)}</b> left</span>${button(`select-building:${building.id}`, 'Locate Blacksmith', 'game-btn blue')}`
+          ? `<span>Blacksmith under construction · <b data-upgrade="${building.id}">${formatTime((buildingFinishAt(m, building) - m.clock) / 1000)}</b> left</span>${button(`select-building:${building.id}`, 'Locate Blacksmith', 'game-btn blue')}`
           : `<span>Build a Blacksmith at Town Hall 8 to equip and upgrade items. ${m.heroProgress(hero) ? 'Your default equipment is ready for battle.' : 'Recruit a hero to use equipment.'}</span>${facilityLink}`
       }</div>`;
   return `<section class="equipment-inventory">

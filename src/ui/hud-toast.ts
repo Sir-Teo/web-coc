@@ -29,13 +29,15 @@ export function positionHudToast(
   const drawerOpen = !!root.querySelector(drawer);
   // A landscape Shop notice has a reserved position in the wallet row.
   if (drawerOpen && getComputedStyle(toast).getPropertyValue('--notice')) return;
+  const inventory = '#modal-root .modal[data-panel="magic-items"]';
+  const inInventory = !!root.querySelector(inventory);
   const award = root.querySelector('#achievement-notice:not(:empty)');
   const army = root.querySelector('.bottom-center .train-add');
-  if (!battle && !objectCard && !placement && !editor && !coaching && !drawerOpen && !award && !army) return;
+  if (!battle && !objectCard && !placement && !editor && !coaching && !drawerOpen && !award && !army && !inInventory) return;
   const protectedHud = battle
     ? '.battle-enemy,.replay-attacker,.battle-clock,.attack-wallet,.destruction,.prep-banner,.practice-guide,.practice-arrow,.battle-live-top > .tutorial-toggle,' +
       '.battle-bottom > button,.deployment-message,.deploy-tray,.replay-controls'
-    : '.obstacle-context,.placement-banner,.player-hud,.village-status,.resources,.left-tools,.right-tools,' +
+    : '.obstacle-context,.placement-banner,.player-hud,.village-status,.resources,.left-tools button,.right-tools button,' +
       '.bottom-left,.bottom-right,.bottom-center,.starter-launch,.collect-btn,.train-add,.roster-toggle' +
       (award ? ',#achievement-notice' : '') +
       (editor
@@ -68,7 +70,7 @@ export function positionHudToast(
             },
           ];
     });
-  const blockers = boxes(protectedHud);
+  const blockers = boxes(inInventory ? inventory : protectedHud);
   if (target) {
     const { center, extent } = target;
     const x = center.x - bounds.left;
@@ -77,7 +79,11 @@ export function positionHudToast(
   }
   // On a very short phone, the drawer or camera row can leave no large open
   // rectangle. A second pass still protects the instruction and its action.
-  const priorities = coaching
+  // The village is dimmed behind this window. Prefer the margins, then
+  // keep the tabs, selected item, action row and confirmation unobstructed.
+  const priorities = inInventory
+    ? [blockers, boxes('.modal-header,.treasury-tabs,.inventory-tile[aria-pressed="true"],.inventory-actions,.inventory-summary,.inventory-review')]
+    : coaching
     ? [blockers, boxes('.coach-banner,.coach-target,.drawer-head,.placement-banner')]
     : editor
       ? [
@@ -92,7 +98,17 @@ export function positionHudToast(
           ? [blockers, boxes(drawer)]
           : [blockers];
   const preferredTop = parseFloat(getComputedStyle(toast).top) || area.top;
-  const originalWidth = Math.min(toast.getBoundingClientRect().width, area.right - area.left);
+  const natural = toast.getBoundingClientRect();
+  const fits = (rect: Box, occupied: Box[]) =>
+    rect.left >= area.left && rect.top >= area.top &&
+    rect.right <= area.right && rect.bottom <= area.bottom &&
+    !occupied.some((b) => overlaps(rect, b));
+  // A default village message usually fits without a manual anchor.
+  // Use the settled CSS position, independent of the entrance transition.
+  const left = (bounds.width - natural.width) / 2;
+  if (fits({ left, top: preferredTop, right: left + natural.width,
+             bottom: preferredTop + natural.height }, blockers)) return;
+  const originalWidth = Math.min(natural.width, area.right - area.left);
   toast.dataset.toastAnchor = '';
   for (const blockers of priorities)
     for (const width of new Set([
@@ -119,14 +135,7 @@ export function positionHudToast(
       for (const left of xs)
         for (const top of ys) {
           const rect = { left, top, right: left + width, bottom: top + height };
-          if (
-            left < area.left ||
-            top < area.top ||
-            rect.right > area.right ||
-            rect.bottom > area.bottom ||
-            blockers.some((b) => overlaps(rect, b))
-          )
-            continue;
+          if (!fits(rect, blockers)) continue;
           const distance = Math.hypot(left - preferredLeft, top - preferredTop);
           if (!best || distance < best.distance) best = { left, top, distance };
         }

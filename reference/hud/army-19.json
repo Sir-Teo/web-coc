@@ -48,8 +48,8 @@
     "ui_7.sctx": "22ed827187c16e9024bafd8ec199a5d7f2e6c19588e2742ede18b02297fd6c25",
     "ui_3.sctx": "3981e7909934d4fb6492ae6c8c2f8de7146b6b6e21194c144586717162c137e0",
     "ui_0.sctx": "116593dceeb92a72ef9066e7ecee035dce6a2ce3373ae21af083d049ef9eee58",
-    "ui_2.sctx": "d0e484bb227819b62f75e690a88993c4f66123d865c54f0492913726fc339129",
-    "ui_1.sctx": "899036c7b65465ea3c3a9046959dfed6fa684fe7df3b72e785135a79a27bd372"
+    "ui_1.sctx": "899036c7b65465ea3c3a9046959dfed6fa684fe7df3b72e785135a79a27bd372",
+    "ui_2.sctx": "d0e484bb227819b62f75e690a88993c4f66123d865c54f0492913726fc339129"
   },
   "assets": {
     "troops": {
@@ -334,6 +334,127 @@
         112
       ],
       "sha256": "db5ac5908aa1ffd7d024d76e7aec6a51c64c3ae4d36e67bf1ef71ca64df47e6a"
+    },
+    "hero-panel-small": {
+      "source": {
+        "clip": 22570,
+        "layers": [
+          22557,
+          14104,
+          4621,
+          22560
+        ],
+        "bounds": [
+          -62.8,
+          -240.5,
+          61.2,
+          238.5
+        ],
+        "gear": [
+          {
+            "id": 22565,
+            "x": -29.4,
+            "y": 201.7
+          },
+          {
+            "id": 22565,
+            "x": 28.25,
+            "y": 201.55
+          }
+        ]
+      },
+      "path": "assets/hud-native/v19/army-hero-panel-small.png",
+      "size": [
+        126,
+        484
+      ],
+      "sha256": "456084ae44f4a22303115a2e5c10bf710db84b17a5f32aec45166136bf35b20f"
+    },
+    "hero-panel-medium": {
+      "source": {
+        "clip": 22571,
+        "layers": [
+          22557,
+          14104,
+          4621,
+          22560
+        ],
+        "bounds": [
+          -83.61,
+          -240.5,
+          82.33,
+          238.5
+        ],
+        "gear": [
+          {
+            "id": 22565,
+            "x": -36.1,
+            "y": 192.3
+          },
+          {
+            "id": 22565,
+            "x": 35.7,
+            "y": 192.3
+          }
+        ]
+      },
+      "path": "assets/hud-native/v19/army-hero-panel-medium.png",
+      "size": [
+        168,
+        485
+      ],
+      "sha256": "bebfa8e95c81c03bddba99773c9459b6a5be0912c696544551585090548d51d2"
+    },
+    "summary-common": {
+      "source": {
+        "clip": 6166,
+        "layer": 6163,
+        "frame": 0
+      },
+      "path": "assets/hud-native/v19/army-summary-common.png",
+      "size": [
+        126,
+        141
+      ],
+      "sha256": "bd0f60ff9c659f7cf10f923bffcf12499dcd014eafecfa8fbcce778309b86e9f"
+    },
+    "summary-epic": {
+      "source": {
+        "clip": 6166,
+        "layer": 6164,
+        "frame": 1
+      },
+      "path": "assets/hud-native/v19/army-summary-epic.png",
+      "size": [
+        126,
+        141
+      ],
+      "sha256": "ea69162462f871ec70a938a48a017f7d14ad8e09370281595d0df88604bdc253"
+    },
+    "summary-legendary": {
+      "source": {
+        "clip": 6166,
+        "layer": 6165,
+        "frame": 2
+      },
+      "path": "assets/hud-native/v19/army-summary-legendary.png",
+      "size": [
+        126,
+        141
+      ],
+      "sha256": "9e534ee3b50074d4316cc55274b344c3b1bd1dbc12f06e9496d4d9eb8dbc031b"
+    },
+    "summary-pet": {
+      "source": {
+        "clip": 22518,
+        "layer": 567
+      },
+      "path": "assets/hud-native/v19/army-summary-pet.png",
+      "size": [
+        23,
+        25
+      ],
+      "sha256": "e6bafc5a38547a4838546c52aa3109f5c61166b55426b72a8bbccfa4710f7ac4"
     },
     "summary-minus": {
       "source": {
@@ -670,6 +791,79 @@
         45
       ],
       "sha256": "6dca0c2ff16b8e1773d27dd3e826df59633b6e138c8ffcb6a07f7dba7c5ed5b9"
+    },
+    "community": {
+      "source": {
+        "clip": 22320,
+        "layer": 5965
+      },
+      "path": "assets/hud-native/v19/army-community.png",
+      "size": [
+        1214,
+        220
+      ],
+      "sha256": "bf9f1936eaed2a6213580b79e1d163bae87ca91be936b24741eb8d4d0ca3fa9f"
+    },
+    "community-event-header": {
+      "source": {
+        "clip": 22314,
+        "layer": 22312
+      },
+      "path": "assets/hud-native/v19/army-community-event-header.png",
+      "size": [
+        1208,
+        38
+      ],
+      "sha256": "753149e5632192cca4756f8f4163b21deec4bdf0698a2a24dc39db02c59ed78b"
+    },
+    "community-event-icon": {
+      "source": {
+        "clip": 22314,
+        "layer": 20945
+      },
+      "path": "assets/hud-native/v19/army-community-event-icon.png",
+      "size": [
+        29,
+        31
+      ],
+      "sha256": "588ecb324f0f7e89a6e9f067b016a9046dd7fe6f39533bbdbab3fa55e38514aa"
+    },
+    "community-creator-header": {
+      "source": {
+        "clip": 22311,
+        "layer": 22309
+      },
+      "path": "assets/hud-native/v19/army-community-creator-header.png",
+      "size": [
+        1211,
+        39
+      ],
+      "sha256": "7a076c1c016afdda5d27db67f6ff93e2a533af9280993ce22171faf93835fbf4"
+    },
+    "community-creator-icon": {
+      "source": {
+        "clip": 22311,
+        "layer": 20943
+      },
+      "path": "assets/hud-native/v19/army-community-creator-icon.png",
+      "size": [
+        26,
+        31
+      ],
+      "sha256": "81e44a553b4f9bb5aae502faec3a5576bbfde0543a3d19f2e617932992d2f069"
+    },
+    "community-guide": {
+      "source": {
+        "clip": 4414,
+        "frame": 0,
+        "layer": 4413
+      },
+      "path": "assets/hud-native/v19/army-community-guide.png",
+      "size": [
+        130,
+        46
+      ],
+      "sha256": "4ddbb637033ad6572202ef0bf707dcafd6c4d661669b8b391ff64db2395df752"
     },
     "shared-singlerow": {
       "source": {
@@ -1145,6 +1339,14 @@
       }
     }
   },
+  "overviewLabels": {
+    "edit": "Tap to edit",
+    "heroes": "Available at Town Hall level <number>",
+    "spells": "Spells unlock at Town Hall level <number>",
+    "factory": "Build the Spell Factory to unlock Spells",
+    "siege": "Siege Machines unlock at Town Hall level 12",
+    "workshop": "Build the Workshop to unlock Siege Machines"
+  },
   "recipe": {
     "item": 22472,
     "empty": 22467,
@@ -1352,6 +1554,133 @@
       },
       "gear": 22341
     }
+  },
+  "cookbook": {
+    "clip": 22320,
+    "slots": {
+      "bounds": {
+        "id": 21484,
+        "x": -617.3,
+        "y": -130.7,
+        "bounds": [
+          -619.3,
+          -115.7,
+          618.7,
+          122.3
+        ]
+      },
+      "button_share": {
+        "id": 22303,
+        "x": 531.6,
+        "y": 76.4
+      },
+      "button_save_army": {
+        "id": 22303,
+        "x": 531.6,
+        "y": 20.65
+      },
+      "button_load": {
+        "id": 22303,
+        "x": 531.6,
+        "y": -36.75
+      },
+      "button_guide": {
+        "id": 4414,
+        "x": 532.0,
+        "y": 76.95
+      },
+      "scroll_area_army": {
+        "id": 21613,
+        "x": -563.15,
+        "y": -75.85,
+        "bounds": [
+          -565.15,
+          -62.21,
+          449.85,
+          13.25
+        ]
+      },
+      "scroll_area_heroes": {
+        "id": 21612,
+        "x": -564.2,
+        "y": 6.05,
+        "bounds": [
+          -564.2,
+          19.69,
+          20.8,
+          95.15
+        ]
+      },
+      "scroll_area_cc": {
+        "id": 21611,
+        "x": -81.2,
+        "y": 5.3,
+        "bounds": [
+          65.8,
+          18.94,
+          449.8,
+          95.31
+        ]
+      },
+      "TID_ARMY_OVERVIEW_HINT_HEROES": {
+        "id": 21615,
+        "x": -490.1,
+        "y": 69.4,
+        "bounds": [
+          -565.1,
+          19.4,
+          -0.1,
+          94.4
+        ]
+      },
+      "TID_ARMY_OVERVIEW_HINT_CLAN_CASTLE": {
+        "id": 21614,
+        "x": 11.2,
+        "y": 68.45,
+        "bounds": [
+          73.2,
+          22.45,
+          440.2,
+          91.45
+        ]
+      },
+      "header_default": {
+        "id": 22308,
+        "x": 0.25,
+        "y": -86.05
+      },
+      "header_creator": {
+        "id": 22311,
+        "x": 0.25,
+        "y": -86.05
+      },
+      "header_event": {
+        "id": 22314,
+        "x": 0.25,
+        "y": -86.05
+      },
+      "troop_capacity": {
+        "id": 22293,
+        "x": 278.3,
+        "y": -82.85
+      },
+      "spell_capacity": {
+        "id": 22294,
+        "x": 399.6,
+        "y": -82.8
+      },
+      "siege_capacity": {
+        "id": 22294,
+        "x": 486.7,
+        "y": -82.8
+      },
+      "cc_capacity": {
+        "id": 22294,
+        "x": 573.05,
+        "y": -82.8
+      }
+    },
+    "guide": "Guide"
   },
   "shared": {
     "layouts": {

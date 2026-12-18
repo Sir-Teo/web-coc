@@ -41,8 +41,8 @@ def generate(archive):
 
     meta = dict(version=version, displaySha256=digest(data), textures={}, assets={})
     draw, asset = ui_renderer(archive, ui, meta, 'menu')
-    for role in ['builder', 'lab', 'alchemist']:
-        name = 'icon_' + role + '_helper'
+    for role in ['builder', 'lab', 'alchemist', 'prospector']:
+        name = 'icon_select_prospector' if role == 'prospector' else 'icon_' + role + '_helper'
         clip = ui.exports[name]
         yield asset(role, draw(list(ui.draw_list(clip, 0))), dict(export=name, clip=clip, frame=0))
     # Skip the Trader text slot and the Edit button background and notification.

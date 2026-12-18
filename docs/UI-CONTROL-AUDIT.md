@@ -10,9 +10,9 @@ interface's own design language.
 
 ## Version 19 map and menu checks
 
-The extended Chromium audit covers all 64 registered panels across seven
+The extended Chromium audit covers all 65 registered panels across seven
 screen profiles, including two with simulated cutouts. The fixtures exercise
-1,144 states and 289 action families. Counts include repeated and disabled
+1,151 states and 292 action families. Counts include repeated and disabled
 controls. Timers and notices can change the number of controls present.
 Each profile records its own counts.
 
@@ -20,10 +20,14 @@ The [window checks](../tests/browser/window-controls.ts) cover dialogs and
 drawers. They test which element receives a hit at the center of each enabled
 control, scrolling only through user-scrollable containers before restoring
 the original positions. This avoids triggering purchases or editing saves.
-The checks also flag overflowing button text, displaced template titles,
-wrapped Laboratory headings, obscured Help topics and clipped combat warnings.
+The checks flag overflowing button text, wrapped Laboratory headings,
+obscured Help topics and clipped combat warnings. Visible dialog titles must
+stay within one CSS pixel of the header center. Tab strips and grouped
+Supercharge indicators use their own layouts. The helper confirmation uses
+a running mine upgrade and the same assignment review as the Helper Hut.
 The inventory records controls smaller than 44 CSS pixels on either axis
-separately. The compact Army tray uses smaller editing controls.
+separately. Army offers must reach 44 × 44 on touch screens. The compact
+Army tray still has smaller editing controls on short landscape screens.
 
 The [art inventory](../tests/browser/window-art.ts) records visible text families
 and image paths, including button backgrounds, masks and pseudo-elements.

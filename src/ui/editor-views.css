@@ -150,10 +150,6 @@
 .editor-gaps[aria-pressed='true'] {
   filter: brightness(0.78);
 }
-.editor-views button:active,
-.village-shift button:active {
-  transform: translateY(2px);
-}
 .village-shift {
   position: absolute;
   right: var(--hud-right);

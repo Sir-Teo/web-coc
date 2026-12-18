@@ -178,7 +178,7 @@ describe('REA Milestone 4 — audio ducking/cues, live battle milestones, replay
     expect(reaCss).not.toMatch(/^\s*backdrop-filter\s*:/m);
     expect(reaCss).toContain('.battle-prep-bar');
     const scoreCss = readFileSync(new URL('../src/ui/battle-score.css', import.meta.url), 'utf8');
-    expect(scoreCss).toContain('.milestone-chip.earned');
+    expect(scoreCss).toContain('score-glow.png');
     expect(scoreCss).not.toMatch(/^\s*backdrop-filter\s*:/m);
     expect(reaCss).toContain('.deploy-label.spell-armed');
     expect(reaCss).toContain('.shop-new-badge');

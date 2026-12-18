@@ -11,7 +11,7 @@ import { MAGIC_ITEMS, MAGIC_ITEM_KINDS } from '../src/game/magic-items';
 import { ACHIEVEMENTS } from '../src/game/achievements';
 import { freshNativeCampaign, NATIVE_CAMPAIGN, goblinMap } from '../src/game/native-campaign';
 import { PRACTICE_LEVELS } from '../src/game/practice-mode';
-import { starterChallengeScope, starterPassView } from '../src/ui/starter-pass-view';
+import { starterChallengeScope, starterPassView, watchStarterPass } from '../src/ui/starter-pass-view';
 
 function village(th = 6) {
   const m = new GameModel();
@@ -129,10 +129,10 @@ describe('all 26 reward tiers and exact payout previews', () => {
   it('reads each challenge and storage cap once per preview and rechecks them on claim', () => {
     const m = fullyRevealed();
     const progress = vi.spyOn(m, 'starterProgress');
-    const caps = vi.spyOn(m, 'resourceCap');
+    const caps = vi.spyOn(m, 'resourceCaps');
     const view = starterPassView(m);
     expect(progress).toHaveBeenCalledTimes(view.revealed);
-    expect(caps.mock.calls).toEqual([['gold'], ['elixir']]);
+    expect(caps).toHaveBeenCalledTimes(1);
     expect(view.tiers.map((t) => t.issue)).toEqual(m.starterTierIssues);
     expect(view.tiers[0].status).toBe('ready');
     m.state.elixir = m.resourceCap('elixir');
@@ -218,4 +218,26 @@ describe('all 26 reward tiers and exact payout previews', () => {
     expect(restored.state.starter?.claimed).toHaveLength(26);
     expect(restored.claimStarterTier(0)).toBe(false);
   });
+});
+
+it('keeps idle pass previews current and refreshes changed rewards and challenge counts', () => {
+  const m = village();
+  const idle = watchStarterPass(m);
+  m.changed(true);
+  expect(idle()).toBe(true);
+  m.state.starter!.counts.TH2_Battle_LootGold = 4000;
+  expect(idle()).toBe(false);
+  const counted = watchStarterPass(m);
+  m.state.magicItems!['resource-potion'] = 1;
+  expect(counted()).toBe(false);
+  const stocked = watchStarterPass(m);
+  m.state.elixir++;
+  expect(stocked()).toBe(false);
+  const current = watchStarterPass(m);
+  m.changed();
+  expect(current()).toBe(false);
+  for (const th of [2, 3, 4, 5, 6, 7]) {
+    m.townhall!.level = th;
+    expect(m.starterClaimable).toBe(m.starterTierIssues.filter(issue => issue === null).length);
+  }
 });

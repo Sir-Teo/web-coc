@@ -2,10 +2,11 @@ import { itemRarity } from '../game/native-hero-data';
 import { heroPortrait, nativeItemImage } from './equipment-art';
 import { petRosterIcon } from './roster-art';
 import { castlePlanRow, castlePlanView } from './recipe-castle';
-import type { ResearchKind } from '../game/data';
+import { isSpellKind, type ResearchKind } from '../game/data';
+import { isSquad, type SquadKind } from '../game/squads';
 import army from '../../reference/hud/army-19.json';
 import type { GameModel } from '../game/model';
-import type { ArmyPreset } from '../game/army';
+import type { ArmyPreset, PresetHero } from '../game/army';
 import { button, html } from './menu-controls';
 import { quickArmyCapacity, quickArmySlot, quickArmyNameNote } from './quick-armies';
 import { recipeDestinations, recipeHandle } from './recipe-order';
@@ -22,18 +23,43 @@ export function recipeCapacity(values: ReturnType<typeof quickArmyCapacity>, cas
     .join('')}${castle}</div>`;
 }
 
-/** Keep the full names and substitution notes below the artwork. */
-export function heroTiles(p: ArmyPreset) {
-  const tiles = p.heroes?.map((hero) => {
-    const gear = [0, 1].map((i) => {
-      const slug = hero.items[i];
-      const tier = slug ? itemRarity(slug).toLowerCase() : 'empty';
-      return `<span data-recipe-gear="${tier}">${slug ? nativeItemImage(slug) : ''}</span>`;
-    });
-    const pet = hero.pet ? `<img class="recipe-pet" src="${petRosterIcon(hero.pet)}" alt="">` : '';
-    return `<div data-recipe-hero="${hero.kind}"><img class="recipe-portrait" src="${heroPortrait(hero.kind, hero.wardenMode)}" alt="">${gear.join('')}${pet}</div>`;
+// Share the amount, level and portrait slots of army_preset_troop/spell
+// between a saved stack and its live editor. Levels belong to the village.
+export function presetUnitFace(
+  model: GameModel,
+  kind: ResearchKind | SquadKind,
+  image: string,
+  count: number,
+  editable = false,
+) {
+  const spell = isSpellKind(kind);
+  const level = isSquad(kind)
+    ? model.squadLevel(kind)
+    : spell
+      ? model.armySpellLevel(kind)
+      : model.troopDisplayLevel(kind) + model.armyLevel(kind) - model.troopLevel(kind);
+  const amount = editable ? 'output' : 'span';
+  return `<span class="preset-unit-face ${spell ? 'spell' : 'troop'}">
+    <img src="${image}" draggable="false" alt="">
+    <${amount} class="preset-amount"${editable ? ` id="recipe-count-${kind}"` : ''}>${count}</${amount}>
+    <span class="preset-level"${editable ? ` id="recipe-level-${kind}"` : ''} aria-label="Level ${level}">${level}</span>
+  </span>`;
+}
+
+export function recipeHeroTile(hero: PresetHero) {
+  const gear = [0, 1].map((i) => {
+    const slug = hero.items[i];
+    const tier = slug ? itemRarity(slug).toLowerCase() : 'empty';
+    return `<span data-recipe-gear="${tier}">${slug ? nativeItemImage(slug) : ''}</span>`;
   });
-  return `<div class="recipe-lineup" aria-hidden="true">${tiles?.join('') ?? ''}</div>`;
+  const pet = hero.pet ? `<img class="recipe-pet" src="${petRosterIcon(hero.pet)}" alt="">` : '';
+  return `<div aria-hidden="true" data-recipe-hero="${hero.kind}"><img class="recipe-portrait" src="${heroPortrait(hero.kind, hero.wardenMode)}" alt="">${gear.join('')}${pet}</div>`;
+}
+
+/** Keep the full names and substitution notes below the artwork. */
+export function heroTiles(p: ArmyPreset, key?: string) {
+  const tiles = p.heroes?.map(recipeHeroTile);
+  return `<div class="recipe-lineup"${key ? ` id="heroes-${html(key)}"` : ''} aria-hidden="true">${tiles?.join('') ?? ''}</div>`;
 }
 
 export function recipeCard(

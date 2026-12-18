@@ -1,5 +1,5 @@
 import flags from '../../reference/hud/hero-banners-19.json';
-import { bannerKey } from '../game/decorations';
+import { bannerKey, bannerRadius } from '../game/decorations';
 import hall from '../../reference/hud/hero-hall-19.json';
 import { formatTime, type GameModel } from '../game/model';
 import { HERO_KINDS, HERO_SOURCE, heroUnlockHall, type HeroKind } from '../game/native-hero-data';
@@ -68,7 +68,7 @@ function heroCard(m: GameModel, kind: HeroKind, view: HeroView, selected: boolea
       ${button(`hall-cancel:${kind}`, '', 'hall-cancel', `aria-label="Review cancellation for ${name}"`)}
       ${button(
         `hall-review:${kind}`,
-        `<small data-hall-left>${formatTime((owned.hero.upgradeEnd - m.clock) / 1000)}</small>
+        `<small data-hall-left>${formatTime((owned.finishAt - m.clock) / 1000)}</small>
         <span data-hero-gems="${kind}">${owned.finishCost}</span>`,
         'hall-finish',
         `aria-label="Review finish for ${name}"`,
@@ -170,7 +170,7 @@ export function patchHeroTile(
   if (view.hero.upgradeEnd)
     setText(
       tile.querySelector('[data-hall-left]'),
-      formatTime((view.hero.upgradeEnd - m.clock) / 1000),
+      formatTime((view.finishAt - m.clock) / 1000),
     );
 }
 
@@ -191,18 +191,22 @@ export function toggleHallDefence(root: HTMLElement, m: GameModel, choice?: Hero
   const title = incoming ? `Choose a banner for ${HERO_SOURCE[incoming]}`
     : replace ? 'Assign a defending hero' : labels.HERO_TAVERN_POP_UP_DEFENCE_TITLE;
   const rows = HERO_KINDS.map(kind => {
-    if (!m.heroUnlocked(kind) || !m.heroProgress(kind)) return '';
+    const hero = m.heroProgress(kind);
+    if (!m.heroUnlocked(kind) || !hero) return '';
     const current = posts.find(d => d.kind === bannerKey(kind));
     if ((incoming && !current) || (replace && current)) return '';
     const target = incoming ?? kind;
     const id = incoming ? current?.id : replace;
     const action = incoming ? 'Replace' : id ? 'Assign' : current ? 'Move' : posts.length < m.bannerSlots ? 'Place' : 'Replace';
     const name = HERO_SOURCE[kind];
+    const coverage = hero.upgradeEnd ? 'Upgrading · Off defense' : `Alert radius · ${bannerRadius(kind)} tiles`;
     return button(`banner-pick:${target}${id ? ',' + id : ''}`,
-      `<img alt="" src="/${flags.assets[kind].path}"><span>${name}<small>${action}</small></span>`,
-      'hall-post', `aria-label="${action} · ${name}"`);
+      `<img alt="" src="/${flags.assets[kind].path}"><span>${name}<small>${action}</small><small class="hall-coverage">${coverage}</small></span>`,
+      'hall-post', `aria-label="${action} · ${name}" aria-description="${coverage}"`);
   }).join('');
-  const status = choice !== undefined ? '' : m.state.bannerDefense
+  const status = incoming && m.heroProgress(incoming)?.upgradeEnd
+    ? `${HERO_SOURCE[incoming]} will defend after the upgrade finishes.`
+    : choice !== undefined ? '' : m.state.bannerDefense
     ? posts.length ? flags.labels.HERO_SLOT_DESCRIPTION : flags.labels.NO_HERO_FLAGS_PLACED
     : 'Practice uses your attack lineup until you place your first banner.';
   const empty = posts.length ? 'All available heroes are assigned.' : 'Unlock a hero to place a banner.';

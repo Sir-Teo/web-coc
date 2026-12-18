@@ -333,3 +333,34 @@ it.each([[264, true], [REPLAY_VERSION, false]] as const)(
     expect(tower(b).awakeAt !== undefined).toBe(!legacy);
   },
 );
+
+it('drops Warden Lavaloon Pup targets only after the Eagle push ends', () => {
+  const battle = board(2);
+  battle.nativePushRetarget = true;
+  const pup = unit('gwlavaloonpup', 20, 20, { target: 500, defenderTarget: 7, attacking: true });
+  const balloon = unit('balloon', 20, 20, { target: 500 });
+  for (const u of [pup, balloon]) {
+    u.late = {
+      eagleArtillery: {
+        push: {
+          sourceId: 'shell',
+          startX: 20 * TILE,
+          startY: 20 * TILE,
+          endX: 21 * TILE,
+          endY: 20 * TILE,
+          initMs: 160,
+          remainingMs: 160,
+        },
+      },
+    };
+    battle.units.push(u);
+  }
+  advance(battle, 0.05);
+  expect(pup.target).toBe(500);
+  advance(battle, 0.15);
+  expect(pup.late?.eagleArtillery?.push).toBeUndefined();
+  expect(pup.target).toBeNull();
+  expect(pup.defenderTarget).toBeUndefined();
+  expect(pup.attacking).toBe(false);
+  expect(balloon.target).toBe(500);
+});

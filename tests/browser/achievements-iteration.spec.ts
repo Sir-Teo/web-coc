@@ -129,6 +129,9 @@ test('all supported achievement tiers display and claim the exact reward once, t
 test('Star Bonus patches both gates, boost, room and receipt, rejecting a stale displayed payout', async ({
   page,
 }, info) => {
+  // The test advances the model through both deadlines itself. Keep a slow
+  // browser from crossing the first one during the initial navigation.
+  await page.clock.setFixedTime(Date.now());
   await boot(page);
   await page.evaluate(() => {
     const { model: m, hud } = window.__game;
@@ -184,6 +187,8 @@ test('Star Bonus patches both gates, boost, room and receipt, rejecting a stale 
   await expect(
     bonus(page).locator('[data-bonus-resource="gold"] [data-star-bonus-reward]'),
   ).toHaveText('1,500,000');
+  await expect(bonus(page).getByRole('alert')).toContainText('Reward changed');
+  await expect(page.locator('#toast.show')).toHaveCount(0);
   const quote = await page.evaluate(() => window.__game.model.starBonusReview);
   for (const [width, height] of [
     [320, 568],
@@ -294,7 +299,24 @@ test('the Star Bonus overview opens on the current Town Hall and returns to eith
     );
     await expect(track.locator('[data-bonus-level="7"] [data-amount="shiny"]')).toHaveText('–');
     await expect(track.locator('[data-bonus-level="18"] [data-amount="starry"]')).toHaveText('2');
-    await expect(current.locator('.bonus-townhall')).toHaveJSProperty('complete', true);
+    // A cached portrait can finish before the panel, rim and reward plates.
+    await popup.evaluate(async (panel) => {
+      const urls = new Set<string>();
+      const visible = panel.querySelectorAll<HTMLElement>('article, .bonus-amounts, .bonus-ores, img');
+      const viewport = panel.getBoundingClientRect();
+      for (const el of visible) {
+        const box = el.getBoundingClientRect();
+        if (box.right < viewport.left || box.left > viewport.right) continue;
+        if (el instanceof HTMLImageElement) urls.add(el.src);
+        else urls.add(getComputedStyle(el, el.matches('article') ? '::before' : null).backgroundImage.split('"')[1]);
+      }
+      urls.add(getComputedStyle(panel).borderImageSource.split('"')[1]);
+      await Promise.all([...urls].map((src) => {
+        const image = new Image();
+        image.src = src;
+        return image.decode();
+      }));
+    });
     await page.screenshot({ path: `output/menu-evidence/star-bonus-19/overview-${width}.png` });
     await expect(track.locator('[data-bonus-level="19"] [data-amount="starry"]')).toHaveText('3');
     for (const level of [1, 19]) {
@@ -455,4 +477,115 @@ test('APK snack packs show milestones, two separate drops and a usable inventory
   });
   await page.screenshot({path:`${dir}/active-390.png`});
   expect(await page.evaluate(()=>window.__game.model.snackActive('battle-bake-3'))).toBe(true);
+});
+
+test('Star Bonus shows all six star counts and stable reward columns on phones', async ({
+  page,
+}, info) => {
+  await boot(page);
+  await page.evaluate(() => {
+    const { model: m, hud } = window.__game;
+    m.state.starBonus = { stars: 0, readyAt: 0, boostUntil: m.clock + 3600000 };
+    hud.show('achievements');
+  });
+  const card = bonus(page);
+  await panel(page).locator('[data-action="achievement-jump:bonus"]').tap();
+  const track = card.getByRole('progressbar');
+  const stars = card.locator('.star-bonus-stars');
+  const handle = await stars.elementHandle();
+  for (let count = 0; count <= 5; count++) {
+    await page.evaluate((count) => {
+      const { model: m, hud } = window.__game;
+      m.state.starBonus!.stars = count;
+      m.state.starBonus!.smallClaimed = count >= 2 ? true : undefined;
+      hud.updateLive();
+    }, count);
+    await expect(track).toHaveAttribute('aria-valuenow', String(count));
+    expect(await handle!.evaluate((el) => el.isConnected)).toBe(true);
+    expect(await stars.locator('[data-pack-earned]').isVisible()).toBe(count >= 2);
+    const edge = await stars.evaluate((el) =>
+      parseFloat(getComputedStyle(el).getPropertyValue('--earned')),
+    );
+    expect(Math.abs(edge - count * 20)).toBeLessThan(4);
+    if (count === 5) await expect(collect(page)).toBeEnabled();
+    else await expect(collect(page)).toBeDisabled();
+  }
+  await expect(card.locator('[data-bonus-resource]:visible')).toHaveCount(6);
+  await expect(card.locator('[data-bonus-resource=gold] [data-star-bonus-reward]')).toHaveText(
+    '6,000,000',
+  );
+  for (const [width, height] of [
+    [320, 568],
+    [390, 844],
+    [440, 800],
+    [490, 800],
+    [568, 320],
+    [1024, 768],
+  ]) {
+    await page.setViewportSize({ width, height });
+    await expect(card.locator('.star-bonus-head')).toBeFocused();
+    await expect(card.locator('.star-bonus-head')).toBeInViewport({ ratio: 0.98 });
+    await expect(collect(page)).toBeInViewport({ ratio: 0.98 });
+    await page.evaluate(() => document.fonts.ready.then(() => true));
+    expect(
+      await card.evaluate((el) =>
+        Array.from(el.querySelectorAll('td,th,.star-bonus-actions button'))
+          .filter((cell) => cell.scrollWidth > cell.clientWidth + 1)
+          .map((cell) => cell.textContent),
+      ),
+    ).toEqual([]);
+    await page.screenshot({ path: info.outputPath('reward-' + width + '.png') });
+  }
+  expect(
+    await card.evaluate((el) => {
+      const { hud } = window.__game;
+      hud.updateLive();
+      const observer = new MutationObserver(() => {});
+      observer.observe(el, {
+        attributes: true,
+        childList: true,
+        characterData: true,
+        subtree: true,
+      });
+      hud.updateLive();
+      const count = observer.takeRecords().length;
+      observer.disconnect();
+      return count;
+    }),
+  ).toBe(0);
+});
+
+test('Town Hall rewards keep the browsed tier through rotation and mixed input', async ({ page }) => {
+  await boot(page);
+  await page.evaluate(() => {
+    const { model, hud } = window.__game;
+    model.townhall!.level = 8;
+    hud.show('achievements');
+    hud.render();
+  });
+  await bonus(page).locator('[data-action="bonus-info"]').tap();
+  await page.locator('[data-panel="bonus-info"] [data-action="bonus-tiers"]').tap();
+  const track = page.locator('.bonus-track');
+  const tier = (level: number) => track.locator(`[data-bonus-level="${level}"]`);
+  await expect(tier(8)).toBeFocused();
+  await track.hover();
+  await page.mouse.wheel(0, 120);
+  await expect(tier(9)).toBeFocused();
+  await page.keyboard.press('ArrowRight');
+  await expect(tier(10)).toBeFocused();
+  await page.setViewportSize({ width: 844, height: 390 });
+  await expect(tier(10)).toBeInViewport({ ratio: 0.98 });
+  await page.keyboard.press('ArrowLeft');
+  await expect(tier(9)).toBeFocused();
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect(tier(9)).toBeInViewport({ ratio: 0.98 });
+  await tier(14).evaluate((el) => el.scrollIntoView({ inline: 'center' }));
+  await page.keyboard.press('ArrowRight');
+  await expect(tier(15)).toBeFocused();
+  for (const [key, level] of [['Home', 1], ['End', 19]] as const) {
+    await page.keyboard.press(key);
+    await expect(tier(level)).toBeFocused();
+    await expect(tier(level)).toBeInViewport({ ratio: 0.98 });
+  }
+  await expect(tier(8)).toHaveAttribute('aria-current', 'true');
 });

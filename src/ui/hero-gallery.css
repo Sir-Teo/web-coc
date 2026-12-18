@@ -16,9 +16,6 @@
     background: linear-gradient(#654e41, #48372d);
     border-bottom: 2px solid #261a15;
     padding-inline: 10px;
-    &:not(:has(.panel-back-btn)) .panel-heading {
-      padding-left: calc(clamp(44px, 8cqi, 50px) + 2px);
-    }
     .close-btn::before {
       background-image: url('/assets/hud-native/v19/hall-close.png');
     }
@@ -90,9 +87,6 @@
       cursor: pointer;
       &:enabled:hover {
         filter: brightness(1.1);
-      }
-      &:enabled:active {
-        scale: 0.97;
       }
       &:focus-visible {
         outline: 3px solid #fff3a2;
@@ -471,6 +465,10 @@
         display: block;
         font: bold 12px 'Clash Text', sans-serif;
         margin-top: 3px;
+      }
+      .hall-coverage {
+        font-size: 11px;
+        color: #fff1b6;
       }
     }
     p {

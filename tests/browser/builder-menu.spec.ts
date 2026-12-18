@@ -75,7 +75,28 @@ test('the builder counter opens the builder menu, whose suggestions show each bu
     'Other upgrades:',
   ]);
   await expect(menu.locator('.working')).toContainText('Gold Storage');
-  // Measured in one pass: the window redraws each second for its countdowns.
+  const refresh = await page.evaluate(() => {
+    const { model, hud } = window.__game;
+    const original = model.upgradeIssue;
+    const wallet = model.state.gold;
+    let quotes = 0;
+    model.upgradeIssue = (...args) => {
+      quotes++;
+      return original.apply(model, args);
+    };
+    try {
+      for (let i = 0; i < 8; i++) hud.updateLive();
+      const passive = quotes;
+      model.state.gold = 0;
+      hud.updateLive();
+      return { passive, changed: quotes > passive };
+    } finally {
+      model.upgradeIssue = original;
+      model.state.gold = wallet;
+      hud.updateLive();
+    }
+  });
+  expect(refresh).toEqual({ passive: 0, changed: true });
   const heights = await menu
     .locator('.builder-option')
     .evaluateAll((rows) => rows.map((row) => row.getBoundingClientRect().height));

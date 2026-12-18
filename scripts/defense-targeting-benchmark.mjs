@@ -6,6 +6,7 @@ import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 
 const baseline = process.argv.find((arg) => arg.startsWith('--baseline='))?.slice(11);
+const revenge = process.argv.includes('--revenge');
 const source = baseline
   ? execFileSync('git', ['show', `${baseline}:src/game/native-defenses.ts`], { encoding: 'utf8' })
   : null;
@@ -20,6 +21,8 @@ const server = await createServer({
           enforce: 'pre',
           load(id) {
             if (id.endsWith('/src/game/native-defenses.ts')) return source;
+            if (revenge && id.endsWith('/src/game/native-defense-stats.ts'))
+              return execFileSync('git', ['show', `${baseline}:src/game/native-defense-stats.ts`], { encoding: 'utf8' });
           },
         },
       ]
@@ -34,9 +37,17 @@ try {
     const model = new GameModel();
     model.startBattle(0, true);
     const battle = model.battle;
-    battle.buildings = Array.from({ length: 40 }, (_, i) =>
-      makeBuilding(100 + i, 'monolith', 20, 20),
+    const towers = Array.from({ length: 40 }, (_, i) =>
+      makeBuilding(100 + i, revenge ? 'revengetower' : 'monolith', 20, 20),
     );
+    battle.buildings = [...towers];
+    if (revenge) {
+      for (let i = 0; i < 50; i++) {
+        const ruin = makeBuilding(200 + i, 'cannon', 1, 1);
+        ruin.hp = 0;
+        battle.buildings.push(ruin);
+      }
+    }
     battle.units = Array.from({ length: 512 }, (_, i) => ({
       id: 1000 + i,
       kind: 'giant',
@@ -54,7 +65,7 @@ try {
     // A late-array target exposes a full ID lookup too, rather than measuring
     // only the first unit. Hold fire so this isolates target validation.
     battle.nativeDefenses = Object.fromEntries(
-      battle.buildings.map((b) => [
+      towers.map((b) => [
         b.id,
         {
           clock: 0,
@@ -70,7 +81,7 @@ try {
       battle.elapsed = tick * 0.05;
       // Invalidate the lock once, exercising the unchanged replacement path.
       if (tick === 200) battle.units[511].hp = 0;
-      for (const tower of battle.buildings) stepNativeDefense(ctx, tower, 0.05);
+      for (const tower of towers) stepNativeDefense(ctx, tower, 0.05);
     }
     const duration = performance.now() - start;
     if (run >= 2) results.push(duration);
@@ -81,6 +92,7 @@ try {
     JSON.stringify(
       {
         implementation: baseline ?? 'working tree',
+        defense: revenge ? 'Revenge Tower, stage four' : 'Monolith',
         scenario: '40 sticky defenses, 512 units, 400 ticks, one target death',
         warmup: 2,
         runs: results,

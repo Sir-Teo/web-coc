@@ -184,6 +184,25 @@ export function updateLineup(
   });
 }
 
+function updateChip(chip: HTMLButtonElement, stack: Stack) {
+  const { label, family, image, count, level } = stack;
+  // Hero mode can change the portrait while the stack and level stay the same.
+  if (family === 'hero') {
+    const portrait = chip.querySelector('img')!;
+    if (portrait.getAttribute('src') !== image) portrait.src = image;
+  }
+  const title =
+    family === 'hero'
+      ? `Manage ${label}, level ${level}`
+      : `Remove one ${label}, level ${level}, ${count} ready`;
+  if (chip.title === title) return;
+  chip.title = title;
+  chip.setAttribute('aria-label', title);
+  setText(chip.querySelector('b'), family === 'hero' ? '' : '×' + count);
+  setText(chip.querySelector('small'), String(level));
+  chip.classList.toggle('large-stack', count >= 100);
+}
+
 function updateRow(row: HTMLElement, stacks: Stack[], drawer: HTMLElement) {
   if (!stacks.length) {
     if (
@@ -201,6 +220,15 @@ function updateRow(row: HTMLElement, stacks: Stack[], drawer: HTMLElement) {
     }
     return;
   }
+  // Held Add/Remove normally changes only a count. Reconcile nodes only on roster edits.
+  const children = row.children;
+  if (
+    children.length === stacks.length &&
+    stacks.every((stack, i) => (children[i] as HTMLElement).dataset.action === stack.action)
+  ) {
+    for (let i = 0; i < stacks.length; i++) updateChip(children[i] as HTMLButtonElement, stacks[i]);
+    return;
+  }
   row.querySelector('.army-overview-empty')?.remove();
   const mounted = Array.from(row.querySelectorAll<HTMLButtonElement>('.army-chip'));
   const buttons = new Map(mounted.map((b) => [b.dataset.action, b]));
@@ -208,27 +236,23 @@ function updateRow(row: HTMLElement, stacks: Stack[], drawer: HTMLElement) {
   const visibleActions = new Set(stacks.map((s) => s.action));
   for (const b of mounted) if (!visibleActions.has(b.dataset.action!)) b.remove();
   let added: HTMLButtonElement | undefined;
-  stacks.forEach(({ action, label, family, image, count, level }, index) => {
+  stacks.forEach((stack, index) => {
+    const { action, family, image } = stack;
     let chip = buttons.get(action);
     if (!chip) {
       chip = document.createElement('button');
       chip.className = 'army-chip ' + family;
       chip.dataset.action = action;
-      chip.innerHTML = `<img alt="" draggable="false"><b></b><small></small>${family === 'hero' ? '' : '<span class="army-chip-minus" aria-hidden="true"></span>'}`;
-      chip.querySelector('img')!.src = image;
+      const contents = '<img alt="" draggable="false"><b></b><small></small>';
+      chip.innerHTML =
+        family === 'hero'
+          ? contents
+          : `<span class="army-chip-art">${contents}<span class="army-chip-minus" aria-hidden="true"></span></span>`;
+      if (family !== 'hero') chip.querySelector('img')!.src = image;
       if (mounted.length) added = chip;
     }
-    if (row.children[index] !== chip) row.insertBefore(chip, row.children[index] ?? null);
-    const title =
-      family === 'hero'
-        ? `Manage ${label}, level ${level}`
-        : `Remove one ${label}, level ${level}, ${count} ready`;
-    if (chip.title !== title) {
-      chip.title = title;
-      chip.setAttribute('aria-label', title);
-      chip.querySelector('b')!.textContent = family === 'hero' ? '' : '×' + count;
-      chip.querySelector('small')!.textContent = String(level);
-    }
+    if (children[index] !== chip) row.insertBefore(chip, children[index] ?? null);
+    updateChip(chip, stack);
   });
   if (focused >= 0 && !mounted[focused].isConnected)
     (row.children[Math.min(focused, stacks.length - 1)] as HTMLElement).focus({

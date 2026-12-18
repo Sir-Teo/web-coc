@@ -1,3 +1,5 @@
+import { finishPushTargeting } from './native-attack-windup';
+import { advanceOpening } from './opening-missions';
 import {
   SQUADS, SQUAD_KEYS, squadSpace, hasSquads, isSquad, validSquadStock, formationAt,
   type SquadLevels, type SquadKind, type SquadStock, type SquadArrival,
@@ -8,6 +10,8 @@ import { LIMITED_WALL_LEVEL, remainingWallUpgrades, WALL_UPGRADE_LIMIT } from '.
 import { townHallWeapon } from './construction';
 import { spawnGarrisonDefender } from './garrison-combat';
 import { occupancy, validArrangement } from './layout-migration';
+import { deploymentSize } from '../../reference/hud/settings-19.json';
+import openingRaid from '../../reference/campaign/opening-raid-19.json' with { type: 'json' };
 import attackControls from '../../reference/hud/battle-controls-19.json' with { type: 'json' };
 import layoutSource from '../../reference/hud/layouts-19.json' with { type: 'json' };
 import editorSource from '../../reference/hud/editor-views-19.json' with { type: 'json' };
@@ -24,7 +28,8 @@ import { stepSpiritFox } from './native-spirit-fox';
 import { deployedLevels, discardRaidReplay, type RaidLevels } from './raid-history';
 import { prepareSiegeCargo, type SiegeCargoEntry, type SiegeCargoSetup } from './siege-cargo';
 import { nativeGlobal, nativeRow, num } from './native-data';
-import { advanceBoostedHelper } from './helper-potion-timing';
+import { workPeriods } from './work-periods';
+import { advanceWorkHelper } from './helper-potion-timing';
 import { encodeArmy, decodeSharedArmy } from './army-share';
 import { siegeSelfDestructAbility } from './native-siege-release';
 import type { RollingLogShot } from './native-log-launcher';
@@ -514,11 +519,11 @@ import {
   type NativeDefenseState,
   type NativePiercingShot,
 } from './native-defenses';
-import { localBoostEnd } from './collector-boost';
-import { collectionQuote } from './collection';
+import { collectorStatus } from './collector-boost';
+import { collectionQuote, storageFullMessage } from './collection';
 import { buildingMaxHp, superchargeBonus, superchargeQuote } from './native-supercharge';
 import {
-  collectorProduction, isCollector, produceCollector, productionSeconds, resourcePotionMultiplier,
+  isCollector, produceCollector, productionSeconds,
 } from './collector-production';
 import {
   MERGED_KINDS,
@@ -732,6 +737,8 @@ export interface BattleReceipt {
   bonus?: { locked: boolean; before: number; earned: number; after: number; readyAt: number; deposit?: StarBonusDeposit };
 }
 export interface RaidRecord {
+  /** Historical storage receipt only. Older records lack this breakdown. */
+  leagueReward?: BattleReceipt['leagueReward'];
   catalog?: CampaignCatalog;
   id: number;
   at: number;
@@ -814,6 +821,7 @@ export interface Save {
   starter?: StarterState;
   /** Helper Hut helpers bought with gems; see helpers.ts. */
   helpers?: Helpers;
+  prospector?: import('./prospector').ProspectorSeason;
   army: Army;
   queue: QueueItem[];
   spells: SpellBook;
@@ -830,6 +838,14 @@ export interface Save {
   tutorial: boolean;
   /** The opening Goblin raid on this village has been watched (or skipped). */
   goblinRaidSeen?: boolean;
+  /** New guided villages only. Older villages keep their existing coach and army. */
+  openingMissions?: true;
+  openingStep?: number;
+  /** The package points to the Builder menu after the first Hall upgrade. */
+  builderHint?: true;
+  starterHint?: 'launcher' | 'rewards';
+  openingCredit?: { gold?: number; elixir?: number };
+  firstName?: string;
   /** Retired local quests; kept so older saves still load. */
   claimedQuests?: string[];
   achievements?: AchievementState;
@@ -996,6 +1012,14 @@ export interface Battle {
   nativeSmasherTownHall?: true;
   /** Version 309 uses package 19.32.20 character attributes and summons. */
   nativeTroopBalance19?: true;
+  /** Version 334 applies the package damage threshold to earlier Yeti tiers too. */
+  nativeMiteDamage19?: true;
+  /** Version 335 detects active untargetable allies for same-altitude rage. */
+  nativeRageProximity?: true;
+  /** Version 336 honors PickNewTargetAfterPushback on landing. */
+  nativePushRetarget?: true;
+  /** Version 337 keeps posted heroes on their attack cadence while idle or returning. */
+  nativeHeroGuard?: true;
   /** Version 310 uses the revised Bat Spell counts at levels 6–8. */
   nativeBatSwarm19?: true;
   /** Version 69: penetrating equipment damages each spawned defender directly once. */
@@ -1535,6 +1559,7 @@ export interface Battle {
   spellLevels?: SpellBook;
   index: number;
   practice: boolean;
+  tutorialGoblins?: true;
   /** A ladder match against a native layout: timed, trophies at stake, no loot. */
   ladder?: LadderMatch;
   /** A Practice Mode level: fought with the army it provides, not the player's own. */
@@ -1684,6 +1709,7 @@ export type FX = {
   toX?: number;
   toY?: number;
   color?: number;
+  resource?: Resource;
   text?: string;
   spell?: SpellKind;
   radius?: number;
@@ -1719,13 +1745,21 @@ export type FX = {
 };
 export const PREP_SECONDS = attackControls.prepSeconds;
 export const BATTLE_SECONDS = attackControls.battleSeconds;
+// Exact cardinal offsets keep a four-troop burst on the outermost legal
+// line. cos(3π/2) can otherwise move x = 1 just outside the battlefield.
+const RAPID_OFFSETS = [[0, 0.55], [-0.55, 0], [0, -0.55]] as const;
 export const DEPLOYMENT_BOUNDARY_WARNING = attackControls.labels.INVALID_PLACEMENT;
 export const SPELL_BOUNDARY_WARNING = `Cast within ${attackControls.spellCastMargin} tiles of the battlefield.`;
 /** The opening Goblin raid: how many goblins, and the step its recording advances by. */
-export const GOBLIN_RAID_SIZE = 10;
+export const GOBLIN_RAID_SIZE = openingRaid.count;
 const GOBLIN_RAID_TICK = 0.05;
-// The minimum keeps the smallest 52px landscape cards above the 44px touch target.
-export const DEPLOYMENT_SIZE = { min: 85, normal: 100, max: 115 } as const;
+// Portable saves accept both device ranges. Resizing never rewrites the preference.
+export const DEPLOYMENT_SIZE = {
+  ...deploymentSize,
+  min: Math.min(deploymentSize.phone.min, deploymentSize.tablet.min),
+  max: Math.max(deploymentSize.phone.max, deploymentSize.tablet.max),
+  normal: 100,
+} as const;
 
 export const BATTLE_SPEEDS = [1, 2, 4] as const;
 export type BattleSpeed = (typeof BATTLE_SPEEDS)[number];
@@ -1957,6 +1991,7 @@ export class GameModel {
     ].filter((stars) => stars > 0).length;
     this.state.dark ??= 0;
     this.tick(now);
+    if (this.state.openingStep || this.state.openingCredit) advanceOpening(this);
   }
   /** The operating system asks for reduced motion. Set by the page; never saved. */
   systemReducedMotion = false;
@@ -2009,6 +2044,11 @@ export class GameModel {
     this.changed(true);
   }
   changed(passive = false) {
+    if (!passive && this.state.starterHint && this.townhallLevel >= STARTER_END_TOWN_HALL)
+      delete this.state.starterHint;
+    if (!passive && this.state.builderHint && this.townhallLevel >= openingRaid.builderHint.retireAt)
+      delete this.state.builderHint;
+    if (!passive && (this.state.openingStep || this.state.openingCredit)) advanceOpening(this);
     this.revision++;
     if (!passive) this.structuralRevision++;
     // A covered magic-item action publishes its final state after consuming the item.
@@ -2090,9 +2130,8 @@ export class GameModel {
     return true;
   }
   /** A Treasure pack priced now: what it adds, its gems and why it cannot be bought, if so. */
-  resourcePack(resource: GemResource, share: TreasurePack['share']) {
-    const capacity = this.resourceCap(resource),
-      amount = packAmount(share, this.state[resource], capacity),
+  resourcePack(resource: GemResource, share: TreasurePack['share'], capacity = this.resourceCap(resource)) {
+    const amount = packAmount(share, this.state[resource], capacity),
       gems = resourceGems(resource, amount);
     const issue = this.battle
       ? 'Return home to buy resources.'
@@ -2103,13 +2142,24 @@ export class GameModel {
           : null;
     return { amount, gems, issue };
   }
+  /** The fixed pack stays locked. A smaller fill requires separate, explicit approval. */
+  treasureOffer(resource: GemResource, share: TreasurePack['share'], capacity = this.resourceCap(resource)) {
+    const fixed = this.resourcePack(resource, share, capacity);
+    const fillInstead = !fixed.amount && share !== 100 && capacity - this.state[resource] >= 1;
+    const quote = fillInstead ? this.resourcePack(resource, 100, capacity) : fixed;
+    return { quote, capacity, fillInstead };
+  }
   /** Buys a Treasure pack with gems. */
   buyResourcePack(
     resource: GemResource,
     share: TreasurePack['share'],
-    reviewed?: { amount: number; gems: number },
+    reviewed?: { amount: number; gems: number; fillInstead?: boolean },
   ) {
-    const pack = this.resourcePack(resource, share);
+    const { quote: pack, fillInstead } = this.treasureOffer(resource, share);
+    if (fillInstead !== !!reviewed?.fillInstead) {
+      this.notify('The Treasure quote changed. Review the current pack before buying.');
+      return false;
+    }
     if (pack.issue) {
       this.notify(pack.issue);
       return false;
@@ -2182,7 +2232,7 @@ export class GameModel {
     if (this.battle) return false;
     const o = this.obstacles.find((o) => o.id === id);
     if (!o?.removeEnd) return false;
-    const cost = gemCost((o.removeEnd - this.clock) / 1000);
+    const cost = this.finishCost({ upgradeEnd: o.removeEnd });
     if (this.state.gems < cost) {
       this.notify('Not enough gems.');
       return false;
@@ -2846,6 +2896,8 @@ export class GameModel {
     return this.troopLevel(kind) + (superOriginal(kind) ? superLevelOffset(kind) : 0);
   }
   troopStats(kind: DeployTroopKind, level = this.troopLevel(kind)) {
+    if (kind === 'goblin' && this.battle?.tutorialGoblins)
+      return { ...troopStatsAt(kind, 1), hp: openingRaid.hp, speed: openingRaid.speed };
     if (kind === 'wallbreaker' && (!this.battle || this.battle.nativeWallBreakerWindup)) {
       const source = nativeUnitStats(kind, level);
       return {
@@ -3011,7 +3063,7 @@ export class GameModel {
     if (this.battle) return;
     const r = this.state.research;
     if (!r) return;
-    const cost = gemCost((r.end - this.clock) / 1000);
+    const cost = this.finishCost({ upgradeEnd: r.end });
     if (this.state.gems < cost) return this.notify('Not enough gems.');
     this.state.gems -= cost;
     r.end = this.clock;
@@ -3042,6 +3094,12 @@ export class GameModel {
     return this.achievements.filter((a) => a.ready).length;
   }
   /** The Starter Challenges run until the Town Hall reaches 7, when every tier is granted. */
+  acknowledgeStarterHint(step: 'launcher' | 'rewards') {
+    if (this.state.starterHint !== step || !this.starterActive || this.battle || this.editing) return;
+    if (step === 'launcher') this.state.starterHint = 'rewards';
+    else delete this.state.starterHint;
+    this.changed();
+  }
   get starterActive() {
     const level = this.townhallLevel;
     return (
@@ -3093,11 +3151,8 @@ export class GameModel {
   }
   /** A single panel read shares storage scans. Actual payouts always quote again. */
   private starterReview() {
-    return {
-      active: this.starterActive,
-      gold: this.resourceCap('gold'),
-      elixir: this.resourceCap('elixir'),
-    };
+    const { gold, elixir } = this.resourceCaps();
+    return { active: this.starterActive, gold, elixir };
   }
   get starterPassPreview() {
     const challenges = this.starterChallenges;
@@ -3138,7 +3193,15 @@ export class GameModel {
     return STARTER_TIERS.map((_, index) => this.starterTierIssueAt(index, points, review));
   }
   get starterClaimable() {
-    return this.starterTierIssues.filter((issue) => issue === null).length;
+    if (!this.starterActive) return 0;
+    const points = this.starterPoints;
+    const review = this.starterReview();
+    let ready = 0;
+    for (let i = 0; i < STARTER_TIERS.length; i++) {
+      if (points < STARTER_TIERS[i].score) continue;
+      if (this.starterTierIssueAt(i, points, review) === null) ready++;
+    }
+    return ready;
   }
   /** The whole-unit resource grant, or items kept/sold, at the current destination. */
   starterRewardGrant(index: number): StarterGrant | null {
@@ -3185,8 +3248,8 @@ export class GameModel {
     };
   }
   /** Pays precisely the quoted whole units, preserving surplus balances. */
-  private payStarterTier(index: number): StarterGrant {
-    const grant = this.starterRewardGrant(index)!;
+  private payStarterTier(index: number, review?: ReturnType<GameModel['starterReview']>): StarterGrant {
+    const grant = this.quoteStarterReward(index, review)!;
     const { kind, amount, item } = grant.reward;
     if (kind === 'gold' || kind === 'elixir') this.state[kind] += grant.kept;
     else if (kind === 'gems') this.state.gems += grant.gems;
@@ -3223,8 +3286,10 @@ export class GameModel {
     if (this.state.starter?.ended) return;
     const starter = (this.state.starter ??= emptyStarter());
     this.starterFinalGrants = [];
+    // Capacity is fixed at completion. Each grant still sees the balance left by the previous one.
+    const review = this.starterReview();
     for (let i = 0; i < STARTER_TIERS.length; i++)
-      if (!starter.claimed.includes(i)) this.starterFinalGrants.push(this.payStarterTier(i));
+      if (!starter.claimed.includes(i)) this.starterFinalGrants.push(this.payStarterTier(i, review));
     starter.ended = true;
     this.notify('The Starter Challenges are complete: every reward is yours!');
   }
@@ -3321,7 +3386,7 @@ export class GameModel {
     }
   }
   get chiefName() {
-    return this.state.chief?.name ?? defaultChief;
+    return this.state.chief?.name ?? this.state.firstName ?? defaultChief;
   }
   get chiefLevel() {
     return chiefProgress(this.state.xp).level;
@@ -3359,17 +3424,29 @@ export class GameModel {
   /** Current hourly pace, before the next collector fills or a potion expires. */
   productionPerHour(kind: GemResource) {
     const hallBonus = this.townHallBoostEnd('resources');
-    const potion = this.state.boosts?.resources;
     let total = 0;
     for (const b of this.state.buildings) {
-      if (!isCollector(b.kind) || producedResource(b.kind) !== kind || b.upgradeEnd || b.constructing)
-        continue;
-      const { perHour, capacity } = collectorProduction(b.kind, b.level, b.supercharge);
-      if (b.stored >= capacity) continue;
-      const boosted = localBoostEnd(b, this.clock, potion);
-      total += perHour * (hallBonus || boosted ? resourcePotionMultiplier : 1);
+      if (producedResource(b.kind) === kind)
+        total += collectorStatus(this, b, hallBonus)!.rate;
     }
     return total;
+  }
+  /** One current snapshot for multi-resource reviews. Never persist it across village edits. */
+  resourceCaps(): Record<Resource, number> {
+    let hall = 1, gold = 0, elixir = 0, dark = 0;
+    for (const b of this.state.buildings) {
+      if (b.kind === 'townhall') hall = b.level;
+      else if (!b.constructing) {
+        if (b.kind === 'goldstorage') gold += storageCapacity(b.level);
+        else if (b.kind === 'elixirstorage') elixir += storageCapacity(b.level);
+        else if (b.kind === 'darkstorage') dark += darkStorageCapacity(b.level);
+      }
+    }
+    return {
+      gold: gold + townHallCapacity(hall, 'gold'),
+      elixir: elixir + townHallCapacity(hall, 'elixir'),
+      dark: dark + townHallCapacity(hall, 'dark'),
+    };
   }
   resourceCap(kind: Resource) {
     // The original counts the Town Hall's own store toward every cap, stores on top of it.
@@ -3396,6 +3473,13 @@ export class GameModel {
     const inBattle = !!this.battle && !this.battle.finished;
     let changed = false;
     let structural = false;
+    const season = this.state.prospector;
+    // Refresh the selected hut once when its seasonal badge changes, even
+    // when there are no production or upgrade events during this tick.
+    if (season && this.state.lastTick < season.expiresAt &&
+        (now >= season.expiresAt ||
+          (season.readyAt !== undefined && this.state.lastTick < season.readyAt && now >= season.readyAt)))
+      structural = changed = true;
     const completed: string[] = [];
     if (
       !this.state.obstacles ||
@@ -3410,14 +3494,15 @@ export class GameModel {
       this.state.obstacleGrowth ??= initialObstacleGrowth(this.obstacles, now);
       structural = changed = true;
     }
-    const snackChange = this.advanceSnacks(now);
-    if (snackChange) changed = true;
-    if (snackChange === 'state') structural = true;
-    // Shared potion/helper jobs advance together before any timer completes this tick.
-    const helperResults = new Map<HelperKind, ReturnType<typeof advanceHelper>>();
+    // Combine work rates before resolving completions and collector production.
+    let helperResults: Map<HelperKind, ReturnType<typeof advanceHelper>> | undefined;
     for (const kind of ['builders', 'laboratory', 'pets'] as const) {
       const boost = this.state.boosts?.[kind];
+      const snack = this.state.snacks?.[kind === 'builders' ? 'builder-bite' : 'study-soup'];
+      if (!boost && !snack?.end && !(snack && snack.autoAt[0] <= now)) continue;
       const effect = MAGIC_ITEMS[boostItem(kind)].effect as { multiplier: number };
+      const periods = workPeriods(kind, boost, effect.multiplier, this.state.snacks, this.state.lastTick, now);
+      if (!periods.length) continue;
       const helperKind =
         kind === 'builders' ? 'builder' : kind === 'laboratory' ? 'lab' : undefined;
       const helper = helperKind && this.state.helpers?.[helperKind];
@@ -3425,31 +3510,27 @@ export class GameModel {
       const target = helper?.job?.target;
       const sameCategory =
         target && (kind === 'builders' ? !('research' in target) : 'research' in target);
-      if (
-        sameCategory &&
-        boost &&
-        Math.min(now, boost.end) > boost.applied &&
-        helper?.job &&
-        this.helperTimer(helper.job.target)
-      ) {
+      if (sameCategory && helper?.job && this.helperTimer(helper.job.target)) {
         sharedTarget = helper.job.target;
+        helperResults ??= new Map();
         helperResults.set(
           helperKind!,
-          advanceBoostedHelper(helperKind!, helper, boost, effect.multiplier, now, (target) =>
+          advanceWorkHelper(helperKind!, helper, periods, now, (target) =>
             this.helperTimer(target),
           ),
         );
       }
-      if (
-        boost &&
-        advanceBoost(boost, effect.multiplier, this.boostTimers(kind, sharedTarget), now)
-      )
-        changed = true;
+      const timers = this.boostTimers(kind, sharedTarget);
+      for (const period of periods)
+        if (advanceBoost(period, period.multiplier, timers, now)) changed = true;
+      if (boost) boost.applied = Math.max(boost.applied, Math.min(now, boost.end));
     }
-    // Helpers without a shared potion retain their ordinary work/rest integration.
+    // Consume automatic uses only after every affected job has seen the same schedule.
+    if (this.advanceSnacks(now)) structural = changed = true;
+    // Helpers without shared boosts retain their ordinary work/rest integration.
     for (const kind of HELPER_KINDS) {
       const h = this.state.helpers?.[kind];
-      const result = helperResults.has(kind)
+      const result = helperResults?.has(kind)
         ? helperResults.get(kind)
         : h && advanceHelper(kind, h, now, (target) => this.helperTimer(target));
       if (result) changed = true;
@@ -3463,7 +3544,16 @@ export class GameModel {
       ? this.startTownHallBoosts(hall.level + 1, hall.upgradeEnd)
       : undefined;
     if (previousUntil > this.state.lastTick && previousUntil <= now) structural = changed = true;
-    for (const b of this.state.buildings) {
+    // Only the TH7 transition pays the free track. Resolve jobs in deadline order
+    // for that tick, counting a store completed at the same instant before payout.
+    // The saved order still governs placement and partial collection afterwards.
+    const settlingPass = hall?.level === STARTER_END_TOWN_HALL - 1 &&
+      hall.upgradeEnd && hall.upgradeEnd <= now && !hall.improving && !hall.constructing;
+    const buildings = settlingPass
+      ? [...this.state.buildings].sort((a, b) =>
+          (a.upgradeEnd ?? Infinity) - (b.upgradeEnd ?? Infinity) || Number(a === hall) - Number(b === hall))
+      : this.state.buildings;
+    for (const b of buildings) {
       // Audited building health is derived from its level. Preserve the damage fraction
       // when loading prototype saves; recorded battle snapshots remain untouched.
       if (
@@ -3541,6 +3631,12 @@ export class GameModel {
           ),
           b.supercharge,
         );
+        // A second potion can extend beyond an earlier upgrade cancellation.
+        // Settle the elapsed interval first, then refresh the selected controls.
+        if (b.resourceBoostCanceledUntil !== undefined && b.resourceBoostCanceledUntil <= now) {
+          delete b.resourceBoostCanceledUntil;
+          structural = changed = true;
+        }
         if (b.gemBoostUntil !== undefined && b.gemBoostUntil <= now) {
           delete b.gemBoostUntil;
           structural = changed = true;
@@ -3561,34 +3657,47 @@ export class GameModel {
       growth.gemBoxAt = Math.floor(now) + GEM_BOX_PERIOD;
       changed = true;
     }
-    const nextGrowth = growth.nextAt;
-    const obstacleEvents = advanceObstacles(this.obstacles, this.placedBuildings, growth, now, [
-      ...decorationFootprints(this.decorations),
-      ...villageObjectFootprints(this.townhallLevel),
-      ...this.editorTiles,
-      ...(this.dragOrigin ? [this.dragOrigin] : []),
-    ], this.state.stashedObstacles);
-    if (growth.nextAt !== nextGrowth) changed = true;
-    if (obstacleEvents.grown.length) structural = changed = true;
-    for (const o of obstacleEvents.removed) {
-      if (this.selected === -o.id) this.selected = null;
-      // Gems from the reward cycle, or the Gem Box's own 25; Sharp Stones pay nothing.
-      const d = OBSTACLES[o.kind];
-      let gems = 0;
-      if (d.loot === 'gems' && d.lootCount !== undefined) gems = d.lootCount;
-      else if (d.loot === 'gems') {
-        gems = OBSTACLE_GEMS[this.state.obstacleGemIndex ?? 0];
-        this.state.obstacleGemIndex =
-          ((this.state.obstacleGemIndex ?? 0) + 1) % OBSTACLE_GEMS.length;
+    // Footprints are only used when looking for a regrowth site. A removal can
+    // postpone a Gem Box opportunity but can never bring one forward.
+    const obstacles = this.obstacles;
+    const growthDue = growth.nextAt <= now || growth.gemBoxAt <= now;
+    if (growthDue || obstacles.some(o => o.removeEnd !== undefined && o.removeEnd <= now)) {
+      const nextGrowth = growth.nextAt;
+      const nextBox = growth.gemBoxAt;
+      const blockers = growthDue
+        ? [
+            ...decorationFootprints(this.decorations),
+            ...villageObjectFootprints(this.townhallLevel),
+            ...this.editorTiles,
+            ...(this.dragOrigin ? [this.dragOrigin] : []),
+          ]
+        : [];
+      const obstacleEvents = advanceObstacles(
+        obstacles, growthDue ? this.placedBuildings : [], growth, now, blockers,
+        this.state.stashedObstacles,
+      );
+      if (growth.nextAt !== nextGrowth || growth.gemBoxAt !== nextBox) changed = true;
+      if (obstacleEvents.grown.length) structural = changed = true;
+      for (const o of obstacleEvents.removed) {
+        if (this.selected === -o.id) this.selected = null;
+        // Gems from the reward cycle, or the Gem Box's own 25; Sharp Stones pay nothing.
+        const d = OBSTACLES[o.kind];
+        let gems = 0;
+        if (d.loot === 'gems' && d.lootCount !== undefined) gems = d.lootCount;
+        else if (d.loot === 'gems') {
+          gems = OBSTACLE_GEMS[this.state.obstacleGemIndex ?? 0];
+          this.state.obstacleGemIndex =
+            ((this.state.obstacleGemIndex ?? 0) + 1) % OBSTACLE_GEMS.length;
+        }
+        this.state.gems += gems;
+        structural = changed = true;
+        this.notify(`${OBSTACLES[o.kind].name} cleared! ${gems ? `+${gems} gems · ` : ''}+3 XP`);
+        this.gainXp(3);
+        this.countAchievements('clear_obstacles');
+        this.starterEvent({ type: 'ClearObstacles', amount: 1 });
+        if (!this.battle)
+          this.onEffect({ type: 'upgrade', x: o.x + d.size / 2, y: o.y + d.size / 2, gems });
       }
-      this.state.gems += gems;
-      structural = changed = true;
-      this.notify(`${OBSTACLES[o.kind].name} cleared! ${gems ? `+${gems} gems · ` : ''}+3 XP`);
-      this.gainXp(3);
-      this.countAchievements('clear_obstacles');
-      this.starterEvent({ type: 'ClearObstacles', amount: 1 });
-      if (!this.battle)
-        this.onEffect({ type: 'upgrade', x: o.x + d.size / 2, y: o.y + d.size / 2, gems });
     }
     if (this.heroHall && !this.state.king) {
       this.state.king = { level: 1 };
@@ -3683,7 +3792,7 @@ export class GameModel {
         type: 'collect',
         x: b.x + BUILDINGS[b.kind].size / 2,
         y: b.y + BUILDINGS[b.kind].size / 2,
-        color: k === 'gold' ? 0xffd34b : k === 'dark' ? 0x514076 : 0xd567ff,
+        resource: k,
         text: `+${amount.toLocaleString()}`,
       });
     }
@@ -3692,18 +3801,18 @@ export class GameModel {
       (k) => stored[k] > amounts[k] && !(k === 'dark' && needsDarkStorage),
     );
     const storageNotice = [
-      full.length
-        ? `Your ${full.map((k) => (k === 'dark' ? 'dark elixir' : k)).join(' and ')} storages are full.`
-        : '',
+      ...full.map(k => storageFullMessage(GEM_TEXTS[k])),
       needsDarkStorage ? 'Build a Dark Elixir Storage to hold what your drills bring up.' : '',
     ].filter(Boolean).join(' ');
     if (gold + elixir + dark) {
       this.state.stats.collected += gold + elixir + dark;
       this.starterEvent({ type: 'CollectResources', amount: gold, subject: 'Gold' });
       this.starterEvent({ type: 'CollectResources', amount: elixir, subject: 'Elixir' });
-      this.notify(
-        `Collected ${gold.toLocaleString()} gold · ${elixir.toLocaleString()} elixir${dark ? ` · ${dark.toLocaleString()} dark elixir` : ''}${storageNotice ? `. ${storageNotice}` : ''}`,
-      );
+      const received = (['gold', 'elixir', 'dark'] as const)
+        .filter(k => amounts[k] > 0)
+        .map(k => `${amounts[k].toLocaleString()} ${GEM_TEXTS[k]}`)
+        .join(' · ');
+      this.notify(`Collected ${received}${storageNotice ? `. ${storageNotice}` : ''}`);
       this.changed();
     } else if (storageNotice) this.notify(storageNotice);
     else if (unfinished) this.notify('That building keeps its resources until it is ready.');
@@ -3834,7 +3943,11 @@ export class GameModel {
     this.state.buildings.push(b);
     if (kind !== 'wall') this.state.stats.built = (this.state.stats.built ?? 0) + 1;
     this.placement = null;
-    this.selected = coachNeedsArmy ? null : b.id;
+    // A selected Cannon's action bar can cover Watch on a short phone.
+    const guidedPlacement = this.state.openingStep
+      ? openingRaid.missions[this.state.openingStep - 1]?.building === kind
+      : kind === 'cannon' && this.state.openingMissions && !this.state.goblinRaidSeen;
+    this.selected = coachNeedsArmy || guidedPlacement ? null : b.id;
     // Walls are laid in runs, so the tool stays in hand while another is affordable.
     if (
       kind === 'wall' &&
@@ -3929,11 +4042,26 @@ export class GameModel {
     const walls = selected.filter((b) => !b.constructing && !b.upgradeEnd && b.level < cap);
     return { selected, walls, limitIssue: this.wallLimitIssue(walls) };
   }
+  // Both buttons describe one selection. Share the total only within this
+  // render, since the purchase must recheck eligibility and wallet balances.
+  wallUpgradeOffers(ids: readonly number[]) {
+    const targets = this.wallUpgradeTargets(ids);
+    const gold = this.wallQuote(ids, 'gold', targets);
+    const elixir = this.wallQuote(ids, 'elixir', targets, gold.cost);
+    return { gold, elixir };
+  }
   wallUpgradeQuote(ids: readonly number[], resource: WallResource) {
     const targets =
       resource === 'gold' || resource === 'elixir' ? this.wallUpgradeTargets(ids) : null;
+    return this.wallQuote(ids, resource, targets);
+  }
+  private wallQuote(
+    ids: readonly number[],
+    resource: WallResource,
+    targets: ReturnType<GameModel['wallUpgradeTargets']>,
+    cost = targets?.walls.reduce((total, b) => total + this.upgradeCost(b), 0) ?? 0,
+  ) {
     const walls = targets?.walls ?? [];
-    const cost = walls.reduce((total, b) => total + this.upgradeCost(b), 0);
     const issue = this.battle
       ? 'Return home to upgrade walls.'
       : !targets
@@ -4107,6 +4235,7 @@ export class GameModel {
    */
   upgradeIssue(
     b: Building,
+    busyBuilders?: number | null,
   ): {
     kind: 'running' | 'maximum' | 'townhall' | 'prerequisite' | 'builders' | 'resources';
     reason: string;
@@ -4128,8 +4257,14 @@ export class GameModel {
       const reason = this.townHallHeroHallIssue(b.level);
       if (reason) return { kind: 'prerequisite', reason, requiredBuilding: 'herohall' };
     }
-    if (b.kind !== 'wall' && this.busy >= this.builders)
-      return { kind: 'builders', reason: `All ${this.builders} builders are busy.` };
+    if (b.kind !== 'wall') {
+      if (busyBuilders === undefined) {
+        const total = this.builders;
+        busyBuilders = this.busy >= total ? total : null;
+      }
+      if (busyBuilders !== null)
+        return { kind: 'builders', reason: `All ${busyBuilders} builders are busy.` };
+    }
     if (b.kind === 'townhall') {
       const issue = this.townHallMergeIssue(b.level);
       if (issue) {
@@ -4348,14 +4483,14 @@ export class GameModel {
     return true;
   }
   /** A Supercharge improves a fully upgraded building without changing its level. */
-  superchargeOffer(b: Building) {
+  superchargeOffer(b: Building, blocked?: boolean) {
     if (this.battle || b.upgradeEnd || b.constructing || b.level !== BUILDINGS[b.kind].maxLevel)
       return null;
     const quote = superchargeQuote(b.kind, b.supercharge);
     if (!quote) return null;
     const issue = this.townhallLevel < quote.townhall
       ? { kind: 'locked' as const, reason: `Supercharges need Town Hall ${quote.townhall}.` }
-      : this.busy >= this.builders
+      : (blocked ?? this.busy >= this.builders)
         ? { kind: 'busy' as const, reason: 'All builders are busy.' }
         : null;
     return { ...quote, issue };
@@ -5946,6 +6081,10 @@ export class GameModel {
    * those extras, so only offer it for explicit review in the Army drawer. */
   private lastLoadout(exact: boolean) {
     const army = { ...emptyArmy(), ...this.state.lastArmy };
+    // The opening grant is deployable before Wizard training unlocks. Keep the actual
+    // composition in the log, but refill only troops the Barracks can replace.
+    if (army.wizard > this.state.army.wizard && this.state.goblinRaidSeen && !this.troopUnlocked('wizard'))
+      army.wizard = this.state.army.wizard;
     const spells = { ...emptySpells(), ...this.state.lastSpells };
     if (!exact) {
       for (const k of SQUAD_KEYS) if (this.state.army[k])
@@ -5972,6 +6111,10 @@ export class GameModel {
   retrain(mode: 'refill' | 'replace' = 'refill') {
     if (!this.state.lastArmy) {
       this.notify('Complete a raid to save an army composition.');
+      return false;
+    }
+    if (this.state.openingStep === 3 && !this.armyReady && !this.state.lastArmy.swordsman) {
+      this.notify(this.barracksReady ? 'Train Barbarians to retry Payback.' : 'Build Barracks to train Barbarians.');
       return false;
     }
     const plan = mode === 'replace' ? this.lastArmyReplacement() : this.lastLoadout(false);
@@ -6179,11 +6322,7 @@ export class GameModel {
    */
   collectTreasury() {
     if (this.battle || !this.clanCastle) return false;
-    const { moved, remaining: treasury } = treasuryTransfer(this.treasury, this.state, {
-      gold: this.resourceCap('gold'),
-      elixir: this.resourceCap('elixir'),
-      dark: this.resourceCap('dark'),
-    });
+    const { moved, remaining: treasury } = treasuryTransfer(this.treasury, this.state, this.resourceCaps());
     for (const k of TREASURY_RESOURCES) this.state[k] += moved[k];
     const total = moved.gold + moved.elixir + moved.dark;
     if (!total) {
@@ -6429,19 +6568,21 @@ export class GameModel {
 
   /** Only the live village pays out. A replay never starts or consumes an effect. */
   get ladderReward() {
+    return this.quoteLeagueReward();
+  }
+  quoteLeagueReward(raid?: BattleResult, limits?: Record<Resource, number>) {
     const b = this.battle;
     if (!b?.ladder || !b.stars || !this.recordBattles || b.practice || this.replay) return;
     if (b.result) return this.battleReceipt?.leagueReward;
     // Reserve storage for the raid quote first. Both payouts share the same cap.
-    const loot = b.ladder.casual ? this.battleSettlementQuote() : null;
+    const caps = limits ?? this.resourceCaps();
+    const loot = b.ladder.casual ? (raid ?? this.battleSettlementQuote(caps)) : null;
     const balance = loot ? {
       gold: this.state.gold + loot.gold,
       elixir: this.state.elixir + loot.elixir,
       dark: this.state.dark + (loot.dark ?? 0),
     } : this.state;
-    return winBonus(this.townhallLevel, b.destruction, b.bake, balance, {
-      gold: this.resourceCap('gold'), elixir: this.resourceCap('elixir'), dark:this.resourceCap('dark')
-    });
+    return winBonus(this.townhallLevel, b.destruction, b.bake, balance, caps);
   }
   snackActive(kind: string) {
     if (kind === MORSEL) return !!this.morselBattles;
@@ -6463,34 +6604,19 @@ export class GameModel {
   private advanceSnacks(now: number) {
     const snacks = this.state.snacks;
     if (!snacks) return false;
-    let changed: false | 'state' | 'time' = false;
+    let changed = false;
     for (const kind of Object.keys(snacks) as Snack[]) {
       const timer = snacks[kind]!;
-      if (!timer.end && (timer.autoAt[0] > now || (!timer.autoAt.length && timer.uses))) continue;
-      const work = (to: number) => {
-        if (timer.start === undefined || !timer.end) return;
-        const applied = Math.max(this.state.lastTick, timer.start);
-        if (applied < Math.min(timer.end,to)) {
-          const targets = kind === 'builder-bite' ? this.boostTimers('builders') :
-            [...this.boostTimers('laboratory'), ...this.boostTimers('pets')];
-          if (advanceBoost({start:timer.start, end:timer.end, applied}, SNACKS[kind].rate, targets, to))
-            changed ||= 'time';
-          timer.start = Math.min(to, timer.end);
-        }
-        if (to >= timer.end) {
-          delete timer.start;
-          delete timer.end;
-          changed = 'state';
-        }
-      };
       while (timer.autoAt.length && timer.autoAt[0] <= now) {
-        const when = timer.autoAt[0];
-        work(when);
         this.spendItem(kind);
-        activateSnack(kind, timer, when, this.state);
-        changed = 'state';
+        activateSnack(kind, timer, timer.autoAt[0], this.state);
+        changed = true;
       }
-      work(now);
+      if (timer.end !== undefined && now >= timer.end) {
+        delete timer.start;
+        delete timer.end;
+        changed = true;
+      }
       if (!timer.autoAt.length && !timer.uses && !timer.end) delete snacks[kind];
     }
     if (!Object.keys(snacks).length) delete this.state.snacks;
@@ -7082,6 +7208,9 @@ export class GameModel {
       },
     };
   }
+  helperTargetEnd(target: HelperTarget) {
+    return this.helperTimer(target)?.end;
+  }
   /** Sends a rested helper to work on a running job, optionally every day until it completes. */
   assignHelper(kind: HelperKind, target: HelperTarget, repeat = false) {
     if (this.battle || !this.helperHut) return false;
@@ -7263,10 +7392,6 @@ export class GameModel {
     }
     const quote = heroUpgradeQuote(kind, hero.level)!;
     if (!this.itemCoversCost && this.state[quote.resource] < quote.cost) {
-      if (kind === 'king') {
-        this.notify('Collect more dark elixir from your drills.');
-        return false;
-      }
       const reviewedLevel = hero.level;
       this.lacking(
         quote.resource,
@@ -7332,16 +7457,15 @@ export class GameModel {
     return true;
   }
   finishRosterHero(kind: HeroKind) {
-    if (kind === 'king') return this.finishHero();
-    const hero = this.state.heroes?.[kind];
+    const hero = this.heroProgress(kind);
     if (this.battle || !hero?.upgradeEnd) return false;
-    const cost = gemCost((hero.upgradeEnd - this.clock) / 1000);
+    const cost = this.finishCost(hero);
     if (this.state.gems < cost) {
       this.notify('Not enough gems.');
       return false;
     }
     this.state.gems -= cost;
-    finishTimerNow(hero, this.clock);
+    if (hero.upgradeEnd > this.clock) finishTimerNow(hero, this.clock);
     this.tick(this.clock);
     this.changed();
     return true;
@@ -7480,7 +7604,7 @@ export class GameModel {
   finishPetResearch() {
     const research = this.state.pets?.research;
     if (this.battle || !research) return false;
-    const cost = gemCost((research.end - this.clock) / 1000);
+    const cost = this.finishCost({ upgradeEnd: research.end });
     if (this.state.gems < cost) {
       this.notify('Not enough gems.');
       return false;
@@ -7516,18 +7640,7 @@ export class GameModel {
     return this.upgradeRosterHero('king');
   }
   finishHero() {
-    const king = this.state.king;
-    if (this.battle || !king?.upgradeEnd) return false;
-    const cost = gemCost((king.upgradeEnd - this.clock) / 1000);
-    if (this.state.gems < cost) {
-      this.notify('Not enough gems.');
-      return false;
-    }
-    this.state.gems -= cost;
-    finishTimerNow(king, this.clock);
-    this.tick(this.clock);
-    this.changed();
-    return true;
+    return this.finishRosterHero('king');
   }
   get wardenMode() {
     return this.state.wardenMode ?? 'ground';
@@ -7597,7 +7710,10 @@ export class GameModel {
     const spot = this.guidePlacement({ hero: kind }, x, y);
     if (!spot) return false;
     ({ x, y } = spot);
-    if (this.deployBlocked(x, y)) return false;
+    if (this.deployBlocked(x, y)) {
+      this.notify(DEPLOYMENT_BOUNDARY_WARNING);
+      return false;
+    }
     this.recordAction({ type: 'hero', hero: kind, x, y });
     const starting = !b.started;
     this.beginFight();
@@ -7758,7 +7874,11 @@ export class GameModel {
     const b = this.battle,
       h = b?.hero;
     if (b?.nativeHeroes) return this.deployNativeHero(this.activeHeroKind ?? 'king', x, y);
-    if (!b || b.finished || !h || h.unitId !== null || this.deployBlocked(x, y)) return false;
+    if (!b || b.finished || !h || h.unitId !== null) return false;
+    if (this.deployBlocked(x, y)) {
+      this.notify(DEPLOYMENT_BOUNDARY_WARNING);
+      return false;
+    }
     this.recordAction({ type: 'hero', x, y });
     const starting = !b.started;
     this.beginFight();
@@ -7891,10 +8011,11 @@ export class GameModel {
     return this.raidLootRoom(this.campaignLoot(index, catalog));
   }
   private raidLootRoom(available: CampaignResources, goldSpent = 0): CampaignResources {
+    const caps = this.resourceCaps();
     const fit = (kind: 'gold' | 'elixir' | 'dark') =>
       Math.min(
         campaignAmount(available, kind),
-        Math.max(0, Math.floor(this.resourceCap(kind) - this.state[kind] + (kind === 'gold' ? goldSpent : 0))),
+        Math.max(0, Math.floor(caps[kind] - this.state[kind] + (kind === 'gold' ? goldSpent : 0))),
       );
     return {
       gold: fit('gold'),
@@ -8084,7 +8205,7 @@ export class GameModel {
     const spot = this.practiceGuide?.spot;
     if (!own || !spot) return { x, y };
     if (step.forceLocation && Math.hypot(x - spot.x, y - spot.y) > step.radius) {
-      this.onToast('Deploy inside the marked circle.', step);
+      if (!this.deploymentBatch?.tryingOffset) this.onToast('Deploy inside the marked circle.', step);
       return null;
     }
     if (step.exact && ('spell' in unit || !this.deployBlocked(spot.x, spot.y))) return { ...spot };
@@ -8316,6 +8437,7 @@ export class GameModel {
       ...(catalog === 'goblin-v1' ? { catalog, scenery: nativeScenery(index) } : {}),
       ...(ladder ? { ladder: { ...ladder } } : {}),
       ...(drill ? { fixedArmy: true } : {}),
+      ...(practice && this.goblinRaid ? { tutorialGoblins: true as const } : {}),
       index,
       practice,
       buildings,
@@ -8403,7 +8525,7 @@ export class GameModel {
    * deploy of a battle also starts the fight (banner, clock, buttons) and
    * still needs a full render.
    */
-  private deploymentBatch: { starting: boolean } | undefined;
+  private deploymentBatch: { starting: boolean; tryingOffset: boolean } | undefined;
   private deployChanged(starting: boolean, spell?: SpellKind) {
     if (this.deploymentBatch) {
       this.deploymentBatch.starting ||= starting;
@@ -8494,7 +8616,7 @@ export class GameModel {
     if (!spot) return false;
     ({ x, y } = spot);
     if (this.deployBlocked(x, y)) {
-      this.notify(DEPLOYMENT_BOUNDARY_WARNING);
+      if (!this.deploymentBatch?.tryingOffset) this.notify(DEPLOYMENT_BOUNDARY_WARNING);
       return false;
     }
     this.recordAction({ type: 'troop', kind: k, x, y });
@@ -8557,7 +8679,7 @@ export class GameModel {
     )
       return false;
     if (this.deployBlocked(x, y)) {
-      this.notify(DEPLOYMENT_BOUNDARY_WARNING);
+      if (!this.deploymentBatch?.tryingOffset) this.notify(DEPLOYMENT_BOUNDARY_WARNING);
       return false;
     }
     this.recordAction({ type: 'recalled-troop', kind, x, y });
@@ -8589,14 +8711,25 @@ export class GameModel {
   deployMany(x: number, y: number, count: number) {
     let placed = 0;
     const parent = this.deploymentBatch;
-    const batch = (this.deploymentBatch = { starting: false });
+    const batch = { starting: false, tryingOffset: false };
+    this.deploymentBatch = batch;
+    const step = this.guideStep;
     try {
-      for (let i = 0; i < count; i++) {
-        const angle = (i / Math.max(1, count)) * Math.PI * 2;
-        const radius = i === 0 ? 0 : 0.55;
-        if (this.deploy(x + Math.cos(angle) * radius, y + Math.sin(angle) * radius)) placed++;
-        else if (this.deploy(x, y)) placed++;
-        else break;
+      // Validate the actual tap once. A rejected spread point is internal
+      // positioning, so only warn if the tap itself is also rejected.
+      if (!(count > 0) || !this.deploy(x, y)) return 0;
+      placed++;
+      while (placed < count && this.guideStep === step && this.troopRemaining(this.activeTroop)) {
+        const offset = count === 4 ? RAPID_OFFSETS[placed - 1] : undefined;
+        const angle = offset ? 0 : (placed / count) * Math.PI * 2;
+        batch.tryingOffset = true;
+        const spread = this.deploy(
+          x + (offset ? offset[0] : Math.cos(angle) * 0.55),
+          y + (offset ? offset[1] : Math.sin(angle) * 0.55),
+        );
+        batch.tryingOffset = false;
+        if (!spread && !this.deploy(x, y)) break;
+        placed++;
       }
       return placed;
     } finally {
@@ -9368,7 +9501,10 @@ export class GameModel {
       if (!unitDt) continue;
       const shrunkDt = u.shrink ? shrinkStepTime(u, elapsed, unitDt) : unitDt;
       if (u.shrink) u.shrink.timeLost += unitDt - shrunkDt;
-      if (u.airPush && stepAirPush(u, unitDt, mapSize)) continue;
+      if (u.airPush && stepAirPush(u, unitDt, mapSize)) {
+        if (!u.airPush) finishPushTargeting(b, u);
+        continue;
+      }
       if ((u.springUntil ?? 0) > elapsed) {
         u.attacking = false;
         continue;
@@ -10454,22 +10590,25 @@ export class GameModel {
       }
     }
   }
+  /** Share capacities within one live read or settlement. Storage can change between reads. */
+  battleLootCaps() {
+    const b = this.battle;
+    if (!b || b.result || !this.recordBattles || b.practice || this.replay) return;
+    if (b.loot.gold || b.loot.elixir || b.loot.dark) return this.resourceCaps();
+  }
   /** If combat ended at this score, the exact raid payout. Reading does not settle or mutate it. */
-  battleSettlementQuote(): BattleResult | null {
+  battleSettlementQuote(caps = this.battleLootCaps()): BattleResult | null {
     const b = this.battle;
     if (!b) return null;
     if (b.finished && b.result)
       return { ...b.result, ...(b.result.lostLoot ? { lostLoot: { ...b.result.lostLoot } } : {}) };
     // Playback runners reproduce the recording without applying another village's storages.
     const kept = (kind: 'gold' | 'elixir' | 'dark') =>
-      !this.recordBattles
+      !this.recordBattles || this.replay
         ? campaignAmount(b.loot, kind)
         : b.practice
           ? 0
-          : Math.max(
-              0,
-              Math.min(campaignAmount(b.loot, kind), this.resourceCap(kind) - this.state[kind]),
-            );
+          : caps ? Math.max(0, Math.min(campaignAmount(b.loot, kind), caps[kind] - this.state[kind])) : 0;
     const gold = kept('gold'),
       elixir = kept('elixir'),
       dark = kept('dark');
@@ -10498,7 +10637,8 @@ export class GameModel {
     if (!b || b.finished) return;
     this.recordAction({ type: 'end' });
     this.refreshBattleScore();
-    const quote = this.battleSettlementQuote()!;
+    const caps = this.battleLootCaps();
+    const quote = this.battleSettlementQuote(caps)!;
     b.finished = true;
     this.practiceGuide = null;
     b.projectiles = [];
@@ -10513,7 +10653,7 @@ export class GameModel {
       const snack = this.state.morsels;
       if (--snack.battles === 0 && !snack.autoAt.length) delete this.state.morsels;
     }
-    const leagueReward = this.ladderReward;
+    const leagueReward = this.quoteLeagueReward(quote, caps);
     const drops: SnackDrop[] = [];
     if (b.started || b.stars) {
       for (const id of [b.bake, b.pancakes ? 'power-pancakes' as const : undefined]) {
@@ -10640,6 +10780,7 @@ export class GameModel {
         duration: b.elapsed,
         ...(this.recordingLimitReached ? { replayUnavailable: 'limit' as const } : {}),
         result: { ...b.result },
+        ...(leagueReward ? { leagueReward: structuredClone(leagueReward) } : {}),
         ...(this.recording && validateReplay(this.recording) ? { replay: this.recording } : {}),
         deployed,
         spells,
@@ -10739,14 +10880,15 @@ export class GameModel {
   /**
    * The opening Goblin raid: goblins attack this village and its own defenses answer. It is
    * a practice attack recorded on a copy of the village, played back with the replay viewer,
-   * so nothing here is spent, damaged or logged. Ten goblins land in three waves from three
-   * sides; the tutorial's own scripted raid is client data this build does not have.
+   * so nothing here is spent, damaged or logged. The APK supplies the defenders' opponent,
+   * count and stats. The three landing angles and wave timing are local choices.
    */
   goblinRaidRecording(): ReplayData | null {
     const runner = new GameModel(structuredClone(this.state), this.clock);
     runner.state.army = { ...emptyArmy(), goblin: GOBLIN_RAID_SIZE };
     runner.state.spells = emptySpells();
     runner.state.troopLevels = { ...runner.state.troopLevels!, goblin: 1 };
+    runner.goblinRaid = true;
     runner.startBattle(0, true);
     const b = runner.battle;
     if (!b) return null;
@@ -10764,9 +10906,9 @@ export class GameModel {
       return null;
     };
     const waves = [
-      { at: 0, angle: 0.4, count: 4 },
-      { at: 60, angle: 2.5, count: 3 },
-      { at: 120, angle: 4.4, count: 3 },
+      { at: 0, angle: 0.4, count: GOBLIN_RAID_SIZE / 3 },
+      { at: 60, angle: 2.5, count: GOBLIN_RAID_SIZE / 3 },
+      { at: 120, angle: 4.4, count: GOBLIN_RAID_SIZE / 3 },
     ];
     runner.activeTroop = 'goblin';
     let step = 0;
@@ -10790,11 +10932,71 @@ export class GameModel {
     if (!b.finished) runner.finishBattle();
     return runner.state.raidLog?.[0]?.replay ?? null;
   }
+  get showBuilderHint() {
+    return !!this.state.builderHint && this.townhallLevel < openingRaid.builderHint.belowTownHall;
+  }
+  acknowledgeBuilderHint() {
+    if (!this.state.builderHint || this.battle || this.editing) return;
+    delete this.state.builderHint;
+    this.changed();
+  }
+  get openingCannonReady() {
+    return this.state.buildings.some(b => b.kind === 'cannon' && !b.constructing);
+  }
+  get openingWizardSpace() {
+    return Math.max(0, this.armySize + this.queuedSize +
+      openingRaid.rewardCount * TROOPS.wizard.space - this.capacity);
+  }
+  /** Skipping immediately opts into the established unguided starter layout.
+   * Never overwrite a player's placements, training or battle progress. */
+  skipTutorial() {
+    const s = this.state;
+    if (this.battle || s.tutorial) return;
+    if (s.openingStep === 1 && s.buildings.length === 4 && s.nextId === 5 &&
+        !s.stats.raids && !s.stats.collected && !s.stats.trained && !this.editing &&
+        !s.layouts?.length && !s.decorations?.length && !s.buildings.some(b => b.upgradeEnd)) {
+      // Only a pristine layout can switch to the established starter. Keep moved
+      // buildings and obstacle removals even if the player never placed a Cannon.
+      const { buildings, nextId, army, xp, trophies, obstacles } = initialSave(this.clock);
+      const untouched = guidedBuildings().every((b, i) => {
+        const current = s.buildings[i];
+        return b.id === current.id && b.kind === current.kind && b.level === current.level &&
+          b.x === current.x && b.y === current.y;
+      });
+      const clear = obstacles?.length === s.obstacles?.length && obstacles?.every((o, i) => {
+        const current = s.obstacles![i];
+        return o.id === current.id && o.kind === current.kind && o.x === current.x &&
+          o.y === current.y && !current.removeEnd && !current.movable;
+      });
+      if (untouched && clear) {
+        this.cancel();
+        Object.assign(s, { buildings, nextId, army, xp, trophies });
+      }
+    } else if (!s.openingStep && s.openingMissions && !s.goblinRaidSeen && !s.stats.built && !s.stats.raids &&
+        !s.stats.trained && !this.countOf('cannon') && !this.editing && !s.layouts?.length) {
+      const cannons = starterBuildings().buildings.filter(b => b.kind === 'cannon');
+      if (cannons.every(b => b.id < s.nextId && !s.buildings.some(v => v.id === b.id) &&
+          this.canPlace('cannon', b.x, b.y))) {
+        if (this.placement === 'cannon') this.cancel();
+        s.buildings.push(...cannons);
+        if (s.army.archer === GUIDED_ARCHERS && this.armySize + this.queuedSize +
+            (STARTER_ARCHERS - GUIDED_ARCHERS) * TROOPS.archer.space <= this.capacity)
+          s.army.archer = STARTER_ARCHERS;
+      }
+    }
+    delete s.openingStep;
+    delete s.openingMissions;
+    s.tutorial = true;
+    this.changed();
+  }
   /** Watch the opening Goblin raid; leaving it marks it seen. */
   watchGoblinRaid() {
     if (this.battle) return false;
+    if (this.state.openingMissions && (!this.openingCannonReady || this.state.goblinRaidSeen ||
+        this.openingWizardSpace > 0)) return false;
     const data = this.goblinRaidRecording();
     if (!data || !this.openReplay(data)) {
+      if (this.state.openingMissions) return false;
       this.state.goblinRaidSeen = true;
       this.changed();
       return false;
@@ -11108,6 +11310,9 @@ export class GameModel {
     if (isSplitHog(this.activeTroop)) this.activeTroop = 'superhogrider';
     if (this.goblinRaid) {
       this.goblinRaid = false;
+      if (this.state.openingMissions && !this.state.goblinRaidSeen && !this.state.tutorial) {
+        this.state.army.wizard += openingRaid.rewardCount;
+      }
       this.state.goblinRaidSeen = true;
     }
     this.replay = null;
@@ -11177,7 +11382,29 @@ export function makeBuilding(
     cooldown: 0,
   };
 }
-export function initialSave(now = Date.now()): Save {
+/** Reserve camp space for the defense reward and leave Cannon placement to the player. */
+export function guidedVillage(now = Date.now()): Save {
+  const state = initialSave(now);
+  state.openingMissions = true;
+  state.openingStep = 1;
+  state.xp = state.trophies = 0;
+  state.buildings = guidedBuildings();
+  state.nextId = state.buildings.length + 1;
+  state.army = emptyArmy();
+  // Keep the starter obstacle clearances so a player can place the remaining facilities.
+  return state;
+}
+function guidedBuildings() {
+  return [
+    makeBuilding(1, 'townhall', 11, 10),
+    makeBuilding(2, 'camp', 10, 21),
+    makeBuilding(3, 'goldmine', 3, 8),
+    makeBuilding(4, 'builder', 16, 23),
+  ];
+}
+const STARTER_ARCHERS = 10;
+const GUIDED_ARCHERS = 6;
+function starterBuildings() {
   let id = 1;
   const b: Building[] = [];
   const add = (k: BuildingKind, x: number, y: number, l = 1) =>
@@ -11217,6 +11444,10 @@ export function initialSave(now = Date.now()): Save {
           v.y < o.y + BUILDINGS[o.kind].size,
       ),
   );
+  return { buildings, nextId: id };
+}
+export function initialSave(now = Date.now()): Save {
+  const { buildings, nextId } = starterBuildings();
   return {
     version: 4,
     dark: 0,
@@ -11230,13 +11461,13 @@ export function initialSave(now = Date.now()): Save {
     xp: 1850,
     buildings,
     obstacles: initialObstacles(buildings),
-    army: { ...emptyArmy(), swordsman: 12, archer: 10 },
+    army: { ...emptyArmy(), swordsman: 12, archer: STARTER_ARCHERS },
     queue: [],
     spells: emptySpells(),
     spellQueue: [],
     stars: Array(12).fill(0),
     lastTick: now,
-    nextId: id,
+    nextId,
     tutorial: false,
     settings: { sound: true, music: false, reducedMotion: false },
     stats: { raids: 0, wins: 0, destroyed: 0, collected: 0 },

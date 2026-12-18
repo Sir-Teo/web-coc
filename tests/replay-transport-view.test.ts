@@ -80,8 +80,8 @@ it('playback controls distinguish actual reconstruction, requested target, scrub
     canPlay: true,
   });
   expect(v.firstDeployment).toBeCloseTo(2.5);
-  expect(replayTransportView(m, 'loading')!.status).toBe('Loading replay art…');
-  expect(replayTransportView(m, 'offline')!.status).toBe('Reconnect to load replay art');
+  expect(replayTransportView(m, 'loading')!.status).toBe('Loading replay…');
+  expect(replayTransportView(m, 'offline')!.status).toBe('Reconnect to load the replay');
   m.pauseReplayForScrub();
   expect(replayTransportView(m, 'ready', 40)).toMatchObject({
     phase: 'scrubbing',
@@ -101,9 +101,9 @@ it('playback controls distinguish actual reconstruction, requested target, scrub
   expect(v.status).toBe('Seeking…');
   m.toggleReplay();
   expect(replayTransportView(m)!.status).toBe('Seeking… then playing');
-  expect(replayTransportView(m, 'loading')!.status).toBe('Seeking… then playing · art loading');
+  expect(replayTransportView(m, 'loading')!.status).toBe('Seeking… then playing · loading replay');
   expect(replayTransportView(m, 'offline')!.status).toBe(
-    'Seeking… then playing · reconnect for art',
+    'Seeking… then playing · reconnect to continue',
   );
   m.pauseReplayForScrub();
   m.seekReplay(10);

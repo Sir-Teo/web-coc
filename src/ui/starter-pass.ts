@@ -15,9 +15,10 @@ const taskIcons: Readonly<Record<string, number>> = pass.icons;
 const { columns, cell } = pass.assets.tasks.source;
 const rows = pass.assets.tasks.size[1] / cell;
 
-export function starterLauncher(ready: number) {
+export function starterLauncher(ready: number, hint = false) {
   return `<button class="hud-art-button starter-launch" data-action="starter-pass" aria-label="Starter Pass"
-    aria-haspopup="dialog" aria-description="${ready} ready to claim" title="Starter Pass">
+    ${hint ? 'data-pass-hint="down"' : ''}
+    aria-haspopup="dialog" aria-description="${hint ? 'Open to see your challenges. ' : ''}${ready} ready to claim" title="Starter Pass">
     <img src="/${pass.assets.silver.path}" alt="" draggable="false">
     ${ready ? `<span class="notification" aria-hidden="true">${ready}</span>` : ''}
   </button>`;
@@ -267,11 +268,39 @@ function starterFinalReceipt(grants?: StarterGrant[] | null) {
     .join('')}</dl></section>`;
 }
 
+export type StarterTab = 'challenges' | 'rewards';
+
+// Switching pages keeps the 26 reward cards and every revealed task mounted.
+export function selectStarterTab(root: HTMLElement, active: StarterTab) {
+  for (const tab of Array.from(root.querySelectorAll<HTMLButtonElement>('.starter-tabs [role="tab"]'))) {
+    const selected = tab.id === 'starter-tab-' + active;
+    tab.setAttribute('aria-selected', String(selected));
+    tab.tabIndex = selected ? 0 : -1;
+    tab.classList.toggle('green', selected);
+    tab.classList.toggle('stone', !selected);
+    const panel = root.querySelector<HTMLElement>('#' + tab.getAttribute('aria-controls'));
+    if (panel) panel.hidden = !selected;
+  }
+}
+
+function starterTabs(active: StarterTab, hint: boolean) {
+  return `<div class="starter-tabs" role="tablist" aria-label="Starter Pass">
+    ${(['challenges', 'rewards'] as const).map((name) =>
+      `<button role="tab" id="starter-tab-${name}" data-action="starter-tab:${name}"
+        class="game-btn ${active === name ? 'green' : 'stone'}" aria-selected="${active === name}"
+        tabindex="${active === name ? 0 : -1}" aria-controls="starter-page-${name}"
+        ${hint && name === 'rewards' ? 'data-pass-hint="up" aria-description="Open Rewards to see what your points unlock."' : ''}>
+        ${name === 'challenges' ? 'Challenges' : 'Rewards'}</button>`).join('')}
+  </div>`;
+}
+
 export function starterPassBody(
   view: Pass,
   options: {
     finalGrants: StarterGrant[] | null;
     receipt?: StarterGrant;
+    tab: StarterTab;
+    hint: boolean;
     selectedTier: number;
     selectedGroup: number;
   },
@@ -296,6 +325,8 @@ export function starterPassBody(
     )
     .join('');
   return `<div class="modal-body starter-body" data-starter-state="${view.state}">
+    <div class="starter-sidebar">
+    ${view.active ? starterTabs(options.tab, options.hint) : ''}
     <section class="starter-overview">
       <h2 tabindex="-1" id="starter-summary-heading">${starterSummaryTitle(view)}</h2>
       ${
@@ -310,8 +341,11 @@ export function starterPassBody(
       ${view.active ? `<p data-starter-next>${summary.next}</p>` : ''}
       <p data-starter-status>${html(starterStatus(view))}</p>
     </section>
+    </div>
     ${starterFinalReceipt(options.finalGrants)}
-    <section class="starter-reward-panel">
+    <section class="starter-reward-panel" id="starter-page-rewards"
+      ${view.active ? 'role="tabpanel" aria-labelledby="starter-tab-rewards"' : ''}
+      ${view.active && options.tab !== 'rewards' ? 'hidden' : ''}>
       <div class="starter-track-tools">
         ${trackArrow('left')}
         <select id="starter-reward-jump" aria-label="Go to reward tier">${rewards}</select>
@@ -325,7 +359,8 @@ export function starterPassBody(
     </section>
     ${
       view.active
-        ? `<section class="starter-challenges-section">
+        ? `<section class="starter-challenges-section" id="starter-page-challenges"
+          role="tabpanel" aria-labelledby="starter-tab-challenges" ${options.tab !== 'challenges' ? 'hidden' : ''}>
       <header><h2>Challenges</h2><label for="starter-group-jump">Town Hall group<select id="starter-group-jump">${groups}</select></label></header>
       <p data-starter-challenge-summary>${summary.challenges}</p>
       <p>Each new Town Hall reveals more challenges. You can earn ${n(view.availablePoints)} points here. Some tasks require online features.</p>

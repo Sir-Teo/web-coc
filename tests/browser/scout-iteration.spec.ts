@@ -212,7 +212,24 @@ test('Practice banners locate the same four defenders in Scout and battle', asyn
   const tower = page.locator('[data-action="scout-highlight:0"]');
   await tower.tap();
   await expect(board.locator('.located')).toHaveCount(8);
+  const circle = board.locator('.scout-alert:visible');
+  await expect(circle).toHaveCount(0);
   await queen.tap();
+  await expect(circle).toHaveCount(1);
+  await expect(page.locator('[data-map-caption]')).toContainText('Alert radius · 13 tiles');
+  const geometry = await board.evaluate((map) => {
+    const post = map.querySelector<HTMLElement>('[data-scout-post="queen"]')!;
+    const ring = post.nextElementSibling as HTMLElement;
+    const p = post.getBoundingClientRect(), r = ring.getBoundingClientRect();
+    return {
+      dx: r.x + r.width / 2 - p.x - p.width / 2,
+      dy: r.y + r.height / 2 - p.y - p.height / 2,
+      diameter: 2 * parseFloat(ring.style.width) / parseFloat(post.style.width),
+    };
+  });
+  expect(geometry.dx).toBeCloseTo(0, 1);
+  expect(geometry.dy).toBeCloseTo(0, 1);
+  expect(geometry.diameter).toBeCloseTo(26, 1);
   await expect(tower).toHaveAttribute('aria-pressed', 'false');
   await expect(board.locator('.located')).toHaveAttribute('data-scout-post', 'queen');
   await expect(board).toBeInViewport({ ratio: 1 });
@@ -223,6 +240,8 @@ test('Practice banners locate the same four defenders in Scout and battle', asyn
   await expect(board.locator('.located')).toHaveAttribute('data-scout-post', 'warden');
   await expect(page.locator('[data-map-caption]')).toContainText('Grand Warden · Level 50');
   await page.screenshot({ path: `${out}/warden-${browserName}.png` });
+  await warden.tap();
+  await expect(circle).toHaveCount(0);
   await page.evaluate(() => {
     const { scene, game } = window.__game;
     scene.paused = false;

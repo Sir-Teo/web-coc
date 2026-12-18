@@ -1,4 +1,5 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
+import { surrenderView } from '../src/ui/surrender-view';
 import { GameModel, BATTLE_SECONDS } from '../src/game/model';
 import {
   ladderOffer,
@@ -12,6 +13,26 @@ import { NATIVE_CAMPAIGN, nativeCampaignIssues, freshNativeCampaign } from '../s
 import { validateSave } from '../src/game/save';
 import { replayBattle, validateReplay } from '../src/game/replay';
 import { makeReplayFile, parseReplayFile } from '../src/game/replay-file';
+
+it('preserves the complete ordered opponent pool at every Town Hall', () => {
+  const eligible = NATIVE_CAMPAIGN.flatMap((stage, index) =>
+    stage.family !== 'forged' &&
+    stage.stage <= 150 &&
+    stage.recommendedTownHall !== null &&
+    !nativeCampaignIssues(index).length
+      ? [index]
+      : [],
+  );
+  for (let hall = 1; hall <= 19; hall++) {
+    const distance = (index: number) => Math.abs(NATIVE_CAMPAIGN[index].recommendedTownHall! - hall);
+    const nearest = Math.min(...eligible.map(distance));
+    const expected = eligible.filter((index) => distance(index) <= nearest + 1);
+    const pool = localOpponents(hall);
+    expect(pool).toEqual(expected);
+    pool.length = 0;
+    expect(localOpponents(hall)).toEqual(expected);
+  }
+});
 
 describe('ladder offers', () => {
   it('stakes more against stronger opponents and less against weaker ones', () => {
@@ -154,6 +175,43 @@ describe('regular battles', () => {
     expect(m.state.nativeCampaign).toEqual(campaign);
     expect(m.state.raidLog![0].result.lostLoot?.gold).toBe(NATIVE_CAMPAIGN[index].gold - m.searchCost);
     expect(validateSave(m.state)).toBe(true);
+  });
+
+  it('shares one capacity read between raid and bonus, refreshing at settlement', () => {
+    const m = new GameModel();
+    m.townhall!.level = 6;
+    m.startLocalMatch('casual');
+    m.discardRecording();
+    const b = m.battle!;
+    b.started = true;
+    const cap = m.resourceCap('gold');
+    const capacities = vi.spyOn(m, 'resourceCaps');
+    const single = vi.spyOn(m, 'resourceCap');
+    expect(surrenderView(m)?.settlement.gold).toBe(0);
+    expect(capacities).not.toHaveBeenCalled();
+    for (const v of b.buildings) m.damage(v, v.hp);
+    m.refreshBattleScore();
+    m.state.gold = cap - b.loot.gold - 7;
+    const review = surrenderView(m)!;
+    expect(review.settlement.gold).toBeGreaterThan(0);
+    const row = review.leagueReward!.rows[0];
+    expect(row.received).toBe(7);
+    expect(row.lost).toBeGreaterThan(0);
+    expect(capacities).toHaveBeenCalledTimes(1);
+    expect(single).not.toHaveBeenCalled();
+    m.state.gold += 4;
+    m.finishBattle();
+    expect(capacities).toHaveBeenCalledTimes(2);
+    const saved = JSON.parse(JSON.stringify(m.state));
+    expect(validateSave(saved)).toBe(true);
+    const record = saved.raidLog[0];
+    expect(record.leagueReward).toEqual(m.ladderReward);
+    record.leagueReward.rows[0].received++;
+    expect(validateSave(saved)).toBe(false);
+    delete record.leagueReward;
+    expect(validateSave(saved)).toBe(true);
+    expect(m.ladderReward!.rows[0]).toEqual({ ...row, received: 3, lost: row.lost + 4 });
+    expect(m.state.gold).toBe(cap);
   });
 
   it('accepts old empty scouts and exact NPC inventories but rejects modified raid amounts', () => {

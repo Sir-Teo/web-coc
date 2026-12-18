@@ -12,6 +12,7 @@ const special = new Set([
   'collector-boost',
   'building-upgrade',
   'work-potion',
+  'helper-review',
   'stop-upgrade',
   'speedup',
   'object-decision',
@@ -397,7 +398,7 @@ async function inventory(page: Page, info: TestInfo, profile: AuditProfile) {
         }
       }
       if (
-        ['collector-boost', 'building-upgrade', 'work-potion', 'stop-upgrade', 'speedup'].includes(
+        ['collector-boost', 'building-upgrade', 'work-potion', 'helper-review', 'stop-upgrade', 'speedup'].includes(
           panel,
         )
       ) {
@@ -415,6 +416,14 @@ async function inventory(page: Page, info: TestInfo, profile: AuditProfile) {
           mine.upgradeStart = m.clock;
           mine.upgradeEnd = m.clock + upgradeSeconds(mine.kind, mine.level) * 1000;
           if (panel === 'speedup') return hud.openSpeedup(mine);
+          if (panel === 'helper-review') {
+            const { reviewAssignment } = await import('/src/ui/helper-review.ts');
+            m.state.helpers = { builder: { level: 4 } };
+            hud.show('helpers');
+            const job = m.helperJobs('builder').find((j) => j.target.building === mine.id);
+            if (!job) throw new Error('Missing builder assignment for the audit mine');
+            return hud.reviewHelper(reviewAssignment(m, 'builder', job, false));
+          }
           if (panel === 'work-potion') {
             const { reviewPotion } = await import('/src/ui/work-potions.ts');
             m.addMagicItem('builder-potion', 1);
@@ -442,7 +451,7 @@ async function inventory(page: Page, info: TestInfo, profile: AuditProfile) {
         hud.treasureConfirm = {
           resource: 'gold',
           share: 10,
-          reviewed: { amount: q.amount, gems: q.gems },
+          reviewed: { amount: q.amount, gems: q.gems, fillInstead: false },
         };
       }
       if (panel === 'shortfall')

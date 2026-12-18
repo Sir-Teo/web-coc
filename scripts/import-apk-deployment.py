@@ -35,22 +35,21 @@ def motion_css(meta):
         "  content: '';",
         '  pointer-events: none;',
         '  position: absolute;',
-        f'  inset: auto auto 0 calc(var(--slot-width) * {left+40} / 80);',
+        f'  inset: auto auto 0 calc(var(--slot-pad) + var(--slot-width) * {left+40} / 80);',
         f'  width: calc(var(--slot-width) * {right-left} / 80);',
         f'  height: calc(var(--slot-height) * {bottom-top} / {height});',
         "  background: url('/assets/hud-native/v19/deployment-shadow.png') center / 100% 100%;",
         '  opacity: 0;', '}',
         '#deployment-cards .troop-card.selected:not(:disabled)::after { opacity: 1; }'])
-    for label, state, start, end in [('select', '.selected:not(:disabled)', 0, 9),
-                                     ('deselect', ':not(.selected)', 10, 14)]:
+    for label, start, end in [('select', 0, 9), ('deselect', 10, 14)]:
         duration = 1000 * (end - start) / meta['fps']
-        lines.extend([f'#deployment-cards .troop-card[data-selection-changed]{state} .deployment-face {{',
+        lines.extend([f'#deployment-cards .troop-card[data-selection-changed="{label}"] .deployment-face {{',
                       f'  animation: deployment-{label} {duration:.4f}ms linear;', '}',
                       f'@keyframes deployment-{label} {{'])
         for frame in range(start, end+1):
             percent = 100 * (frame-start) / (end-start)
             lines.extend([f'  {percent:.5f}% {{', f'    transform: {pose(frame)};', '  }'])
-        lines.extend(['}', f'#deployment-cards .troop-card[data-selection-changed]{state}::after {{',
+        lines.extend(['}', f'#deployment-cards .troop-card[data-selection-changed="{label}"]::after {{',
                       f'  animation: deployment-shadow-{label} {duration:.4f}ms linear;', '}',
                       f'@keyframes deployment-shadow-{label} {{'])
         for frame in range(start, end+1):
@@ -113,8 +112,9 @@ def hero_controls(archive, ui, meta, draw, asset):
         for prefix, clip, parts in [('stance', modes[0], [8857+frame]),
                                     ('swap', swap, [5200, 5201+frame])]:
             key = prefix+'-'+mode
-            yield asset(key, draw(frame_layers(ui, key, clip, parts, frame)),
-                        dict(clip=clip, layers=parts, frame=frame))
+            commands = frame_layers(ui, key, clip, parts, frame)
+            yield asset(key, draw(commands),
+                        dict(clip=clip, layers=parts, frame=frame, crop=crop(commands)))
 
 
 def gear_css(ui, meta, layers, meter):
@@ -224,6 +224,32 @@ def attack_strips(ui, clips):
     return strips
 
 
+def badge_sparkles(ui, badge, draw, asset):
+    """Share one alpha strip across the two additive tints and both badge widths."""
+    root = ui.clip(badge)
+    for frame, rgb in ((1, [232, 151, 0]), (3, [232, 151, 0]), (4, [0, 204, 255])):
+        slot, transform, tint = root['frames'][frame][1]
+        mul, add = ui.color(root['bank'], tint)
+        require(root['children'][slot] == 5294 and root['blending'][slot] == 8 and
+                transform == 6840 and np.allclose(mul, [0, 0, 0, 1]) and
+                np.allclose(add * 255, [*rgb, 0]), 'Review badge sparkle placement and tint')
+    clip = ui.clip(5294)
+    frames = [list(ui.draw_list(5294, i, ui.matrix(root['bank'], transform)))
+              for i in range(len(clip['frames']))]
+    bounds = crop([layer for layers in frames for layer in layers])
+    require(bounds == [-20, -29, 25, 14] and len(frames) == 83 and clip['fps'] == 60,
+            'Review badge mask registration in deployment-card.css')
+    # One transparent pixel on each side prevents sampling a neighbouring pose.
+    alpha = Image.new('L', (47, 45 * len(frames)))
+    for i, layers in enumerate(frames):
+        x, y, _, _ = crop(layers)
+        alpha.paste(draw(layers).getchannel('A'), (x + 21, i * 45 + y + 30))
+    strip = Image.new('RGBA', alpha.size, 'white')
+    strip.putalpha(alpha)
+    return asset('level-sparkles', strip, dict(clip=5294, fps=clip['fps'], frames=len(frames),
+                                               crop=[-21, -30, 26, 15]))
+
+
 def generate(archive):
     _, display = attachment_source(archive, 'sc/ui.sc')
     ui = SC6(display)
@@ -279,7 +305,7 @@ def generate(archive):
     for kind in ('unit', 'spell', 'hero', 'siege'):
         key = kind + '_slot'
         layers.append((kind, clips[key], [slots[key]['attack_button']['id']], 0))
-    # Leave out additive particles, preserving the base tint for each level state.
+    # Keep the moving additive layer separate from the static badge.
     for frame, name in enumerate(states[:5]):
         layers.append(('level-' + name.replace('_', '-'), badge, [5173 if frame in (2, 3) else 562], frame))
     for name, root, parts, frame in layers:
@@ -294,6 +320,7 @@ def generate(archive):
         if name not in ('tray', 'fade', 'scroll'):
             info['crop'] = crop(commands)
         yield asset(name, image, info)
+    yield badge_sparkles(ui, badge, draw, asset)
     yield from hero_controls(archive, ui, meta, draw, asset)
     yield from gear_controls(ui, meta, draw, asset)
     yield from recall_controls(ui, meta, draw, asset)

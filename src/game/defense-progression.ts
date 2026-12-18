@@ -18,6 +18,8 @@ export const AIR_DEFENSE_LEVELS = namedLevels('Air Defense').map((row) => ({
   cost: row.cost,
   seconds: row.seconds,
 }));
+for (const [level, hp] of Object.entries(construction.hpChanges.airdefense))
+  AIR_DEFENSE_LEVELS[Number(level) - 1].hp = hp;
 const [cost, seconds] = construction.buildings.airdefense.quotes[homeLevels.airdefense.level - 1];
 AIR_DEFENSE_LEVELS.push({
   hp: homeLevels.airdefense.hp,

@@ -31,6 +31,7 @@ test('the prepared lineup stays editable through search and a held Add', async (
   await expect(page.locator('#army-search')).toHaveValue('giant');
   await page.locator('#army-search').fill('');
   const add = action(page, 'train:swordsman');
+  const levelNode = await barbarian.locator('small').evaluateHandle((el) => el.firstChild);
   await add.hover();
   await page.mouse.down();
   try {
@@ -42,6 +43,11 @@ test('the prepared lineup stays editable through search and a held Add', async (
   }
   const count = await page.evaluate(() => window.__game.model.state.army.swordsman);
   await expect(barbarian.locator('b')).toHaveText('×' + count);
+  // Holding Add should leave the portrait and its level in place.
+  expect(
+    await barbarian.locator('small').evaluate((el, node) => el.firstChild === node, levelNode),
+  ).toBe(true);
+  await levelNode.dispose();
   await expect(page.locator('[data-army-count="troop:swordsman"]')).toHaveText(String(count));
 });
 
@@ -110,6 +116,7 @@ test('a hero portrait opens management and keeps the prepared army', async ({ pa
   await page.locator('.train-add').tap();
   const king = action(page, 'lineup-hero:king');
   await expect(king).toHaveAccessibleName(/Manage .*level 2/);
+  await expect(king.locator('img')).toHaveAttribute('src', /hero-barbarian-king.png$/);
   await king.tap();
   await expect(page.locator('[data-panel="heroes"]')).toBeVisible();
   await page.keyboard.press('Escape');
@@ -139,4 +146,72 @@ test('swiping across a crowded lineup scrolls without removing units', async ({
   await client.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
   await expect.poll(() => row.evaluate((el) => el.scrollLeft)).toBeGreaterThan(20);
   expect(await state()).toEqual(before);
+});
+
+test('large stacks retain the package badge corners and a full tap area across Army views', async ({
+  page,
+}, info) => {
+  await page.evaluate(() => {
+    const { model, scene } = window.__game;
+    model.state.army.swordsman = 158;
+    model.state.troopLevels = { ...model.state.troopLevels, swordsman: 12 };
+    model.changed();
+    scene.sync();
+  });
+  await page.locator('.train-add').tap();
+  const troop = action(page, 'lineup-troop:swordsman');
+  const spell = action(page, 'lineup-spell:heal');
+  await expect(troop.locator('small')).toHaveText('12');
+  await expect(troop.locator('b')).toHaveText('×158');
+  for (const grouped of [false, true]) {
+    if (grouped) await action(page, 'army-overview').tap();
+    for (const [width, height] of [
+      [568, 320],
+      [390, 844],
+      [1440, 960],
+    ]) {
+      await page.setViewportSize({ width, height });
+      await page.evaluate(() => document.fonts.ready.then(() => true));
+      for (const chip of [troop, spell]) {
+        await chip.scrollIntoViewIfNeeded();
+        const state = await chip.evaluate((el) => {
+          const rect = (selector: string) => el.querySelector(selector)!.getBoundingClientRect();
+          const frame = rect('.army-chip-art'),
+            button = el.getBoundingClientRect();
+          const count = rect('b'),
+            badge = rect('small'),
+            minus = rect('.army-chip-minus');
+          const disjoint = (a: DOMRect, b: DOMRect) =>
+            a.right <= b.left || a.left >= b.right || a.bottom <= b.top || a.top >= b.bottom;
+          return {
+            size: Math.min(button.width, button.height),
+            aspect: frame.width / frame.height,
+            separated: disjoint(count, minus) && disjoint(count, badge) && disjoint(minus, badge),
+            above: count.top < badge.top,
+            left: badge.left < minus.left,
+            aligned: Math.abs(frame.x + frame.width / 2 - (button.x + button.width / 2)) < 1,
+            hit:
+              document
+                .elementFromPoint(minus.x + minus.width / 2, minus.y + minus.height / 2)
+                ?.closest('button') === el,
+          };
+        });
+        expect(state.size).toBeGreaterThanOrEqual(44);
+        expect(state.aspect).toBeCloseTo(grouped ? 84 / 112 : 64 / 66, 2);
+        expect(state).toMatchObject({
+          separated: true,
+          above: grouped || chip === spell,
+          left: grouped || chip === spell,
+          aligned: true,
+          hit: true,
+        });
+      }
+      await troop.scrollIntoViewIfNeeded();
+      await page.screenshot({
+        path: info.outputPath(`stacks-${grouped ? 'overview' : 'compact'}-${width}.png`),
+      });
+    }
+    await troop.tap();
+    await expect(troop.locator('b')).toHaveText(grouped ? '×156' : '×157');
+  }
 });

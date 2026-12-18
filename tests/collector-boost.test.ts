@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import data from '../reference/hud/collector-boost-19.json';
 import {
+  collectorStatus,
   collectorBoostCost,
   collectorBoostMs,
   currentCollectorBoost,
@@ -136,3 +137,47 @@ describe('production boosts paid in Gems', () => {
     expect(mine.stored).toBeCloseTo(collectorProduction('goldmine', 6).perHour);
   });
 });
+
+it('resumes production at the exact potion extension boundary online and offline', () => {
+  const { m, mine } = village();
+  m.state.boosts = { resources: { start, end: start + 3 * hour, applied: start } };
+  mine.resourceBoostCanceledUntil = start + hour;
+  const before = structuredClone(m.state);
+  m.tick(start + hour - 1);
+  expect(collectorStatus(m, mine)).toMatchObject({ until: 0, rate: 1000, stored: 999 });
+  const revision = m.structuralRevision;
+  m.tick(start + hour);
+  expect(m.structuralRevision).toBeGreaterThan(revision);
+  expect(mine.resourceBoostCanceledUntil).toBeUndefined();
+  expect(collectorStatus(m, mine)).toMatchObject({
+    until: start + 3 * hour,
+    rate: 2000,
+    stored: 1000,
+  });
+  m.tick(start + 4 * hour);
+  const reloaded = new GameModel(before, start + 4 * hour);
+  const restored = reloaded.state.buildings.find((b) => b.id === mine.id)!;
+  expect(collectorStatus(m, mine)).toMatchObject({ until: 0, rate: 1000, stored: 6000 });
+  expect(collectorStatus(reloaded, restored)).toEqual(collectorStatus(m, mine));
+});
+
+it.each(['goldmine', 'collector', 'darkdrill'] as const)(
+  'shows active, paused and full %s income including overflow and overlapping boosts',
+  (kind) => {
+    const { m, mine } = village();
+    mine.kind = kind;
+    mine.level = 1;
+    const { capacity, perHour } = collectorProduction(kind, 1);
+    m.state.starBonus = { stars: 0, readyAt: 0, boostUntil: start + 2 * hour };
+    m.state.boosts = { resources: { start, end: start + hour, applied: start } };
+    expect(collectorStatus(m, mine)).toMatchObject({ rate: 2 * perHour, until: start + 2 * hour });
+    mine.stored = capacity + 1.75;
+    expect(collectorStatus(m, mine)).toMatchObject({
+      state: 'full',
+      stored: capacity + 1,
+      rate: 0,
+    });
+    mine.upgradeEnd = start + hour;
+    expect(collectorStatus(m, mine)).toMatchObject({ state: 'paused', rate: 0, until: 0 });
+  },
+);

@@ -10,7 +10,7 @@ import { HERO_KINDS, type HeroKind } from './native-hero-data';
  * rests VILLAGERS_COOLDOWN_TIME, so it works one hour a day. With `repeat` (the client's "Keep
  * assigned until upgrade is complete") it returns to the job each time it has rested. The
  * Alchemist takes no job: once rested she converts one resource into another, instantly, then
- * rests. The Prospector converts ores and is a Gold Pass reward; it is not modelled.
+ * rests. Seasonal Prospector access and ore conversions live in prospector.ts.
  */
 export const HELPER_KINDS = ['builder', 'lab', 'alchemist'] as const;
 export type HelperKind = (typeof HELPER_KINDS)[number];

@@ -297,7 +297,14 @@ test('live research timer and Power Potion preview are separate and keep details
   await expect(timer).toHaveText('59s');
   await page.evaluate(() => {
     const { model: m, hud } = window.__game;
-    m.tick(m.state.research.end);
+    m.state.boosts.laboratory = { start: m.clock, applied: m.clock, end: m.clock + 3600000 };
+    hud.updateLive();
+  });
+  await expect(timer).toHaveText('3s');
+  await expect(scroll).toBeFocused();
+  await page.evaluate(() => {
+    const { model: m, hud } = window.__game;
+    m.tick(m.clock + 3000);
     hud.render();
   });
   await expect(timer).toHaveCount(0);

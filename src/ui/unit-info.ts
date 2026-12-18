@@ -1,3 +1,5 @@
+import { remainingTime } from './project-time';
+import { laboratoryFinishAt } from '../game/work-forecast';
 import { spellLimitForVersion, troopLimitForVersion } from '../game/replay';
 import { levelBoost } from './level-boost';
 import {
@@ -14,8 +16,6 @@ import { formatTime as time, type GameModel } from '../game/model';
 import { TROOP_UNLOCK, troopFacility } from '../game/army-unlocks';
 import { isSiege, superMinimum, superOriginal } from '../game/special-troops';
 import { combatUnitStats } from '../game/native-units';
-import { flameFlingerBurstStats } from '../game/native-flame-flinger';
-import { superDragonBurstStats } from '../game/native-super-dragon';
 import { nativeRow, spellRow, num } from '../game/native-data';
 import { rageModifiers } from '../game/native-rage';
 import {
@@ -36,6 +36,7 @@ import { spellUnlockLabel } from './army-roster';
 import { researchQuote } from './research-queue';
 import { spellCombatGuide } from './spell-combat-guide';
 import {
+  troopAttackProfile,
   troopAttackTargets,
   troopCombatGuide,
   troopSummonsOnly,
@@ -72,7 +73,7 @@ function unitInfoResearch(m: GameModel, kind: ResearchKind) {
           : m.state.research
             ? 'The Laboratory is busy.'
             : 'Open the Laboratory to review this upgrade.';
-  return `<section class="troop-detail-research" data-${spell ? 'spell' : 'troop'}-research-kind="${base}"><span class="${spell ? 'detail-research-label' : 'eyebrow'}">PERMANENT RESEARCH</span><strong>${html(original ? name + ' · ' : '')}Level ${q.level}${q.max ? ' · Max' : ` → ${q.nextLevel}`}</strong><small>${html(note)}${q.active && m.state.research ? ` · <b data-research>${time((m.state.research.end - m.clock) / 1000)}</b> remaining` : ''}</small>${q.max || q.active ? '' : `<span class="troop-research-quote">${resource(q.researchResource)} <b>${n(q.cost)} ${q.currency}</b> · ${time(m.researchSeconds(base))} · Lab level ${q.requiredLab}</span>`}</section>`;
+  return `<section class="troop-detail-research" data-${spell ? 'spell' : 'troop'}-research-kind="${base}"><span class="${spell ? 'detail-research-label' : 'eyebrow'}">PERMANENT RESEARCH</span><strong>${html(original ? name + ' · ' : '')}Level ${q.level}${q.max ? ' · Max' : ` → ${q.nextLevel}`}</strong><small>${html(note)}${q.active && m.state.research ? ` · <b data-research>${remainingTime((laboratoryFinishAt(m) - m.clock) / 1000)}</b> remaining` : ''}</small>${q.max || q.active ? '' : `<span class="troop-research-quote">${resource(q.researchResource)} <b>${n(q.cost)} ${q.currency}</b> · ${time(m.researchSeconds(base))} · Lab level ${q.requiredLab}</span>`}</section>`;
 }
 export function troopInfo(m: GameModel, kind: TroopKind) {
   const level = m.battle ? m.troopLevel(kind) : m.armyLevel(kind),
@@ -80,17 +81,12 @@ export function troopInfo(m: GameModel, kind: TroopKind) {
     d = m.troopStats(kind, level),
     native = combatUnitStats(kind, level, m.battle),
     direct = !troopSummonsOnly(native),
-    burst =
-      kind === 'superdragon' && (!m.battle || m.battle.nativeSuperDragonBurst)
-        ? superDragonBurstStats(native.level)
-        : undefined,
-    flameBurst =
-      kind === 'flameflinger' && (!m.battle || m.battle.nativeFlameFlingerBursts)
-        ? flameFlingerBurstStats(native.level)
-        : undefined,
-    stoneSlammer = kind === 'stoneslammer' && (!m.battle || !!m.battle.nativeStoneSlammerAttacks),
-    rollingLog = kind === 'loglauncher' && (!m.battle || !!m.battle.nativeLogLauncherPiercing),
-    launcher = kind === 'trooplauncher' && (!m.battle || !!m.battle.nativeTroopLauncherFriendly),
+    { burst, launcher, rateLabel, hitLabel } = troopAttackProfile(
+      kind,
+      native.level,
+      !!d.healer,
+      m.battle,
+    ),
     guide = troopCombatGuide(kind, native, {
       battle: m.battle,
       superDragonBurst: !m.battle || !!m.battle.nativeSuperDragonBurst,
@@ -111,7 +107,7 @@ export function troopInfo(m: GameModel, kind: TroopKind) {
       power && level > m.troopLevel(kind)
         ? `<p class="hero-stats-note potion-level">${power.name} · Researched ${original ? `${TROOPS[original].name} ` : ''}level ${m.troopLevel(original ?? kind)} · ${power.left}</p>`
         : '',
-    description = troopDetailDescription(kind, d.description);
+    description = troopDetailDescription(kind);
   const healingStats = d.healer ? native : undefined;
   const heroHealingScale =
     kind === 'healer' && m.battle && !m.battle.nativeHealerHeroScaling
@@ -143,15 +139,6 @@ export function troopInfo(m: GameModel, kind: TroopKind) {
                   : d.prefersDefenses || native.preferredClass === 'Defense'
                     ? 'Deploy first to draw defensive fire, then send your more fragile troops behind.'
                     : 'Spread your deployment to avoid mortar splash. Support your frontline with ranged damage and spells.');
-  const rateLabel = d.healer
-    ? 'Healing per second'
-    : flameBurst
-      ? 'Direct damage per second'
-      : stoneSlammer
-        ? 'Primary damage per second'
-        : rollingLog
-          ? 'Log damage per second'
-          : 'Damage per second';
   const rows: [string, string][] = [
     original
       ? [
@@ -163,22 +150,7 @@ export function troopInfo(m: GameModel, kind: TroopKind) {
     ...(direct
       ? ([
           [rateLabel, damageNumber((d.heal ?? d.damage) / d.rate)],
-          [
-            d.healer
-              ? launcher
-                ? 'Healing per barrel'
-                : 'Healing per pulse'
-              : burst
-                ? 'Damage per flame'
-                : flameBurst
-                  ? 'Damage per projectile'
-                  : stoneSlammer
-                    ? 'Primary damage per hit'
-                    : rollingLog
-                      ? 'Log damage per hit'
-                      : 'Damage per hit',
-            damageNumber(d.heal ?? burst?.damage ?? flameBurst?.damage ?? d.damage),
-          ],
+          [hitLabel, damageNumber(d.heal ?? burst?.damage ?? d.damage)],
         ] as [string, string][])
       : []),
     ['Hitpoints', n(d.hp)],
@@ -196,10 +168,10 @@ export function troopInfo(m: GameModel, kind: TroopKind) {
               ? launcher
                 ? 'Barrel interval'
                 : 'Healing interval'
-              : burst || flameBurst
+              : burst
                 ? 'Burst interval'
                 : 'Attack interval',
-            `${burst?.period ?? flameBurst?.period ?? d.rate}s`,
+            `${burst?.period ?? d.rate}s`,
           ],
         ] as [string, string][])
       : []),

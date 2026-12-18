@@ -148,6 +148,11 @@ test('locked heroes and pets retain identity, unlocks and profile focus before c
     await tile.tap();
     const dialog = page.locator('[data-panel="roster-info"]');
     await expect(dialog.locator('#modal-title')).toHaveText(name);
+    const ability = dialog.getByRole('region', { name: 'Special Ability' });
+    await expect(ability.locator('strong')).toHaveText(
+      kind === 'duke' ? 'Royal Rampage' : 'Personal Healer',
+    );
+    await ability.locator('img').evaluate((image: HTMLImageElement) => image.decode());
     const art = dialog.locator('.troop-info-hero img');
     await art.evaluate((image: HTMLImageElement) => image.decode());
     const path = `/assets/hud-native/v19/roster/${file}.webp`;

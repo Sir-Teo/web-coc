@@ -3,7 +3,7 @@ import audit from '../../reference/troops/research-gaps-19.json' with { type: 'j
 type Changes = Record<string, Record<number, Record<string, number[]>>>;
 const changes: Changes = audit.changes;
 
-export type TroopRules = { nativeTroopBalance19?: true };
+export type TroopRules = { nativeTroopBalance19?: true; nativeMiteDamage19?: true };
 export const currentTroops = (battle?: TroopRules | null) =>
   !battle || !!battle.nativeTroopBalance19;
 export const revisedCharacter = (name: string) => Object.hasOwn(changes, name);

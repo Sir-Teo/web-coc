@@ -1,6 +1,79 @@
 import sharp from 'sharp';
 import fs from 'node:fs/promises';
 import { createHash } from 'node:crypto';
+const sizes = JSON.parse(await fs.readFile('reference/heroes/field-size-19.json', 'utf8'));
+const { pixelsPerSourceUnit } = JSON.parse(await fs.readFile('src/game/world-scale.json', 'utf8'));
+const registration = {};
+// Match the median idle silhouette projected from the eight source headings.
+// Retain a single scale through every attack, walk and knockout. The maximum
+// visible rise sets a stable meter anchor independent of transparent padding.
+function silhouette({ data, info }, frame) {
+  let top = frame.h,
+    bottom = -1,
+    left = frame.w,
+    right = -1;
+  for (let y = 0; y < frame.h; y++) {
+    const start = ((frame.y + y) * info.width + frame.x) * 4;
+    for (let x = 0; x < frame.w; x++) {
+      if (data[start + x * 4 + 3] < 128) continue;
+      top = Math.min(top, y);
+      bottom = y;
+      left = Math.min(left, x);
+      right = Math.max(right, x);
+    }
+  }
+  if (bottom < top) throw Error('Missing idle artwork');
+  return { top, bottom: bottom + 1, center: (left + right + 1) / 2 };
+}
+
+async function register(kind, directory, state) {
+  const images = new Map();
+  const heights = [];
+  let rise = 0;
+  for (const row of state.frames) {
+    const frame = row[0];
+    if (!images.has(frame.image))
+      images.set(
+        frame.image,
+        await sharp(directory + '/' + frame.image)
+          .ensureAlpha()
+          .raw()
+          .toBuffer({ resolveWithObject: true }),
+      );
+    const { top, bottom } = silhouette(images.get(frame.image), frame);
+    heights.push(bottom - top);
+    rise = Math.max(rise, frame.anchorY - top);
+  }
+  if (heights.length !== 8) throw Error('Review hero headings');
+  heights.sort((a, b) => a - b);
+  const median = (heights[3] + heights[4]) / 2;
+  const scale = Number(((sizes.heroes[kind].height * pixelsPerSourceUnit) / median).toFixed(7));
+  // The roster uses a tightly trimmed copy of the front-left pose. Map its
+  // visible center and feet back to the idle frame without stretching it.
+  const idle = state.frames[2][0];
+  const body = silhouette(images.get(idle.image), idle);
+  const portrait = await sharp(directory + '/portrait.webp')
+    .ensureAlpha()
+    .raw()
+    .toBuffer({ resolveWithObject: true });
+  const { width, height } = portrait.info;
+  const crop = silhouette(portrait, { x: 0, y: 0, w: width, h: height });
+  const ratio = (body.bottom - body.top) / (crop.bottom - crop.top);
+  const fixed = (value) => Number(value.toFixed(8));
+  registration[kind] = {
+    median,
+    rise,
+    scale,
+    portrait: {
+      width: fixed(width * ratio * scale),
+      height: fixed(height * ratio * scale),
+      originX: fixed((crop.center + (idle.anchorX - body.center) / ratio) / width),
+      originY: fixed((crop.bottom + (idle.anchorY - body.bottom) / ratio) / height),
+    },
+  };
+  return scale;
+}
+
 const kinds = ['queen', 'warden', 'champion', 'prince', 'duke'];
 const source = 'art/source/hero-redesign-v1';
 const output = 'public/assets/characters/hero-redesign-v1';
@@ -80,7 +153,7 @@ for (const kind of kinds) {
     frames: rows.map((row) => cols.map((col) => frame(row, col))),
   });
   const atlas = {
-    scale: kind === 'duke' ? 0.43 : kind === 'prince' ? 0.39 : 0.36,
+    scale: await register(kind, `${output}/${kind}`, state([0], 1)),
     normalizedAttack: true,
     states: {
       idle: state([0], 1),
@@ -130,7 +203,7 @@ await emit(
   'public/assets/characters/king-v1/atlas.json',
   Buffer.from(
     JSON.stringify({
-      scale: 88 / 256,
+      scale: await register('king', 'public/assets/characters/king-v1', kingState([0], 1)),
       normalizedAttack: true,
       states: {
         idle: kingState([0], 1),
@@ -140,4 +213,9 @@ await emit(
       },
     }) + '\n',
   ),
+);
+
+await emit(
+  'reference/heroes/field-registration-19.json',
+  Buffer.from(JSON.stringify(registration, null, 2) + '\n'),
 );

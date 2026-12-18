@@ -4,13 +4,51 @@ import { html } from './menu-controls';
 
 type Entry = GameModel['achievements'][number];
 type Notice = { id: string; tier: number; title: string };
-const { frames, fps, offsets, hold } = profile.slider;
+const { frames, fps, offsets, hold, stars, shine, fontSize, color } = profile.slider;
 const duration = (frames / fps) * 1000;
 // The slider comes in from the right, overshoots briefly, then rests while the stars land.
+const timing: KeyframeAnimationOptions = { duration, fill: 'both' };
 const motion = Object.entries(offsets).map(([frame, x]) => ({
-  offset: Number(frame) / (frames - 1),
+  offset: Number(frame) / frames,
   transform: `translateX(${(1 - x / hold.slider.x) * 100}%)`,
 }));
+
+// Normalize to each star's resting box. The same motion then follows the
+// scaled notice and the compact row without measuring either on screen.
+const slots = [hold.star_1, hold.star_2, hold.star_3];
+const faces = [profile.assets.outer, profile.assets.center, profile.assets.right];
+function animateNotice(slider: Element) {
+  slider.animate([...motion, { ...motion[motion.length - 1], offset: 1 }], timing);
+  slider.querySelectorAll('i').forEach((star, i) => {
+    const [width, height] = faces[i].size;
+    const rest = slots[i];
+    const poses = stars[i].map(([frame, x, y, a, b, opacity]) => {
+      const dx = (100 * (x + hold.slider.x - rest.x)) / (width * 0.8);
+      const dy = (100 * (y + hold.slider.y - rest.y)) / (height * 0.8);
+      return {
+        offset: frame / frames,
+        transform: `translate(${dx}%,${dy}%) matrix(${a / 0.8},${b / 0.8},${-b / 0.8},${a / 0.8},0,0)`,
+        opacity,
+      };
+    });
+    star.animate(
+      [{ ...poses[0], offset: 0, opacity: 0 }, ...poses, { ...poses[poses.length - 1], offset: 1 }],
+      timing,
+    );
+  });
+  slider
+    .querySelector('.award-shine')
+    ?.animate(
+      [
+        { offset: 0, opacity: 0 },
+        { offset: (shine[0][0] - 1) / frames, opacity: 0 },
+        ...shine.map(([frame, opacity]) => ({ offset: frame / frames, opacity })),
+        { offset: (shine[shine.length - 1][0] + 1) / frames, opacity: 0 },
+        { offset: 1, opacity: 0 },
+      ],
+      timing,
+    );
+}
 
 /** Track transitions between home renders, including the first render after a raid.
  * Opening a saved village or collecting an already earned tier isn't a new achievement. */
@@ -33,39 +71,29 @@ export class AchievementNotice {
           this.pending.push({ id: def.id, title: def.title, tier: claimed + 1 });
         }
       });
-      if (unobstructed) this.showNext();
+      if (unobstructed) this.showNext(model);
       else this.dismiss();
     }
     this.previous = entries;
-    this.village = model.state;
+    // Skipping the opening can install a populated starter on the same save
+    // object. Treat its existing awards like those of a newly loaded village.
+    this.village = model.state.tutorial ? model.state : undefined;
   }
 
-  private showNext() {
+  private showNext(model: GameModel) {
     if (this.timer !== undefined) return;
     const entry = this.pending.shift();
     if (!entry) return;
     const { title, tier, id } = entry;
     this.element.innerHTML = `<div class="achievement-slider" data-award-notice="${id}">
-      <b>${html(title)}</b><span class="visually-hidden">Tier ${tier} ready to claim</span>
+      <b style="--title-size:${(100 * fontSize) / -hold.slider.x}cqi;--title-color:${color}">${html(title)}</b><span class="visually-hidden">Tier ${tier} ready to claim</span>
       ${Array.from({ length: tier }, () => '<i aria-hidden="true"></i>').join('')}
+      ${tier === 3 && !model.reducedMotion ? '<span class="award-shine" aria-hidden="true"></span>' : ''}
     </div>`;
-    const slider = this.element.firstElementChild!;
-    if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      slider.animate(motion, { duration, fill: 'both' });
-      slider.querySelectorAll('i').forEach((star, index) => {
-        star.animate(
-          [
-            { transform: 'translateY(-500%) scale(1.25)' },
-            { transform: 'translateY(0) scale(1.2)', offset: 0.55 },
-            { transform: 'none' },
-          ],
-          { delay: ((19 + index * 4) * 1000) / fps, duration: (12 * 1000) / fps, fill: 'both' },
-        );
-      });
-    }
+    if (!model.reducedMotion) animateNotice(this.element.firstElementChild!);
     this.timer = setTimeout(() => {
       this.dismiss();
-      this.showNext();
+      this.showNext(model);
     }, duration);
   }
 

@@ -411,7 +411,7 @@ export function refreshHeroPassives(ctx: NativeTroopContext, hero: NativeBattleH
           other.id !== unit.id &&
           other.id !== hero.petId &&
           other.hp > 0 &&
-          (!ctx.battle.nativeFriendlyEligibility || friendlyCombatant(other, at)) &&
+          (!ctx.battle.nativeFriendlyEligibility || friendlyCombatant(other, at, ctx.battle.nativeRageProximity)) &&
           !other.ejected &&
           !other.native?.recalled &&
           (other.spawnedAt ?? 0) <= at + EPS &&

@@ -135,14 +135,20 @@ test('King baked art switches direction and state without mirroring', async ({
     }
     return { views, walking };
   });
+  // The approved atlas names each sheet for a heading. Attack and walk
+  // use separate columns within that sheet, not separate texture files.
+  expect(results.views.map((v) => v.texture)).toEqual(
+    ['front-left', 'front-right', 'back-left', 'back-right'].map(
+      (dir) => `baked:heroes-native/king/${dir}.webp`,
+    ),
+  );
   for (const view of results.views) {
-    expect(view.texture).toMatch(/^baked:heroes-native\/king\/attack\.png$/);
+    expect(view.frame).toBe('1536:0:256:256');
     expect(view.flipX).toBe(false);
   }
-  // Four headings, four directional frames: the atlas turns instead of mirroring.
-  expect(new Set(results.views.map((v) => v.frame)).size).toBe(4);
-  for (const [texture, , , flipX] of results.walking) {
-    expect(texture).toMatch(/^baked:heroes-native\/king\/(walk|idle)\.png$/);
+  for (const [texture, frame, , flipX] of results.walking) {
+    expect(texture).toBe('baked:heroes-native/king/front-right.webp');
+    expect(['256:0:256:256', '512:0:256:256', '768:0:256:256', '1024:0:256:256']).toContain(frame);
     expect(flipX).toBe(false);
   }
   const xs = results.walking.map(([, , x]) => x);
@@ -233,6 +239,11 @@ test('repeated replay seeks rebuild the King atlas and clear every actor at home
   browserName,
 }) => {
   await arena(page);
+  await page.waitForFunction(
+    () =>
+      window.__game.scene.heroNativePresentation.packs.has('heroes-native/king') &&
+      window.__game.scene.textures.exists('defender-health'),
+  );
   const result = await page.evaluate(() => {
     const { model: m, scene } = window.__game;
     // Use a fresh recorded raid; presentation fixtures above never enter this recording.
@@ -263,7 +274,13 @@ test('repeated replay seeks rebuild the King atlas and clear every actor at home
             Math.round(o.y),
             o.tintTopLeft,
           ];
-      states.push([...(baked ?? ['missing']), scene.unitSprites.size]);
+      const meter = scene.attackerBars.get(king.id);
+      states.push([
+        ...(baked ?? ['missing']),
+        scene.unitSprites.size,
+        meter?.label.text,
+        meter?.group.visible,
+      ]);
     }
     return states;
   });
@@ -275,8 +292,11 @@ test('repeated replay seeks rebuild the King atlas and clear every actor at home
         r[0].startsWith('baked:heroes-native/king/') &&
         r[2] === false &&
         r[5] === 0xffbd76 &&
-        r[6] === 9,
+        r[6] === 9 &&
+        r[7] === '1' &&
+        r[8] === true,
     ),
+    JSON.stringify(result),
   ).toBe(true);
   await page.screenshot({ path: `output/playtest/king-art-replay-${browserName}.png` });
   expect(
@@ -286,7 +306,7 @@ test('repeated replay seeks rebuild the King atlas and clear every actor at home
       scene.sync();
       let baked = 0;
       for (const o of scene.children.list) if (o.getData?.('nativeHero') !== undefined) baked++;
-      return [scene.unitSprites.size, baked];
+      return [scene.unitSprites.size, baked, scene.attackerBars.size];
     }),
-  ).toEqual([0, 0]);
+  ).toEqual([0, 0, 0]);
 });

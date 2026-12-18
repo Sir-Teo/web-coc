@@ -18,14 +18,14 @@ const troop = (kind: Unit['kind'] = 'archer'): Unit => ({
 const hall = makeBuilding(2, 'townhall', 10, 10);
 describe('troop facing and locomotion', () => {
   it('faces its navigation waypoint while going away from the final target', () => {
-    expect(unitPose(troop(), hall)).toMatchObject({ facing: -1, flipX: false, moving: true });
+    expect(unitPose(troop(), hall)).toMatchObject({ facing: -1, flipX: true, moving: true });
   });
   it('faces the building center when attacking instead of the old path', () => {
     const u = troop();
     u.attacking = true;
-    expect(unitPose(u, hall)).toMatchObject({ facing: 1, flipX: true, moving: false });
+    expect(unitPose(u, hall)).toMatchObject({ facing: 1, flipX: false, moving: false });
   });
-  it('uses the opposite native orientation of specialist atlases and hero art', () => {
+  it('mirrors both right-facing troop and hero poses on a leftward path', () => {
     const u = troop('goblin');
     expect(unitPose(u, hall).flipX).toBe(true);
     u.hero = 'king';

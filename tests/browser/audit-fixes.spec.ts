@@ -286,8 +286,12 @@ test('the campaign list fetches map thumbnails only as they scroll into view', a
 });
 
 test('a recording survives reload though the village is saved without it', async ({ page }) => {
+  await page.locator('[data-action="skip-tutorial"]').click();
   await page.evaluate(() => {
     const m = window.__game.model;
+    // Save immediately before a raid that begins and ends between two economy ticks.
+    m.changed();
+    window.__game.hud.onLayoutFinished();
     m.state.spells.lightning = 1;
     m.startBattle(0, true);
     m.activeSpell = 'lightning';
@@ -297,10 +301,11 @@ test('a recording survives reload though the village is saved without it', async
     m.returnHome();
   });
   expect(await page.evaluate(() => !!window.__game.model.state.raidLog[0].replay)).toBe(true);
-  // The settled raid is saved within a second; the backup copy carries no recording.
+  // The next economy tick must bypass the normal five-second throttle.
   await expect
-    .poll(() =>
-      page.evaluate(() => JSON.parse(localStorage.getItem('crown-clan-save-v1')!).raidLog?.length),
+    .poll(
+      () => page.evaluate(() => JSON.parse(localStorage.getItem('crown-clan-save-v1')!).raidLog?.length),
+      { timeout: 3000 },
     )
     .toBe(1);
   expect(

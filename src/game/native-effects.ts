@@ -1,3 +1,4 @@
+import world from './world-scale.json' with { type: 'json' };
 import {
   nativeScenePoses,
   type NativeMatrix,
@@ -9,7 +10,7 @@ import { nativeSceneId, type NativeArtPack, type NativeRow } from './native-art-
 import { visualRandom } from './visual-random';
 
 /** Local village projection shared by the native defense renderers (see docs in the art indexes). */
-export const NATIVE_ART_SCALE = 1.2;
+export const NATIVE_ART_SCALE = world.pixelsPerSourceUnit;
 export const NATIVE_ALTITUDE = 0.8;
 type Point = { x: number; y: number };
 

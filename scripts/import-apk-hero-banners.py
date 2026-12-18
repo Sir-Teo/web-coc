@@ -10,7 +10,7 @@ from native_art.bundle import ROOT, digest
 from native_art.catalog_entry import run, verified_tables
 from native_art.layout import placements
 from native_art.sc6 import SC6, require
-from native_art.source_csv import decoded_rows
+from native_art.source_csv import decoded_rows, inherited_levels
 from native_art.ui_atlas import extent, frame_layers, pixel_bounds, ui_renderer
 
 
@@ -96,7 +96,14 @@ def generate(archive):
                 yield str(path.relative_to(ROOT)), png
         path, png = asset(key+'-motion', sheet, dict(clip=clip, frames=len(frames)))
         yield str(path.relative_to(ROOT)), png
-        meta['heroes'][key] = dict(name=name, width=size[0], height=size[1],
+        fields = ('AttackSpeed', 'NewTargetAttackDelay', 'AttackRange',
+                  'AlertRadius', 'MaxSearchRadiusForDefender')
+        def guard_stats(level):
+            return {field: int(level.get(field, 0)) for field in fields}
+        guard = guard_stats(row)
+        require(all(guard_stats(level) == guard for level in inherited_levels(heroes[name])),
+                'Review level-specific guard settings for ' + name)
+        meta['heroes'][key] = dict(name=name, guard=guard, width=size[0], height=size[1],
                                    originX=-x/size[0], originY=-y/size[1],
                                    frames=len(frames), fps=animation['fps'])
     yield 'reference/hud/hero-banners-19.json', (json.dumps(meta, indent=2)+'\n').encode()

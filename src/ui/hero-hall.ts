@@ -1,6 +1,7 @@
 import type { GameModel, Building } from '../game/model';
 import { heroMaxLevel, heroRow, heroUpgradeQuote, type HeroKind } from '../game/native-hero-data';
 import { num } from '../game/native-data';
+import { heroFinishAt } from '../game/work-forecast';
 import { resourceGems } from '../game/gem-costs';
 
 // Stored level and items, before temporary potion or snack boosts.
@@ -78,9 +79,7 @@ export function heroHallUpgradeView(model: GameModel, kind: HeroKind) {
           : missing
             ? quote.cost > capacity
               ? 'storage'
-              : kind === 'king'
-                ? 'short'
-                : 'offer'
+              : 'offer'
             : 'ready';
   return {
     hero,
@@ -96,6 +95,7 @@ export function heroHallUpgradeView(model: GameModel, kind: HeroKind) {
     requirement,
     state,
     canUpgrade: !model.battle && (state === 'ready' || state === 'offer'),
+    finishAt: hero.upgradeEnd ? heroFinishAt(model, kind, hero.upgradeEnd) : 0,
     finishCost,
     canFinish: !model.battle && !!hero.upgradeEnd && model.state.gems >= finishCost,
     gems: quote ? resourceGems(quote.resource, missing) : 0,

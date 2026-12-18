@@ -59,21 +59,30 @@
 #ui .battle-bottom {
   position: absolute;
   display: grid;
+  --action-gap: clamp(4px, 1vw, 12px);
+  --score-width: clamp(114px, 17vw, 181px);
+  --speed-width: clamp(44px, 8vh, 73px);
   grid-template-columns: auto minmax(0, 1fr) auto auto;
   grid-template-areas: 'exit hint speed status' 'tray tray tray tray';
   left: var(--hud-left);
   right: var(--hud-right);
   bottom: env(safe-area-inset-bottom);
   align-items: center;
-  gap: clamp(5px, 1vh, 12px) clamp(4px, 1vw, 12px);
+  gap: clamp(5px, 1vh, 12px) var(--action-gap);
   .destruction {
     grid-area: status;
     position: static;
-    width: clamp(114px, 17vw, 181px);
+    width: var(--score-width);
   }
   .deployment-message {
     grid-area: hint;
     min-width: 0;
+    /* Keep the status accessible and reserve the tray's position. */
+    &[data-spent] {
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 150ms;
+    }
     justify-self: center;
     text-align: center;
     text-wrap: balance;
@@ -92,6 +101,9 @@
     }
   }
   .battle-tip {
+    @media (hover: none) and (pointer: coarse) {
+      display: none;
+    }
     justify-content: center;
     padding: 0;
     line-height: 1.3;
@@ -101,7 +113,7 @@
     justify-self: end;
     position: relative;
     container-type: inline-size;
-    width: clamp(44px, 8vh, 73px);
+    width: var(--speed-width);
     min-width: 44px;
     max-width: 100%;
     aspect-ratio: 73 / 79;
@@ -152,11 +164,26 @@
       --strip-top: 8px;
       --strip-bottom: 6px;
     }
+    /* Native Tab focus also needs clearance for the mirrored edge controls. */
+    scroll-padding-inline: 41px;
     overscroll-behavior-x: contain;
     scrollbar-width: none;
   }
 }
 
+/* For inline controls, reserve matching space on both sides of the field. */
+@media (min-width: 540px) and (orientation: landscape), (min-width: 701px) {
+  #ui .battle-bottom {
+    --side-space: calc(var(--score-width) + var(--action-gap));
+    &:has(> .battle-speed) {
+      --side-space: calc(var(--score-width) + var(--speed-width) + 2 * var(--action-gap));
+    }
+    .deployment-message {
+      grid-area: 1 / 1 / 2 / -1;
+      width: calc(100% - 2 * var(--side-space));
+    }
+  }
+}
 /* A narrow phone needs its own line for the touch-through placement hint. */
 @media (max-width: 539px), (orientation: portrait) and (max-width: 700px) {
   #ui .battle-bottom {

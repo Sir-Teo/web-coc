@@ -63,8 +63,21 @@ Use and Sell frames, local button bounds, sale artwork and text slots.
 Run `python3 scripts/import-apk-inventory.py "$APK" --check` to verify both
 records against the supplied package.
 
+The web inventory keeps the tray mounted when only the selection changes.
+Rune and Potion details scroll above the Use and Sell buttons. Short landscape
+screens show the fill amount or boost note immediately below the name.
+These responsive arrangements are web adaptations. The confirmation screens
+use the frame and control positions measured in the supplied package.
+
 In this web version, select a storage to fill the village's available capacity
 with its Rune. A working producer offers the Resource Potion for all producers.
+The selected producer uses the package's `TID_POPUP_BOOST_ALL_COLLECTORS_BOOSTER`
+question. The web count includes completed mines, pumps and drills, including
+full ones, and excludes construction and upgrades. A changed group invalidates
+the open review. The potion still applies village-wide and shares the double
+production limit with Gem and Town Hall boosts. The Magic Items screen keeps
+its general Resource Potion description.
+
 The blue item action shows the number held. The separate Gem offer applies to
 one producer or the indicated group. A job in progress offers the Builder
 Potion and the applicable Book. The inventory and building shortcuts share

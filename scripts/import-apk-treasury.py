@@ -4,12 +4,92 @@ import argparse
 import json
 from zipfile import ZipFile
 
+import numpy as np
+
 from native_art.apk import attachment_source
 from native_art.bundle import ROOT, digest
 from native_art.layout import placements
 from native_art.sc6 import SC6, require
 from native_art.source_csv import decoded_rows, records
-from native_art.ui_atlas import frame_layers, ui_renderer
+from native_art.ui_atlas import extent, frame_layers, pixel_bounds, ui_renderer
+
+
+def motion(sc, draw, asset, meta):
+    """Keep the two source clocks independent. Register all layers to the cropped chest."""
+    content = sc.clip(sc.exports['treasury_resources_content'])
+    slots = {content['children'][i]: (sc.matrix(content['bank'], x), sc.color(content['bank'], c))
+             for i, x, c in content['frames'][0]}
+    chest = slots[17941][0]
+    require(np.allclose(chest[:2,:2], np.eye(2)), 'Review chest scale')
+    bounds = pixel_bounds(np.array([extent(layer) for layer in sc.draw_list(15658, 0)]))
+    origin = chest[:2,2] + bounds[:2]
+    size = np.array(meta['assets']['loot']['size'])
+    css = ['/* Generated from treasury_resources_content by import-apk-treasury.py. */']
+    meta['motion'] = {}
+    for name, clip_id, shape, indexes, blend in [
+            ('halo', 17574, 532, range(2), 0), ('glint', 17941, 15659, range(1,5), 8)]:
+        clip = sc.clip(clip_id)
+        parent, (mul, add) = slots[clip_id]
+        layers = list(sc.draw_list(shape, 0))
+        x, y, right, bottom = pixel_bounds(np.array([extent(d) for d in layers]))
+        require(x == -right and y == -bottom and not add.any() and np.allclose(mul[:3],1),
+                'Review Treasury light registration')
+        image = draw(layers)
+        yield asset(name, image, [clip_id, shape])
+        width, height = image.size
+        count = len(clip['frames'])
+        duration = count/clip['fps']
+        meta['motion'][name] = dict(clip=clip_id, frames=count, fps=clip['fps'], blend=blend)
+        family = '.treasury-' + name
+        css += [family + ' {',
+                f'  width: {100*width/size[0]:.5f}%; height: {100*height/size[1]:.5f}%;',
+                f'  left: {100*x/size[0]:.5f}%; top: {100*y/size[1]:.5f}%;',
+                # The white light sprites carry premultiplied RGB. Use the original
+                # coverage once rather than darkening their translucent edges.
+                '  background: white;',
+                f'  mask: url("/assets/hud-native/v19/treasury-{name}.png") center / 100% 100%;',
+                '}']
+        for number, slot in enumerate(indexes, 1):
+            require(clip['children'][slot] == shape and clip['blending'][slot] == blend,
+                    'Review Treasury animation layers')
+            samples = []
+            for frame in clip['frames']:
+                for index, transform, color in frame:
+                    if index != slot:
+                        continue
+                    matrix = parent @ sc.matrix(clip['bank'], transform)
+                    tint, bias = sc.color(clip['bank'], color)
+                    require(not bias.any() and np.allclose(tint[:3], 1), 'Review light tint')
+                    samples.append(np.r_[matrix[:2,2]-origin, matrix[:2,:2].T.flatten(), tint[3]*mul[3]])
+                    break
+                else:
+                    samples.append(None)
+            # Keep the original pose at each fade boundary. An absent layer has zero opacity.
+            for t, sample in enumerate(samples):
+                if sample is None:
+                    pose = samples[t-1] if t and samples[t-1] is not None else next(v for v in samples if v is not None)
+                    samples[t] = np.r_[pose[:-1], 0]
+            samples = np.array([*samples, samples[0]])
+            # Elide interpolable poses with subpixel position and 1% alpha tolerances.
+            error = np.array([.25, .25, *([.4/max(width,height)]*4), .01])
+            def keys(start, end):
+                if end-start <= 1:
+                    return [start]
+                delta = (samples[start:end+1] - np.linspace(samples[start], samples[end], end-start+1))/error
+                worst = np.max(np.abs(delta), axis=1)
+                if worst.max() <= 1:
+                    return [start]
+                middle = start + int(worst.argmax())
+                return keys(start,middle) + keys(middle,end)
+            track = f'treasury-{name}-{number}'
+            css += [f'{family}:nth-of-type({number}) {{ animation: {track} {duration:.6f}s linear infinite; }}',
+                    '@keyframes '+track+' {']
+            for t in [*keys(0,count), count]:
+                a, b, *values, opacity = samples[t]
+                matrix = ','.join(f'{v:.5g}' for v in values)
+                css.append(f'  {100*t/count:.5f}% {{ opacity: {opacity:.4f}; transform: translate({100*a/width:.4f}%, {100*b/height:.4f}%) matrix({matrix},0,0); }}')
+            css.append('}')
+    yield ROOT/'src/ui/treasury-motion.css', ('\n'.join(css)+'\n').encode()
 
 
 def generate(archive):
@@ -31,12 +111,19 @@ def generate(archive):
     rows = records(decoded_rows(halls))
     profile = json.loads((ROOT/'reference/shop/construction-19.json').read_bytes())
     playable = len(profile['buildings']['townhall']['gates'])
-    require(len(catalog['treasury']) == playable, 'Review playable Treasury tiers')
-    for level, tier in enumerate(catalog['treasury'], 1):
+    expansion = json.loads((ROOT/'reference/full-client/home-19.json').read_bytes())
+    boosts = json.loads((ROOT/'reference/leagues/townhall-boosts-19.json').read_bytes())
+    # Match treasuryCapacity and townHallBoostHours, including the separate expansion tier.
+    require(expansion['levels']['townhall']['level'] == playable == len(catalog['treasury']) + 1
+            and len(boosts['tiers']) == playable, 'Review playable Treasury tiers')
+    final = dict(townhall=playable, boostHours=boosts['tiers'][-1]['stars'], **expansion['treasury'])
+    for level, tier in enumerate([*catalog['treasury'], final], 1):
         row, = rows[str(level)]
+        hours = int(row['StarBonusBoostHours'])
         require(tier == dict(townhall=level, gold=int(row['TreasuryWarGold']),
                              elixir=int(row['TreasuryWarElixir']), dark=int(row['TreasuryWarDarkElixir']),
-                             boostHours=int(row['StarBonusBoostHours'])), f'Review Treasury tier {level}')
+                             boostHours=hours), f'Review Treasury tier {level}')
+        require(boosts['tiers'][level-1]['stars'] == hours, f'Review Star Bonus duration {level}')
     slots = {k: placements(sc, sc.exports[k]) for k in ['treasury_window', 'treasury_resources_content']}
     meta = dict(version=json.loads(archive.read('assets/fingerprint.json'))['version'],
                 displaySha256=digest(source), textsSha256=digest(texts), globalsSha256=digest(globals_csv),
@@ -47,8 +134,7 @@ def generate(archive):
     require(tab == slots['treasury_window']['tab1']['id'] and
             sc.clip(tab)['labels'] == ['unselected', 'selected'], 'Review Treasury tabs')
     collect = slots['treasury_resources_content']['collect_button']['id']
-    # The first frame of the illustration has one opaque mesh. Its later
-    # additive glints and rotating halo need no runtime textures or timers.
+    # The opaque chest stays fixed while two small sprites animate independently.
     for name, clip, layers, index in [
             ('tab', tab, [15436], 0), ('selected', tab, [15438], 1),
             ('collect', collect, [15264], 0), ('loot', 17941, [15658], 0)]:
@@ -61,6 +147,7 @@ def generate(archive):
             meta['assets'][name]['path'] = str(shared.relative_to(ROOT/'public'))
         else:
             yield path, data
+    yield from motion(sc, draw, asset, meta)
     yield ROOT / 'reference/hud/treasury-19.json', (json.dumps(meta, indent=2)+'\n').encode()
 
 if __name__ == '__main__':

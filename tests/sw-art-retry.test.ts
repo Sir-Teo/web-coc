@@ -27,6 +27,12 @@ let manifest: string;
 beforeAll(async () => {
   directory = await fs.mkdtemp(path.join(os.tmpdir(), 'art-retry-worker-'));
   await fs.mkdir(path.join(directory, '.vite'));
+  const wizard = 'assets/troops-native/wizard';
+  await fs.mkdir(path.join(directory, wizard), { recursive: true });
+  const textures = [1, 8].map(level => ({ path: wizard + '/' + level + '.webp', levels: [level] }));
+  await fs.writeFile(path.join(directory, wizard, 'graph.json'),
+    JSON.stringify({ scenes: { wizard: { textures } } }));
+  for (const page of textures) await fs.writeFile(path.join(directory, page.path), code);
   const goblinArt = path.join(directory, 'assets/buildings/goblin-native');
   await fs.mkdir(goblinArt, { recursive: true });
   await fs.writeFile(path.join(goblinArt, 'texture-8.webp'), 'first atlas page');
@@ -91,10 +97,10 @@ function runtime(body = code) {
     offline: () => {
       online = false;
     },
-    async warm() {
+    async warm(opening = false) {
       const pending: Promise<unknown>[] = [];
       listeners.get('message')!({
-        data: { type: 'warm', urls: [] },
+        data: { type: 'warm', opening, urls: [] },
         waitUntil: (value) => pending.push(value),
       });
       await Promise.all(pending);
@@ -171,4 +177,14 @@ it('warms verified Battle and first-raid controls without fetching the map or pa
     expect(stale.stored.has(path), name).toBe(false);
   }
   for (const name of onDemand) expect(good.stored.has(hud + name + '.webp'), name).toBe(false);
+});
+
+it('only warms the level-one Wizard page for the unfinished opening defense', async () => {
+  const worker = runtime();
+  const path = '/assets/troops-native/wizard/';
+  await worker.warm();
+  expect(worker.stored.has(path + '1.webp')).toBe(false);
+  await worker.warm(true);
+  expect(worker.stored.has(path + '1.webp')).toBe(true);
+  expect(worker.stored.has(path + '8.webp')).toBe(false);
 });

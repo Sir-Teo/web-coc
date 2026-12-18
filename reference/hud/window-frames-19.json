@@ -21,7 +21,11 @@
         900,
         450
       ],
-      "sha256": "c8734831a4585c57243493f1c9635ad799073cd3b9dae8eaa452029ad75bed34"
+      "sha256": "c8734831a4585c57243493f1c9635ad799073cd3b9dae8eaa452029ad75bed34",
+      "origin": [
+        -450,
+        -293
+      ]
     },
     "close": {
       "source": {
@@ -38,7 +42,11 @@
         51,
         51
       ],
-      "sha256": "e2600bed1681875713e4add73bf7050ef8932399939276f45a9ee8ccca448785"
+      "sha256": "e2600bed1681875713e4add73bf7050ef8932399939276f45a9ee8ccca448785",
+      "origin": [
+        -23,
+        -23
+      ]
     },
     "back": {
       "source": {
@@ -53,7 +61,11 @@
         94,
         50
       ],
-      "sha256": "967a4cd76496fddeb49c59b89551cd24b441e809a731a2d6c28098ec655e8808"
+      "sha256": "967a4cd76496fddeb49c59b89551cd24b441e809a731a2d6c28098ec655e8808",
+      "origin": [
+        -47,
+        -25
+      ]
     },
     "profile": {
       "source": {
@@ -69,7 +81,30 @@
         677,
         520
       ],
-      "sha256": "da9b10fe3c7f4fc40d8d1035967b51a29900250dc3331a7f0b3d3a649ed348cd"
+      "sha256": "da9b10fe3c7f4fc40d8d1035967b51a29900250dc3331a7f0b3d3a649ed348cd",
+      "origin": [
+        -344,
+        -282
+      ]
+    },
+    "guide-close": {
+      "source": {
+        "clip": 12423,
+        "frame": 0,
+        "layers": [
+          12355
+        ]
+      },
+      "path": "assets/hud-native/v19/popup-guide-close.png",
+      "size": [
+        50,
+        52
+      ],
+      "sha256": "e5ca4060e04de754119549121f27523402e7bb138316ee9ef7a920a9c2925d9a",
+      "origin": [
+        -26,
+        -29
+      ]
     },
     "guide": {
       "source": {
@@ -102,7 +137,30 @@
         866,
         654
       ],
-      "sha256": "10cb0be638e0f2ef052327148ee90cecd4efe5ae20cb6157f3784cb67e43d052"
+      "sha256": "10cb0be638e0f2ef052327148ee90cecd4efe5ae20cb6157f3784cb67e43d052",
+      "origin": [
+        -433,
+        -327
+      ]
+    },
+    "profile-close": {
+      "source": {
+        "clip": 8167,
+        "frame": 0,
+        "layers": [
+          7963
+        ]
+      },
+      "path": "assets/hud-native/v19/upgrade-close.png",
+      "size": [
+        50,
+        50
+      ],
+      "sha256": "3caed8152db9fddfeae561975f7ebcb18613fdf22923dcf588b7712b40f20b5c",
+      "origin": [
+        -25,
+        -23
+      ]
     }
   },
   "windows": {
@@ -129,6 +187,11 @@
         "id": 22793,
         "x": -390.0,
         "y": -257.5
+      },
+      "container": {
+        "id": 22796,
+        "x": -437.3,
+        "y": -215.35
       },
       "scroll": {
         "id": 22787,

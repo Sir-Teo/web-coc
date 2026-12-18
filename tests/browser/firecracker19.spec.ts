@@ -99,7 +99,7 @@ test('Firecracker levels share the turret pages and launch the packaged rocket i
     ['Firecracker Tower Projectile 2', true, true, true],
   ]);
   await expect(page.locator('.cloud-veil')).toBeHidden();
-  await expect(page.getByText('Paused · art pending')).toHaveCount(0, { timeout: 15000 });
+  await expect(page.locator('.battle-clock').getByText(/^(Countdown|Battle) paused$/)).toHaveCount(0, { timeout: 15000 });
   await page.screenshot({ path: evidence + '-practice.png' });
   await page.evaluate(() => {
     const { model, scene } = window.__game;

@@ -56,6 +56,8 @@ test('train, inspect and deploy a mixed squad from the barracks', async ({ page 
   await page.screenshot({ path: evidence + 'phone.png', animations: 'disabled' });
   await page.setViewportSize({ width: 1024, height: 720 });
   await control('squad-info:barchersquad').tap();
+  await expect(page.locator('.squad-description')).toContainText('Battle called. They answered.');
+  await expect(page.locator('.unit-ability')).toHaveCount(0);
   await expect(page.locator('.troop-stats')).toContainText('After 0.4s');
   await expect(page.locator('.troop-stats .unit-stat dd')).toHaveText(['15', '30']);
   await page.locator('.troop-info-hero img').evaluate((img: HTMLImageElement) => img.decode());
@@ -126,6 +128,8 @@ test('research a squad through both ranks and preview the upgraded formation on 
     model.state.nextId = 10;
     model.selected = 2;
     model.state.elixir = 33_000_000;
+    model.state.squadLevels = { babydragonsquad: 2 };
+    model.state.army.babydragonsquad = 3;
     model.changed();
     scene.sync();
     hud.render();
@@ -156,8 +160,17 @@ test('research a squad through both ranks and preview the upgraded formation on 
   await page.locator('#research-family').selectOption('squads');
   await expect(page.locator('.research-grid .training-card:visible')).toHaveCount(12);
   await page.screenshot({ path: evidence + 'lab.png', animations: 'disabled' });
+  await action('research-review:babydragonsquad').tap();
+  await expect(page.locator('.lab-squad-space')).toHaveText('Frees 2 spaces per squad · 6 in your army');
+  await expect(page.locator('.lab-squad-space')).toBeInViewport({ ratio: 1 });
+  await expect(page.locator('.unit-ability strong')).toHaveText('Tantrum · Lv 1');
+  await expect(action('research-start:babydragonsquad')).toBeInViewport({ ratio: 1 });
+  await page.screenshot({ path: evidence + 'housing.png', animations: 'disabled' });
+  await action('panel-back').tap();
   await action('research-review:barchersquad').tap();
   for (const [level, cost, cap] of [[2, '23,500,000', 6], [3, '32,500,000', 5]] as const) {
+    await expect(page.locator('.unit-ability')).toBeInViewport({ ratio: 1 });
+    await expect(page.locator('.unit-ability strong')).toHaveText('Splash Resistance · Lv ' + (level - 1));
     await expect(page.locator('.lab-benefits')).toContainText(`${cap} per blast`);
     await expect(action('research-start:barchersquad')).toContainText(cost);
     await page.locator('.research-review img').evaluateAll(images =>

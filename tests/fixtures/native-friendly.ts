@@ -3,7 +3,7 @@ import { defaultSpellLevels, emptyArmy, emptySpells } from '../../src/game/army'
 import { replayBattle, type ReplayData } from '../../src/game/replay';
 
 /** Real attacks: siege immunity beside a Healer, or Tantrum before/after a Phoenix hatch. */
-export function nativeFriendlyRecording(mode: 'healing' | 'rage') {
+export function nativeFriendlyRecording(mode: 'healing' | 'rage' | 'jelly') {
   const model = new GameModel();
   model.state.obstacles = [];
   model.state.king = undefined;
@@ -23,8 +23,8 @@ export function nativeFriendlyRecording(mode: 'healing' | 'rage') {
   model.startBattle(0, true);
   const data = (model as unknown as { recording: ReplayData }).recording;
   data.initial.heroes =
-    mode === 'rage'
-      ? [{ kind: 'king', level: 1, items: [], pet: { kind: 'phoenix', level: 1 } }]
+    mode !== 'healing'
+      ? [{ kind: 'king', level: 1, items: [], pet: { kind: mode === 'jelly' ? 'jelly' : 'phoenix', level: 1 } }]
       : [];
   const battle = (model.battle = replayBattle(data.initial));
   const step = () => {
@@ -64,6 +64,21 @@ export function nativeFriendlyRecording(mode: 'healing' | 'rage') {
       step();
     snapshot();
     changed = battle.elapsed;
+    step();
+  } else if (mode === 'jelly') {
+    model.activeTroop = 'babydragon';
+    if (!model.deploy(3, 6.5)) throw Error('Friendly Baby Dragon deployment failed');
+    const baby = battle.units.at(-1)!;
+    actorId = baby.id;
+    step();
+    initial = battle.elapsed;
+    snapshot();
+    step();
+    if (!model.deployNativeHero('king', 5, 6.5)) throw Error('Friendly Jelly deployment failed');
+    otherId = battle.nativeHeroes![0].petId!;
+    step();
+    changed = battle.elapsed;
+    snapshot();
     step();
   } else {
     if (!model.deployNativeHero('king', 5, 6.5)) throw Error('Friendly Phoenix deployment failed');

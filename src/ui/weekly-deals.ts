@@ -53,6 +53,7 @@ export function traderDealView(m: GameModel, deal: TraderOffer) {
 export function weeklyDealsView(m: GameModel) {
   const deals = m.traderDeals.map((deal) => traderDealView(m, deal));
   return {
+    townHall: m.townhallLevel,
     week: traderWeek(m.clock),
     reset: traderWeekEnds(m.clock),
     deals,
@@ -61,6 +62,21 @@ export function weeklyDealsView(m: GameModel) {
     total: deals.reduce((n, d) => n + d.deal.quantity, 0),
     gems: m.state.gems,
   };
+}
+
+/** Compare only the live inputs to these offers. The rotation, bundle sizes,
+ * prices, and item limits are fixed within the displayed week. */
+export function weeklyDealsUnchanged(m: GameModel, previous: ReturnType<typeof weeklyDealsView>) {
+  if (previous.week !== traderWeek(m.clock) || previous.townHall !== m.townhallLevel ||
+      previous.gems !== m.state.gems) return false;
+  const capacity = m.oreCapacity;
+  const ores = m.ores;
+  for (const view of previous.deals) {
+    if (m.traderBought(view.deal.id) !== view.bought) return false;
+    if (view.item && m.magicItemCount(view.item) !== view.held) return false;
+    if (view.ore && (ores[view.ore] !== view.held || capacity[view.ore] !== view.capacity)) return false;
+  }
+  return true;
 }
 
 /** Countdown at the weekly boundary never rounds an expiring offer into the next week. */
@@ -79,3 +95,21 @@ export function weeklyCountdown(now: number) {
 /** Stable UTC date, independent of the browser's locale/time zone. */
 export const weeklyResetDate = (reset: number) =>
   `${new Date(reset).toLocaleString('en-US', { weekday: 'short', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit', hourCycle: 'h23', timeZone: 'UTC' })} UTC`;
+
+/** Snapshot the displayed terms so an open confirmation cannot follow a rotation or a balance change. */
+export function paidDealReview(m: GameModel, id: string, week: number) {
+  if (m.battle || week !== traderWeek(m.clock)) return;
+  const offer = m.traderDeals.find((d) => d.id === id);
+  if (!offer?.gems) return;
+  const view = traderDealView(m, offer);
+  if (view.issue) return;
+  return { ...view, week, deal: { ...offer, good: { ...offer.good } } };
+}
+
+export function currentPaidDeal(m: GameModel, review: NonNullable<ReturnType<typeof paidDealReview>>) {
+  const next = paidDealReview(m, review.deal.id, review.week);
+  return !!next && next.item === review.item && next.ore === review.ore &&
+    next.deal.amount === review.deal.amount && next.deal.gems === review.deal.gems &&
+    next.left === review.left && next.bought === review.bought && next.gems === review.gems &&
+    next.capacity === review.capacity && next.held === review.held;
+}

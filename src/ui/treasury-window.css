@@ -48,6 +48,7 @@
   .treasury-details {
     position: absolute;
     inset: 0 auto auto -6px;
+    z-index: 1;
     border: 0;
     background: url('/assets/hud-native/v19/hall-info.png') center / 34px no-repeat;
   }
@@ -58,18 +59,34 @@
     align-items: center;
     min-height: 132px;
   }
-  .treasury-loot {
+  .treasury-illustration {
+    position: relative;
+    isolation: isolate;
+    pointer-events: none;
+    aspect-ratio: 231/122;
     width: 100%;
     align-self: start;
     margin-top: 6px;
   }
+  .treasury-loot {
+    position: relative;
+    display: block;
+    width: 100%;
+  }
+  .treasury-halo,
+  .treasury-glint {
+    position: absolute;
+  }
+  .treasury-glint {
+    mix-blend-mode: plus-lighter;
+  }
   .treasury-row {
-    --liquid: #ffce1f;
+    --liquid: url('/assets/hud-native/v19/wallet-treasury-gold-fill.png');
     &[data-treasury='elixir'] {
-      --liquid: #eb4aee;
+      --liquid: url('/assets/hud-native/v19/wallet-treasury-elixir-fill.png');
     }
     &[data-treasury='dark'] {
-      --liquid: #483953;
+      --liquid: url('/assets/hud-native/v19/wallet-treasury-dark-fill.png');
     }
     summary {
       display: flex;
@@ -97,14 +114,12 @@
     position: relative;
     isolation: isolate;
     flex: 1;
-    background: #61584e;
-    border: 2px solid #322c27;
-    box-shadow:
-      inset 0 3px 3px #0006,
-      0 1px 0 #fff9;
-    border-radius: 9px;
+    border-image: url('/assets/hud-native/v19/wallet-short.png') 0 12 fill / 0 12px;
+    min-height: 32px;
+    display: grid;
+    align-items: center;
     color: white;
-    padding: 5px 23px 5px 5px;
+    padding: 6px 24px 6px 6px;
     text-align: center;
     white-space: nowrap;
     font: clamp(11px, 3.55cqi, 16px)/1.2 var(--heading);
@@ -116,14 +131,24 @@
     }
     [data-treasury-bar] {
       position: absolute;
-      inset: 1px;
+      inset: 2px;
+      border-radius: 7px;
+      overflow: hidden;
+      z-index: -1;
+    }
+    &::after {
+      content: '';
+      position: absolute;
+      inset: 3px 4px 52%;
+      background: white;
+      mask: url('/assets/hud-native/v19/wallet-short-shine.png') center / 100% 100%;
       z-index: -1;
     }
     i {
       display: block;
       height: 100%;
-      border-radius: 6px;
-      background: linear-gradient(#ffffff70, #fff4 44%, transparent 45%, #0002), var(--liquid);
+      transform-origin: left;
+      background: var(--liquid) center / 100% 100% no-repeat;
     }
   }
   .treasury-transfer {
@@ -231,7 +256,7 @@
     .treasury-bank {
       grid-template-columns: minmax(0, 1fr);
     }
-    .treasury-loot {
+    .treasury-illustration {
       width: 150px;
       justify-self: center;
       margin-top: 0;

@@ -107,7 +107,7 @@ import {
 } from './defender-hit-poison';
 import { battleMapSize, type BattleMapSize } from './grid';
 import { presentBuilding, targetableBuilding } from './hidden-tesla';
-import { flag, nativeRow, num, seconds as nativeSeconds, text, tiles } from './native-data';
+import { damagePerSpawn, flag, nativeRow, num, seconds as nativeSeconds, text, tiles } from './native-data';
 import { castNativeSpell, recallUnits, stepNativeSpells, type NativeSpellContext } from './native-spells';
 import {
   buildingEffects,
@@ -621,42 +621,46 @@ function chooseTarget(ctx: NativeTroopContext, u: Unit, base: NativeUnitStats) {
     if (breach) return breach;
   }
   const targetable = ctx.isTargetable ?? ((v: Building) => targetableBuilding(battle, v));
-  // One pass over the known buildings keeps the nearest of three pools (same order and
-  // tie-break as filtering each pool): the preferred match, then (for a named favorite such as
-  // Air Defense) any defense, then any building.
+  return nearestNativeBuilding(battle, u, s, ctx.targetBuildings ?? ctx.buildings, targetable);
+}
+
+/** Once a favorite is found, lower-priority buildings cannot win, even at zero distance. */
+export function nearestNativeBuilding(
+  battle: Battle,
+  u: Pick<Unit, 'x' | 'y'>,
+  s: NativeUnitStats,
+  buildings: readonly Building[],
+  targetable: (building: Building) => boolean,
+) {
   const wantPreferred = !!(s.preferredClass || s.preferredBuilding);
   const wantDefense = !!s.preferredBuilding;
-  let best: Building | undefined,
-    bestDistance = Infinity,
-    favorite: Building | undefined,
-    favoriteDistance = Infinity,
-    defense: Building | undefined,
-    defenseDistance = Infinity;
-  for (const b of ctx.targetBuildings ?? ctx.buildings) {
-    if (b.kind === 'wall' || !targetable(b)) continue;
+  let best: Building | undefined;
+  let bestDistance = Infinity;
+  let bestRank = -1;
+  for (const b of buildings) {
+    if (b.kind === 'wall' || b.hp <= 0) continue;
+    let rank = 0;
+    if (wantPreferred && matchesPreferred(battle, s, b)) rank = 2;
+    else if (bestRank === 2) continue;
+    else if (wantDefense && matchesDefensePreference(battle, b)) rank = 1;
+    if (rank < bestRank) continue;
+    if (rank === bestRank) {
+      // Reject footprints outside the current radius before computing an exact distance.
+      // Keep the tie tolerance so a lower ID can still win at the boundary.
+      const limit = bestDistance + 1e-9;
+      if (b.x - u.x > limit || b.y - u.y > limit) continue;
+      const size = BUILDINGS[b.kind].size;
+      if (u.x - b.x - size > limit || u.y - b.y - size > limit) continue;
+    }
     const d = distanceTo(u, b);
-    if (nearer(d, bestDistance, b, best)) {
-      best = b;
-      bestDistance = d;
-    }
-    if (
-      wantPreferred &&
-      matchesPreferred(battle, s, b) &&
-      nearer(d, favoriteDistance, b, favorite)
-    ) {
-      favorite = b;
-      favoriteDistance = d;
-    }
-    if (
-      wantDefense &&
-      matchesDefensePreference(battle, b) &&
-      nearer(d, defenseDistance, b, defense)
-    ) {
-      defense = b;
-      defenseDistance = d;
-    }
+    if (rank === bestRank && !nearer(d, bestDistance, b, best)) continue;
+    // Only a contender needs a live visibility check. A hidden favorite cannot raise the rank.
+    if (!targetable(b)) continue;
+    best = b;
+    bestDistance = d;
+    bestRank = rank;
   }
-  return favorite ?? (wantDefense ? defense : undefined) ?? best;
+  return best;
 }
 const nearer = (d: number, distance: number, b: Building, best: Building | undefined) =>
   d < distance - 1e-9 || (Math.abs(d - distance) <= 1e-9 && !!best && b.id < best.id);
@@ -681,10 +685,10 @@ interface GroupWeights {
   grid: Map<number, GroupCell>;
   /** Empty cell lists kept for the next snapshot. */
   buckets: GroupCell[];
-  /** Snapshot index per living unit id. */
-  index: Map<number, number>;
-  /** Cluster weight per unit id, measured on demand from the snapshot. */
-  weights: Map<number, number>;
+  /** Parallel to anchors, in original unit order. Only live slots are read. */
+  anchorIndices: Uint32Array;
+  /** Negative until the first in-range follower measures this anchor. */
+  weights: Float64Array;
   anchors: Unit[];
 }
 const groupWeightCache = new WeakMap<Battle, GroupWeights>();
@@ -698,43 +702,39 @@ function groupAnchor(battle: Battle, u: Unit, s: NativeUnitStats, following: boo
   // Keyed by radius too: every group follower shares one radius today, but a unit with its
   // own must not read weights measured with another's.
   if (!cached || cached.tick !== battle.elapsed || cached.radius !== s.groupRadius) {
-    let living = 0;
-    for (const other of battle.units)
-      if (
-        other.hp > 0 &&
-        (!battle.nativeFriendlyEligibility || friendlyCombatant(other, battle.elapsed))
-      )
-        living++;
+    // Size for the full roster to avoid a second eligibility pass. Dead units
+    // never enter the grid or anchor list, even when storage is reused.
+    const count = battle.units.length;
     if (!cached) {
       cached = {
         tick: battle.elapsed,
         radius: s.groupRadius,
-        x: new Float64Array(living),
-        y: new Float64Array(living),
-        space: new Float64Array(living),
+        x: new Float64Array(count),
+        y: new Float64Array(count),
+        space: new Float64Array(count),
         grid: new Map(),
         buckets: [],
-        index: new Map(),
-        weights: new Map(),
+        anchorIndices: new Uint32Array(count),
+        weights: new Float64Array(count),
         anchors: [],
       };
       groupWeightCache.set(battle, cached);
     } else {
       cached.tick = battle.elapsed;
       cached.radius = s.groupRadius;
-      if (cached.x.length < living) {
-        const capacity = living * 2;
+      if (cached.x.length < count) {
+        const capacity = count * 2;
         cached.x = new Float64Array(capacity);
         cached.y = new Float64Array(capacity);
         cached.space = new Float64Array(capacity);
+        cached.anchorIndices = new Uint32Array(capacity);
+        cached.weights = new Float64Array(capacity);
       }
       for (const bucket of cached.grid.values()) {
         bucket.units.length = 0;
         cached.buckets.push(bucket);
       }
       cached.grid.clear();
-      cached.index.clear();
-      cached.weights.clear();
       cached.anchors.length = 0;
     }
     const cell = Math.max(1, s.groupRadius);
@@ -748,7 +748,6 @@ function groupAnchor(battle: Battle, u: Unit, s: NativeUnitStats, following: boo
       cached.x[i] = other.x;
       cached.y[i] = other.y;
       cached.space[i] = unitSpace(other);
-      cached.index.set(other.id, i);
       const key = groupCell(Math.floor(other.x / cell), Math.floor(other.y / cell));
       let bucket = cached.grid.get(key);
       if (!bucket) {
@@ -774,7 +773,12 @@ function groupAnchor(battle: Battle, u: Unit, s: NativeUnitStats, following: boo
       bucket.space += cached.space[i];
       // Anchor candidates in unit order: units that do not follow a group themselves. Units
       // missing from the snapshot (spawned later this tick) could never win a weight of 0.
-      if (!nativeUnitStats(other.kind, unitLevel(battle, other)).groups) cached.anchors.push(other);
+      if (!nativeUnitStats(other.kind, unitLevel(battle, other)).groups) {
+        const slot = cached.anchors.length;
+        cached.anchorIndices[slot] = i;
+        cached.weights[slot] = -1;
+        cached.anchors.push(other);
+      }
       i++;
     }
   }
@@ -783,11 +787,10 @@ function groupAnchor(battle: Battle, u: Unit, s: NativeUnitStats, following: boo
   if (!following) return undefined;
   const snapshot = cached;
   const cell = Math.max(1, snapshot.radius);
-  const weightOf = (ally: Unit) => {
-    const known = snapshot.weights.get(ally.id);
-    if (known !== undefined) return known;
-    const at = snapshot.index.get(ally.id);
-    if (at === undefined) return 0;
+  const weightOf = (slot: number) => {
+    const known = snapshot.weights[slot];
+    if (known >= 0) return known;
+    const at = snapshot.anchorIndices[slot];
     // Housing within the radius, summed over the 3x3 cells around the ally (integers: the
     // sum is order-independent).
     let space = 0;
@@ -824,15 +827,16 @@ function groupAnchor(battle: Battle, u: Unit, s: NativeUnitStats, following: boo
           if (distance2D(snapshot.x[other] - ax, snapshot.y[other] - ay) <= snapshot.radius)
             space += snapshot.space[other];
       }
-    snapshot.weights.set(ally.id, space);
+    snapshot.weights[slot] = space;
     return space;
   };
   let best: Unit | undefined,
     weight = 0;
-  for (const ally of snapshot.anchors) {
+  for (let slot = 0; slot < snapshot.anchors.length; slot++) {
+    const ally = snapshot.anchors[slot];
     if (ally.id === u.id || ally.hp <= 0) continue;
     if (distance2D(ally.x - u.x, ally.y - u.y) > s.groupRange) continue;
-    const space = weightOf(ally);
+    const space = weightOf(slot);
     if (space > weight) {
       weight = space;
       best = ally;
@@ -1705,18 +1709,6 @@ function moveToward(u: Unit, point: { x: number; y: number }, travel: number) {
   u.y += (dy / len) * step;
 }
 
-/** `ActiveWhileAloneRadius` per ability row: read per unit per tick, so memoized. */
-const aloneRadii = new Map<string, Map<number, number>>();
-function aloneRadius(ability: string, level: number) {
-  let byLevel = aloneRadii.get(ability);
-  if (!byLevel) aloneRadii.set(ability, (byLevel = new Map()));
-  let radius = byLevel.get(level);
-  if (radius === undefined) {
-    radius = tiles(nativeRow('abilities', ability, level), 'ActiveWhileAloneRadius');
-    byLevel.set(level, radius);
-  }
-  return radius;
-}
 /** Abilities active while no other friendly unit is nearby (Baby Dragon). */
 function aloneScale(battle: Battle, u: Unit, s: NativeUnitStats, state: NativeUnitState) {
   // Version 53 hero passives feed the shared damage and attack-interval scales.
@@ -1724,21 +1716,26 @@ function aloneScale(battle: Battle, u: Unit, s: NativeUnitStats, state: NativeUn
   if (battle.nativeHeroPassives && u.hero) return 1;
   if (!s.ability) return 1;
   const rage = u.squad?.rage;
-  const radius = rage?.radius ?? aloneRadius(s.ability, s.abilityLevel);
+  const radius = rage?.radius ?? s.aloneRadius;
   if (radius <= 0) return 1;
-  const alone = !battle.units.some(
-    (other) =>
-      other.id !== u.id &&
-      (!rage || other.squad?.id !== u.squad?.id) &&
-      other.hp > 0 &&
-      (!battle.nativeFriendlyEligibility || friendlyCombatant(other, battle.elapsed)) &&
-      !other.ejected &&
-      (other.spawnedAt ?? 0) <= battle.elapsed + 1e-9 &&
-      !!TROOPS[other.kind].flying === s.flying &&
-      distance2D(other.x - u.x, other.y - u.y) <= radius,
-  );
-  state.alone = alone;
-  if (!alone) return 1;
+  // A living ally can prevent rage even when it cannot be targeted for healing.
+  // Reject out-of-range coordinates before reading status and troop metadata.
+  const at = battle.elapsed;
+  for (const other of battle.units) {
+    if (other.id === u.id || (rage && other.squad?.id === u.squad?.id)) continue;
+    const dx = other.x - u.x;
+    if (Math.abs(dx) > radius) continue;
+    const dy = other.y - u.y;
+    if (Math.abs(dy) > radius || !!TROOPS[other.kind].flying !== s.flying) continue;
+    if (battle.nativeFriendlyEligibility
+      ? !friendlyCombatant(other, at, battle.nativeRageProximity)
+      : other.hp <= 0 || other.ejected || (other.spawnedAt ?? 0) > at + 1e-9) continue;
+    if (distance2D(dx, dy) <= radius) {
+      state.alone = false;
+      return 1;
+    }
+  }
+  state.alone = true;
   if (rage) return 1 + rage.damage;
   const row = nativeRow('abilities', s.ability, s.abilityLevel);
   const attackBoost = num(row, 'BoostAttackSpeedPercentage') / 100;
@@ -2882,7 +2879,7 @@ function stepDamageSpawns(
   const total = num(row, 'TroopCount');
   if (!kind || total <= 0) return;
   const state = u.native!;
-  const perDamage = num(row, 'SpawnnedTroopsPerDamage') || s.spawnWhenDamaged;
+  const perDamage = damagePerSpawn(row, s.spawnWhenDamaged, ctx.battle);
   const due = death
     ? flag(row, 'SpawnRemainingTroopsOnDeath')
       ? total

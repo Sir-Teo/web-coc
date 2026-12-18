@@ -1,0 +1,5963 @@
+{
+  "cell": 96,
+  "troops": {
+    "swordsman": {
+      "texture": "swordsman",
+      "body": {
+        "top": 25.592,
+        "bottom": -6.621,
+        "width": 20.783
+      },
+      "walkFrames": 4,
+      "span": 49.878,
+      "origin": 0.71101,
+      "frameMs": 166.67
+    },
+    "swordsman-3": {
+      "texture": "swordsman-3",
+      "body": {
+        "top": 25.62,
+        "bottom": -6.51,
+        "width": 21.783
+      },
+      "walkFrames": 4,
+      "span": 52.278,
+      "origin": 0.74006,
+      "frameMs": 166.67
+    },
+    "swordsman-5": {
+      "texture": "swordsman-5",
+      "body": {
+        "top": 33.361,
+        "bottom": -6.474,
+        "width": 20.471
+      },
+      "walkFrames": 4,
+      "span": 53.113,
+      "origin": 0.77394,
+      "frameMs": 166.67
+    },
+    "swordsman-6": {
+      "texture": "swordsman-6",
+      "body": {
+        "top": 31.336,
+        "bottom": -11.828,
+        "width": 31.135
+      },
+      "walkFrames": 4,
+      "span": 67.93,
+      "origin": 0.66963,
+      "frameMs": 166.67
+    },
+    "swordsman-7": {
+      "texture": "swordsman-7",
+      "body": {
+        "top": 30.628,
+        "bottom": -11.828,
+        "width": 31.135
+      },
+      "walkFrames": 4,
+      "span": 67.93,
+      "origin": 0.66963,
+      "frameMs": 166.67
+    },
+    "swordsman-8": {
+      "texture": "swordsman-8",
+      "body": {
+        "top": 37.616,
+        "bottom": -11.916,
+        "width": 31.135
+      },
+      "walkFrames": 4,
+      "span": 67.93,
+      "origin": 0.72042,
+      "frameMs": 166.67
+    },
+    "swordsman-9": {
+      "texture": "swordsman-9",
+      "body": {
+        "top": 38.055,
+        "bottom": -11.831,
+        "width": 33.505
+      },
+      "walkFrames": 4,
+      "span": 71.478,
+      "origin": 0.70948,
+      "frameMs": 166.67
+    },
+    "swordsman-10": {
+      "texture": "swordsman-10",
+      "body": {
+        "top": 37.31,
+        "bottom": -11.831,
+        "width": 33.505
+      },
+      "walkFrames": 4,
+      "span": 71.478,
+      "origin": 0.70948,
+      "frameMs": 166.67
+    },
+    "swordsman-11": {
+      "texture": "swordsman-11",
+      "body": {
+        "top": 40.969,
+        "bottom": -11.895,
+        "width": 32.761
+      },
+      "walkFrames": 4,
+      "span": 71.478,
+      "origin": 0.72941,
+      "frameMs": 166.67
+    },
+    "swordsman-12": {
+      "texture": "swordsman-12",
+      "body": {
+        "top": 46.932,
+        "bottom": -11.163,
+        "width": 30.886
+      },
+      "walkFrames": 4,
+      "span": 70.595,
+      "origin": 0.77938,
+      "frameMs": 166.67
+    },
+    "swordsman-13": {
+      "texture": "swordsman-13",
+      "body": {
+        "top": 38.222,
+        "bottom": -12.853,
+        "width": 31.829
+      },
+      "walkFrames": 4,
+      "span": 71.061,
+      "origin": 0.71496,
+      "frameMs": 166.67
+    },
+    "swordsman-14": {
+      "texture": "swordsman-14",
+      "body": {
+        "top": 38.225,
+        "bottom": -10.09,
+        "width": 33.13
+      },
+      "walkFrames": 4,
+      "span": 66.261,
+      "origin": 0.73314,
+      "frameMs": 166.67
+    },
+    "archer": {
+      "texture": "archer",
+      "body": {
+        "top": 27.515,
+        "bottom": -3.856,
+        "width": 23.86
+      },
+      "walkFrames": 4,
+      "span": 42.417,
+      "origin": 0.75284,
+      "frameMs": 166.67
+    },
+    "archer-3": {
+      "texture": "archer-3",
+      "body": {
+        "top": 27.515,
+        "bottom": -3.856,
+        "width": 23.86
+      },
+      "walkFrames": 4,
+      "span": 42.417,
+      "origin": 0.75284,
+      "frameMs": 166.67
+    },
+    "archer-5": {
+      "texture": "archer-5",
+      "body": {
+        "top": 29.113,
+        "bottom": -4.07,
+        "width": 28.113
+      },
+      "walkFrames": 4,
+      "span": 44.243,
+      "origin": 0.76219,
+      "frameMs": 166.67
+    },
+    "archer-6": {
+      "texture": "archer-6",
+      "body": {
+        "top": 27.515,
+        "bottom": -3.856,
+        "width": 23.86
+      },
+      "walkFrames": 4,
+      "span": 42.417,
+      "origin": 0.75284,
+      "frameMs": 166.67
+    },
+    "archer-7": {
+      "texture": "archer-7",
+      "body": {
+        "top": 27.615,
+        "bottom": -3.771,
+        "width": 21.522
+      },
+      "walkFrames": 4,
+      "span": 43.043,
+      "origin": 0.75614,
+      "frameMs": 166.67
+    },
+    "archer-8": {
+      "texture": "archer-8",
+      "body": {
+        "top": 27.885,
+        "bottom": -3.934,
+        "width": 23.101
+      },
+      "walkFrames": 4,
+      "span": 41.843,
+      "origin": 0.74974,
+      "frameMs": 166.67
+    },
+    "archer-9": {
+      "texture": "archer-9",
+      "body": {
+        "top": 27.885,
+        "bottom": -3.934,
+        "width": 22.665
+      },
+      "walkFrames": 4,
+      "span": 41.843,
+      "origin": 0.74974,
+      "frameMs": 166.67
+    },
+    "archer-10": {
+      "texture": "archer-10",
+      "body": {
+        "top": 30.549,
+        "bottom": -3.998,
+        "width": 22.409
+      },
+      "walkFrames": 4,
+      "span": 44.817,
+      "origin": 0.76496,
+      "frameMs": 166.67
+    },
+    "archer-11": {
+      "texture": "archer-11",
+      "body": {
+        "top": 29.574,
+        "bottom": -4.07,
+        "width": 23.043
+      },
+      "walkFrames": 4,
+      "span": 44.243,
+      "origin": 0.76219,
+      "frameMs": 166.67
+    },
+    "archer-12": {
+      "texture": "archer-12",
+      "body": {
+        "top": 33.824,
+        "bottom": -3.98,
+        "width": 25.543
+      },
+      "walkFrames": 4,
+      "span": 49.043,
+      "origin": 0.78342,
+      "frameMs": 166.67
+    },
+    "archer-13": {
+      "texture": "archer-13",
+      "body": {
+        "top": 29.707,
+        "bottom": -3.985,
+        "width": 24.801
+      },
+      "walkFrames": 4,
+      "span": 44.922,
+      "origin": 0.76546,
+      "frameMs": 166.67
+    },
+    "archer-14": {
+      "texture": "archer-14",
+      "body": {
+        "top": 28.604,
+        "bottom": -3.757,
+        "width": 25.17
+      },
+      "walkFrames": 4,
+      "span": 43.148,
+      "origin": 0.75668,
+      "frameMs": 166.67
+    },
+    "archer-15": {
+      "texture": "archer-15",
+      "body": {
+        "top": 30.174,
+        "bottom": -4.453,
+        "width": 27.608
+      },
+      "walkFrames": 4,
+      "span": 44.922,
+      "origin": 0.76546,
+      "frameMs": 166.67
+    },
+    "giant": {
+      "texture": "giant",
+      "body": {
+        "top": 46.493,
+        "bottom": -20.667,
+        "width": 34.399
+      },
+      "walkFrames": 4,
+      "span": 78.626,
+      "origin": 0.6434,
+      "frameMs": 333.33
+    },
+    "giant-3": {
+      "texture": "giant-3",
+      "body": {
+        "top": 46.454,
+        "bottom": -24.272,
+        "width": 34.115
+      },
+      "walkFrames": 4,
+      "span": 79.878,
+      "origin": 0.63364,
+      "frameMs": 333.33
+    },
+    "giant-5": {
+      "texture": "giant-5",
+      "body": {
+        "top": 46.454,
+        "bottom": -24.272,
+        "width": 34.115
+      },
+      "walkFrames": 4,
+      "span": 79.878,
+      "origin": 0.63364,
+      "frameMs": 333.33
+    },
+    "giant-6": {
+      "texture": "giant-6",
+      "body": {
+        "top": 50.372,
+        "bottom": -24.096,
+        "width": 42.052
+      },
+      "walkFrames": 4,
+      "span": 84.104,
+      "origin": 0.651,
+      "frameMs": 333.33
+    },
+    "giant-7": {
+      "texture": "giant-7",
+      "body": {
+        "top": 50.372,
+        "bottom": -24.096,
+        "width": 42.052
+      },
+      "walkFrames": 4,
+      "span": 84.104,
+      "origin": 0.651,
+      "frameMs": 333.33
+    },
+    "giant-8": {
+      "texture": "giant-8",
+      "body": {
+        "top": 50.372,
+        "bottom": -24.096,
+        "width": 42.052
+      },
+      "walkFrames": 4,
+      "span": 84.104,
+      "origin": 0.651,
+      "frameMs": 333.33
+    },
+    "giant-9": {
+      "texture": "giant-9",
+      "body": {
+        "top": 56.672,
+        "bottom": -23.616,
+        "width": 38.727
+      },
+      "walkFrames": 4,
+      "span": 90.678,
+      "origin": 0.68748,
+      "frameMs": 333.33
+    },
+    "giant-10": {
+      "texture": "giant-10",
+      "body": {
+        "top": 57.616,
+        "bottom": -23.616,
+        "width": 38.727
+      },
+      "walkFrames": 4,
+      "span": 90.678,
+      "origin": 0.68748,
+      "frameMs": 333.33
+    },
+    "giant-11": {
+      "texture": "giant-11",
+      "body": {
+        "top": 54.784,
+        "bottom": -25.934,
+        "width": 44.114
+      },
+      "walkFrames": 4,
+      "span": 90.104,
+      "origin": 0.66009,
+      "frameMs": 333.33
+    },
+    "giant-12": {
+      "texture": "giant-12",
+      "body": {
+        "top": 63.011,
+        "bottom": -25.691,
+        "width": 38.743
+      },
+      "walkFrames": 4,
+      "span": 97.878,
+      "origin": 0.68543,
+      "frameMs": 333.33
+    },
+    "giant-13": {
+      "texture": "giant-13",
+      "body": {
+        "top": 52.373,
+        "bottom": -24.934,
+        "width": 37.321
+      },
+      "walkFrames": 4,
+      "span": 85.304,
+      "origin": 0.65562,
+      "frameMs": 333.33
+    },
+    "giant-14": {
+      "texture": "giant-14",
+      "body": {
+        "top": 52.636,
+        "bottom": -23.643,
+        "width": 44.113
+      },
+      "walkFrames": 4,
+      "span": 88.226,
+      "origin": 0.67994,
+      "frameMs": 333.33
+    },
+    "giant-15": {
+      "texture": "giant-15",
+      "body": {
+        "top": 50.149,
+        "bottom": -22.147,
+        "width": 35.723
+      },
+      "walkFrames": 4,
+      "span": 81.652,
+      "origin": 0.65584,
+      "frameMs": 333.33
+    },
+    "wizard": {
+      "texture": "wizard",
+      "body": {
+        "top": 29.658,
+        "bottom": -5.245,
+        "width": 16.073
+      },
+      "walkFrames": 4,
+      "span": 44.087,
+      "origin": 0.79771,
+      "frameMs": 166.67
+    },
+    "wizard-3": {
+      "texture": "wizard-3",
+      "body": {
+        "top": 29.658,
+        "bottom": -5.245,
+        "width": 16.073
+      },
+      "walkFrames": 4,
+      "span": 44.087,
+      "origin": 0.79771,
+      "frameMs": 166.67
+    },
+    "wizard-5": {
+      "texture": "wizard-5",
+      "body": {
+        "top": 29.658,
+        "bottom": -5.245,
+        "width": 16.073
+      },
+      "walkFrames": 4,
+      "span": 44.087,
+      "origin": 0.79771,
+      "frameMs": 166.67
+    },
+    "wizard-6": {
+      "texture": "wizard-6",
+      "body": {
+        "top": 30.192,
+        "bottom": -5.205,
+        "width": 16.302
+      },
+      "walkFrames": 4,
+      "span": 44.713,
+      "origin": 0.80025,
+      "frameMs": 166.67
+    },
+    "wizard-7": {
+      "texture": "wizard-7",
+      "body": {
+        "top": 30.192,
+        "bottom": -5.205,
+        "width": 16.302
+      },
+      "walkFrames": 4,
+      "span": 44.713,
+      "origin": 0.80025,
+      "frameMs": 166.67
+    },
+    "wizard-8": {
+      "texture": "wizard-8",
+      "body": {
+        "top": 30.192,
+        "bottom": -5.205,
+        "width": 16.767
+      },
+      "walkFrames": 4,
+      "span": 44.713,
+      "origin": 0.80025,
+      "frameMs": 166.67
+    },
+    "wizard-9": {
+      "texture": "wizard-9",
+      "body": {
+        "top": 29.973,
+        "bottom": -5.32,
+        "width": 18.316
+      },
+      "walkFrames": 4,
+      "span": 42.887,
+      "origin": 0.79263,
+      "frameMs": 166.67
+    },
+    "wizard-10": {
+      "texture": "wizard-10",
+      "body": {
+        "top": 29.973,
+        "bottom": -5.32,
+        "width": 17.87
+      },
+      "walkFrames": 4,
+      "span": 42.887,
+      "origin": 0.79263,
+      "frameMs": 166.67
+    },
+    "wizard-11": {
+      "texture": "wizard-11",
+      "body": {
+        "top": 30.42,
+        "bottom": -5.32,
+        "width": 17.87
+      },
+      "walkFrames": 4,
+      "span": 42.887,
+      "origin": 0.79263,
+      "frameMs": 166.67
+    },
+    "wizard-12": {
+      "texture": "wizard-12",
+      "body": {
+        "top": 30.929,
+        "bottom": -4.248,
+        "width": 17.354
+      },
+      "walkFrames": 4,
+      "span": 45.026,
+      "origin": 0.80149,
+      "frameMs": 166.67
+    },
+    "wizard-13": {
+      "texture": "wizard-13",
+      "body": {
+        "top": 31.154,
+        "bottom": -5.641,
+        "width": 17.454
+      },
+      "walkFrames": 4,
+      "span": 45.287,
+      "origin": 0.80252,
+      "frameMs": 166.67
+    },
+    "wizard-14": {
+      "texture": "wizard-14",
+      "body": {
+        "top": 32.174,
+        "bottom": -4.652,
+        "width": 17.696
+      },
+      "walkFrames": 4,
+      "span": 45.913,
+      "origin": 0.80492,
+      "frameMs": 166.67
+    },
+    "wizard-15": {
+      "texture": "wizard-15",
+      "body": {
+        "top": 33.13,
+        "bottom": -4.652,
+        "width": 19.609
+      },
+      "walkFrames": 4,
+      "span": 45.913,
+      "origin": 0.80492,
+      "frameMs": 166.67
+    },
+    "balloon": {
+      "texture": "balloon",
+      "body": {
+        "top": 146.25,
+        "bottom": 42.318,
+        "width": 76.671
+      },
+      "walkFrames": 1,
+      "span": 163.565,
+      "origin": 0.91497,
+      "frameMs": 10.42
+    },
+    "balloon-3": {
+      "texture": "balloon-3",
+      "body": {
+        "top": 146.25,
+        "bottom": 42.318,
+        "width": 83.486
+      },
+      "walkFrames": 1,
+      "span": 163.565,
+      "origin": 0.91497,
+      "frameMs": 10.42
+    },
+    "balloon-5": {
+      "texture": "balloon-5",
+      "body": {
+        "top": 146.25,
+        "bottom": 35.503,
+        "width": 83.486
+      },
+      "walkFrames": 1,
+      "span": 163.565,
+      "origin": 0.91497,
+      "frameMs": 10.42
+    },
+    "balloon-6": {
+      "texture": "balloon-6",
+      "body": {
+        "top": 144.546,
+        "bottom": 35.503,
+        "width": 85.19
+      },
+      "walkFrames": 1,
+      "span": 163.565,
+      "origin": 0.91497,
+      "frameMs": 10.42
+    },
+    "balloon-7": {
+      "texture": "balloon-7",
+      "body": {
+        "top": 146.15,
+        "bottom": 33.771,
+        "width": 85.136
+      },
+      "walkFrames": 1,
+      "span": 163.461,
+      "origin": 0.91493,
+      "frameMs": 10.42
+    },
+    "balloon-8": {
+      "texture": "balloon-8",
+      "body": {
+        "top": 146.15,
+        "bottom": 40.582,
+        "width": 91.947
+      },
+      "walkFrames": 1,
+      "span": 163.461,
+      "origin": 0.91493,
+      "frameMs": 10.42
+    },
+    "balloon-9": {
+      "texture": "balloon-9",
+      "body": {
+        "top": 145.09,
+        "bottom": 37.374,
+        "width": 92.328
+      },
+      "walkFrames": 1,
+      "span": 164.139,
+      "origin": 0.9152,
+      "frameMs": 10.42
+    },
+    "balloon-10": {
+      "texture": "balloon-10",
+      "body": {
+        "top": 145.09,
+        "bottom": 37.374,
+        "width": 92.328
+      },
+      "walkFrames": 1,
+      "span": 164.139,
+      "origin": 0.9152,
+      "frameMs": 10.42
+    },
+    "balloon-11": {
+      "texture": "balloon-11",
+      "body": {
+        "top": 145.435,
+        "bottom": 38.013,
+        "width": 93.561
+      },
+      "walkFrames": 1,
+      "span": 166.33,
+      "origin": 0.91604,
+      "frameMs": 10.42
+    },
+    "balloon-12": {
+      "texture": "balloon-12",
+      "body": {
+        "top": 148.1,
+        "bottom": 39.493,
+        "width": 94.815
+      },
+      "walkFrames": 1,
+      "span": 165.496,
+      "origin": 0.91572,
+      "frameMs": 10.42
+    },
+    "balloon-13": {
+      "texture": "balloon-13",
+      "body": {
+        "top": 147.55,
+        "bottom": 39.32,
+        "width": 94.486
+      },
+      "walkFrames": 1,
+      "span": 164.922,
+      "origin": 0.9155,
+      "frameMs": 10.42
+    },
+    "balloon-14": {
+      "texture": "balloon-14",
+      "body": {
+        "top": 148.1,
+        "bottom": 37.77,
+        "width": 94.815
+      },
+      "walkFrames": 1,
+      "span": 165.496,
+      "origin": 0.91572,
+      "frameMs": 10.42
+    },
+    "goblin": {
+      "texture": "goblin",
+      "body": {
+        "top": 21.907,
+        "bottom": -4.529,
+        "width": 22.49
+      },
+      "walkFrames": 4,
+      "span": 37.878,
+      "origin": 0.75542,
+      "frameMs": 166.67
+    },
+    "goblin-3": {
+      "texture": "goblin-3",
+      "body": {
+        "top": 21.907,
+        "bottom": -4.529,
+        "width": 25.252
+      },
+      "walkFrames": 4,
+      "span": 37.878,
+      "origin": 0.75542,
+      "frameMs": 166.67
+    },
+    "goblin-5": {
+      "texture": "goblin-5",
+      "body": {
+        "top": 21.907,
+        "bottom": -4.529,
+        "width": 25.252
+      },
+      "walkFrames": 4,
+      "span": 37.878,
+      "origin": 0.75542,
+      "frameMs": 166.67
+    },
+    "goblin-6": {
+      "texture": "goblin-6",
+      "body": {
+        "top": 21.907,
+        "bottom": -4.529,
+        "width": 25.252
+      },
+      "walkFrames": 4,
+      "span": 37.878,
+      "origin": 0.75542,
+      "frameMs": 166.67
+    },
+    "goblin-7": {
+      "texture": "goblin-7",
+      "body": {
+        "top": 23.627,
+        "bottom": -4.853,
+        "width": 28.48
+      },
+      "walkFrames": 4,
+      "span": 41.426,
+      "origin": 0.74743,
+      "frameMs": 166.67
+    },
+    "goblin-8": {
+      "texture": "goblin-8",
+      "body": {
+        "top": 24.059,
+        "bottom": -4.853,
+        "width": 28.48
+      },
+      "walkFrames": 4,
+      "span": 41.426,
+      "origin": 0.74743,
+      "frameMs": 166.67
+    },
+    "goblin-9": {
+      "texture": "goblin-9",
+      "body": {
+        "top": 23.196,
+        "bottom": -4.853,
+        "width": 28.48
+      },
+      "walkFrames": 4,
+      "span": 41.426,
+      "origin": 0.74743,
+      "frameMs": 166.67
+    },
+    "goblin-10": {
+      "texture": "goblin-10",
+      "body": {
+        "top": 23.662,
+        "bottom": -4.67,
+        "width": 27.46
+      },
+      "walkFrames": 4,
+      "span": 41.843,
+      "origin": 0.74257,
+      "frameMs": 166.67
+    },
+    "goblin-11": {
+      "texture": "goblin-11",
+      "body": {
+        "top": 23.632,
+        "bottom": -3.76,
+        "width": 30.815
+      },
+      "walkFrames": 4,
+      "span": 46.957,
+      "origin": 0.72201,
+      "frameMs": 166.67
+    },
+    "wallbreaker": {
+      "texture": "wallbreaker",
+      "body": {
+        "top": 21.938,
+        "bottom": -3.482,
+        "width": 14.169
+      },
+      "walkFrames": 4,
+      "span": 40.006,
+      "origin": 0.72545,
+      "frameMs": 166.67
+    },
+    "wallbreaker-3": {
+      "texture": "wallbreaker-3",
+      "body": {
+        "top": 29.128,
+        "bottom": -3.519,
+        "width": 16.833
+      },
+      "walkFrames": 4,
+      "span": 48.97,
+      "origin": 0.7719,
+      "frameMs": 166.67
+    },
+    "wallbreaker-5": {
+      "texture": "wallbreaker-5",
+      "body": {
+        "top": 29.128,
+        "bottom": -3.519,
+        "width": 16.833
+      },
+      "walkFrames": 4,
+      "span": 48.97,
+      "origin": 0.7719,
+      "frameMs": 166.67
+    },
+    "wallbreaker-6": {
+      "texture": "wallbreaker-6",
+      "body": {
+        "top": 30.8,
+        "bottom": -3.747,
+        "width": 31.042
+      },
+      "walkFrames": 4,
+      "span": 48.065,
+      "origin": 0.75539,
+      "frameMs": 166.67
+    },
+    "wallbreaker-7": {
+      "texture": "wallbreaker-7",
+      "body": {
+        "top": 37.023,
+        "bottom": -3.506,
+        "width": 31.228
+      },
+      "walkFrames": 4,
+      "span": 63.784,
+      "origin": 0.82004,
+      "frameMs": 166.67
+    },
+    "wallbreaker-10": {
+      "texture": "wallbreaker-10",
+      "body": {
+        "top": 37.023,
+        "bottom": -3.506,
+        "width": 31.228
+      },
+      "walkFrames": 4,
+      "span": 63.784,
+      "origin": 0.82004,
+      "frameMs": 166.67
+    },
+    "wallbreaker-11": {
+      "texture": "wallbreaker-11",
+      "body": {
+        "top": 37.023,
+        "bottom": -3.506,
+        "width": 31.892
+      },
+      "walkFrames": 4,
+      "span": 63.784,
+      "origin": 0.82004,
+      "frameMs": 166.67
+    },
+    "wallbreaker-12": {
+      "texture": "wallbreaker-12",
+      "body": {
+        "top": 37.023,
+        "bottom": -3.506,
+        "width": 34.55
+      },
+      "walkFrames": 4,
+      "span": 63.784,
+      "origin": 0.82004,
+      "frameMs": 166.67
+    },
+    "wallbreaker-13": {
+      "texture": "wallbreaker-13",
+      "body": {
+        "top": 30.784,
+        "bottom": -3.003,
+        "width": 30.538
+      },
+      "walkFrames": 4,
+      "span": 62.375,
+      "origin": 0.81644,
+      "frameMs": 166.67
+    },
+    "wallbreaker-14": {
+      "texture": "wallbreaker-14",
+      "body": {
+        "top": 31.226,
+        "bottom": -3.082,
+        "width": 35.941
+      },
+      "walkFrames": 4,
+      "span": 52.278,
+      "origin": 0.76397,
+      "frameMs": 166.67
+    },
+    "wallbreaker-15": {
+      "texture": "wallbreaker-15",
+      "body": {
+        "top": 40.31,
+        "bottom": -3.843,
+        "width": 37.144
+      },
+      "walkFrames": 4,
+      "span": 67.279,
+      "origin": 0.8283,
+      "frameMs": 166.67
+    },
+    "healer": {
+      "texture": "healer",
+      "body": {
+        "top": 79.438,
+        "bottom": -2.491,
+        "width": 56.804
+      },
+      "walkFrames": 4,
+      "span": 104.87,
+      "origin": 0.83041,
+      "frameMs": 250.0
+    },
+    "healer-3": {
+      "texture": "healer-3",
+      "body": {
+        "top": 79.438,
+        "bottom": -2.491,
+        "width": 56.804
+      },
+      "walkFrames": 4,
+      "span": 104.87,
+      "origin": 0.83041,
+      "frameMs": 250.0
+    },
+    "healer-4": {
+      "texture": "healer-4",
+      "body": {
+        "top": 79.438,
+        "bottom": 14.987,
+        "width": 39.326
+      },
+      "walkFrames": 4,
+      "span": 104.87,
+      "origin": 0.83041,
+      "frameMs": 250.0
+    },
+    "healer-5": {
+      "texture": "healer-5",
+      "body": {
+        "top": 79.438,
+        "bottom": -2.491,
+        "width": 56.804
+      },
+      "walkFrames": 4,
+      "span": 104.87,
+      "origin": 0.83041,
+      "frameMs": 250.0
+    },
+    "healer-7": {
+      "texture": "healer-7",
+      "body": {
+        "top": 79.438,
+        "bottom": -2.491,
+        "width": 56.804
+      },
+      "walkFrames": 4,
+      "span": 104.87,
+      "origin": 0.83041,
+      "frameMs": 250.0
+    },
+    "healer-8": {
+      "texture": "healer-8",
+      "body": {
+        "top": 83.755,
+        "bottom": -1.918,
+        "width": 54.918
+      },
+      "walkFrames": 4,
+      "span": 105.443,
+      "origin": 0.84639,
+      "frameMs": 250.0
+    },
+    "healer-9": {
+      "texture": "healer-9",
+      "body": {
+        "top": 79.796,
+        "bottom": 0.329,
+        "width": 75.113
+      },
+      "walkFrames": 4,
+      "span": 104.504,
+      "origin": 0.82606,
+      "frameMs": 250.0
+    },
+    "healer-10": {
+      "texture": "healer-10",
+      "body": {
+        "top": 79.843,
+        "bottom": -2.738,
+        "width": 57.257
+      },
+      "walkFrames": 4,
+      "span": 105.704,
+      "origin": 0.83868,
+      "frameMs": 250.0
+    },
+    "healer-11": {
+      "texture": "healer-11",
+      "body": {
+        "top": 84.84,
+        "bottom": 15.393,
+        "width": 41.444
+      },
+      "walkFrames": 4,
+      "span": 107.53,
+      "origin": 0.84107,
+      "frameMs": 250.0
+    },
+    "healer-12": {
+      "texture": "healer-12",
+      "body": {
+        "top": 86.496,
+        "bottom": 14.713,
+        "width": 35.339
+      },
+      "walkFrames": 4,
+      "span": 106.017,
+      "origin": 0.84711,
+      "frameMs": 250.0
+    },
+    "dragon": {
+      "texture": "dragon",
+      "body": {
+        "top": 135.801,
+        "bottom": 33.128,
+        "width": 104.355
+      },
+      "walkFrames": 1,
+      "span": 161.583,
+      "origin": 0.89252,
+      "frameMs": 10.42
+    },
+    "dragon-2": {
+      "texture": "dragon-2",
+      "body": {
+        "top": 135.801,
+        "bottom": 33.128,
+        "width": 104.355
+      },
+      "walkFrames": 1,
+      "span": 161.583,
+      "origin": 0.89252,
+      "frameMs": 10.42
+    },
+    "dragon-3": {
+      "texture": "dragon-3",
+      "body": {
+        "top": 135.801,
+        "bottom": 33.128,
+        "width": 104.355
+      },
+      "walkFrames": 1,
+      "span": 161.583,
+      "origin": 0.89252,
+      "frameMs": 10.42
+    },
+    "dragon-4": {
+      "texture": "dragon-4",
+      "body": {
+        "top": 135.801,
+        "bottom": 33.128,
+        "width": 104.355
+      },
+      "walkFrames": 1,
+      "span": 161.583,
+      "origin": 0.89252,
+      "frameMs": 10.42
+    },
+    "dragon-5": {
+      "texture": "dragon-5",
+      "body": {
+        "top": 138.672,
+        "bottom": 31.298,
+        "width": 107.374
+      },
+      "walkFrames": 1,
+      "span": 161.061,
+      "origin": 0.89224,
+      "frameMs": 10.42
+    },
+    "dragon-6": {
+      "texture": "dragon-6",
+      "body": {
+        "top": 137.484,
+        "bottom": 31.445,
+        "width": 107.722
+      },
+      "walkFrames": 1,
+      "span": 161.583,
+      "origin": 0.89252,
+      "frameMs": 10.42
+    },
+    "dragon-7": {
+      "texture": "dragon-7",
+      "body": {
+        "top": 137.484,
+        "bottom": 31.445,
+        "width": 107.722
+      },
+      "walkFrames": 1,
+      "span": 161.583,
+      "origin": 0.89252,
+      "frameMs": 10.42
+    },
+    "dragon-8": {
+      "texture": "dragon-8",
+      "body": {
+        "top": 137.484,
+        "bottom": 31.445,
+        "width": 107.722
+      },
+      "walkFrames": 1,
+      "span": 161.583,
+      "origin": 0.89252,
+      "frameMs": 10.42
+    },
+    "dragon-9": {
+      "texture": "dragon-9",
+      "body": {
+        "top": 137.484,
+        "bottom": 31.445,
+        "width": 107.722
+      },
+      "walkFrames": 1,
+      "span": 161.583,
+      "origin": 0.89252,
+      "frameMs": 10.42
+    },
+    "dragon-10": {
+      "texture": "dragon-10",
+      "body": {
+        "top": 137.484,
+        "bottom": 31.445,
+        "width": 107.722
+      },
+      "walkFrames": 1,
+      "span": 161.583,
+      "origin": 0.89252,
+      "frameMs": 10.42
+    },
+    "dragon-11": {
+      "texture": "dragon-11",
+      "body": {
+        "top": 137.484,
+        "bottom": 31.445,
+        "width": 107.722
+      },
+      "walkFrames": 1,
+      "span": 161.583,
+      "origin": 0.89252,
+      "frameMs": 10.42
+    },
+    "dragon-12": {
+      "texture": "dragon-12",
+      "body": {
+        "top": 139.315,
+        "bottom": 33.174,
+        "width": 104.457
+      },
+      "walkFrames": 1,
+      "span": 161.739,
+      "origin": 0.89261,
+      "frameMs": 10.42
+    },
+    "dragon-13": {
+      "texture": "dragon-13",
+      "body": {
+        "top": 138.903,
+        "bottom": 31.942,
+        "width": 113.253
+      },
+      "walkFrames": 1,
+      "span": 201.338,
+      "origin": 0.72115,
+      "frameMs": 10.42
+    },
+    "dragon-14": {
+      "texture": "dragon-14",
+      "body": {
+        "top": 136.805,
+        "bottom": 31.942,
+        "width": 113.253
+      },
+      "walkFrames": 1,
+      "span": 201.338,
+      "origin": 0.72115,
+      "frameMs": 10.42
+    },
+    "pekka": {
+      "texture": "pekka",
+      "body": {
+        "top": 51.891,
+        "bottom": -10.064,
+        "width": 42.832
+      },
+      "walkFrames": 4,
+      "span": 73.427,
+      "origin": 0.7692,
+      "frameMs": 270.83
+    },
+    "pekka-2": {
+      "texture": "pekka-2",
+      "body": {
+        "top": 51.891,
+        "bottom": -11.593,
+        "width": 42.068
+      },
+      "walkFrames": 4,
+      "span": 73.427,
+      "origin": 0.7692,
+      "frameMs": 270.83
+    },
+    "pekka-3": {
+      "texture": "pekka-2",
+      "body": {
+        "top": 62.269,
+        "bottom": -13.912,
+        "width": 50.481
+      },
+      "walkFrames": 4,
+      "span": 88.112,
+      "origin": 0.7692,
+      "frameMs": 270.83
+    },
+    "pekka-4": {
+      "texture": "pekka-4",
+      "body": {
+        "top": 63.076,
+        "bottom": -13.586,
+        "width": 51.108
+      },
+      "walkFrames": 4,
+      "span": 94.352,
+      "origin": 0.74143,
+      "frameMs": 270.83
+    },
+    "pekka-5": {
+      "texture": "pekka-5",
+      "body": {
+        "top": 62.213,
+        "bottom": -13.844,
+        "width": 51.166
+      },
+      "walkFrames": 4,
+      "span": 132.754,
+      "origin": 0.65613,
+      "frameMs": 270.83
+    },
+    "pekka-6": {
+      "texture": "pekka-6",
+      "body": {
+        "top": 65.166,
+        "bottom": -13.55,
+        "width": 53.415
+      },
+      "walkFrames": 4,
+      "span": 134.943,
+      "origin": 0.66,
+      "frameMs": 270.83
+    },
+    "pekka-7": {
+      "texture": "pekka-7",
+      "body": {
+        "top": 65.166,
+        "bottom": -14.956,
+        "width": 53.415
+      },
+      "walkFrames": 4,
+      "span": 134.943,
+      "origin": 0.66,
+      "frameMs": 270.83
+    },
+    "pekka-8": {
+      "texture": "pekka-8",
+      "body": {
+        "top": 65.166,
+        "bottom": -12.144,
+        "width": 53.415
+      },
+      "walkFrames": 4,
+      "span": 134.943,
+      "origin": 0.66,
+      "frameMs": 270.83
+    },
+    "pekka-9": {
+      "texture": "pekka-9",
+      "body": {
+        "top": 67.773,
+        "bottom": -12.63,
+        "width": 55.551
+      },
+      "walkFrames": 4,
+      "span": 140.34,
+      "origin": 0.66,
+      "frameMs": 270.83
+    },
+    "pekka-10": {
+      "texture": "pekka-10",
+      "body": {
+        "top": 67.773,
+        "bottom": -12.63,
+        "width": 55.551
+      },
+      "walkFrames": 4,
+      "span": 140.34,
+      "origin": 0.66,
+      "frameMs": 270.83
+    },
+    "pekka-11": {
+      "texture": "pekka-11",
+      "body": {
+        "top": 67.773,
+        "bottom": -12.63,
+        "width": 55.551
+      },
+      "walkFrames": 4,
+      "span": 140.34,
+      "origin": 0.66,
+      "frameMs": 270.83
+    },
+    "pekka-12": {
+      "texture": "pekka-12",
+      "body": {
+        "top": 69.235,
+        "bottom": -12.63,
+        "width": 49.704
+      },
+      "walkFrames": 4,
+      "span": 140.34,
+      "origin": 0.66,
+      "frameMs": 270.83
+    },
+    "pekka-13": {
+      "texture": "pekka-13",
+      "body": {
+        "top": 69.235,
+        "bottom": -11.168,
+        "width": 49.704
+      },
+      "walkFrames": 4,
+      "span": 140.34,
+      "origin": 0.66,
+      "frameMs": 270.83
+    },
+    "pekka-14": {
+      "texture": "pekka-14",
+      "body": {
+        "top": 69.235,
+        "bottom": -12.63,
+        "width": 48.242
+      },
+      "walkFrames": 4,
+      "span": 140.34,
+      "origin": 0.66,
+      "frameMs": 270.83
+    },
+    "babydragon": {
+      "texture": "babydragon",
+      "body": {
+        "top": 69.603,
+        "bottom": 20.599,
+        "width": 55.601
+      },
+      "walkFrames": 4,
+      "span": 90.47,
+      "origin": 0.86311,
+      "frameMs": 166.67
+    },
+    "babydragon-2": {
+      "texture": "babydragon",
+      "body": {
+        "top": 76.564,
+        "bottom": 22.659,
+        "width": 61.161
+      },
+      "walkFrames": 4,
+      "span": 99.517,
+      "origin": 0.86311,
+      "frameMs": 166.67
+    },
+    "babydragon-3": {
+      "texture": "babydragon-3",
+      "body": {
+        "top": 80.044,
+        "bottom": 23.689,
+        "width": 63.941
+      },
+      "walkFrames": 4,
+      "span": 104.04,
+      "origin": 0.86311,
+      "frameMs": 166.67
+    },
+    "babydragon-4": {
+      "texture": "babydragon-4",
+      "body": {
+        "top": 83.524,
+        "bottom": 24.719,
+        "width": 67.852
+      },
+      "walkFrames": 4,
+      "span": 108.563,
+      "origin": 0.86311,
+      "frameMs": 166.67
+    },
+    "babydragon-5": {
+      "texture": "babydragon-5",
+      "body": {
+        "top": 83.524,
+        "bottom": 24.719,
+        "width": 67.852
+      },
+      "walkFrames": 4,
+      "span": 108.563,
+      "origin": 0.86311,
+      "frameMs": 166.67
+    },
+    "babydragon-6": {
+      "texture": "babydragon-6",
+      "body": {
+        "top": 83.524,
+        "bottom": 24.719,
+        "width": 67.852
+      },
+      "walkFrames": 4,
+      "span": 108.563,
+      "origin": 0.86311,
+      "frameMs": 166.67
+    },
+    "babydragon-7": {
+      "texture": "babydragon-7",
+      "body": {
+        "top": 83.524,
+        "bottom": 24.719,
+        "width": 67.852
+      },
+      "walkFrames": 4,
+      "span": 108.563,
+      "origin": 0.86311,
+      "frameMs": 166.67
+    },
+    "babydragon-8": {
+      "texture": "babydragon-8",
+      "body": {
+        "top": 83.524,
+        "bottom": 24.719,
+        "width": 67.852
+      },
+      "walkFrames": 4,
+      "span": 108.563,
+      "origin": 0.86311,
+      "frameMs": 166.67
+    },
+    "babydragon-9": {
+      "texture": "babydragon-9",
+      "body": {
+        "top": 83.524,
+        "bottom": 24.719,
+        "width": 67.852
+      },
+      "walkFrames": 4,
+      "span": 108.563,
+      "origin": 0.86311,
+      "frameMs": 166.67
+    },
+    "babydragon-10": {
+      "texture": "babydragon-10",
+      "body": {
+        "top": 83.524,
+        "bottom": 24.719,
+        "width": 67.852
+      },
+      "walkFrames": 4,
+      "span": 108.563,
+      "origin": 0.86311,
+      "frameMs": 166.67
+    },
+    "babydragon-11": {
+      "texture": "babydragon-11",
+      "body": {
+        "top": 82.495,
+        "bottom": 22.377,
+        "width": 66.676
+      },
+      "walkFrames": 4,
+      "span": 104.932,
+      "origin": 0.85909,
+      "frameMs": 166.67
+    },
+    "babydragon-12": {
+      "texture": "babydragon-12",
+      "body": {
+        "top": 82.495,
+        "bottom": 23.47,
+        "width": 66.676
+      },
+      "walkFrames": 4,
+      "span": 104.932,
+      "origin": 0.85909,
+      "frameMs": 166.67
+    },
+    "babydragon-13": {
+      "texture": "babydragon-13",
+      "body": {
+        "top": 82.075,
+        "bottom": 24.83,
+        "width": 64.951
+      },
+      "walkFrames": 4,
+      "span": 105.683,
+      "origin": 0.85994,
+      "frameMs": 166.67
+    },
+    "miner": {
+      "texture": "miner",
+      "body": {
+        "top": 38.662,
+        "bottom": -7.43,
+        "width": 40.249
+      },
+      "walkFrames": 4,
+      "span": 62.322,
+      "origin": 0.79745,
+      "frameMs": 104.17
+    },
+    "miner-2": {
+      "texture": "miner",
+      "body": {
+        "top": 38.662,
+        "bottom": -7.43,
+        "width": 40.249
+      },
+      "walkFrames": 4,
+      "span": 62.322,
+      "origin": 0.79745,
+      "frameMs": 104.17
+    },
+    "miner-3": {
+      "texture": "miner-3",
+      "body": {
+        "top": 38.746,
+        "bottom": -7.423,
+        "width": 39.667
+      },
+      "walkFrames": 4,
+      "span": 62.426,
+      "origin": 0.79775,
+      "frameMs": 104.17
+    },
+    "miner-5": {
+      "texture": "miner-5",
+      "body": {
+        "top": 41.642,
+        "bottom": -7.714,
+        "width": 40.327
+      },
+      "walkFrames": 4,
+      "span": 57.783,
+      "origin": 0.78317,
+      "frameMs": 104.17
+    },
+    "miner-7": {
+      "texture": "miner-7",
+      "body": {
+        "top": 42.742,
+        "bottom": -7.639,
+        "width": 39.936
+      },
+      "walkFrames": 4,
+      "span": 58.983,
+      "origin": 0.78716,
+      "frameMs": 104.17
+    },
+    "miner-8": {
+      "texture": "miner-8",
+      "body": {
+        "top": 42.742,
+        "bottom": -7.639,
+        "width": 40.551
+      },
+      "walkFrames": 4,
+      "span": 58.983,
+      "origin": 0.78716,
+      "frameMs": 104.17
+    },
+    "miner-9": {
+      "texture": "miner-9",
+      "body": {
+        "top": 43.843,
+        "bottom": -7.352,
+        "width": 40.037
+      },
+      "walkFrames": 4,
+      "span": 63.01,
+      "origin": 0.76873,
+      "frameMs": 104.17
+    },
+    "miner-10": {
+      "texture": "miner-10",
+      "body": {
+        "top": 39.745,
+        "bottom": -7.741,
+        "width": 43.278
+      },
+      "walkFrames": 4,
+      "span": 57.704,
+      "origin": 0.76168,
+      "frameMs": 104.17
+    },
+    "miner-11": {
+      "texture": "miner-11",
+      "body": {
+        "top": 41.966,
+        "bottom": -6.888,
+        "width": 44.413
+      },
+      "walkFrames": 4,
+      "span": 71.061,
+      "origin": 0.78849,
+      "frameMs": 104.17
+    },
+    "miner-12": {
+      "texture": "miner-12",
+      "body": {
+        "top": 45.613,
+        "bottom": -5.332,
+        "width": 51.694
+      },
+      "walkFrames": 4,
+      "span": 71.922,
+      "origin": 0.8217,
+      "frameMs": 104.17
+    },
+    "miner-13": {
+      "texture": "miner-13",
+      "body": {
+        "top": 44.646,
+        "bottom": -6.237,
+        "width": 50.156
+      },
+      "walkFrames": 4,
+      "span": 69.783,
+      "origin": 0.81688,
+      "frameMs": 104.17
+    },
+    "electrodragon": {
+      "texture": "electrodragon",
+      "body": {
+        "top": 150.457,
+        "bottom": 26.193,
+        "width": 110.881
+      },
+      "walkFrames": 4,
+      "span": 183.527,
+      "origin": 0.86147,
+      "frameMs": 333.33
+    },
+    "electrodragon-2": {
+      "texture": "electrodragon",
+      "body": {
+        "top": 169.264,
+        "bottom": 29.468,
+        "width": 124.741
+      },
+      "walkFrames": 4,
+      "span": 206.468,
+      "origin": 0.86147,
+      "frameMs": 333.33
+    },
+    "electrodragon-3": {
+      "texture": "electrodragon",
+      "body": {
+        "top": 188.071,
+        "bottom": 32.742,
+        "width": 138.601
+      },
+      "walkFrames": 4,
+      "span": 229.409,
+      "origin": 0.86147,
+      "frameMs": 333.33
+    },
+    "electrodragon-4": {
+      "texture": "electrodragon-4",
+      "body": {
+        "top": 188.071,
+        "bottom": 32.742,
+        "width": 138.601
+      },
+      "walkFrames": 4,
+      "span": 229.409,
+      "origin": 0.86147,
+      "frameMs": 333.33
+    },
+    "electrodragon-5": {
+      "texture": "electrodragon-5",
+      "body": {
+        "top": 190.048,
+        "bottom": 33.291,
+        "width": 135.052
+      },
+      "walkFrames": 4,
+      "span": 231.518,
+      "origin": 0.86254,
+      "frameMs": 333.33
+    },
+    "electrodragon-6": {
+      "texture": "electrodragon-6",
+      "body": {
+        "top": 190.048,
+        "bottom": 33.291,
+        "width": 135.052
+      },
+      "walkFrames": 4,
+      "span": 231.518,
+      "origin": 0.86254,
+      "frameMs": 333.33
+    },
+    "electrodragon-7": {
+      "texture": "electrodragon-7",
+      "body": {
+        "top": 190.048,
+        "bottom": 33.291,
+        "width": 135.052
+      },
+      "walkFrames": 4,
+      "span": 231.518,
+      "origin": 0.86254,
+      "frameMs": 333.33
+    },
+    "electrodragon-8": {
+      "texture": "electrodragon-8",
+      "body": {
+        "top": 187.636,
+        "bottom": 33.291,
+        "width": 135.052
+      },
+      "walkFrames": 4,
+      "span": 231.518,
+      "origin": 0.86254,
+      "frameMs": 333.33
+    },
+    "electrodragon-9": {
+      "texture": "electrodragon-9",
+      "body": {
+        "top": 187.636,
+        "bottom": 33.291,
+        "width": 135.052
+      },
+      "walkFrames": 4,
+      "span": 231.518,
+      "origin": 0.86254,
+      "frameMs": 333.33
+    },
+    "electrodragon-10": {
+      "texture": "electrodragon-10",
+      "body": {
+        "top": 187.636,
+        "bottom": 33.291,
+        "width": 135.052
+      },
+      "walkFrames": 4,
+      "span": 231.518,
+      "origin": 0.86254,
+      "frameMs": 333.33
+    },
+    "yeti": {
+      "texture": "yeti",
+      "body": {
+        "top": 56.897,
+        "bottom": -17.271,
+        "width": 77.258
+      },
+      "walkFrames": 4,
+      "span": 98.89,
+      "origin": 0.67952,
+      "frameMs": 270.83
+    },
+    "yeti-2": {
+      "texture": "yeti-2",
+      "body": {
+        "top": 56.897,
+        "bottom": -17.271,
+        "width": 77.258
+      },
+      "walkFrames": 4,
+      "span": 98.89,
+      "origin": 0.67952,
+      "frameMs": 270.83
+    },
+    "yeti-3": {
+      "texture": "yeti-3",
+      "body": {
+        "top": 56.897,
+        "bottom": -17.271,
+        "width": 78.288
+      },
+      "walkFrames": 4,
+      "span": 98.89,
+      "origin": 0.67952,
+      "frameMs": 270.83
+    },
+    "yeti-4": {
+      "texture": "yeti-4",
+      "body": {
+        "top": 60.058,
+        "bottom": -18.231,
+        "width": 81.55
+      },
+      "walkFrames": 4,
+      "span": 104.384,
+      "origin": 0.67952,
+      "frameMs": 270.83
+    },
+    "yeti-5": {
+      "texture": "yeti-5",
+      "body": {
+        "top": 60.058,
+        "bottom": -18.231,
+        "width": 81.55
+      },
+      "walkFrames": 4,
+      "span": 104.384,
+      "origin": 0.67952,
+      "frameMs": 270.83
+    },
+    "yeti-6": {
+      "texture": "yeti-6",
+      "body": {
+        "top": 60.058,
+        "bottom": -18.231,
+        "width": 81.55
+      },
+      "walkFrames": 4,
+      "span": 104.384,
+      "origin": 0.67952,
+      "frameMs": 270.83
+    },
+    "yeti-7": {
+      "texture": "yeti-7",
+      "body": {
+        "top": 63.972,
+        "bottom": -17.481,
+        "width": 80.306
+      },
+      "walkFrames": 4,
+      "span": 110.134,
+      "origin": 0.68502,
+      "frameMs": 270.83
+    },
+    "yeti-8": {
+      "texture": "yeti-8",
+      "body": {
+        "top": 63.651,
+        "bottom": -18.317,
+        "width": 80.667
+      },
+      "walkFrames": 4,
+      "span": 124.904,
+      "origin": 0.67626,
+      "frameMs": 270.83
+    },
+    "yeti-9": {
+      "texture": "yeti-9",
+      "body": {
+        "top": 63.687,
+        "bottom": -17.766,
+        "width": 80.306
+      },
+      "walkFrames": 4,
+      "span": 110.134,
+      "origin": 0.68244,
+      "frameMs": 270.83
+    },
+    "dragonrider": {
+      "texture": "dragonrider",
+      "body": {
+        "top": 116.25,
+        "bottom": 31.962,
+        "width": 82.884
+      },
+      "walkFrames": 4,
+      "span": 134.861,
+      "origin": 0.88283,
+      "frameMs": 197.92
+    },
+    "dragonrider-2": {
+      "texture": "dragonrider-2",
+      "body": {
+        "top": 116.25,
+        "bottom": 31.962,
+        "width": 82.884
+      },
+      "walkFrames": 4,
+      "span": 134.861,
+      "origin": 0.88283,
+      "frameMs": 197.92
+    },
+    "dragonrider-3": {
+      "texture": "dragonrider-3",
+      "body": {
+        "top": 115.137,
+        "bottom": 31.637,
+        "width": 82.06
+      },
+      "walkFrames": 4,
+      "span": 138.206,
+      "origin": 0.88516,
+      "frameMs": 197.92
+    },
+    "dragonrider-4": {
+      "texture": "dragonrider-4",
+      "body": {
+        "top": 115.137,
+        "bottom": 31.637,
+        "width": 83.5
+      },
+      "walkFrames": 4,
+      "span": 138.206,
+      "origin": 0.88516,
+      "frameMs": 197.92
+    },
+    "dragonrider-5": {
+      "texture": "dragonrider-5",
+      "body": {
+        "top": 115.137,
+        "bottom": 31.637,
+        "width": 84.939
+      },
+      "walkFrames": 4,
+      "span": 138.206,
+      "origin": 0.88516,
+      "frameMs": 197.92
+    },
+    "dragonrider-6": {
+      "texture": "dragonrider-6",
+      "body": {
+        "top": 116.576,
+        "bottom": 31.637,
+        "width": 84.939
+      },
+      "walkFrames": 4,
+      "span": 138.206,
+      "origin": 0.88516,
+      "frameMs": 197.92
+    },
+    "dragonrider-7": {
+      "texture": "dragonrider-7",
+      "body": {
+        "top": 114.344,
+        "bottom": 31.865,
+        "width": 86.82
+      },
+      "walkFrames": 4,
+      "span": 138.912,
+      "origin": 0.88564,
+      "frameMs": 197.92
+    },
+    "electrotitan": {
+      "texture": "electrotitan",
+      "body": {
+        "top": 53.214,
+        "bottom": -12.768,
+        "width": 31.738
+      },
+      "walkFrames": 4,
+      "span": 80.181,
+      "origin": 0.71576,
+      "frameMs": 375.0
+    },
+    "electrotitan-2": {
+      "texture": "electrotitan-2",
+      "body": {
+        "top": 56.54,
+        "bottom": -13.566,
+        "width": 33.722
+      },
+      "walkFrames": 4,
+      "span": 85.192,
+      "origin": 0.71576,
+      "frameMs": 375.0
+    },
+    "electrotitan-3": {
+      "texture": "electrotitan-3",
+      "body": {
+        "top": 59.866,
+        "bottom": -14.364,
+        "width": 35.706
+      },
+      "walkFrames": 4,
+      "span": 90.203,
+      "origin": 0.71576,
+      "frameMs": 375.0
+    },
+    "electrotitan-4": {
+      "texture": "electrotitan-4",
+      "body": {
+        "top": 59.866,
+        "bottom": -14.364,
+        "width": 35.706
+      },
+      "walkFrames": 4,
+      "span": 90.203,
+      "origin": 0.71576,
+      "frameMs": 375.0
+    },
+    "electrotitan-5": {
+      "texture": "electrotitan-5",
+      "body": {
+        "top": 60.232,
+        "bottom": -14.53,
+        "width": 35.997
+      },
+      "walkFrames": 4,
+      "span": 88.607,
+      "origin": 0.71102,
+      "frameMs": 375.0
+    },
+    "electrotitan-6": {
+      "texture": "electrotitan-6",
+      "body": {
+        "top": 57.519,
+        "bottom": -14.418,
+        "width": 28.027
+      },
+      "walkFrames": 4,
+      "span": 89.687,
+      "origin": 0.71425,
+      "frameMs": 375.0
+    },
+    "rootrider": {
+      "texture": "rootrider",
+      "body": {
+        "top": 77.61,
+        "bottom": -27.39,
+        "width": 105.0
+      },
+      "walkFrames": 4,
+      "span": 144.0,
+      "origin": 0.60146,
+      "frameMs": 200.0
+    },
+    "rootrider-2": {
+      "texture": "rootrider-2",
+      "body": {
+        "top": 77.61,
+        "bottom": -27.39,
+        "width": 105.0
+      },
+      "walkFrames": 4,
+      "span": 144.0,
+      "origin": 0.60146,
+      "frameMs": 200.0
+    },
+    "rootrider-3": {
+      "texture": "rootrider-3",
+      "body": {
+        "top": 77.61,
+        "bottom": -27.39,
+        "width": 105.0
+      },
+      "walkFrames": 4,
+      "span": 144.0,
+      "origin": 0.60146,
+      "frameMs": 200.0
+    },
+    "rootrider-4": {
+      "texture": "rootrider-4",
+      "body": {
+        "top": 74.857,
+        "bottom": -28.553,
+        "width": 110.903
+      },
+      "walkFrames": 4,
+      "span": 143.875,
+      "origin": 0.59321,
+      "frameMs": 200.0
+    },
+    "rootrider-5": {
+      "texture": "rootrider-5",
+      "body": {
+        "top": 74.857,
+        "bottom": -28.553,
+        "width": 110.903
+      },
+      "walkFrames": 4,
+      "span": 143.875,
+      "origin": 0.59321,
+      "frameMs": 200.0
+    },
+    "thrower": {
+      "texture": "thrower",
+      "body": {
+        "top": 58.286,
+        "bottom": -16.793,
+        "width": 106.361
+      },
+      "walkFrames": 4,
+      "span": 150.157,
+      "origin": 0.62775,
+      "frameMs": 375.0
+    },
+    "thrower-2": {
+      "texture": "thrower-2",
+      "body": {
+        "top": 58.286,
+        "bottom": -16.793,
+        "width": 106.361
+      },
+      "walkFrames": 4,
+      "span": 150.157,
+      "origin": 0.62775,
+      "frameMs": 375.0
+    },
+    "thrower-3": {
+      "texture": "thrower-3",
+      "body": {
+        "top": 58.286,
+        "bottom": -15.229,
+        "width": 106.361
+      },
+      "walkFrames": 4,
+      "span": 150.157,
+      "origin": 0.62775,
+      "frameMs": 375.0
+    },
+    "thrower-4": {
+      "texture": "thrower-4",
+      "body": {
+        "top": 57.865,
+        "bottom": -16.518,
+        "width": 106.035
+      },
+      "walkFrames": 4,
+      "span": 151.93,
+      "origin": 0.63086,
+      "frameMs": 375.0
+    },
+    "thrower-5": {
+      "texture": "thrower-5",
+      "body": {
+        "top": 57.59,
+        "bottom": -16.793,
+        "width": 104.452
+      },
+      "walkFrames": 4,
+      "span": 151.93,
+      "origin": 0.62905,
+      "frameMs": 375.0
+    },
+    "meteorgolem": {
+      "texture": "meteorgolem",
+      "body": {
+        "top": 87.765,
+        "bottom": -24.491,
+        "width": 47.493
+      },
+      "walkFrames": 4,
+      "span": 138.161,
+      "origin": 0.71857,
+      "frameMs": 447.92
+    },
+    "meteorgolem-2": {
+      "texture": "meteorgolem-2",
+      "body": {
+        "top": 87.765,
+        "bottom": -24.491,
+        "width": 48.932
+      },
+      "walkFrames": 4,
+      "span": 138.161,
+      "origin": 0.71857,
+      "frameMs": 447.92
+    },
+    "meteorgolem-3": {
+      "texture": "meteorgolem-3",
+      "body": {
+        "top": 87.765,
+        "bottom": -24.491,
+        "width": 48.932
+      },
+      "walkFrames": 4,
+      "span": 138.161,
+      "origin": 0.71857,
+      "frameMs": 447.92
+    },
+    "meteorgolem-4": {
+      "texture": "meteorgolem-4",
+      "body": {
+        "top": 85.263,
+        "bottom": -24.591,
+        "width": 47.08
+      },
+      "walkFrames": 4,
+      "span": 136.961,
+      "origin": 0.71629,
+      "frameMs": 447.92
+    },
+    "minion": {
+      "texture": "minion",
+      "body": {
+        "top": 71.125,
+        "bottom": 33.283,
+        "width": 25.228
+      },
+      "walkFrames": 4,
+      "span": 110.087,
+      "origin": 0.9065,
+      "frameMs": 133.33
+    },
+    "minion-3": {
+      "texture": "minion",
+      "body": {
+        "top": 71.125,
+        "bottom": 33.283,
+        "width": 25.228
+      },
+      "walkFrames": 4,
+      "span": 110.087,
+      "origin": 0.9065,
+      "frameMs": 133.33
+    },
+    "minion-5": {
+      "texture": "minion-5",
+      "body": {
+        "top": 72.707,
+        "bottom": 29.663,
+        "width": 29.592
+      },
+      "walkFrames": 4,
+      "span": 86.087,
+      "origin": 0.88624,
+      "frameMs": 133.33
+    },
+    "minion-6": {
+      "texture": "minion-6",
+      "body": {
+        "top": 76.342,
+        "bottom": 31.146,
+        "width": 31.072
+      },
+      "walkFrames": 4,
+      "span": 90.391,
+      "origin": 0.88624,
+      "frameMs": 133.33
+    },
+    "minion-7": {
+      "texture": "minion-7",
+      "body": {
+        "top": 79.977,
+        "bottom": 32.629,
+        "width": 32.552
+      },
+      "walkFrames": 4,
+      "span": 94.696,
+      "origin": 0.88624,
+      "frameMs": 133.33
+    },
+    "minion-9": {
+      "texture": "minion-9",
+      "body": {
+        "top": 83.612,
+        "bottom": 34.112,
+        "width": 34.031
+      },
+      "walkFrames": 4,
+      "span": 99.0,
+      "origin": 0.88624,
+      "frameMs": 133.33
+    },
+    "minion-10": {
+      "texture": "minion-10",
+      "body": {
+        "top": 83.249,
+        "bottom": 34.428,
+        "width": 34.279
+      },
+      "walkFrames": 4,
+      "span": 99.72,
+      "origin": 0.88691,
+      "frameMs": 133.33
+    },
+    "minion-11": {
+      "texture": "minion-11",
+      "body": {
+        "top": 84.383,
+        "bottom": 33.645,
+        "width": 33.825
+      },
+      "walkFrames": 4,
+      "span": 108.24,
+      "origin": 0.89417,
+      "frameMs": 133.33
+    },
+    "minion-12": {
+      "texture": "minion-12",
+      "body": {
+        "top": 84.383,
+        "bottom": 33.645,
+        "width": 33.825
+      },
+      "walkFrames": 4,
+      "span": 108.24,
+      "origin": 0.89417,
+      "frameMs": 133.33
+    },
+    "minion-13": {
+      "texture": "minion-13",
+      "body": {
+        "top": 87.1,
+        "bottom": 35.74,
+        "width": 34.24
+      },
+      "walkFrames": 4,
+      "span": 102.72,
+      "origin": 0.8896,
+      "frameMs": 133.33
+    },
+    "minion-14": {
+      "texture": "minion-14",
+      "body": {
+        "top": 82.994,
+        "bottom": 34.848,
+        "width": 34.829
+      },
+      "walkFrames": 4,
+      "span": 98.34,
+      "origin": 0.88561,
+      "frameMs": 133.33
+    },
+    "minion-15": {
+      "texture": "minion-15",
+      "body": {
+        "top": 82.581,
+        "bottom": 33.081,
+        "width": 34.031
+      },
+      "walkFrames": 4,
+      "span": 99.0,
+      "origin": 0.88624,
+      "frameMs": 133.33
+    },
+    "hogrider": {
+      "texture": "hogrider",
+      "body": {
+        "top": 37.475,
+        "bottom": -15.043,
+        "width": 36.16
+      },
+      "walkFrames": 4,
+      "span": 82.651,
+      "origin": 0.64091,
+      "frameMs": 166.67
+    },
+    "hogrider-3": {
+      "texture": "hogrider-3",
+      "body": {
+        "top": 37.475,
+        "bottom": -17.626,
+        "width": 36.16
+      },
+      "walkFrames": 4,
+      "span": 82.651,
+      "origin": 0.64091,
+      "frameMs": 166.67
+    },
+    "hogrider-5": {
+      "texture": "hogrider-5",
+      "body": {
+        "top": 37.475,
+        "bottom": -17.626,
+        "width": 36.16
+      },
+      "walkFrames": 4,
+      "span": 82.651,
+      "origin": 0.64091,
+      "frameMs": 166.67
+    },
+    "hogrider-6": {
+      "texture": "hogrider-6",
+      "body": {
+        "top": 37.475,
+        "bottom": -17.626,
+        "width": 38.742
+      },
+      "walkFrames": 4,
+      "span": 82.651,
+      "origin": 0.64091,
+      "frameMs": 166.67
+    },
+    "hogrider-7": {
+      "texture": "hogrider-7",
+      "body": {
+        "top": 37.475,
+        "bottom": -17.626,
+        "width": 38.742
+      },
+      "walkFrames": 4,
+      "span": 82.651,
+      "origin": 0.64091,
+      "frameMs": 166.67
+    },
+    "hogrider-8": {
+      "texture": "hogrider-8",
+      "body": {
+        "top": 37.475,
+        "bottom": -17.626,
+        "width": 36.16
+      },
+      "walkFrames": 4,
+      "span": 82.651,
+      "origin": 0.64091,
+      "frameMs": 166.67
+    },
+    "hogrider-9": {
+      "texture": "hogrider-9",
+      "body": {
+        "top": 37.475,
+        "bottom": -15.904,
+        "width": 37.021
+      },
+      "walkFrames": 4,
+      "span": 82.651,
+      "origin": 0.64091,
+      "frameMs": 166.67
+    },
+    "hogrider-10": {
+      "texture": "hogrider-10",
+      "body": {
+        "top": 37.475,
+        "bottom": -15.043,
+        "width": 37.021
+      },
+      "walkFrames": 4,
+      "span": 82.651,
+      "origin": 0.64091,
+      "frameMs": 166.67
+    },
+    "hogrider-11": {
+      "texture": "hogrider-11",
+      "body": {
+        "top": 37.475,
+        "bottom": -17.626,
+        "width": 36.16
+      },
+      "walkFrames": 4,
+      "span": 82.651,
+      "origin": 0.64091,
+      "frameMs": 166.67
+    },
+    "hogrider-12": {
+      "texture": "hogrider-12",
+      "body": {
+        "top": 39.197,
+        "bottom": -17.626,
+        "width": 36.16
+      },
+      "walkFrames": 4,
+      "span": 82.651,
+      "origin": 0.64091,
+      "frameMs": 166.67
+    },
+    "hogrider-13": {
+      "texture": "hogrider-13",
+      "body": {
+        "top": 38.503,
+        "bottom": -16.736,
+        "width": 36.251
+      },
+      "walkFrames": 4,
+      "span": 82.859,
+      "origin": 0.64177,
+      "frameMs": 166.67
+    },
+    "hogrider-14": {
+      "texture": "hogrider-14",
+      "body": {
+        "top": 39.375,
+        "bottom": -15.554,
+        "width": 36.324
+      },
+      "walkFrames": 4,
+      "span": 85.051,
+      "origin": 0.65046,
+      "frameMs": 166.67
+    },
+    "hogrider-15": {
+      "texture": "hogrider-15",
+      "body": {
+        "top": 39.375,
+        "bottom": -15.554,
+        "width": 37.21
+      },
+      "walkFrames": 4,
+      "span": 85.051,
+      "origin": 0.65046,
+      "frameMs": 166.67
+    },
+    "hogrider-16": {
+      "texture": "hogrider-16",
+      "body": {
+        "top": 38.555,
+        "bottom": -15.328,
+        "width": 37.045
+      },
+      "walkFrames": 4,
+      "span": 80.825,
+      "origin": 0.63327,
+      "frameMs": 166.67
+    },
+    "valkyrie": {
+      "texture": "valkyrie",
+      "body": {
+        "top": 29.674,
+        "bottom": -4.891,
+        "width": 31.109
+      },
+      "walkFrames": 4,
+      "span": 55.304,
+      "origin": 0.80739,
+      "frameMs": 166.67
+    },
+    "valkyrie-3": {
+      "texture": "valkyrie-3",
+      "body": {
+        "top": 30.25,
+        "bottom": -4.891,
+        "width": 31.109
+      },
+      "walkFrames": 4,
+      "span": 55.304,
+      "origin": 0.80739,
+      "frameMs": 166.67
+    },
+    "valkyrie-5": {
+      "texture": "valkyrie-5",
+      "body": {
+        "top": 30.25,
+        "bottom": -4.891,
+        "width": 35.141
+      },
+      "walkFrames": 4,
+      "span": 55.304,
+      "origin": 0.80739,
+      "frameMs": 166.67
+    },
+    "valkyrie-6": {
+      "texture": "valkyrie-6",
+      "body": {
+        "top": 33.828,
+        "bottom": -5.159,
+        "width": 38.348
+      },
+      "walkFrames": 4,
+      "span": 61.357,
+      "origin": 0.79092,
+      "frameMs": 166.67
+    },
+    "valkyrie-8": {
+      "texture": "valkyrie-8",
+      "body": {
+        "top": 33.737,
+        "bottom": -5.296,
+        "width": 37.732
+      },
+      "walkFrames": 4,
+      "span": 62.452,
+      "origin": 0.81104,
+      "frameMs": 166.67
+    },
+    "valkyrie-9": {
+      "texture": "valkyrie-9",
+      "body": {
+        "top": 33.737,
+        "bottom": -5.296,
+        "width": 37.732
+      },
+      "walkFrames": 4,
+      "span": 62.452,
+      "origin": 0.81104,
+      "frameMs": 166.67
+    },
+    "valkyrie-10": {
+      "texture": "valkyrie-10",
+      "body": {
+        "top": 36.648,
+        "bottom": -5.117,
+        "width": 41.765
+      },
+      "walkFrames": 4,
+      "span": 70.341,
+      "origin": 0.78142,
+      "frameMs": 166.67
+    },
+    "valkyrie-11": {
+      "texture": "valkyrie-11",
+      "body": {
+        "top": 36.217,
+        "bottom": -5.641,
+        "width": 41.148
+      },
+      "walkFrames": 4,
+      "span": 68.108,
+      "origin": 0.83385,
+      "frameMs": 166.67
+    },
+    "valkyrie-12": {
+      "texture": "valkyrie-12",
+      "body": {
+        "top": 33.257,
+        "bottom": -7.319,
+        "width": 40.576
+      },
+      "walkFrames": 4,
+      "span": 79.496,
+      "origin": 0.74127,
+      "frameMs": 166.67
+    },
+    "valkyrie-13": {
+      "texture": "valkyrie-13",
+      "body": {
+        "top": 35.389,
+        "bottom": -7.292,
+        "width": 39.788
+      },
+      "walkFrames": 4,
+      "span": 69.448,
+      "origin": 0.79083,
+      "frameMs": 166.67
+    },
+    "golem": {
+      "texture": "golem",
+      "body": {
+        "top": 56.275,
+        "bottom": -25.954,
+        "width": 69.738
+      },
+      "walkFrames": 4,
+      "span": 99.923,
+      "origin": 0.64651,
+      "frameMs": 375.0
+    },
+    "golem-3": {
+      "texture": "golem-3",
+      "body": {
+        "top": 56.555,
+        "bottom": -25.931,
+        "width": 69.957
+      },
+      "walkFrames": 4,
+      "span": 100.237,
+      "origin": 0.64755,
+      "frameMs": 375.0
+    },
+    "golem-5": {
+      "texture": "golem-5",
+      "body": {
+        "top": 56.555,
+        "bottom": -25.931,
+        "width": 69.957
+      },
+      "walkFrames": 4,
+      "span": 100.237,
+      "origin": 0.64755,
+      "frameMs": 375.0
+    },
+    "golem-6": {
+      "texture": "golem-6",
+      "body": {
+        "top": 62.317,
+        "bottom": -26.725,
+        "width": 69.496
+      },
+      "walkFrames": 4,
+      "span": 104.243,
+      "origin": 0.6603,
+      "frameMs": 375.0
+    },
+    "golem-7": {
+      "texture": "golem-7",
+      "body": {
+        "top": 62.948,
+        "bottom": -26.682,
+        "width": 69.955
+      },
+      "walkFrames": 4,
+      "span": 104.932,
+      "origin": 0.66239,
+      "frameMs": 375.0
+    },
+    "golem-8": {
+      "texture": "golem-8",
+      "body": {
+        "top": 62.948,
+        "bottom": -26.682,
+        "width": 69.955
+      },
+      "walkFrames": 4,
+      "span": 104.932,
+      "origin": 0.66239,
+      "frameMs": 375.0
+    },
+    "golem-9": {
+      "texture": "golem-9",
+      "body": {
+        "top": 65.571,
+        "bottom": -27.793,
+        "width": 72.87
+      },
+      "walkFrames": 4,
+      "span": 109.304,
+      "origin": 0.66239,
+      "frameMs": 375.0
+    },
+    "golem-10": {
+      "texture": "golem-10",
+      "body": {
+        "top": 65.571,
+        "bottom": -27.793,
+        "width": 72.87
+      },
+      "walkFrames": 4,
+      "span": 109.304,
+      "origin": 0.66239,
+      "frameMs": 375.0
+    },
+    "golem-11": {
+      "texture": "golem-11",
+      "body": {
+        "top": 65.571,
+        "bottom": -27.793,
+        "width": 72.87
+      },
+      "walkFrames": 4,
+      "span": 109.304,
+      "origin": 0.66239,
+      "frameMs": 375.0
+    },
+    "golem-12": {
+      "texture": "golem-12",
+      "body": {
+        "top": 66.273,
+        "bottom": -27.242,
+        "width": 71.367
+      },
+      "walkFrames": 4,
+      "span": 118.125,
+      "origin": 0.68604,
+      "frameMs": 375.0
+    },
+    "golem-13": {
+      "texture": "golem-13",
+      "body": {
+        "top": 66.273,
+        "bottom": -27.242,
+        "width": 71.367
+      },
+      "walkFrames": 4,
+      "span": 118.125,
+      "origin": 0.68604,
+      "frameMs": 375.0
+    },
+    "golem-14": {
+      "texture": "golem-14",
+      "body": {
+        "top": 72.572,
+        "bottom": -26.379,
+        "width": 73.035
+      },
+      "walkFrames": 4,
+      "span": 113.087,
+      "origin": 0.67299,
+      "frameMs": 375.0
+    },
+    "golem-15": {
+      "texture": "golem-15",
+      "body": {
+        "top": 71.83,
+        "bottom": -27.606,
+        "width": 72.53
+      },
+      "walkFrames": 4,
+      "span": 112.304,
+      "origin": 0.67085,
+      "frameMs": 375.0
+    },
+    "golem-16": {
+      "texture": "golem-16",
+      "body": {
+        "top": 71.83,
+        "bottom": -27.606,
+        "width": 72.53
+      },
+      "walkFrames": 4,
+      "span": 112.304,
+      "origin": 0.67085,
+      "frameMs": 375.0
+    },
+    "witch": {
+      "texture": "witch",
+      "body": {
+        "top": 39.756,
+        "bottom": -4.604,
+        "width": 21.58
+      },
+      "walkFrames": 4,
+      "span": 57.548,
+      "origin": 0.82625,
+      "frameMs": 200.0
+    },
+    "witch-3": {
+      "texture": "witch-3",
+      "body": {
+        "top": 39.756,
+        "bottom": -4.604,
+        "width": 21.58
+      },
+      "walkFrames": 4,
+      "span": 57.548,
+      "origin": 0.82625,
+      "frameMs": 200.0
+    },
+    "witch-5": {
+      "texture": "witch-5",
+      "body": {
+        "top": 40.355,
+        "bottom": -4.604,
+        "width": 22.779
+      },
+      "walkFrames": 4,
+      "span": 57.548,
+      "origin": 0.82625,
+      "frameMs": 200.0
+    },
+    "witch-6": {
+      "texture": "witch-6",
+      "body": {
+        "top": 40.355,
+        "bottom": -4.604,
+        "width": 22.18
+      },
+      "walkFrames": 4,
+      "span": 57.548,
+      "origin": 0.82625,
+      "frameMs": 200.0
+    },
+    "witch-7": {
+      "texture": "witch-7",
+      "body": {
+        "top": 40.355,
+        "bottom": -4.604,
+        "width": 22.18
+      },
+      "walkFrames": 4,
+      "span": 57.548,
+      "origin": 0.82625,
+      "frameMs": 200.0
+    },
+    "witch-8": {
+      "texture": "witch-8",
+      "body": {
+        "top": 39.02,
+        "bottom": -3.33,
+        "width": 20.469
+      },
+      "walkFrames": 4,
+      "span": 67.76,
+      "origin": 0.80502,
+      "frameMs": 200.0
+    },
+    "witch-9": {
+      "texture": "witch-9",
+      "body": {
+        "top": 38.978,
+        "bottom": -4.98,
+        "width": 25.291
+      },
+      "walkFrames": 4,
+      "span": 57.809,
+      "origin": 0.79926,
+      "frameMs": 200.0
+    },
+    "lavahound": {
+      "texture": "lavahound",
+      "body": {
+        "top": 97.149,
+        "bottom": 31.565,
+        "width": 60.003
+      },
+      "walkFrames": 4,
+      "span": 133.96,
+      "origin": 0.89188,
+      "frameMs": 166.67
+    },
+    "lavahound-2": {
+      "texture": "lavahound",
+      "body": {
+        "top": 102.546,
+        "bottom": 33.318,
+        "width": 63.336
+      },
+      "walkFrames": 4,
+      "span": 141.402,
+      "origin": 0.89188,
+      "frameMs": 166.67
+    },
+    "lavahound-3": {
+      "texture": "lavahound-3",
+      "body": {
+        "top": 126.566,
+        "bottom": 41.087,
+        "width": 75.013
+      },
+      "walkFrames": 4,
+      "span": 167.47,
+      "origin": 0.90159,
+      "frameMs": 166.67
+    },
+    "lavahound-4": {
+      "texture": "lavahound-4",
+      "body": {
+        "top": 128.311,
+        "bottom": 41.087,
+        "width": 80.246
+      },
+      "walkFrames": 4,
+      "span": 167.47,
+      "origin": 0.90159,
+      "frameMs": 166.67
+    },
+    "lavahound-5": {
+      "texture": "lavahound-5",
+      "body": {
+        "top": 128.121,
+        "bottom": 41.842,
+        "width": 77.475
+      },
+      "walkFrames": 4,
+      "span": 169.035,
+      "origin": 0.90378,
+      "frameMs": 166.67
+    },
+    "lavahound-6": {
+      "texture": "lavahound-6",
+      "body": {
+        "top": 128.121,
+        "bottom": 41.842,
+        "width": 77.475
+      },
+      "walkFrames": 4,
+      "span": 169.035,
+      "origin": 0.90378,
+      "frameMs": 166.67
+    },
+    "lavahound-7": {
+      "texture": "lavahound-7",
+      "body": {
+        "top": 128.781,
+        "bottom": 44.915,
+        "width": 71.635
+      },
+      "walkFrames": 4,
+      "span": 167.731,
+      "origin": 0.9032,
+      "frameMs": 166.67
+    },
+    "lavahound-8": {
+      "texture": "lavahound-8",
+      "body": {
+        "top": 128.297,
+        "bottom": 44.718,
+        "width": 74.872
+      },
+      "walkFrames": 4,
+      "span": 167.157,
+      "origin": 0.90294,
+      "frameMs": 166.67
+    },
+    "lavahound-9": {
+      "texture": "lavahound-9",
+      "body": {
+        "top": 126.555,
+        "bottom": 44.718,
+        "width": 73.131
+      },
+      "walkFrames": 4,
+      "span": 167.157,
+      "origin": 0.90294,
+      "frameMs": 166.67
+    },
+    "bowler": {
+      "texture": "bowler",
+      "body": {
+        "top": 47.266,
+        "bottom": -10.312,
+        "width": 53.345
+      },
+      "walkFrames": 4,
+      "span": 81.287,
+      "origin": 0.65439,
+      "frameMs": 270.83
+    },
+    "bowler-3": {
+      "texture": "bowler-3",
+      "body": {
+        "top": 47.266,
+        "bottom": -10.312,
+        "width": 53.345
+      },
+      "walkFrames": 4,
+      "span": 81.287,
+      "origin": 0.65439,
+      "frameMs": 270.83
+    },
+    "bowler-4": {
+      "texture": "bowler-4",
+      "body": {
+        "top": 47.266,
+        "bottom": -10.312,
+        "width": 53.345
+      },
+      "walkFrames": 4,
+      "span": 81.287,
+      "origin": 0.65439,
+      "frameMs": 270.83
+    },
+    "bowler-5": {
+      "texture": "bowler-5",
+      "body": {
+        "top": 49.63,
+        "bottom": -10.828,
+        "width": 56.012
+      },
+      "walkFrames": 4,
+      "span": 85.351,
+      "origin": 0.65439,
+      "frameMs": 270.83
+    },
+    "bowler-6": {
+      "texture": "bowler-6",
+      "body": {
+        "top": 49.63,
+        "bottom": -10.828,
+        "width": 56.012
+      },
+      "walkFrames": 4,
+      "span": 85.351,
+      "origin": 0.65439,
+      "frameMs": 270.83
+    },
+    "bowler-7": {
+      "texture": "bowler-7",
+      "body": {
+        "top": 49.401,
+        "bottom": -11.353,
+        "width": 55.424
+      },
+      "walkFrames": 4,
+      "span": 102.322,
+      "origin": 0.63905,
+      "frameMs": 270.83
+    },
+    "bowler-8": {
+      "texture": "bowler-8",
+      "body": {
+        "top": 45.584,
+        "bottom": -10.974,
+        "width": 65.094
+      },
+      "walkFrames": 4,
+      "span": 102.443,
+      "origin": 0.60121,
+      "frameMs": 333.33
+    },
+    "bowler-9": {
+      "texture": "bowler-9",
+      "body": {
+        "top": 45.132,
+        "bottom": -12.043,
+        "width": 52.564
+      },
+      "walkFrames": 4,
+      "span": 88.529,
+      "origin": 0.66605,
+      "frameMs": 333.33
+    },
+    "bowler-10": {
+      "texture": "bowler-10",
+      "body": {
+        "top": 49.706,
+        "bottom": -12.235,
+        "width": 52.263
+      },
+      "walkFrames": 4,
+      "span": 92.911,
+      "origin": 0.68082,
+      "frameMs": 333.33
+    },
+    "bowler-11": {
+      "texture": "bowler-11",
+      "body": {
+        "top": 42.517,
+        "bottom": -12.606,
+        "width": 52.455
+      },
+      "walkFrames": 4,
+      "span": 85.351,
+      "origin": 0.65439,
+      "frameMs": 333.33
+    },
+    "icegolem": {
+      "texture": "icegolem",
+      "body": {
+        "top": 53.096,
+        "bottom": -28.462,
+        "width": 51.783
+      },
+      "walkFrames": 4,
+      "span": 124.278,
+      "origin": 0.58348,
+      "frameMs": 406.25
+    },
+    "icegolem-2": {
+      "texture": "icegolem",
+      "body": {
+        "top": 58.405,
+        "bottom": -31.308,
+        "width": 56.961
+      },
+      "walkFrames": 4,
+      "span": 136.706,
+      "origin": 0.58348,
+      "frameMs": 406.25
+    },
+    "icegolem-3": {
+      "texture": "icegolem-3",
+      "body": {
+        "top": 61.06,
+        "bottom": -32.731,
+        "width": 59.55
+      },
+      "walkFrames": 4,
+      "span": 142.92,
+      "origin": 0.58348,
+      "frameMs": 406.25
+    },
+    "icegolem-4": {
+      "texture": "icegolem-3",
+      "body": {
+        "top": 61.06,
+        "bottom": -32.731,
+        "width": 59.55
+      },
+      "walkFrames": 4,
+      "span": 142.92,
+      "origin": 0.58348,
+      "frameMs": 406.25
+    },
+    "icegolem-5": {
+      "texture": "icegolem-5",
+      "body": {
+        "top": 61.06,
+        "bottom": -32.731,
+        "width": 59.55
+      },
+      "walkFrames": 4,
+      "span": 142.92,
+      "origin": 0.58348,
+      "frameMs": 406.25
+    },
+    "icegolem-6": {
+      "texture": "icegolem-6",
+      "body": {
+        "top": 55.105,
+        "bottom": -38.686,
+        "width": 59.55
+      },
+      "walkFrames": 4,
+      "span": 142.92,
+      "origin": 0.58348,
+      "frameMs": 406.25
+    },
+    "icegolem-7": {
+      "texture": "icegolem-7",
+      "body": {
+        "top": 55.105,
+        "bottom": -38.686,
+        "width": 65.505
+      },
+      "walkFrames": 4,
+      "span": 142.92,
+      "origin": 0.58348,
+      "frameMs": 406.25
+    },
+    "icegolem-8": {
+      "texture": "icegolem-8",
+      "body": {
+        "top": 59.951,
+        "bottom": -39.795,
+        "width": 65.505
+      },
+      "walkFrames": 4,
+      "span": 142.92,
+      "origin": 0.59656,
+      "frameMs": 406.25
+    },
+    "icegolem-9": {
+      "texture": "icegolem-9",
+      "body": {
+        "top": 59.545,
+        "bottom": -38.535,
+        "width": 64.365
+      },
+      "walkFrames": 4,
+      "span": 147.12,
+      "origin": 0.59224,
+      "frameMs": 406.25
+    },
+    "headhunter": {
+      "texture": "headhunter",
+      "body": {
+        "top": 23.891,
+        "bottom": -5.63,
+        "width": 15.074
+      },
+      "walkFrames": 4,
+      "span": 60.297,
+      "origin": 0.53164,
+      "frameMs": 166.67
+    },
+    "headhunter-2": {
+      "texture": "headhunter-2",
+      "body": {
+        "top": 25.085,
+        "bottom": -5.911,
+        "width": 17.147
+      },
+      "walkFrames": 4,
+      "span": 63.312,
+      "origin": 0.53164,
+      "frameMs": 166.67
+    },
+    "headhunter-3": {
+      "texture": "headhunter-3",
+      "body": {
+        "top": 26.28,
+        "bottom": -6.193,
+        "width": 17.964
+      },
+      "walkFrames": 4,
+      "span": 66.327,
+      "origin": 0.53164,
+      "frameMs": 166.67
+    },
+    "headhunter-4": {
+      "texture": "headhunter-4",
+      "body": {
+        "top": 25.796,
+        "bottom": -8.615,
+        "width": 17.557
+      },
+      "walkFrames": 4,
+      "span": 67.417,
+      "origin": 0.53887,
+      "frameMs": 166.67
+    },
+    "headhunter-5": {
+      "texture": "headhunter-5",
+      "body": {
+        "top": 26.498,
+        "bottom": -8.615,
+        "width": 18.961
+      },
+      "walkFrames": 4,
+      "span": 67.417,
+      "origin": 0.53887,
+      "frameMs": 166.67
+    },
+    "apprenticewarden": {
+      "texture": "apprenticewarden",
+      "body": {
+        "top": 37.552,
+        "bottom": -8.573,
+        "width": 28.828
+      },
+      "walkFrames": 4,
+      "span": 55.35,
+      "origin": 0.73053,
+      "frameMs": 166.67
+    },
+    "apprenticewarden-2": {
+      "texture": "apprenticewarden-2",
+      "body": {
+        "top": 37.186,
+        "bottom": -8.43,
+        "width": 28.436
+      },
+      "walkFrames": 4,
+      "span": 56.872,
+      "origin": 0.73719,
+      "frameMs": 166.67
+    },
+    "apprenticewarden-3": {
+      "texture": "apprenticewarden-3",
+      "body": {
+        "top": 37.778,
+        "bottom": -8.43,
+        "width": 29.028
+      },
+      "walkFrames": 4,
+      "span": 56.872,
+      "origin": 0.73719,
+      "frameMs": 166.67
+    },
+    "apprenticewarden-4": {
+      "texture": "apprenticewarden-4",
+      "body": {
+        "top": 37.99,
+        "bottom": -8.833,
+        "width": 29.573
+      },
+      "walkFrames": 4,
+      "span": 59.145,
+      "origin": 0.74649,
+      "frameMs": 166.67
+    },
+    "druid": {
+      "texture": "druid",
+      "body": {
+        "top": 35.755,
+        "bottom": -11.24,
+        "width": 41.383
+      },
+      "walkFrames": 4,
+      "span": 67.336,
+      "origin": 0.656,
+      "frameMs": 145.83
+    },
+    "druid-3": {
+      "texture": "druid-3",
+      "body": {
+        "top": 35.755,
+        "bottom": -11.24,
+        "width": 41.383
+      },
+      "walkFrames": 4,
+      "span": 67.336,
+      "origin": 0.656,
+      "frameMs": 145.83
+    },
+    "druid-5": {
+      "texture": "druid-5",
+      "body": {
+        "top": 37.456,
+        "bottom": -10.24,
+        "width": 42.085
+      },
+      "walkFrames": 4,
+      "span": 67.336,
+      "origin": 0.67085,
+      "frameMs": 145.83
+    },
+    "druid-6": {
+      "texture": "druid-6",
+      "body": {
+        "top": 37.758,
+        "bottom": -10.64,
+        "width": 42.085
+      },
+      "walkFrames": 4,
+      "span": 67.336,
+      "origin": 0.66491,
+      "frameMs": 145.83
+    },
+    "druid-7": {
+      "texture": "druid-7",
+      "body": {
+        "top": 37.456,
+        "bottom": -10.24,
+        "width": 42.786
+      },
+      "walkFrames": 4,
+      "span": 67.336,
+      "origin": 0.67085,
+      "frameMs": 145.83
+    },
+    "furnace": {
+      "texture": "furnace",
+      "body": {
+        "top": 61.819,
+        "bottom": -20.683,
+        "width": 56.86
+      },
+      "walkFrames": 4,
+      "span": 107.03,
+      "origin": 0.72342,
+      "frameMs": 114.58
+    },
+    "furnace-2": {
+      "texture": "furnace-2",
+      "body": {
+        "top": 61.819,
+        "bottom": -20.683,
+        "width": 56.86
+      },
+      "walkFrames": 4,
+      "span": 107.03,
+      "origin": 0.72342,
+      "frameMs": 114.58
+    },
+    "furnace-3": {
+      "texture": "furnace-3",
+      "body": {
+        "top": 66.279,
+        "bottom": -20.683,
+        "width": 56.86
+      },
+      "walkFrames": 4,
+      "span": 107.03,
+      "origin": 0.72342,
+      "frameMs": 114.58
+    },
+    "furnace-4": {
+      "texture": "furnace-4",
+      "body": {
+        "top": 66.279,
+        "bottom": -20.683,
+        "width": 56.86
+      },
+      "walkFrames": 4,
+      "span": 107.03,
+      "origin": 0.72342,
+      "frameMs": 114.58
+    },
+    "ruinwitch": {
+      "texture": "ruinwitch",
+      "body": {
+        "top": 36.75,
+        "bottom": -17.25,
+        "width": 55.5
+      },
+      "walkFrames": 4,
+      "span": 72.0,
+      "origin": 0.64583,
+      "frameMs": 400.0
+    },
+    "ruinwitch-2": {
+      "texture": "ruinwitch-2",
+      "body": {
+        "top": 36.75,
+        "bottom": -17.25,
+        "width": 55.5
+      },
+      "walkFrames": 4,
+      "span": 72.0,
+      "origin": 0.64583,
+      "frameMs": 400.0
+    },
+    "ruinwitch-3": {
+      "texture": "ruinwitch-3",
+      "body": {
+        "top": 37.5,
+        "bottom": -17.25,
+        "width": 56.25
+      },
+      "walkFrames": 4,
+      "span": 72.0,
+      "origin": 0.64583,
+      "frameMs": 400.0
+    },
+    "ruinwitch-4": {
+      "texture": "ruinwitch-4",
+      "body": {
+        "top": 37.5,
+        "bottom": -17.25,
+        "width": 56.25
+      },
+      "walkFrames": 4,
+      "span": 72.0,
+      "origin": 0.64583,
+      "frameMs": 400.0
+    },
+    "ruinwitch-5": {
+      "texture": "ruinwitch-5",
+      "body": {
+        "top": 39.391,
+        "bottom": -18.522,
+        "width": 60.261
+      },
+      "walkFrames": 4,
+      "span": 75.13,
+      "origin": 0.65972,
+      "frameMs": 400.0
+    },
+    "wallwrecker": {
+      "texture": "wallwrecker",
+      "body": {
+        "top": 53.651,
+        "bottom": -48.362,
+        "width": 137.718
+      },
+      "walkFrames": 1,
+      "span": 163.221,
+      "origin": 0.47454,
+      "frameMs": 8.33
+    },
+    "wallwrecker-2": {
+      "texture": "wallwrecker-2",
+      "body": {
+        "top": 64.306,
+        "bottom": -50.553,
+        "width": 145.369
+      },
+      "walkFrames": 1,
+      "span": 172.289,
+      "origin": 0.49825,
+      "frameMs": 8.33
+    },
+    "wallwrecker-3": {
+      "texture": "wallwrecker-3",
+      "body": {
+        "top": 68.162,
+        "bottom": -54.699,
+        "width": 161.13
+      },
+      "walkFrames": 1,
+      "span": 193.357,
+      "origin": 0.49836,
+      "frameMs": 8.33
+    },
+    "wallwrecker-4": {
+      "texture": "wallwrecker-4",
+      "body": {
+        "top": 68.162,
+        "bottom": -54.699,
+        "width": 161.13
+      },
+      "walkFrames": 1,
+      "span": 193.357,
+      "origin": 0.49836,
+      "frameMs": 8.33
+    },
+    "wallwrecker-5": {
+      "texture": "wallwrecker-5",
+      "body": {
+        "top": 68.162,
+        "bottom": -54.699,
+        "width": 161.13
+      },
+      "walkFrames": 1,
+      "span": 193.357,
+      "origin": 0.49836,
+      "frameMs": 8.33
+    },
+    "wallwrecker-6": {
+      "texture": "wallwrecker-6",
+      "body": {
+        "top": 68.162,
+        "bottom": -54.699,
+        "width": 161.13
+      },
+      "walkFrames": 1,
+      "span": 193.357,
+      "origin": 0.49836,
+      "frameMs": 8.33
+    },
+    "battleblimp": {
+      "texture": "battleblimp",
+      "body": {
+        "top": 136.347,
+        "bottom": 41.735,
+        "width": 144.937
+      },
+      "walkFrames": 4,
+      "span": 193.249,
+      "origin": 0.7368,
+      "frameMs": 150.0
+    },
+    "battleblimp-2": {
+      "texture": "battleblimp-2",
+      "body": {
+        "top": 149.473,
+        "bottom": 43.357,
+        "width": 153.759
+      },
+      "walkFrames": 4,
+      "span": 207.899,
+      "origin": 0.7398,
+      "frameMs": 150.0
+    },
+    "battleblimp-3": {
+      "texture": "battleblimp-3",
+      "body": {
+        "top": 158.265,
+        "bottom": 45.908,
+        "width": 162.804
+      },
+      "walkFrames": 4,
+      "span": 220.129,
+      "origin": 0.7398,
+      "frameMs": 150.0
+    },
+    "battleblimp-4": {
+      "texture": "battleblimp-4",
+      "body": {
+        "top": 158.265,
+        "bottom": 45.908,
+        "width": 162.804
+      },
+      "walkFrames": 4,
+      "span": 220.129,
+      "origin": 0.7398,
+      "frameMs": 150.0
+    },
+    "battleblimp-5": {
+      "texture": "battleblimp-5",
+      "body": {
+        "top": 158.895,
+        "bottom": 46.202,
+        "width": 163.29
+      },
+      "walkFrames": 4,
+      "span": 220.786,
+      "origin": 0.74051,
+      "frameMs": 150.0
+    },
+    "battleblimp-6": {
+      "texture": "battleblimp-6",
+      "body": {
+        "top": 158.895,
+        "bottom": 46.202,
+        "width": 163.29
+      },
+      "walkFrames": 4,
+      "span": 220.786,
+      "origin": 0.74051,
+      "frameMs": 150.0
+    },
+    "stoneslammer": {
+      "texture": "stoneslammer",
+      "body": {
+        "top": 234.8,
+        "bottom": 73.123,
+        "width": 116.767
+      },
+      "walkFrames": 1,
+      "span": 287.426,
+      "origin": 0.83774,
+      "frameMs": 8.33
+    },
+    "stoneslammer-2": {
+      "texture": "stoneslammer-2",
+      "body": {
+        "top": 234.8,
+        "bottom": 70.129,
+        "width": 116.767
+      },
+      "walkFrames": 1,
+      "span": 287.426,
+      "origin": 0.83774,
+      "frameMs": 8.33
+    },
+    "stoneslammer-3": {
+      "texture": "stoneslammer-3",
+      "body": {
+        "top": 234.8,
+        "bottom": 70.129,
+        "width": 116.767
+      },
+      "walkFrames": 1,
+      "span": 287.426,
+      "origin": 0.83774,
+      "frameMs": 8.33
+    },
+    "stoneslammer-4": {
+      "texture": "stoneslammer-4",
+      "body": {
+        "top": 234.8,
+        "bottom": 70.129,
+        "width": 116.767
+      },
+      "walkFrames": 1,
+      "span": 287.426,
+      "origin": 0.83774,
+      "frameMs": 8.33
+    },
+    "stoneslammer-5": {
+      "texture": "stoneslammer-5",
+      "body": {
+        "top": 244.05,
+        "bottom": 70.754,
+        "width": 136.161
+      },
+      "walkFrames": 1,
+      "span": 297.078,
+      "origin": 0.84233,
+      "frameMs": 8.33
+    },
+    "stoneslammer-6": {
+      "texture": "stoneslammer-6",
+      "body": {
+        "top": 244.05,
+        "bottom": 70.754,
+        "width": 136.161
+      },
+      "walkFrames": 1,
+      "span": 297.078,
+      "origin": 0.84233,
+      "frameMs": 8.33
+    },
+    "siegebarracks": {
+      "texture": "siegebarracks",
+      "body": {
+        "top": 79.337,
+        "bottom": -51.939,
+        "width": 128.292
+      },
+      "walkFrames": 4,
+      "span": 143.21,
+      "origin": 0.59566,
+      "frameMs": 416.67
+    },
+    "siegebarracks-2": {
+      "texture": "siegebarracks-2",
+      "body": {
+        "top": 80.828,
+        "bottom": -51.939,
+        "width": 128.292
+      },
+      "walkFrames": 4,
+      "span": 143.21,
+      "origin": 0.59566,
+      "frameMs": 416.67
+    },
+    "siegebarracks-3": {
+      "texture": "siegebarracks-3",
+      "body": {
+        "top": 79.612,
+        "bottom": -51.664,
+        "width": 128.292
+      },
+      "walkFrames": 4,
+      "span": 143.21,
+      "origin": 0.59758,
+      "frameMs": 416.67
+    },
+    "siegebarracks-4": {
+      "texture": "siegebarracks-4",
+      "body": {
+        "top": 79.337,
+        "bottom": -51.939,
+        "width": 128.292
+      },
+      "walkFrames": 4,
+      "span": 143.21,
+      "origin": 0.59566,
+      "frameMs": 416.67
+    },
+    "siegebarracks-5": {
+      "texture": "siegebarracks-5",
+      "body": {
+        "top": 84.914,
+        "bottom": -51.981,
+        "width": 129.29
+      },
+      "walkFrames": 4,
+      "span": 146.022,
+      "origin": 0.61277,
+      "frameMs": 416.67
+    },
+    "siegebarracks-6": {
+      "texture": "siegebarracks-6",
+      "body": {
+        "top": 83.342,
+        "bottom": -52.17,
+        "width": 127.724
+      },
+      "walkFrames": 4,
+      "span": 149.53,
+      "origin": 0.58861,
+      "frameMs": 416.67
+    },
+    "loglauncher": {
+      "texture": "loglauncher",
+      "body": {
+        "top": 60.821,
+        "bottom": -47.865,
+        "width": 127.865
+      },
+      "walkFrames": 1,
+      "span": 204.585,
+      "origin": 0.53687,
+      "frameMs": 8.33
+    },
+    "loglauncher-2": {
+      "texture": "loglauncher-2",
+      "body": {
+        "top": 60.821,
+        "bottom": -47.865,
+        "width": 127.865
+      },
+      "walkFrames": 1,
+      "span": 204.585,
+      "origin": 0.53687,
+      "frameMs": 8.33
+    },
+    "loglauncher-3": {
+      "texture": "loglauncher-3",
+      "body": {
+        "top": 60.821,
+        "bottom": -47.865,
+        "width": 127.865
+      },
+      "walkFrames": 1,
+      "span": 204.585,
+      "origin": 0.53687,
+      "frameMs": 8.33
+    },
+    "loglauncher-4": {
+      "texture": "loglauncher-4",
+      "body": {
+        "top": 60.821,
+        "bottom": -47.865,
+        "width": 127.865
+      },
+      "walkFrames": 1,
+      "span": 204.585,
+      "origin": 0.53687,
+      "frameMs": 8.33
+    },
+    "loglauncher-5": {
+      "texture": "loglauncher-5",
+      "body": {
+        "top": 60.821,
+        "bottom": -47.865,
+        "width": 127.865
+      },
+      "walkFrames": 1,
+      "span": 204.585,
+      "origin": 0.53687,
+      "frameMs": 8.33
+    },
+    "loglauncher-6": {
+      "texture": "loglauncher-6",
+      "body": {
+        "top": 60.821,
+        "bottom": -47.865,
+        "width": 127.865
+      },
+      "walkFrames": 1,
+      "span": 204.585,
+      "origin": 0.53687,
+      "frameMs": 8.33
+    },
+    "flameflinger": {
+      "texture": "flameflinger",
+      "body": {
+        "top": 49.722,
+        "bottom": -43.271,
+        "width": 113.659
+      },
+      "walkFrames": 1,
+      "span": 141.704,
+      "origin": 0.49672,
+      "frameMs": 8.33
+    },
+    "flameflinger-2": {
+      "texture": "flameflinger-2",
+      "body": {
+        "top": 49.722,
+        "bottom": -43.271,
+        "width": 113.659
+      },
+      "walkFrames": 1,
+      "span": 141.704,
+      "origin": 0.49672,
+      "frameMs": 8.33
+    },
+    "flameflinger-3": {
+      "texture": "flameflinger-3",
+      "body": {
+        "top": 49.722,
+        "bottom": -43.271,
+        "width": 115.135
+      },
+      "walkFrames": 1,
+      "span": 141.704,
+      "origin": 0.49672,
+      "frameMs": 8.33
+    },
+    "flameflinger-4": {
+      "texture": "flameflinger-4",
+      "body": {
+        "top": 49.722,
+        "bottom": -43.271,
+        "width": 115.135
+      },
+      "walkFrames": 1,
+      "span": 141.704,
+      "origin": 0.49672,
+      "frameMs": 8.33
+    },
+    "flameflinger-5": {
+      "texture": "flameflinger-5",
+      "body": {
+        "top": 49.759,
+        "bottom": -43.303,
+        "width": 118.174
+      },
+      "walkFrames": 1,
+      "span": 141.809,
+      "origin": 0.49672,
+      "frameMs": 8.33
+    },
+    "flameflinger-6": {
+      "texture": "flameflinger-6",
+      "body": {
+        "top": 50.022,
+        "bottom": -42.971,
+        "width": 118.087
+      },
+      "walkFrames": 1,
+      "span": 141.704,
+      "origin": 0.49884,
+      "frameMs": 8.33
+    },
+    "battledrill": {
+      "texture": "battledrill",
+      "body": {
+        "top": 59.422,
+        "bottom": -42.969,
+        "width": 137.204
+      },
+      "walkFrames": 4,
+      "span": 196.591,
+      "origin": 0.53143,
+      "frameMs": 50.0
+    },
+    "battledrill-2": {
+      "texture": "battledrill-2",
+      "body": {
+        "top": 59.422,
+        "bottom": -42.969,
+        "width": 137.204
+      },
+      "walkFrames": 4,
+      "span": 196.591,
+      "origin": 0.53143,
+      "frameMs": 50.0
+    },
+    "battledrill-3": {
+      "texture": "battledrill-3",
+      "body": {
+        "top": 59.422,
+        "bottom": -42.969,
+        "width": 137.204
+      },
+      "walkFrames": 4,
+      "span": 196.591,
+      "origin": 0.53143,
+      "frameMs": 50.0
+    },
+    "battledrill-4": {
+      "texture": "battledrill-4",
+      "body": {
+        "top": 59.422,
+        "bottom": -42.969,
+        "width": 137.204
+      },
+      "walkFrames": 4,
+      "span": 196.591,
+      "origin": 0.53143,
+      "frameMs": 50.0
+    },
+    "battledrill-5": {
+      "texture": "battledrill-5",
+      "body": {
+        "top": 59.422,
+        "bottom": -42.969,
+        "width": 137.204
+      },
+      "walkFrames": 4,
+      "span": 196.591,
+      "origin": 0.53143,
+      "frameMs": 50.0
+    },
+    "trooplauncher": {
+      "texture": "trooplauncher",
+      "body": {
+        "top": 73.876,
+        "bottom": -26.89,
+        "width": 92.164
+      },
+      "walkFrames": 4,
+      "span": 117.97,
+      "origin": 0.65748,
+      "frameMs": 125.0
+    },
+    "trooplauncher-2": {
+      "texture": "trooplauncher-2",
+      "body": {
+        "top": 73.876,
+        "bottom": -26.89,
+        "width": 92.164
+      },
+      "walkFrames": 4,
+      "span": 117.97,
+      "origin": 0.65748,
+      "frameMs": 125.0
+    },
+    "trooplauncher-3": {
+      "texture": "trooplauncher-3",
+      "body": {
+        "top": 74.449,
+        "bottom": -27.755,
+        "width": 103.567
+      },
+      "walkFrames": 4,
+      "span": 130.821,
+      "origin": 0.64201,
+      "frameMs": 125.0
+    },
+    "trooplauncher-4": {
+      "texture": "trooplauncher-4",
+      "body": {
+        "top": 74.449,
+        "bottom": -27.755,
+        "width": 103.567
+      },
+      "walkFrames": 4,
+      "span": 130.821,
+      "origin": 0.64201,
+      "frameMs": 125.0
+    },
+    "superbarbarian": {
+      "texture": "superbarbarian",
+      "body": {
+        "top": 33.229,
+        "bottom": -7.681,
+        "width": 47.874
+      },
+      "walkFrames": 4,
+      "span": 83.562,
+      "origin": 0.68933,
+      "frameMs": 166.67
+    },
+    "superarcher": {
+      "texture": "superarcher",
+      "body": {
+        "top": 37.273,
+        "bottom": -3.494,
+        "width": 29.712
+      },
+      "walkFrames": 4,
+      "span": 66.334,
+      "origin": 0.70774,
+      "frameMs": 166.67
+    },
+    "supergiant": {
+      "texture": "supergiant",
+      "body": {
+        "top": 50.056,
+        "bottom": -20.735,
+        "width": 34.051
+      },
+      "walkFrames": 4,
+      "span": 86.024,
+      "origin": 0.64438,
+      "frameMs": 354.17
+    },
+    "sneakygoblin": {
+      "texture": "sneakygoblin",
+      "body": {
+        "top": 31.268,
+        "bottom": -6.258,
+        "width": 39.909
+      },
+      "walkFrames": 4,
+      "span": 57.183,
+      "origin": 0.67182,
+      "frameMs": 166.67
+    },
+    "superwallbreaker": {
+      "texture": "superwallbreaker",
+      "body": {
+        "top": 41.408,
+        "bottom": -7.893,
+        "width": 36.66
+      },
+      "walkFrames": 4,
+      "span": 60.678,
+      "origin": 0.76575,
+      "frameMs": 166.67
+    },
+    "rocketballoon": {
+      "texture": "rocketballoon",
+      "body": {
+        "top": 146.752,
+        "bottom": 32.79,
+        "width": 96.578
+      },
+      "walkFrames": 4,
+      "span": 185.429,
+      "origin": 0.88517,
+      "frameMs": 52.08
+    },
+    "superwizard": {
+      "texture": "superwizard",
+      "body": {
+        "top": 36.089,
+        "bottom": -5.249,
+        "width": 32.091
+      },
+      "walkFrames": 4,
+      "span": 52.216,
+      "origin": 0.79531,
+      "frameMs": 166.67
+    },
+    "superdragon": {
+      "texture": "superdragon",
+      "body": {
+        "top": 153.927,
+        "bottom": 37.339,
+        "width": 157.037
+      },
+      "walkFrames": 1,
+      "span": 228.417,
+      "origin": 0.8093,
+      "frameMs": 10.42
+    },
+    "infernodragon": {
+      "texture": "infernodragon",
+      "body": {
+        "top": 96.997,
+        "bottom": 21.336,
+        "width": 79.714
+      },
+      "walkFrames": 4,
+      "span": 129.704,
+      "origin": 0.79991,
+      "frameMs": 166.67
+    },
+    "superminer": {
+      "texture": "superminer",
+      "body": {
+        "top": 47.8,
+        "bottom": -9.021,
+        "width": 76.708
+      },
+      "walkFrames": 4,
+      "span": 90.913,
+      "origin": 0.77578,
+      "frameMs": 187.5
+    },
+    "superyeti": {
+      "texture": "superyeti",
+      "body": {
+        "top": 88.53,
+        "bottom": -19.379,
+        "width": 105.309
+      },
+      "walkFrames": 4,
+      "span": 124.81,
+      "origin": 0.7614,
+      "frameMs": 250.0
+    },
+    "superminion": {
+      "texture": "superminion",
+      "body": {
+        "top": 84.819,
+        "bottom": 17.455,
+        "width": 39.697
+      },
+      "walkFrames": 4,
+      "span": 115.482,
+      "origin": 0.82823,
+      "frameMs": 166.67
+    },
+    "superhogrider": {
+      "texture": "superhogrider",
+      "body": {
+        "top": 51.09,
+        "bottom": -10.681,
+        "width": 66.121
+      },
+      "walkFrames": 4,
+      "span": 83.521,
+      "origin": 0.80961,
+      "frameMs": 91.67
+    },
+    "supervalkyrie": {
+      "texture": "supervalkyrie",
+      "body": {
+        "top": 42.25,
+        "bottom": -6.479,
+        "width": 53.858
+      },
+      "walkFrames": 4,
+      "span": 82.07,
+      "origin": 0.77522,
+      "frameMs": 166.67
+    },
+    "superwitch": {
+      "texture": "superwitch",
+      "body": {
+        "top": 45.431,
+        "bottom": -15.404,
+        "width": 47.237
+      },
+      "walkFrames": 4,
+      "span": 68.708,
+      "origin": 0.73414,
+      "frameMs": 200.0
+    },
+    "icehound": {
+      "texture": "icehound",
+      "body": {
+        "top": 127.464,
+        "bottom": 43.65,
+        "width": 78.348
+      },
+      "walkFrames": 4,
+      "span": 174.916,
+      "origin": 0.88496,
+      "frameMs": 166.67
+    },
+    "superbowler": {
+      "texture": "superbowler",
+      "body": {
+        "top": 61.554,
+        "bottom": -20.174,
+        "width": 73.891
+      },
+      "walkFrames": 4,
+      "span": 107.478,
+      "origin": 0.69771,
+      "frameMs": 250.0
+    },
+    "skywagon": {
+      "texture": "skywagon",
+      "body": {
+        "top": 195.0,
+        "bottom": 42.537,
+        "width": 134.062
+      },
+      "walkFrames": 1,
+      "span": 252.352,
+      "origin": 0.79356,
+      "frameMs": 8.33
+    },
+    "skywagon-2": {
+      "texture": "skywagon-2",
+      "body": {
+        "top": 195.0,
+        "bottom": 42.537,
+        "width": 136.691
+      },
+      "walkFrames": 1,
+      "span": 252.352,
+      "origin": 0.79356,
+      "frameMs": 8.33
+    },
+    "skywagon-3": {
+      "texture": "skywagon-3",
+      "body": {
+        "top": 195.0,
+        "bottom": 42.537,
+        "width": 136.691
+      },
+      "walkFrames": 1,
+      "span": 252.352,
+      "origin": 0.79356,
+      "frameMs": 8.33
+    },
+    "skywagon-4": {
+      "texture": "skywagon-4",
+      "body": {
+        "top": 195.0,
+        "bottom": 42.537,
+        "width": 136.691
+      },
+      "walkFrames": 1,
+      "span": 252.352,
+      "origin": 0.79356,
+      "frameMs": 8.33
+    }
+  },
+  "levels": {
+    "swordsman": [
+      [
+        1,
+        "swordsman"
+      ],
+      [
+        3,
+        "swordsman-3"
+      ],
+      [
+        5,
+        "swordsman-5"
+      ],
+      [
+        6,
+        "swordsman-6"
+      ],
+      [
+        7,
+        "swordsman-7"
+      ],
+      [
+        8,
+        "swordsman-8"
+      ],
+      [
+        9,
+        "swordsman-9"
+      ],
+      [
+        10,
+        "swordsman-10"
+      ],
+      [
+        11,
+        "swordsman-11"
+      ],
+      [
+        12,
+        "swordsman-12"
+      ],
+      [
+        13,
+        "swordsman-13"
+      ],
+      [
+        14,
+        "swordsman-14"
+      ]
+    ],
+    "archer": [
+      [
+        1,
+        "archer"
+      ],
+      [
+        3,
+        "archer-3"
+      ],
+      [
+        5,
+        "archer-5"
+      ],
+      [
+        6,
+        "archer-6"
+      ],
+      [
+        7,
+        "archer-7"
+      ],
+      [
+        8,
+        "archer-8"
+      ],
+      [
+        9,
+        "archer-9"
+      ],
+      [
+        10,
+        "archer-10"
+      ],
+      [
+        11,
+        "archer-11"
+      ],
+      [
+        12,
+        "archer-12"
+      ],
+      [
+        13,
+        "archer-13"
+      ],
+      [
+        14,
+        "archer-14"
+      ],
+      [
+        15,
+        "archer-15"
+      ]
+    ],
+    "giant": [
+      [
+        1,
+        "giant"
+      ],
+      [
+        3,
+        "giant-3"
+      ],
+      [
+        5,
+        "giant-5"
+      ],
+      [
+        6,
+        "giant-6"
+      ],
+      [
+        7,
+        "giant-7"
+      ],
+      [
+        8,
+        "giant-8"
+      ],
+      [
+        9,
+        "giant-9"
+      ],
+      [
+        10,
+        "giant-10"
+      ],
+      [
+        11,
+        "giant-11"
+      ],
+      [
+        12,
+        "giant-12"
+      ],
+      [
+        13,
+        "giant-13"
+      ],
+      [
+        14,
+        "giant-14"
+      ],
+      [
+        15,
+        "giant-15"
+      ]
+    ],
+    "wizard": [
+      [
+        1,
+        "wizard"
+      ],
+      [
+        3,
+        "wizard-3"
+      ],
+      [
+        5,
+        "wizard-5"
+      ],
+      [
+        6,
+        "wizard-6"
+      ],
+      [
+        7,
+        "wizard-7"
+      ],
+      [
+        8,
+        "wizard-8"
+      ],
+      [
+        9,
+        "wizard-9"
+      ],
+      [
+        10,
+        "wizard-10"
+      ],
+      [
+        11,
+        "wizard-11"
+      ],
+      [
+        12,
+        "wizard-12"
+      ],
+      [
+        13,
+        "wizard-13"
+      ],
+      [
+        14,
+        "wizard-14"
+      ],
+      [
+        15,
+        "wizard-15"
+      ]
+    ],
+    "balloon": [
+      [
+        1,
+        "balloon"
+      ],
+      [
+        3,
+        "balloon-3"
+      ],
+      [
+        5,
+        "balloon-5"
+      ],
+      [
+        6,
+        "balloon-6"
+      ],
+      [
+        7,
+        "balloon-7"
+      ],
+      [
+        8,
+        "balloon-8"
+      ],
+      [
+        9,
+        "balloon-9"
+      ],
+      [
+        10,
+        "balloon-10"
+      ],
+      [
+        11,
+        "balloon-11"
+      ],
+      [
+        12,
+        "balloon-12"
+      ],
+      [
+        13,
+        "balloon-13"
+      ],
+      [
+        14,
+        "balloon-14"
+      ]
+    ],
+    "goblin": [
+      [
+        1,
+        "goblin"
+      ],
+      [
+        3,
+        "goblin-3"
+      ],
+      [
+        5,
+        "goblin-5"
+      ],
+      [
+        6,
+        "goblin-6"
+      ],
+      [
+        7,
+        "goblin-7"
+      ],
+      [
+        8,
+        "goblin-8"
+      ],
+      [
+        9,
+        "goblin-9"
+      ],
+      [
+        10,
+        "goblin-10"
+      ],
+      [
+        11,
+        "goblin-11"
+      ]
+    ],
+    "wallbreaker": [
+      [
+        1,
+        "wallbreaker"
+      ],
+      [
+        3,
+        "wallbreaker-3"
+      ],
+      [
+        5,
+        "wallbreaker-5"
+      ],
+      [
+        6,
+        "wallbreaker-6"
+      ],
+      [
+        7,
+        "wallbreaker-7"
+      ],
+      [
+        10,
+        "wallbreaker-10"
+      ],
+      [
+        11,
+        "wallbreaker-11"
+      ],
+      [
+        12,
+        "wallbreaker-12"
+      ],
+      [
+        13,
+        "wallbreaker-13"
+      ],
+      [
+        14,
+        "wallbreaker-14"
+      ],
+      [
+        15,
+        "wallbreaker-15"
+      ]
+    ],
+    "healer": [
+      [
+        1,
+        "healer"
+      ],
+      [
+        3,
+        "healer-3"
+      ],
+      [
+        4,
+        "healer-4"
+      ],
+      [
+        5,
+        "healer-5"
+      ],
+      [
+        7,
+        "healer-7"
+      ],
+      [
+        8,
+        "healer-8"
+      ],
+      [
+        9,
+        "healer-9"
+      ],
+      [
+        10,
+        "healer-10"
+      ],
+      [
+        11,
+        "healer-11"
+      ],
+      [
+        12,
+        "healer-12"
+      ]
+    ],
+    "dragon": [
+      [
+        1,
+        "dragon"
+      ],
+      [
+        2,
+        "dragon-2"
+      ],
+      [
+        3,
+        "dragon-3"
+      ],
+      [
+        4,
+        "dragon-4"
+      ],
+      [
+        5,
+        "dragon-5"
+      ],
+      [
+        6,
+        "dragon-6"
+      ],
+      [
+        7,
+        "dragon-7"
+      ],
+      [
+        8,
+        "dragon-8"
+      ],
+      [
+        9,
+        "dragon-9"
+      ],
+      [
+        10,
+        "dragon-10"
+      ],
+      [
+        11,
+        "dragon-11"
+      ],
+      [
+        12,
+        "dragon-12"
+      ],
+      [
+        13,
+        "dragon-13"
+      ],
+      [
+        14,
+        "dragon-14"
+      ]
+    ],
+    "pekka": [
+      [
+        1,
+        "pekka"
+      ],
+      [
+        2,
+        "pekka-2"
+      ],
+      [
+        3,
+        "pekka-3"
+      ],
+      [
+        4,
+        "pekka-4"
+      ],
+      [
+        5,
+        "pekka-5"
+      ],
+      [
+        6,
+        "pekka-6"
+      ],
+      [
+        7,
+        "pekka-7"
+      ],
+      [
+        8,
+        "pekka-8"
+      ],
+      [
+        9,
+        "pekka-9"
+      ],
+      [
+        10,
+        "pekka-10"
+      ],
+      [
+        11,
+        "pekka-11"
+      ],
+      [
+        12,
+        "pekka-12"
+      ],
+      [
+        13,
+        "pekka-13"
+      ],
+      [
+        14,
+        "pekka-14"
+      ]
+    ],
+    "babydragon": [
+      [
+        1,
+        "babydragon"
+      ],
+      [
+        2,
+        "babydragon-2"
+      ],
+      [
+        3,
+        "babydragon-3"
+      ],
+      [
+        4,
+        "babydragon-4"
+      ],
+      [
+        5,
+        "babydragon-5"
+      ],
+      [
+        6,
+        "babydragon-6"
+      ],
+      [
+        7,
+        "babydragon-7"
+      ],
+      [
+        8,
+        "babydragon-8"
+      ],
+      [
+        9,
+        "babydragon-9"
+      ],
+      [
+        10,
+        "babydragon-10"
+      ],
+      [
+        11,
+        "babydragon-11"
+      ],
+      [
+        12,
+        "babydragon-12"
+      ],
+      [
+        13,
+        "babydragon-13"
+      ]
+    ],
+    "miner": [
+      [
+        1,
+        "miner"
+      ],
+      [
+        2,
+        "miner-2"
+      ],
+      [
+        3,
+        "miner-3"
+      ],
+      [
+        5,
+        "miner-5"
+      ],
+      [
+        7,
+        "miner-7"
+      ],
+      [
+        8,
+        "miner-8"
+      ],
+      [
+        9,
+        "miner-9"
+      ],
+      [
+        10,
+        "miner-10"
+      ],
+      [
+        11,
+        "miner-11"
+      ],
+      [
+        12,
+        "miner-12"
+      ],
+      [
+        13,
+        "miner-13"
+      ]
+    ],
+    "electrodragon": [
+      [
+        1,
+        "electrodragon"
+      ],
+      [
+        2,
+        "electrodragon-2"
+      ],
+      [
+        3,
+        "electrodragon-3"
+      ],
+      [
+        4,
+        "electrodragon-4"
+      ],
+      [
+        5,
+        "electrodragon-5"
+      ],
+      [
+        6,
+        "electrodragon-6"
+      ],
+      [
+        7,
+        "electrodragon-7"
+      ],
+      [
+        8,
+        "electrodragon-8"
+      ],
+      [
+        9,
+        "electrodragon-9"
+      ],
+      [
+        10,
+        "electrodragon-10"
+      ]
+    ],
+    "yeti": [
+      [
+        1,
+        "yeti"
+      ],
+      [
+        2,
+        "yeti-2"
+      ],
+      [
+        3,
+        "yeti-3"
+      ],
+      [
+        4,
+        "yeti-4"
+      ],
+      [
+        5,
+        "yeti-5"
+      ],
+      [
+        6,
+        "yeti-6"
+      ],
+      [
+        7,
+        "yeti-7"
+      ],
+      [
+        8,
+        "yeti-8"
+      ],
+      [
+        9,
+        "yeti-9"
+      ]
+    ],
+    "dragonrider": [
+      [
+        1,
+        "dragonrider"
+      ],
+      [
+        2,
+        "dragonrider-2"
+      ],
+      [
+        3,
+        "dragonrider-3"
+      ],
+      [
+        4,
+        "dragonrider-4"
+      ],
+      [
+        5,
+        "dragonrider-5"
+      ],
+      [
+        6,
+        "dragonrider-6"
+      ],
+      [
+        7,
+        "dragonrider-7"
+      ]
+    ],
+    "electrotitan": [
+      [
+        1,
+        "electrotitan"
+      ],
+      [
+        2,
+        "electrotitan-2"
+      ],
+      [
+        3,
+        "electrotitan-3"
+      ],
+      [
+        4,
+        "electrotitan-4"
+      ],
+      [
+        5,
+        "electrotitan-5"
+      ],
+      [
+        6,
+        "electrotitan-6"
+      ]
+    ],
+    "rootrider": [
+      [
+        1,
+        "rootrider"
+      ],
+      [
+        2,
+        "rootrider-2"
+      ],
+      [
+        3,
+        "rootrider-3"
+      ],
+      [
+        4,
+        "rootrider-4"
+      ],
+      [
+        5,
+        "rootrider-5"
+      ]
+    ],
+    "thrower": [
+      [
+        1,
+        "thrower"
+      ],
+      [
+        2,
+        "thrower-2"
+      ],
+      [
+        3,
+        "thrower-3"
+      ],
+      [
+        4,
+        "thrower-4"
+      ],
+      [
+        5,
+        "thrower-5"
+      ]
+    ],
+    "meteorgolem": [
+      [
+        1,
+        "meteorgolem"
+      ],
+      [
+        2,
+        "meteorgolem-2"
+      ],
+      [
+        3,
+        "meteorgolem-3"
+      ],
+      [
+        4,
+        "meteorgolem-4"
+      ]
+    ],
+    "minion": [
+      [
+        1,
+        "minion"
+      ],
+      [
+        3,
+        "minion-3"
+      ],
+      [
+        5,
+        "minion-5"
+      ],
+      [
+        6,
+        "minion-6"
+      ],
+      [
+        7,
+        "minion-7"
+      ],
+      [
+        9,
+        "minion-9"
+      ],
+      [
+        10,
+        "minion-10"
+      ],
+      [
+        11,
+        "minion-11"
+      ],
+      [
+        12,
+        "minion-12"
+      ],
+      [
+        13,
+        "minion-13"
+      ],
+      [
+        14,
+        "minion-14"
+      ],
+      [
+        15,
+        "minion-15"
+      ]
+    ],
+    "hogrider": [
+      [
+        1,
+        "hogrider"
+      ],
+      [
+        3,
+        "hogrider-3"
+      ],
+      [
+        5,
+        "hogrider-5"
+      ],
+      [
+        6,
+        "hogrider-6"
+      ],
+      [
+        7,
+        "hogrider-7"
+      ],
+      [
+        8,
+        "hogrider-8"
+      ],
+      [
+        9,
+        "hogrider-9"
+      ],
+      [
+        10,
+        "hogrider-10"
+      ],
+      [
+        11,
+        "hogrider-11"
+      ],
+      [
+        12,
+        "hogrider-12"
+      ],
+      [
+        13,
+        "hogrider-13"
+      ],
+      [
+        14,
+        "hogrider-14"
+      ],
+      [
+        15,
+        "hogrider-15"
+      ],
+      [
+        16,
+        "hogrider-16"
+      ]
+    ],
+    "valkyrie": [
+      [
+        1,
+        "valkyrie"
+      ],
+      [
+        3,
+        "valkyrie-3"
+      ],
+      [
+        5,
+        "valkyrie-5"
+      ],
+      [
+        6,
+        "valkyrie-6"
+      ],
+      [
+        8,
+        "valkyrie-8"
+      ],
+      [
+        9,
+        "valkyrie-9"
+      ],
+      [
+        10,
+        "valkyrie-10"
+      ],
+      [
+        11,
+        "valkyrie-11"
+      ],
+      [
+        12,
+        "valkyrie-12"
+      ],
+      [
+        13,
+        "valkyrie-13"
+      ]
+    ],
+    "golem": [
+      [
+        1,
+        "golem"
+      ],
+      [
+        3,
+        "golem-3"
+      ],
+      [
+        5,
+        "golem-5"
+      ],
+      [
+        6,
+        "golem-6"
+      ],
+      [
+        7,
+        "golem-7"
+      ],
+      [
+        8,
+        "golem-8"
+      ],
+      [
+        9,
+        "golem-9"
+      ],
+      [
+        10,
+        "golem-10"
+      ],
+      [
+        11,
+        "golem-11"
+      ],
+      [
+        12,
+        "golem-12"
+      ],
+      [
+        13,
+        "golem-13"
+      ],
+      [
+        14,
+        "golem-14"
+      ],
+      [
+        15,
+        "golem-15"
+      ],
+      [
+        16,
+        "golem-16"
+      ]
+    ],
+    "witch": [
+      [
+        1,
+        "witch"
+      ],
+      [
+        3,
+        "witch-3"
+      ],
+      [
+        5,
+        "witch-5"
+      ],
+      [
+        6,
+        "witch-6"
+      ],
+      [
+        7,
+        "witch-7"
+      ],
+      [
+        8,
+        "witch-8"
+      ],
+      [
+        9,
+        "witch-9"
+      ]
+    ],
+    "lavahound": [
+      [
+        1,
+        "lavahound"
+      ],
+      [
+        2,
+        "lavahound-2"
+      ],
+      [
+        3,
+        "lavahound-3"
+      ],
+      [
+        4,
+        "lavahound-4"
+      ],
+      [
+        5,
+        "lavahound-5"
+      ],
+      [
+        6,
+        "lavahound-6"
+      ],
+      [
+        7,
+        "lavahound-7"
+      ],
+      [
+        8,
+        "lavahound-8"
+      ],
+      [
+        9,
+        "lavahound-9"
+      ]
+    ],
+    "bowler": [
+      [
+        1,
+        "bowler"
+      ],
+      [
+        3,
+        "bowler-3"
+      ],
+      [
+        4,
+        "bowler-4"
+      ],
+      [
+        5,
+        "bowler-5"
+      ],
+      [
+        6,
+        "bowler-6"
+      ],
+      [
+        7,
+        "bowler-7"
+      ],
+      [
+        8,
+        "bowler-8"
+      ],
+      [
+        9,
+        "bowler-9"
+      ],
+      [
+        10,
+        "bowler-10"
+      ],
+      [
+        11,
+        "bowler-11"
+      ]
+    ],
+    "icegolem": [
+      [
+        1,
+        "icegolem"
+      ],
+      [
+        2,
+        "icegolem-2"
+      ],
+      [
+        3,
+        "icegolem-3"
+      ],
+      [
+        4,
+        "icegolem-4"
+      ],
+      [
+        5,
+        "icegolem-5"
+      ],
+      [
+        6,
+        "icegolem-6"
+      ],
+      [
+        7,
+        "icegolem-7"
+      ],
+      [
+        8,
+        "icegolem-8"
+      ],
+      [
+        9,
+        "icegolem-9"
+      ]
+    ],
+    "headhunter": [
+      [
+        1,
+        "headhunter"
+      ],
+      [
+        2,
+        "headhunter-2"
+      ],
+      [
+        3,
+        "headhunter-3"
+      ],
+      [
+        4,
+        "headhunter-4"
+      ],
+      [
+        5,
+        "headhunter-5"
+      ]
+    ],
+    "apprenticewarden": [
+      [
+        1,
+        "apprenticewarden"
+      ],
+      [
+        2,
+        "apprenticewarden-2"
+      ],
+      [
+        3,
+        "apprenticewarden-3"
+      ],
+      [
+        4,
+        "apprenticewarden-4"
+      ]
+    ],
+    "druid": [
+      [
+        1,
+        "druid"
+      ],
+      [
+        3,
+        "druid-3"
+      ],
+      [
+        5,
+        "druid-5"
+      ],
+      [
+        6,
+        "druid-6"
+      ],
+      [
+        7,
+        "druid-7"
+      ]
+    ],
+    "furnace": [
+      [
+        1,
+        "furnace"
+      ],
+      [
+        2,
+        "furnace-2"
+      ],
+      [
+        3,
+        "furnace-3"
+      ],
+      [
+        4,
+        "furnace-4"
+      ]
+    ],
+    "ruinwitch": [
+      [
+        1,
+        "ruinwitch"
+      ],
+      [
+        2,
+        "ruinwitch-2"
+      ],
+      [
+        3,
+        "ruinwitch-3"
+      ],
+      [
+        4,
+        "ruinwitch-4"
+      ],
+      [
+        5,
+        "ruinwitch-5"
+      ]
+    ],
+    "wallwrecker": [
+      [
+        1,
+        "wallwrecker"
+      ],
+      [
+        2,
+        "wallwrecker-2"
+      ],
+      [
+        3,
+        "wallwrecker-3"
+      ],
+      [
+        4,
+        "wallwrecker-4"
+      ],
+      [
+        5,
+        "wallwrecker-5"
+      ],
+      [
+        6,
+        "wallwrecker-6"
+      ]
+    ],
+    "battleblimp": [
+      [
+        1,
+        "battleblimp"
+      ],
+      [
+        2,
+        "battleblimp-2"
+      ],
+      [
+        3,
+        "battleblimp-3"
+      ],
+      [
+        4,
+        "battleblimp-4"
+      ],
+      [
+        5,
+        "battleblimp-5"
+      ],
+      [
+        6,
+        "battleblimp-6"
+      ]
+    ],
+    "stoneslammer": [
+      [
+        1,
+        "stoneslammer"
+      ],
+      [
+        2,
+        "stoneslammer-2"
+      ],
+      [
+        3,
+        "stoneslammer-3"
+      ],
+      [
+        4,
+        "stoneslammer-4"
+      ],
+      [
+        5,
+        "stoneslammer-5"
+      ],
+      [
+        6,
+        "stoneslammer-6"
+      ]
+    ],
+    "siegebarracks": [
+      [
+        1,
+        "siegebarracks"
+      ],
+      [
+        2,
+        "siegebarracks-2"
+      ],
+      [
+        3,
+        "siegebarracks-3"
+      ],
+      [
+        4,
+        "siegebarracks-4"
+      ],
+      [
+        5,
+        "siegebarracks-5"
+      ],
+      [
+        6,
+        "siegebarracks-6"
+      ]
+    ],
+    "loglauncher": [
+      [
+        1,
+        "loglauncher"
+      ],
+      [
+        2,
+        "loglauncher-2"
+      ],
+      [
+        3,
+        "loglauncher-3"
+      ],
+      [
+        4,
+        "loglauncher-4"
+      ],
+      [
+        5,
+        "loglauncher-5"
+      ],
+      [
+        6,
+        "loglauncher-6"
+      ]
+    ],
+    "flameflinger": [
+      [
+        1,
+        "flameflinger"
+      ],
+      [
+        2,
+        "flameflinger-2"
+      ],
+      [
+        3,
+        "flameflinger-3"
+      ],
+      [
+        4,
+        "flameflinger-4"
+      ],
+      [
+        5,
+        "flameflinger-5"
+      ],
+      [
+        6,
+        "flameflinger-6"
+      ]
+    ],
+    "battledrill": [
+      [
+        1,
+        "battledrill"
+      ],
+      [
+        2,
+        "battledrill-2"
+      ],
+      [
+        3,
+        "battledrill-3"
+      ],
+      [
+        4,
+        "battledrill-4"
+      ],
+      [
+        5,
+        "battledrill-5"
+      ]
+    ],
+    "trooplauncher": [
+      [
+        1,
+        "trooplauncher"
+      ],
+      [
+        2,
+        "trooplauncher-2"
+      ],
+      [
+        3,
+        "trooplauncher-3"
+      ],
+      [
+        4,
+        "trooplauncher-4"
+      ]
+    ],
+    "superbarbarian": [
+      [
+        1,
+        "superbarbarian"
+      ]
+    ],
+    "superarcher": [
+      [
+        1,
+        "superarcher"
+      ]
+    ],
+    "supergiant": [
+      [
+        1,
+        "supergiant"
+      ]
+    ],
+    "sneakygoblin": [
+      [
+        1,
+        "sneakygoblin"
+      ]
+    ],
+    "superwallbreaker": [
+      [
+        1,
+        "superwallbreaker"
+      ]
+    ],
+    "rocketballoon": [
+      [
+        1,
+        "rocketballoon"
+      ]
+    ],
+    "superwizard": [
+      [
+        1,
+        "superwizard"
+      ]
+    ],
+    "superdragon": [
+      [
+        1,
+        "superdragon"
+      ]
+    ],
+    "infernodragon": [
+      [
+        1,
+        "infernodragon"
+      ]
+    ],
+    "superminer": [
+      [
+        1,
+        "superminer"
+      ]
+    ],
+    "superyeti": [
+      [
+        1,
+        "superyeti"
+      ]
+    ],
+    "superminion": [
+      [
+        1,
+        "superminion"
+      ]
+    ],
+    "superhogrider": [
+      [
+        1,
+        "superhogrider"
+      ]
+    ],
+    "supervalkyrie": [
+      [
+        1,
+        "supervalkyrie"
+      ]
+    ],
+    "superwitch": [
+      [
+        1,
+        "superwitch"
+      ]
+    ],
+    "icehound": [
+      [
+        1,
+        "icehound"
+      ]
+    ],
+    "superbowler": [
+      [
+        1,
+        "superbowler"
+      ]
+    ],
+    "skywagon": [
+      [
+        1,
+        "skywagon"
+      ],
+      [
+        2,
+        "skywagon-2"
+      ],
+      [
+        3,
+        "skywagon-3"
+      ],
+      [
+        4,
+        "skywagon-4"
+      ]
+    ]
+  }
+}

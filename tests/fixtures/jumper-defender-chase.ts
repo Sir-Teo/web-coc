@@ -83,12 +83,15 @@ export function jumperChaseRecording(kind: 'lassi' | 'warden') {
   if (kind === 'lassi') while (!attacks.length) step();
   else while (subject.x < 9 - 1e-9) step();
   step();
+  // Invisibility can expire just beyond the wall. Capture the resumed chase.
+  if (kind === 'warden') while (subject.defenderTarget !== defender.id) step();
   snapshot();
   const crossed = battle.elapsed;
   let attack = attacks.at(-1)!;
   if (kind === 'warden') {
-    while (!attacks.some((a) => a.at >= crossed - 1e-9)) step();
-    attack = attacks.find((a) => a.at >= crossed - 1e-9)!;
+    // The first post-crossing hit can tie the old route after the Warden windup.
+    while (attacks.filter((a) => a.at >= crossed - 1e-9).length < 2) step();
+    attack = attacks.at(-1)!;
   }
   while (battle.elapsed < attack.impact + 0.1 - 1e-9) step();
   snapshot();

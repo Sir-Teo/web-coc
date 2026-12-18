@@ -34,6 +34,18 @@ test('imported Castle plans survive a full list, overwrite, undo, edit and reloa
   await expect(first.locator('[data-castle-unit="freeze"]')).toContainText('×1');
   await expect(first.locator('.castle-practice')).toContainText('completed Clan Castle');
   const original = (await read())![0]!;
+  const spell = first.locator('[data-composition-kind="heal"] .preset-unit-face');
+  await expect(spell).toHaveCSS('background-image', /army-shared-spell/);
+  await expect(spell.locator('.preset-amount')).toHaveText('5');
+  await action(page, 'recipe-edit:0').tap();
+  const heal = action(page, 'recipe-adjust:heal,1');
+  await expect(heal).toBeDisabled();
+  await expect(heal.locator('.preset-amount')).toHaveText('5');
+  await action(page, 'recipe-adjust:heal,-1').tap();
+  await expect(heal.locator('.preset-amount')).toHaveText('4');
+  await expect(heal).toBeDisabled();
+  await action(page, 'recipe-dismiss').tap();
+  expect((await read())![0]).toEqual(original);
   await action(page, 'preset-save:1').tap();
   await action(page, 'preset-save:2').tap();
   await action(page, 'preset-jump:shared').tap();
@@ -149,7 +161,11 @@ test('hero equipment changes from a vertical pair to a row above the pet', async
   await openVillage(page, 'tap');
   await page.locator('.train-add').tap();
   await page.getByRole('tab', { name: 'Saved Recipes' }).tap();
-  for (const [i, code] of [codes.EV_TH14_HotHogSummer, codes.EV_TH10_HotHogSummer, 'h0e63u1x0'].entries()) {
+  for (const [i, code] of [
+    codes.EV_TH14_HotHogSummer,
+    codes.EV_TH10_HotHogSummer,
+    'h0e63u1x0',
+  ].entries()) {
     await action(page, 'preset-jump:shared').tap();
     await page.locator('#army-code').fill(code);
     await action(page, 'save-shared-recipe').tap();

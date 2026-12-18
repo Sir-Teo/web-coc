@@ -279,9 +279,13 @@
     content: '';
     position: absolute;
   }
-  /* 19×24 on narrow phones: 43×38, stopping short of the bar and of the rows 39 px apart. */
+  /* Borderless 24px buttons on a 39px pitch meet halfway between rows.
+     Larger screens have room for the full 9px extension. */
   .resource-plus::after {
     inset: -9px -14px;
+    @media (max-width: 700px) {
+      inset-block: -7.5px;
+    }
   }
 
 }

@@ -218,7 +218,7 @@
       @media (min-height: 385px) {
         --heading-room: clamp(30px, 8vh, 72px);
       }
-      --card: min(440px, var(--space) - 14px);
+      --card: min(clamp(440px, 32vw, 536px), var(--space) - 14px);
       height: calc(100dvh - var(--top) - var(--bottom));
 
       border-radius: 0;
@@ -389,7 +389,8 @@
   flex: 0 0 var(--size);
   height: var(--card);
   display: grid;
-  grid-template-rows: 21% minmax(0, 1fr) max(16%, 26px) max(20%, 44px);
+  --price-row: max(calc(var(--card) * 0.2), 44px);
+  grid-template-rows: 21% minmax(0, 1fr) max(16%, 26px) var(--price-row);
   grid-template-columns: minmax(0, 1fr);
   align-items: center;
   background: url('/assets/shop-native/v19/card.png') center / 100% 100% no-repeat;
@@ -493,6 +494,11 @@
     background: transparent;
     box-shadow: none;
   }
+  /* shop2_item places the price center 47.1 units above the bottom.
+     Keep the entire row tappable, including the area below the recess. */
+  &:not(.merge-tile, .effect-tile) .shop-buy {
+    padding-bottom: max(0px, 2 * var(--card) * 47.1 / 328 - var(--price-row));
+  }
   .shop-buy:disabled {
     color: #d7e1e3;
     opacity: 1;
@@ -529,11 +535,12 @@
   cursor: auto;
   summary {
     position: absolute;
-    top: 1%;
+    top: 0;
     right: 0;
-    width: max(20%, 44px);
-    height: max(16%, 44px);
-    background: url('/assets/shop-native/v19/info.png') 60% 48% / 62% auto no-repeat;
+    width: max(44px, 2 * (100% - var(--info-x)));
+    height: max(44px, 2 * var(--info-y));
+    background: url('/assets/shop-native/v19/info.png') center /
+      clamp(24px, calc(var(--card) * 32 / 328), 52px) auto no-repeat;
     list-style: none;
     cursor: pointer;
     z-index: 3;
@@ -546,26 +553,44 @@
   }
   div {
     position: absolute;
-    inset: max(21%, 43px) 6% 21%;
+    inset: max(46px, var(--description-top)) var(--description-right) var(--description-bottom)
+      var(--description-left);
     z-index: 3;
-    padding: 5px;
+    padding: 2px;
+    touch-action: pan-x pan-y;
+    overflow-wrap: anywhere;
     border-radius: 6px;
     background: transparent;
     text-shadow: 0 1px 2px #144668;
     color: white;
     overflow: auto;
     overscroll-behavior: contain;
-    font: 700 clamp(12px, 2vh, 18px)/1.22 var(--body);
+    font:
+      700 clamp(12px, var(--description-size), 24px)/1.15 'Clash Text',
+      sans-serif;
     text-align: left;
   }
 }
 .shop-strip .shop-tile:has(.shop-info[open]) {
-  background-image:
-    url('/assets/shop-native/v19/back.png'), url('/assets/shop-native/v19/card.png');
+  background-image: url('/assets/shop-native/v19/back.png');
   touch-action: pan-x pan-y;
   cursor: default;
+  filter: none;
+  h3 {
+    position: absolute;
+    grid-area: auto;
+    inset: 0 0 auto;
+    display: grid;
+    align-content: center;
+    height: max(44px, var(--description-top));
+    padding: 0 max(44px, 20%) 0 6%;
+    font-size: clamp(10px, calc(var(--size) * 0.075), 23px);
+    text-wrap: balance;
+  }
 }
-.shop-strip .shop-tile:has(.shop-info[open]) :is(.shop-tile-art, .shop-count, .shop-new-badge) {
+.shop-strip
+  .shop-tile:has(.shop-info[open])
+  :is(.shop-tile-art, .shop-count, .shop-new-badge, .shop-buy) {
   visibility: hidden;
 }
 /* The source merge card places its two inputs left of the arrow and the
@@ -853,10 +878,6 @@
     padding: 1% 16% 0;
     text-align: center;
     text-shadow: 0 2px #142875;
-  }
-  .shop-info summary {
-    width: max(10%, 44px);
-    right: 4%;
   }
   .shop-tile-art {
     display: flex;

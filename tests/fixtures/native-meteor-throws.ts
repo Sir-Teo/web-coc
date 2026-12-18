@@ -76,7 +76,10 @@ export function nativeMeteorThrowRecording(
   if (actor.kind !== 'meteormite') throw Error('Defender throw did not split the staying half');
   const stayingHP = actor.hp,
     pending = battle.nativePendingSpawns?.find(
-      (s) => s.kind === 'meteormite' && Math.abs(s.at - shot.impact) < 1e-9,
+      (s) =>
+        s.kind === 'meteormite' &&
+        (!s.projectileId || s.projectileId === shot.id) &&
+        Math.abs(s.at - shot.impact) < 1e-9,
     );
   if (!pending || pending.level !== level || pending.hp !== stayingHP)
     throw Error('Thrown half did not retain captured tier/health');
@@ -87,6 +90,8 @@ export function nativeMeteorThrowRecording(
   step();
   const visible = battle.elapsed;
   snapshots.push(snapshot());
+  // A newly landed half can move during the rest of its first simulation step.
+  const airborneIds = new Set(battle.units.map((u) => u.id));
   while (battle.elapsed < shot.impact) step();
   const landed = battle.elapsed;
   snapshots.push(snapshot());
@@ -96,8 +101,7 @@ export function nativeMeteorThrowRecording(
       u.kind === 'meteormite' &&
       u.spawnedAt === shot.impact &&
       u.level === level &&
-      u.x === pending.x &&
-      u.y === pending.y,
+      !airborneIds.has(u.id),
   );
   if (!child) throw Error('Thrown half missing at its packet impact');
   if (cloned && child.native?.cloneUntil !== cloneUntil)

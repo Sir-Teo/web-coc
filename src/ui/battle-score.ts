@@ -4,15 +4,26 @@ import { html, starCountLabel } from './menu-controls';
 import { battleStarMilestones } from './rea-helpers';
 import type { Battle, GameModel } from '../game/model';
 
-export function scoreGoals(battle: Battle, result = false) {
+export function scoreGoals(battle: Battle) {
   const { half, townHall, full } = battleStarMilestones(battle);
   const chip = (key: string, label: string, earned: boolean) => {
     const status = earned ? 'earned' : 'not earned';
-    return `<span class="${result ? 'result-milestone' : 'milestone-chip'}${earned ? ' earned' : ''}" data-milestone="${key}" role="img" aria-label="${label} star ${status}">${earned ? '✓ ' : ''}${label}</span>`;
+    return `<span class="result-milestone${earned ? ' earned' : ''}" data-milestone="${key}" role="img" aria-label="${label} star ${status}">${earned ? '✓ ' : ''}${label}</span>`;
   };
   const goals =
     chip('half', '50%', half) + chip('th', 'Town Hall', townHall) + chip('full', '100%', full);
-  return result ? `<div class="result-milestones">${goals}</div>` : goals;
+  return `<div class="result-milestones">${goals}</div>`;
+}
+
+// A seek can swap the first star from Town Hall to 50% without changing the count.
+function objectiveKey(b: Battle) {
+  return String(b.stars * 3 + Number(b.destruction >= 50) + Number(b.destruction >= 100));
+}
+
+function objectiveDescription(b: Battle) {
+  const { half, townHall, full } = battleStarMilestones(b);
+  const status = (earned: boolean) => earned ? 'earned' : 'not earned';
+  return `50% star ${status(half)}, Town Hall star ${status(townHall)}, 100% star ${status(full)}`;
 }
 
 const { assets, title, praise, feedback, flash, slots } = score;
@@ -75,10 +86,9 @@ export function battleScore(
   return `<div class="destruction" data-score-kind="${mode}">
     <div class="score-plate">
       ${bar}<span style="${layout.title}">${html(title)}</span>
-      <div id="battle-stars" style="${layout.stars}" class="battle-stars" role="img" aria-label="${starCountLabel(b.stars)}" data-stars="${b.stars}">${sockets(b.stars)}</div>
+      <div id="battle-stars" style="${layout.stars}" class="battle-stars" role="img" aria-label="${starCountLabel(b.stars)}" data-stars="${b.stars}" data-objectives="${objectiveKey(b)}" aria-description="${objectiveDescription(b)}">${sockets(b.stars)}</div>
       <b id="destruction-value" style="${layout.damage}" role="progressbar" aria-label="Village destruction" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${b.destruction}">${b.destruction}%</b>
     </div>
-    ${compact ? '' : `<small class="destruction-milestones">${scoreGoals(b)}</small>`}
   </div>`;
 }
 
@@ -108,6 +118,11 @@ export class BattleFeedback {
     this.seekRevision = replay?.seeking ? -1 : revision;
     const previous = this.count;
     this.count = count;
+    const objectives = objectiveKey(battle);
+    if (stars.dataset.objectives !== objectives) {
+      stars.dataset.objectives = objectives;
+      stars.setAttribute('aria-description', objectiveDescription(battle));
+    }
     if (stars.dataset.stars !== String(count)) {
       stars.dataset.stars = String(count);
       stars.setAttribute('aria-label', starCountLabel(count));
@@ -142,6 +157,8 @@ export class BattleFeedback {
         [
           { opacity: 1, offset: 0.63 },
           { opacity: 0, offset: 0.7 },
+          // Keep the text hidden while the star shrinks into its socket.
+          { opacity: 0, offset: 1 },
         ],
         {
           duration,
@@ -152,6 +169,8 @@ export class BattleFeedback {
         const slot = stars.children[i] as HTMLElement;
         slot.style.setProperty('--flash-duration', `${(1000 * (flash.frames - 1)) / flash.fps}ms`);
         slot.style.setProperty('--flash-steps', String(flash.frames - 1));
+        slot.style.setProperty('--flash-size', `${100 * flash.size / pitch}%`);
+        slot.style.setProperty('--glow-size', `${100 * assets.glow.size[1] / pitch}%`);
         slot.classList.add('score-flash');
       }
     }

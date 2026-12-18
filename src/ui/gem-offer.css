@@ -1,6 +1,6 @@
 /* pop_up_gem_purchase_new. Retain the authored corner and title heights
    when the review grows to show a changed quote or the storage breakdown. */
-#modal-root .modal:is([data-panel='shortfall'], [data-panel='treasure'], [data-panel='speedup']) {
+#modal-root .modal:is([data-panel='shortfall'], [data-panel='treasure'], [data-panel='speedup'], [data-panel='trader-review']) {
   --head: 69px;
   width: 446px;
   max-height: 100%;
@@ -10,9 +10,6 @@
   text-align: center;
   .modal-header {
     padding: 0 0 4px;
-  }
-  .panel-heading {
-    padding-left: 44px;
   }
   .panel-heading h1 {
     font-size: clamp(15px, 5.1cqi, 22px);
@@ -149,9 +146,6 @@
     &:disabled {
       filter: grayscale(1);
       cursor: default;
-    }
-    &:active:not(:disabled) {
-      transform: scale(0.97);
     }
   }
   .offer-gem {

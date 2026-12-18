@@ -95,6 +95,7 @@ for (const viewport of [
     await select(page, 'laboratory');
     await page.locator('.context-actions [data-action="research"]').click();
     await page.locator('[data-action="research-finish"]').click();
+    await page.locator('[data-action="confirm-finish"]').click();
     expect(
       await page.evaluate(() => {
         const m = window.__game.model;

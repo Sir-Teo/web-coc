@@ -9,8 +9,16 @@ import { EPIC_ITEM_GEMS, type GameModel } from '../game/model';
 import { blacksmithView } from './blacksmith-view';
 import { equipmentAttributes, EQUIPMENT_DESCRIPTIONS } from './equipment-attributes';
 
-export const epicItemsFor = (hero: HeroKind) =>
-  heroItems(hero).filter((slug) => itemRarity(slug) === 'EPIC');
+const catalogs = new Map<HeroKind, readonly string[]>();
+
+export function epicItemsFor(hero: HeroKind) {
+  let catalog = catalogs.get(hero);
+  if (!catalog) {
+    catalog = heroItems(hero).filter((slug) => itemRarity(slug) === 'EPIC');
+    catalogs.set(hero, catalog);
+  }
+  return catalog;
+}
 
 /** Only the recruited roster is offered; ownership and prices are independent of weekly deals. */
 export function epicShopRoster(m: GameModel) {

@@ -1,6 +1,7 @@
 import { nativeInfernoStates } from './inferno-campaign-state';
 import { MAX_ARCHER_TOWER_LEVEL } from './archer-tower-stats';
 import { MAX_DARK_DRILL_LEVEL } from './dark-drill-stats';
+import { readCampaignStages } from './campaign-placements';
 import raw from '../../reference/campaign/runtime.json' with { type: 'json' };
 import forged from '../../reference/campaign/generated.json' with { type: 'json' };
 import { BUILDINGS, defenseDamage, type BuildingKind } from './data';
@@ -42,7 +43,6 @@ export interface NativeStage {
   decos: NativePlacement[];
 }
 const source = raw as unknown as {
-  stages: NativeStage[];
   combat: Record<number, { name: string; size: number; hp: number[]; dps: number[] }>;
   scenery: Record<
     number,
@@ -62,8 +62,8 @@ const source = raw as unknown as {
  * entities and levels an imported one already proves, so all three share the same tables.
  */
 export const NATIVE_CAMPAIGN: NativeStage[] = [
-  ...source.stages,
-  ...(forged as unknown as { stages: NativeStage[] }).stages,
+  ...readCampaignStages(raw),
+  ...readCampaignStages(forged),
 ].sort((a, b) => a.stage - b.stage);
 export const NATIVE_SCENERY = source.scenery;
 export const NATIVE_COMBAT = source.combat;

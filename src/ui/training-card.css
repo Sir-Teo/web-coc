@@ -5,7 +5,9 @@
   --bulk-height: 26px;
   display: grid;
   grid-auto-flow: column;
-  grid-template-rows: repeat(auto-fill, minmax(min(100%, 214px), max-content));
+  /* Count rows at the normal card height, then let full or locked cards
+     push the next row down so its portraits cannot cover Remove. */
+  grid-template-rows: repeat(auto-fill, minmax(max-content, 214px));
   grid-auto-columns: max-content;
   align-items: start;
   justify-content: start;
@@ -28,7 +30,7 @@
   @media (pointer: coarse) {
     --bulk-height: 44px;
     --card-width: 108px;
-    grid-template-rows: repeat(auto-fill, minmax(min(100%, 254px), max-content));
+    grid-template-rows: repeat(auto-fill, minmax(max-content, 254px));
   }
   @media (max-height: 550px) {
     --card-width: 92px;
@@ -55,23 +57,17 @@
   --cost: url('/assets/hud-native/v19/training-troop-cost.png');
   &[data-training='spell'] {
     --face: url('/assets/hud-native/v19/training-spell.png');
+    --info: url('/assets/hud-native/v19/training-spell-info.png');
     --cost: url('/assets/hud-native/v19/training-spell-cost.png');
   }
   &[data-training='siege'] {
     --face: url('/assets/hud-native/v19/training-siege.png');
     --cost: url('/assets/hud-native/v19/training-siege-cost.png');
-    .training-picture {
-      aspect-ratio: 180/204;
-    }
-    .training-face img {
-      inset: 6% 6.5% auto;
-      width: 87%;
-      height: 77%;
-    }
     .training-cost {
-      height: 17%;
-      bottom: 2%;
       font-size: 13px;
+    }
+    h3 small {
+      font-size: 10px;
     }
   }
   &[data-training='super'] {
@@ -105,7 +101,6 @@
   }
   .training-picture {
     position: relative;
-    aspect-ratio: 112/116;
     width: 100%;
   }
   .training-face {
@@ -125,14 +120,8 @@
     img {
       pointer-events: none;
       position: absolute;
-      inset: 3% 3% auto;
-      width: 94%;
-      height: 90%;
       object-fit: contain;
       border-radius: 9%;
-    }
-    &:active:enabled {
-      filter: brightness(0.85);
     }
   }
   .training-cost,
@@ -150,8 +139,6 @@
     place-items: center;
   }
   .training-cost {
-    inset: auto 2.5% 5% 2.5%;
-    height: 24%;
     padding-top: 2%;
     background: var(--cost) center/100% 100% no-repeat;
   }
@@ -169,10 +156,6 @@
     visibility: hidden;
   }
   .training-timer {
-    bottom: 31%;
-    right: 6%;
-    width: 20%;
-    aspect-ratio: 30/34;
     background: url('/assets/hud-native/v19/training-timer.png') center/contain no-repeat;
   }
   .troop-info-button {
@@ -183,12 +166,11 @@
     height: min(38px, 38%);
     padding: 0;
     border-radius: 8px;
-    background: url('/assets/hud-native/v19/training-info.png') center/26px 27px no-repeat;
+    background: var(--info, url('/assets/hud-native/v19/training-info.png')) no-repeat;
     @media (pointer: coarse) {
       /* Leave the portrait center free for training even on the tutorial cards. */
       width: min(44px, 48%);
       height: 44px;
-      background-position: right 5px top 5px;
     }
     &:hover {
       filter: brightness(1.1);
@@ -201,9 +183,7 @@
     align-content: center;
     overflow-wrap: anywhere;
     small {
-      left: calc(var(--card-width) * 0.04);
-      top: calc(var(--card-width) * 0.506);
-      width: calc(var(--card-width) * 0.24);
+      translate: -50% -50%;
       aspect-ratio: 1;
       font-size: 12px;
       background: url('/assets/hud-native/v19/army-level.png') center/contain no-repeat;
@@ -214,9 +194,6 @@
     small.potion-level {
       color: #74faff;
     }
-  }
-  &[data-training='siege'] h3 small {
-    top: calc(var(--card-width) * 0.72);
   }
   /* A two-line spell effect must not move Fill and Remove below adjacent cards. */
   &[data-training='spell'] .shop-count {
@@ -253,23 +230,13 @@
       min-width: 44px;
       min-height: var(--bulk-height);
       padding: 2px;
-      font-size: 11px;
-      font-weight: 800;
+      font-size: 13px;
       line-height: 1;
-      color: #51402c;
-      background: linear-gradient(#fffdf4, #efdfc2);
-      border: 1px solid #8b7552;
-      border-bottom-width: 3px;
-      border-radius: 7px;
-      &:disabled {
-        opacity: 0.54;
-      }
-      &:active:enabled {
-        translate: 0 1px;
-      }
     }
     .train-extra[data-army-fill] {
       flex: 1.8;
+      font-size: 10px;
+      letter-spacing: -0.2px;
     }
     &.remove-row {
       gap: 8px;
@@ -280,6 +247,9 @@
     font-size: 11px;
   }
   .shop-buy {
+    @media (pointer: coarse) {
+      min-height: 44px;
+    }
     white-space: normal;
     min-width: 0;
   }

@@ -232,3 +232,15 @@ describe('recurring village vegetation', () => {
     expect([b.x, b.y]).toEqual([8, 8]);
   });
 });
+
+it('skips decoration footprints on idle and clearing ticks until a growth opportunity', () => {
+  const m = village();
+  const o = m.obstacles[0];
+  expect(m.removeObstacle(o.id)).toBe(true);
+  const decorations = vi.spyOn(m, 'decorations', 'get');
+  for (let i = 0; i < 60; i++) m.tick(m.clock + 1000);
+  expect(m.obstacles).not.toContain(o);
+  expect(decorations).not.toHaveBeenCalled();
+  m.tick(m.state.obstacleGrowth!.nextAt);
+  expect(decorations).toHaveBeenCalledOnce();
+});

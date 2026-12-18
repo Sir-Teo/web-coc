@@ -6,6 +6,7 @@
 @import './ui/game-theme.css';
 @import './ui/button-faces.css';
 @import './ui/buttons.css';
+@import './ui/weekly-deals.css';
 @import './ui/village-coach.css';
 @import './ui/village-landscape.css';
 @import './ui/panel-frame.css';
@@ -16,11 +17,16 @@
 @import './ui/battle-guide.css';
 @import './ui/village-dialogs.css';
 @import './ui/build-panel.css';
+@import './ui/shop-geometry.css';
 @import './ui/army-drawer.css';
 @import './ui/army-navigation.css';
 @import './ui/training-card.css';
+@import './ui/training-geometry.css';
 @import './ui/army-overview.css';
+@import './ui/lineup-geometry.css';
 @import './ui/recipe-card.css';
+@import './ui/cookbook.css';
+@import './ui/recipe-review.css';
 @import './ui/shared-army.css';
 @import './ui/battle-deployment.css';
 @import './ui/deployment-card.css';
@@ -36,11 +42,13 @@
 @import './ui/research-review.css';
 @import './ui/laboratory.css';
 @import './ui/work-potions.css';
+@import './ui/helper-review.css';
 @import './ui/pet-gallery.css';
 @import './ui/hero-gallery.css';
 @import './ui/journey-track.css';
 @import './ui/inventory-window.css';
 @import './ui/treasury-window.css';
+@import './ui/treasury-motion.css' (prefers-reduced-motion: no-preference);
 @import './ui/star-bonus-overview.css';
 @import './ui/castle-repair.css';
 @import './ui/snacks.css';

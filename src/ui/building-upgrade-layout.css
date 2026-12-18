@@ -1,0 +1,414 @@
+/* Generated from sc/ui.sc by scripts/import-apk-building-menu.py. */
+#context .building-menu .context-info .building-caption {
+  color: #ffffb7;
+  font-size: clamp(15px, calc(var(--tile) * 22 / 100), 22px);
+}
+#context .building-menu .game-btn:is([data-face="upgrade"], [data-face="upgrade_multi"]):has(.upgrade-amount) {
+  > span:first-child {
+    left: calc(100% * 6 / 100);
+    top: calc(var(--tile) * 62 / 100);
+    width: calc(100% * 90 / 100);
+    height: calc(var(--tile) * 32 / 100);
+    --field-size: calc(var(--tile) * 12 / 100);
+  }
+  .upgrade-amount {
+    left: calc(100% * 10 / 100);
+    top: calc(var(--tile) * 7 / 100);
+    width: calc(100% * 70 / 100);
+    height: calc(var(--tile) * 16 / 100);
+    --field-size: calc(var(--tile) * 11 / 100);
+  }
+  .long-price .upgrade-amount {
+    left: calc(100% * 11 / 100);
+    top: calc(var(--tile) * 9 / 100);
+    width: calc(100% * 70 / 100);
+    height: calc(var(--tile) * 15 / 100);
+    --field-size: calc(var(--tile) * 10 / 100);
+  }
+  [data-currency="gold"] .action-price {
+    left: calc(100% * 81 / 100);
+    top: calc(var(--tile) * 6 / 100);
+    width: calc(100% * 16 / 100);
+    height: calc(var(--tile) * 19 / 100);
+  }
+  [data-currency="elixir"] .action-price {
+    left: calc(100% * 81 / 100);
+    top: calc(var(--tile) * 5 / 100);
+    width: calc(100% * 16 / 100);
+    height: calc(var(--tile) * 19 / 100);
+  }
+  [data-currency="dark_elixir"] .action-price {
+    left: calc(100% * 81 / 100);
+    top: calc(var(--tile) * 5 / 100);
+    width: calc(100% * 16 / 100);
+    height: calc(var(--tile) * 19 / 100);
+  }
+  &[data-face="upgrade_multi"] .upgrade-amount {
+    left: calc(100% * 11 / 100);
+    top: calc(var(--tile) * 7 / 100);
+    width: calc(100% * 69 / 100);
+    height: calc(var(--tile) * 16 / 100);
+    --field-size: calc(var(--tile) * 11 / 100);
+  }
+  &[data-face="upgrade_multi"] [data-currency="elixir"] .action-price {
+    left: calc(100% * 80 / 100);
+    top: calc(var(--tile) * 5 / 100);
+    width: calc(100% * 16 / 100);
+    height: calc(var(--tile) * 19 / 100);
+  }
+}
+#context .building-menu .game-btn[data-face="speed_up"] {
+  .finish-price {
+    left: calc(100% * 4 / 100);
+    top: calc(var(--tile) * 4 / 100);
+    width: calc(100% * 94 / 100);
+    height: calc(var(--tile) * 26 / 100);
+    --field-size: calc(var(--tile) * 20 / 100);
+  }
+  .finish-caption {
+    left: calc(100% * 5 / 100);
+    top: calc(var(--tile) * 62 / 100);
+    width: calc(100% * 91 / 100);
+    height: calc(var(--tile) * 32 / 100);
+    --field-size: calc(var(--tile) * 12 / 100);
+  }
+}
+#context .building-menu .game-btn[data-face^="clear_"] {
+  .clear-price {
+    left: calc(100% * 6 / 100);
+    top: calc(var(--tile) * 10 / 100);
+    width: calc(100% * 90 / 100);
+    height: calc(var(--tile) * 21 / 100);
+    --field-size: calc(var(--tile) * 14 / 100);
+  }
+  .clear-caption {
+    left: calc(100% * 4 / 100);
+    top: calc(var(--tile) * 62 / 100);
+    width: calc(100% * 94 / 100);
+    height: calc(var(--tile) * 32 / 100);
+    --field-size: calc(var(--tile) * 12 / 100);
+  }
+}
+#context .building-menu .game-btn:is([data-face="info"], [data-face="move"]) {
+  > .action-caption {
+    left: calc(100% * 4 / 100);
+    top: calc(var(--tile) * 62 / 100);
+    width: calc(100% * 93 / 100);
+    height: calc(var(--tile) * 32 / 100);
+    --field-size: calc(var(--tile) * 12 / 100);
+  }
+}
+#context .building-menu .game-btn:is([data-face="train"]) {
+  > .action-caption {
+    left: calc(100% * 2 / 100);
+    top: calc(var(--tile) * 62 / 100);
+    width: calc(100% * 98 / 100);
+    height: calc(var(--tile) * 32 / 100);
+    --field-size: calc(var(--tile) * 12 / 100);
+  }
+}
+#context .building-menu .game-btn:is([data-face="upgrade_troop"], [data-face="treasury"], [data-face="rotate"], [data-face="cancel"], [data-face="store"]) {
+  > .action-caption {
+    left: calc(100% * 6 / 100);
+    top: calc(var(--tile) * 62 / 100);
+    width: calc(100% * 90 / 100);
+    height: calc(var(--tile) * 32 / 100);
+    --field-size: calc(var(--tile) * 12 / 100);
+  }
+}
+#context .building-menu .game-btn:is([data-face="blacksmith"]) {
+  > .action-caption {
+    left: calc(100% * 1.95 / 100);
+    top: calc(var(--tile) * 64.5 / 100);
+    width: calc(100% * 95 / 100);
+    height: calc(var(--tile) * 26 / 100);
+    --field-size: calc(var(--tile) * 12 / 100);
+  }
+}
+#context .building-menu .game-btn:is([data-face="pets"]) {
+  > .action-caption {
+    left: calc(100% * 6 / 100);
+    top: calc(var(--tile) * 61 / 100);
+    width: calc(100% * 90 / 100);
+    height: calc(var(--tile) * 32 / 100);
+    --field-size: calc(var(--tile) * 12 / 100);
+  }
+}
+#context .building-menu .game-btn:is([data-face="chiefs_journey"], [data-face="spelltower"], [data-face="villager"], [data-face="villager_lab"], [data-face="villager_alchemist"], [data-face="villager_prospector"]) {
+  > .action-caption {
+    left: calc(100% * 5 / 100);
+    top: calc(var(--tile) * 59.5 / 100);
+    width: calc(100% * 90 / 100);
+    height: calc(var(--tile) * 32 / 100);
+    --field-size: calc(var(--tile) * 12 / 100);
+  }
+}
+#context .building-menu .game-btn:is([data-face="castle_guard"], [data-face="castle_sleep"]) {
+  > .action-caption {
+    left: calc(100% * 4 / 100);
+    top: calc(var(--tile) * 68 / 100);
+    width: calc(100% * 94 / 100);
+    height: calc(var(--tile) * 17 / 100);
+    --field-size: calc(var(--tile) * 12 / 100);
+  }
+}
+#context .building-menu [data-helper-badge="ready"] {
+  left: calc(100% * 8 / 100);
+  top: calc(var(--tile) * -8 / 100);
+}
+#context .building-menu [data-helper-badge="cooldown"] {
+  left: calc(100% * 8 / 100);
+  top: calc(var(--tile) * -8 / 100);
+}
+#context .building-menu [data-helper-badge="gold_pass"] {
+  left: calc(100% * -8 / 100);
+  top: calc(var(--tile) * -8 / 100);
+}
+#context .building-menu [data-hut-role] {
+  --timer-art: url('/assets/hud-native/v19/helper-timers.png');
+  &[data-face="villager"] { --timer-position: 0%; }
+  &[data-face="villager_lab"] { --timer-position: 33.3333%; }
+  &[data-face="villager_alchemist"] { --timer-position: 66.6667%; }
+  &[data-face="villager_prospector"] { --timer-position: 100%; }
+  &[data-hut-state="resting"] .hut-label {
+    left: calc(100% * 3.3 / 100);
+    top: calc(var(--tile) * 4.15 / 100);
+    width: calc(100% * 93 / 100);
+    height: calc(var(--tile) * 32 / 100);
+    --field-size: calc(var(--tile) * 14 / 100);
+  }
+  &[data-hut-state="resting"] .hut-time {
+    left: calc(100% * 7.3 / 100);
+    top: calc(var(--tile) * 74.7 / 100);
+    width: calc(100% * 85 / 100);
+    height: calc(var(--tile) * 17 / 100);
+    --field-size: calc(var(--tile) * 12 / 100);
+  }
+  &[data-hut-state="working"] .hut-label {
+    left: calc(100% * 3.3 / 100);
+    top: calc(var(--tile) * 4.15 / 100);
+    width: calc(100% * 93 / 100);
+    height: calc(var(--tile) * 32 / 100);
+    --field-size: calc(var(--tile) * 14 / 100);
+  }
+  &[data-hut-state="working"] .hut-time {
+    left: calc(100% * 7.3 / 100);
+    top: calc(var(--tile) * 74.7 / 100);
+    width: calc(100% * 85 / 100);
+    height: calc(var(--tile) * 17 / 100);
+    --field-size: calc(var(--tile) * 12 / 100);
+  }
+  &[data-hut-state="working"] .hut-time { color: #d5ff95; }
+}
+#context .building-menu [data-helper-badge="cooldown"] {
+  > .helper-clock {
+    left: calc(100% * 67 / 100);
+    top: calc(var(--tile) * 1 / 100);
+    width: calc(100% * 29 / 100);
+    height: calc(var(--tile) * 33 / 100);
+  }
+  --clock-strip: url('/assets/hud-native/v19/helper-clock.png');
+  --clock-frames: 40;
+  --clock-period: calc(40s / 60);
+}
+@media (max-width: 700px), (max-height: 550px) {
+  #context .building-menu .game-btn:is([data-face="upgrade"], [data-face="upgrade_multi"]):has(.upgrade-amount) {
+    > span:first-child {
+      left: calc(100% * 7 / 114);
+      top: calc(var(--tile) * 70 / 114);
+      width: calc(100% * 102 / 114);
+      height: calc(var(--tile) * 36 / 114);
+      --field-size: calc(var(--tile) * 14 / 114);
+    }
+    .upgrade-amount {
+      left: calc(100% * 12.75 / 114);
+      top: calc(var(--tile) * 7.75 / 114);
+      width: calc(100% * 79 / 114);
+      height: calc(var(--tile) * 17 / 114);
+      --field-size: calc(var(--tile) * 12 / 114);
+    }
+    .long-price .upgrade-amount {
+      left: calc(100% * 13.5 / 114);
+      top: calc(var(--tile) * 9.4 / 114);
+      width: calc(100% * 78 / 114);
+      height: calc(var(--tile) * 17 / 114);
+      --field-size: calc(var(--tile) * 11 / 114);
+    }
+    [data-currency="gold"] .action-price {
+      left: calc(100% * 94 / 114);
+      top: calc(var(--tile) * 8 / 114);
+      width: calc(100% * 16 / 114);
+      height: calc(var(--tile) * 19 / 114);
+    }
+    [data-currency="elixir"] .action-price {
+      left: calc(100% * 94 / 114);
+      top: calc(var(--tile) * 7 / 114);
+      width: calc(100% * 16 / 114);
+      height: calc(var(--tile) * 19 / 114);
+    }
+    [data-currency="dark_elixir"] .action-price {
+      left: calc(100% * 94 / 114);
+      top: calc(var(--tile) * 7 / 114);
+      width: calc(100% * 16 / 114);
+      height: calc(var(--tile) * 19 / 114);
+    }
+    &[data-face="upgrade_multi"] .upgrade-amount {
+      left: calc(100% * 10.75 / 114);
+      top: calc(var(--tile) * 7.75 / 114);
+      width: calc(100% * 81 / 114);
+      height: calc(var(--tile) * 17 / 114);
+      --field-size: calc(var(--tile) * 12 / 114);
+    }
+    &[data-face="upgrade_multi"] [data-currency="elixir"] .action-price {
+      left: calc(100% * 94 / 114);
+      top: calc(var(--tile) * 7 / 114);
+      width: calc(100% * 16 / 114);
+      height: calc(var(--tile) * 19 / 114);
+    }
+  }
+  #context .building-menu .game-btn[data-face="speed_up"] {
+    .finish-price {
+      left: calc(100% * 7.5 / 114);
+      top: calc(var(--tile) * 4.5 / 114);
+      width: calc(100% * 102 / 114);
+      height: calc(var(--tile) * 26 / 114);
+      --field-size: calc(var(--tile) * 20 / 114);
+    }
+    .finish-caption {
+      left: calc(100% * 6 / 114);
+      top: calc(var(--tile) * 70 / 114);
+      width: calc(100% * 104 / 114);
+      height: calc(var(--tile) * 36 / 114);
+      --field-size: calc(var(--tile) * 14 / 114);
+    }
+  }
+  #context .building-menu .game-btn[data-face^="clear_"] {
+    .clear-price {
+      left: calc(100% * 8.5 / 114);
+      top: calc(var(--tile) * 15 / 114);
+      width: calc(100% * 99 / 114);
+      height: calc(var(--tile) * 19 / 114);
+      --field-size: calc(var(--tile) * 14 / 114);
+    }
+    .clear-caption {
+      left: calc(100% * 7 / 114);
+      top: calc(var(--tile) * 70 / 114);
+      width: calc(100% * 103 / 114);
+      height: calc(var(--tile) * 36 / 114);
+      --field-size: calc(var(--tile) * 14 / 114);
+    }
+  }
+  #context .building-menu .game-btn:is([data-face="info"], [data-face="move"], [data-face="train"], [data-face="upgrade_troop"], [data-face="treasury"], [data-face="cancel"]) {
+    > .action-caption {
+      left: calc(100% * 7 / 114);
+      top: calc(var(--tile) * 70 / 114);
+      width: calc(100% * 103 / 114);
+      height: calc(var(--tile) * 36 / 114);
+      --field-size: calc(var(--tile) * 14 / 114);
+    }
+  }
+  #context .building-menu .game-btn:is([data-face="rotate"], [data-face="store"]) {
+    > .action-caption {
+      left: calc(100% * 7 / 114);
+      top: calc(var(--tile) * 70 / 114);
+      width: calc(100% * 102 / 114);
+      height: calc(var(--tile) * 36 / 114);
+      --field-size: calc(var(--tile) * 14 / 114);
+    }
+  }
+  #context .building-menu .game-btn:is([data-face="blacksmith"]) {
+    > .action-caption {
+      left: calc(100% * 1.5 / 114);
+      top: calc(var(--tile) * 71.95 / 114);
+      width: calc(100% * 110 / 114);
+      height: calc(var(--tile) * 33 / 114);
+      --field-size: calc(var(--tile) * 14 / 114);
+    }
+  }
+  #context .building-menu .game-btn:is([data-face="pets"]) {
+    > .action-caption {
+      left: calc(100% * 7 / 114);
+      top: calc(var(--tile) * 69.5 / 114);
+      width: calc(100% * 103 / 114);
+      height: calc(var(--tile) * 36 / 114);
+      --field-size: calc(var(--tile) * 14 / 114);
+    }
+  }
+  #context .building-menu .game-btn:is([data-face="chiefs_journey"], [data-face="spelltower"], [data-face="villager"], [data-face="villager_lab"], [data-face="villager_alchemist"], [data-face="villager_prospector"]) {
+    > .action-caption {
+      left: calc(100% * 5.5 / 114);
+      top: calc(var(--tile) * 67.95 / 114);
+      width: calc(100% * 103 / 114);
+      height: calc(var(--tile) * 36 / 114);
+      --field-size: calc(var(--tile) * 14 / 114);
+    }
+  }
+  #context .building-menu .game-btn:is([data-face="castle_guard"], [data-face="castle_sleep"]) {
+    > .action-caption {
+      left: calc(100% * 6 / 114);
+      top: calc(var(--tile) * 70 / 114);
+      width: calc(100% * 104 / 114);
+      height: calc(var(--tile) * 36 / 114);
+      --field-size: calc(var(--tile) * 14 / 114);
+    }
+  }
+  #context .building-menu [data-helper-badge="ready"] {
+    left: calc(100% * 8 / 114);
+    top: calc(var(--tile) * -8 / 114);
+  }
+  #context .building-menu [data-helper-badge="cooldown"] {
+    left: calc(100% * 8 / 114);
+    top: calc(var(--tile) * -8 / 114);
+  }
+  #context .building-menu [data-helper-badge="gold_pass"] {
+    left: calc(100% * -8 / 114);
+    top: calc(var(--tile) * -8 / 114);
+  }
+  #context .building-menu [data-hut-role] {
+    --timer-art: url('/assets/hud-native/v19/phone-helper-timers.png');
+    &[data-face="villager"] { --timer-position: 0%; }
+    &[data-face="villager_lab"] { --timer-position: 33.3333%; }
+    &[data-face="villager_alchemist"] { --timer-position: 66.6667%; }
+    &[data-face="villager_prospector"] { --timer-position: 100%; }
+    &[data-hut-state="resting"] .hut-label {
+      left: calc(100% * 5.75 / 114);
+      top: calc(var(--tile) * 5.3 / 114);
+      width: calc(100% * 102 / 114);
+      height: calc(var(--tile) * 32 / 114);
+      --field-size: calc(var(--tile) * 16 / 114);
+    }
+    &[data-hut-state="resting"] .hut-time {
+      left: calc(100% * 6.25 / 114);
+      top: calc(var(--tile) * 83.8 / 114);
+      width: calc(100% * 101 / 114);
+      height: calc(var(--tile) * 17 / 114);
+      --field-size: calc(var(--tile) * 12 / 114);
+    }
+    &[data-hut-state="working"] .hut-label {
+      left: calc(100% * 5.75 / 114);
+      top: calc(var(--tile) * 5.4 / 114);
+      width: calc(100% * 102 / 114);
+      height: calc(var(--tile) * 32 / 114);
+      --field-size: calc(var(--tile) * 16 / 114);
+    }
+    &[data-hut-state="working"] .hut-time {
+      left: calc(100% * 6.25 / 114);
+      top: calc(var(--tile) * 83.8 / 114);
+      width: calc(100% * 101 / 114);
+      height: calc(var(--tile) * 17 / 114);
+      --field-size: calc(var(--tile) * 12 / 114);
+    }
+    &[data-hut-state="working"] .hut-time { color: #d5ff95; }
+  }
+  #context .building-menu [data-helper-badge="cooldown"] {
+    > .helper-clock {
+      left: calc(100% * 81 / 114);
+      top: calc(var(--tile) * 0 / 114);
+      width: calc(100% * 29 / 114);
+      height: calc(var(--tile) * 33 / 114);
+    }
+    --clock-strip: url('/assets/hud-native/v19/phone-helper-clock.png');
+    --clock-frames: 40;
+    --clock-period: calc(40s / 60);
+  }
+}

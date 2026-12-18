@@ -4,6 +4,7 @@ import {
   HERO_KINDS,
   heroRow,
   heroMaxLevel,
+  heroLevelCap,
   heroUpgradeQuote,
   type HeroKind,
 } from '../src/game/native-hero-data';
@@ -39,6 +40,20 @@ function village(th: number, hallLevel?: number) {
   return m;
 }
 describe('Hero Hall readiness and exact next-level gates', () => {
+  it('refreshes caps when either Hall changes and when returning to an earlier village', () => {
+    for (const kind of HERO_KINDS) {
+      const gates = Array.from({ length: heroMaxLevel(kind) }, (_, i) => {
+        const row = heroRow(kind, i + 1);
+        return [num(row, 'RequiredTownHallLevel'), num(row, 'RequiredHeroTavernLevel')];
+      });
+      for (let th = 19; th >= 1; th--)
+        for (let hall = 0; hall <= 13; hall++) {
+          const expected = gates.filter(([t, h]) => t <= th && h <= hall).length;
+          expect(heroLevelCap(kind, th, hall)).toBe(expected);
+          expect(heroLevelCap(kind, th, hall)).toBe(expected);
+        }
+    }
+  });
   it('distinguishes locked, missing and constructing from a completed hall', () => {
     expect(heroHallState(village(3)).state).toBe('locked');
     const m = village(4);
@@ -91,8 +106,8 @@ describe('Hero Hall readiness and exact next-level gates', () => {
       expect(v.quote).toEqual(q);
       expect(v.canUpgrade).toBe(true);
       m.state[v.quote!.resource] = 0;
-      expect(heroHallUpgradeView(m, kind)?.state).toBe(kind === 'king' ? 'short' : 'offer');
-      expect(heroHallUpgradeView(m, kind)?.canUpgrade).toBe(kind !== 'king');
+      expect(heroHallUpgradeView(m, kind)?.state).toBe('offer');
+      expect(heroHallUpgradeView(m, kind)?.canUpgrade).toBe(true);
       m.state.buildings = m.state.buildings.filter(
         (b) => !['goldstorage', 'elixirstorage', 'darkstorage'].includes(b.kind),
       );
@@ -165,4 +180,61 @@ describe('19.32 Hero Hall upgrades', () => {
       expect(hero.level).toBe(level);
     },
   );
+});
+
+describe('Hero Hall missing resources', () => {
+  for (const kind of HERO_KINDS) {
+    it(`reviews and settles every available ${kind} level with exactly one builder`, () => {
+      const m = village(19);
+      const hero = m.heroProgress(kind)!;
+      expect(m.heroLevelMax(kind)).toBe(heroMaxLevel(kind));
+      for (let level = 1; level < heroMaxLevel(kind); level++) {
+        hero.level = level;
+        delete hero.upgradeEnd;
+        delete hero.upgradeStart;
+        const q = heroUpgradeQuote(kind, level)!;
+        m.state[q.resource] = Math.floor(q.cost / 2);
+        const v = heroHallUpgradeView(m, kind)!;
+        const gems = m.state.gems;
+        expect(v.state).toBe('offer');
+        expect(m.upgradeRosterHero(kind)).toBe(false);
+        expect(m.shortfallOffer).toEqual({
+          resource: q.resource,
+          cost: q.cost,
+          missing: q.cost - Math.floor(q.cost / 2),
+          gems: v.gems,
+        });
+        expect(m.state.gems).toBe(gems);
+        expect(m.busy).toBe(0);
+        expect(m.buyShortfall()).toBe(true);
+        expect(m.state.gems).toBe(gems - v.gems);
+        expect(m.state[q.resource]).toBe(0);
+        expect(m.busy).toBe(1);
+        expect(hero.upgradeEnd).toBe(m.clock + q.seconds * 1000);
+        expect(m.buyShortfall()).toBe(false);
+      }
+    });
+  }
+
+  it('refuses a King top-up after losing a builder or storage and preserves the wallet', () => {
+    for (const reason of ['busy', 'storage', 'hall', 'gems']) {
+      const m = village(18);
+      m.state.king!.level = 80;
+      m.state.dark = 123;
+      expect(m.upgradeHero()).toBe(false);
+      expect(m.shortfallOffer?.resource).toBe('dark');
+      if (reason === 'busy')
+        for (const b of m.state.buildings.filter((b) => b.kind === 'builder'))
+          b.upgradeEnd = m.clock + 60000;
+      if (reason === 'storage')
+        m.state.buildings = m.state.buildings.filter((b) => b.kind !== 'darkstorage');
+      if (reason === 'hall') m.heroHall!.level = 1;
+      if (reason === 'gems') m.state.gems = m.shortfallOffer!.gems - 1;
+      const wallet = m.state.gems;
+      expect(m.buyShortfall()).toBe(false);
+      expect(m.state.gems).toBe(wallet);
+      expect(m.state.dark).toBe(123);
+      expect(m.state.king?.upgradeEnd).toBeUndefined();
+    }
+  });
 });

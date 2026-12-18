@@ -10,6 +10,7 @@ import { slot } from './map-layout';
 import { surrenderView } from './surrender-view';
 
 const { labels } = data;
+export const allForcesDeployed = labels.ALL_TROOPS_USED;
 export const placementHint = labels.PLACEMENT_HINT;
 const retreat = {
   button: labels.SURRENDER_BUTTON,
@@ -27,7 +28,10 @@ export const exitCopy = (stars: number) => (stars > 0 ? finish : retreat);
 
 export function battleSpeedControl(model: GameModel, scoutNote?: string) {
   if (!model.battleFastForward || model.replay) return '';
-  const { speedBounds, speedFont, slots, assets } = data;
+  const { speedBounds, speedFont, speedPlacement, slots, assets } = data;
+  // The authored viewport includes the standard 123px strip. CSS anchors to the actual strip.
+  const right = -(speedPlacement.x + speedBounds[2]);
+  const lift = -(speedPlacement.y + speedBounds[3]) - 123;
   const speed = model.battleSpeed + '×';
   const note = html(scoutNote ?? 'Change combat speed between 1×, 2× and 4×');
   const fontSize = (100 * speedFont) / assets.speed.size[0];
@@ -35,7 +39,7 @@ export function battleSpeedControl(model: GameModel, scoutNote?: string) {
     'battle-speed',
     `<b style="${slot(speedBounds, slots.speed.Text.bounds)};font-size:${fontSize}cqw">${speed}</b>`,
     'battle-speed',
-    `style="background-image:url('/${assets.speed.path}')" aria-label="Battle speed ${speed}, tap to change" aria-description="${note}" title="${note}"`,
+    `style="--speed-right:${right}px;--speed-lift:${lift}px;background-image:url('/${assets.speed.path}')" aria-label="Battle speed ${speed}, tap to change" aria-description="${note}" title="${note}"`,
   );
 }
 
@@ -151,11 +155,13 @@ function surrenderBonus(view: Review) {
   const bonus = view.bonus;
   if (!bonus) return '';
   const reward = view.leagueReward;
+  const lost = reward?.rows.filter((r) => r.lost)
+    .map((r) => `${n(r.lost)} ${TREASURY_NAMES[r.kind]}`).join(', ');
   const win = reward
     ? `Victory bonus · ${reward.percent}%${reward.multiplier > 1 ? ` × ${reward.multiplier}` : ''} · ${reward.rows
         .filter((r) => r.gross)
         .map((r) => `${n(r.received)} ${TREASURY_NAMES[r.kind]}`)
-        .join(', ')}. `
+        .join(', ')}. ${lost ? `Bonus lost to full storage: ${lost}. ` : ''}`
     : '';
   if (bonus.locked) return win + bonusLocked;
   return (
@@ -168,7 +174,7 @@ function surrenderBonus(view: Review) {
 
 function lootNote(view: Review) {
   if (view.casual)
-    return view.lost
+    return view.lost || view.leagueReward?.rows.some((row) => row.lost)
       ? 'Storage limits reduce your haul. Raid loot fills storage before the victory bonus.'
       : 'Trophies stay unchanged. Wins earn a separate victory bonus.';
   return view.lost
@@ -231,7 +237,10 @@ function armyReport(v: Review) {
   </section>`;
 }
 
-export function surrenderWindow(model: GameModel) {
+const combatNotice = (art: string | null) =>
+  art ? `Combat paused. ${art}` : 'Combat continues while you decide.';
+
+export function surrenderWindow(model: GameModel, art: string | null) {
   const v = surrenderView(model);
   if (!v) return '';
   const r = v.settlement;
@@ -251,19 +260,24 @@ export function surrenderWindow(model: GameModel) {
         ${v.bonus ? `<section><h2>Star Bonus</h2><p data-surrender-bonus>${html(surrenderBonus(v))}</p></section>` : ''}
       </div>
     </details>
-    <small>Combat continues while you decide.</small>
+    <small data-combat-notice>${html(combatNotice(art))}</small>
   </div>
   <footer class="surrender-actions">
     ${button('close', 'Keep fighting', 'decision-no', 'data-surrender-keep aria-description="Dismiss this review and continue combat"')}
-    ${button('end', 'End battle', 'decision-yes', 'aria-description="Finish this battle at the current result"')}
+    ${button('end', html(exitCopy(r.stars).button), 'decision-yes', 'aria-description="Finish this battle at the current result"')}
   </footer>`;
 }
+
+// The review stays mounted during combat, including while Details is
+// collapsed. Resolve its live fields once per dialog, never across raids.
+const reviewFields = new WeakMap<HTMLElement, Map<string, HTMLElement | null>>();
 
 export function patchSurrender(
   modal: HTMLElement,
   model: GameModel,
   expected: Battle | undefined,
   live: Parameters<typeof surrenderView>[1],
+  art: string | null,
 ) {
   const view = expected === model.battle ? surrenderView(model, live) : null;
   const body = modal.querySelector<HTMLElement>('.surrender-body');
@@ -278,19 +292,30 @@ export function patchSurrender(
     return;
   }
   const r = view.settlement;
-  const patch = (selector: string, value: string) => setText(body.querySelector(selector), value);
+  let fields = reviewFields.get(body);
+  if (!fields) reviewFields.set(body, (fields = new Map()));
+  const field = (selector: string) => {
+    const cached = fields.get(selector);
+    if (cached !== undefined) return cached;
+    const node = modal.querySelector<HTMLElement>(selector);
+    fields.set(selector, node);
+    return node;
+  };
+  const patch = (selector: string, value: string) => setText(field(selector), value);
   patch('[data-surrender-destruction]', `${r.destruction}% destruction`);
   patch('[data-surrender-stars]', starText(r.stars));
   patch('[data-surrender-outcome]', view.outcome);
+  patch('[data-combat-notice]', combatNotice(art));
   patch('[data-surrender-time]', surrenderTime(model, view));
   const copy = exitCopy(r.stars);
-  setText(modal.querySelector('#modal-title'), copy.title);
+  patch('#modal-title', copy.title);
+  patch('[data-action="end"]', copy.button);
   patch('[data-surrender-prompt]', copy.prompt);
   for (const row of view.loot) {
-    const item = body.querySelector(`[data-surrender-loot="${row.kind}"]`);
-    setText(item?.querySelector('[data-surrender-taken]'), n(row.taken));
-    setText(item?.querySelector('[data-surrender-kept]'), n(row.keep));
-    setText(item?.querySelector('[data-surrender-lost]'), n(row.lost));
+    const item = `[data-surrender-loot="${row.kind}"]`;
+    patch(`${item} [data-surrender-taken]`, n(row.taken));
+    patch(`${item} [data-surrender-kept]`, n(row.keep));
+    patch(`${item} [data-surrender-lost]`, n(row.lost));
   }
   if (view.loot.length) patch('[data-surrender-loot-note]', lootNote(view));
   if (view.mode === 'ladder' && !view.casual) {
@@ -299,17 +324,17 @@ export function patchSurrender(
   }
   if (view.best) patch('[data-surrender-best]', bestStars(view.best));
   for (const row of view.groups) {
-    const item = body.querySelector(`[data-surrender-army="${row.kind}"]`);
-    setText(item?.querySelector('[data-surrender-carried]'), n(row.carried));
-    setText(item?.querySelector('[data-surrender-retained]'), n(row.retained));
-    setText(item?.querySelector('[data-surrender-home]'), n(row.home));
+    const item = `[data-surrender-army="${row.kind}"]`;
+    patch(`${item} [data-surrender-carried]`, n(row.carried));
+    patch(`${item} [data-surrender-retained]`, n(row.retained));
+    patch(`${item} [data-surrender-home]`, n(row.home));
   }
-  const splits = body.querySelector<HTMLElement>('[data-surrender-splits]');
+  const splits = field('[data-surrender-splits]');
   if (splits) {
-    splits.hidden = !view.splitRetained;
-    setText(splits.querySelector('b'), n(view.splitRetained));
+    if (splits.hidden !== !view.splitRetained) splits.hidden = !view.splitRetained;
+    patch('[data-surrender-splits] b', n(view.splitRetained));
   }
   patch('[data-surrender-bonus]', surrenderBonus(view));
-  const guide = body.querySelector<HTMLElement>('[data-surrender-guide]');
-  if (guide) guide.hidden = !view.guideActive;
+  const guide = field('[data-surrender-guide]');
+  if (guide && guide.hidden !== !view.guideActive) guide.hidden = !view.guideActive;
 }

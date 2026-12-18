@@ -154,19 +154,22 @@ test('TH5 can select and instantly upgrade level 4 walls using only elixir', asy
   await expect(add).toBeEnabled();
   await add.click();
   const upgrade = page.locator('[data-action="wall-upgrade:elixir"]');
-  await expect(upgrade).toHaveClass(/stone/);
+  await expect(upgrade).toHaveAttribute('data-quote-state', 'short');
+  await expect(upgrade.locator('.upgrade-amount')).toHaveCSS('color', 'rgb(255, 172, 157)');
   await expect(upgrade).toHaveAttribute('title', /40,000 elixir/);
   await page.evaluate(() => {
     window.__game.model.state.elixir++;
     window.__game.model.changed();
   });
-  await expect(upgrade).toHaveClass(/green/);
+  await expect(upgrade).toHaveAttribute('data-quote-state', 'ready');
+  await expect(upgrade.locator('.upgrade-amount')).toHaveCSS('color', 'rgb(255, 255, 255)');
   await expect(upgrade).toBeEnabled();
   await expect(upgrade).toContainText('40,000');
-  // No gold: the price greys out but stays tappable, offering the missing gold for gems.
+  // The shortfall tint stays on the gold quote, which still opens a gem offer.
   const gold = page.locator('[data-action="wall-upgrade:gold"]');
   await expect(gold).toBeEnabled();
-  await expect(gold).toHaveClass(/stone/);
+  await expect(gold).toHaveAttribute('data-quote-state', 'short');
+  await expect(gold.locator('.upgrade-amount')).toHaveCSS('color', 'rgb(255, 172, 157)');
   await page.screenshot({
     path: `output/playtest/th5-elixir-walls-${test.info().project.name || 'chromium'}.png`,
     animations: 'disabled',

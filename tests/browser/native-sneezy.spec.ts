@@ -92,7 +92,7 @@ for (const { width, level } of [
     await page.waitForFunction(() => !window.__game.scene.battleArtPending());
     const initial = await seek(page, r.initial);
     expect(initial).toMatchObject({ petVisible: true, unchanged: true, gl: 0 });
-    expect(initial.scale).toBeCloseTo(0.72, 8);
+    expect(initial.scale).toBeCloseTo(1.44, 8);
     expect(initial.texture).not.toContain('/attack.png');
     const summoning = await seek(page, r.summoning);
     expect(summoning).toMatchObject({
@@ -138,7 +138,7 @@ for (const { width, level } of [
     expect(audio.unchanged).toBe(true);
     await page.screenshot({ path: `output/playtest/native-sneezy-booger-${width}.png` });
     const firing = await seek(page, r.firing);
-    expect(firing.scale).toBeCloseTo(0.6, 8);
+    expect(firing.scale).toBeCloseTo(1.2, 8);
     expect(firing).toMatchObject({ state: 'attack', unchanged: true, gl: 0 });
     expect(firing.texture).toBe('baked:heroes-native/sneezy/attack.png');
     await page.waitForFunction((id) => {
@@ -166,7 +166,7 @@ for (const { width, level } of [
       scene.sync();
     });
     const old = await seek(page, r.summoning);
-    expect(old.scale).toBeCloseTo(0.6, 8);
+    expect(old.scale).toBeCloseTo(1.2, 8);
     expect(old.state).not.toBe('attack2');
     expect(old.childBorn).toBeUndefined();
     expect(errors).toEqual([]);

@@ -107,7 +107,29 @@ test('saved card arranges its controls and editor stays reachable across rotatio
     for (const name of ['recipe-dismiss', 'recipe-commit']) {
       await expect(page.locator(`[data-action="${name}"]`)).toBeInViewport({ ratio: 1 });
     }
+    await page.screenshot({ path: `${evidence}/editor-${width}.png` });
     const workspace = page.locator('.recipe-workspace');
+    const face = workspace.locator('.recipe-add .preset-unit-face').first();
+    await expect(face).toBeInViewport({ ratio: 1 });
+    const remove = workspace.locator('[data-minus]').first();
+    await expect(remove).toBeInViewport({ ratio: 1 });
+    const target = (await remove.boundingBox())!;
+    expect(Math.min(target.width, target.height)).toBeGreaterThanOrEqual(44);
+    await expect(face).toHaveCSS('background-image', /army-shared-troop/);
+    expect(
+      await face.evaluate((el) => {
+        const frame = el.getBoundingClientRect();
+        return Array.from(el.querySelectorAll('.preset-amount, .preset-level')).every((badge) => {
+          const b = badge.getBoundingClientRect();
+          return (
+            b.left >= frame.left &&
+            b.right <= frame.right &&
+            b.top >= frame.top &&
+            b.bottom <= frame.bottom
+          );
+        });
+      }),
+    ).toBe(true);
     expect(await workspace.evaluate((el) => el.scrollWidth <= el.clientWidth + 1)).toBe(true);
     await page.locator('[data-action="recipe-dismiss"]').tap();
     await expect(first.locator('h3')).toBeFocused();
@@ -126,6 +148,8 @@ test('holding Add updates the same controls and stops exactly at housing capacit
   const count = page.locator('[data-quick-capacity="troops"]');
   const limit = Number(await count.getAttribute('data-limit'));
   const initial = Number(await count.getAttribute('data-amount'));
+  const amount = add.locator('.preset-amount');
+  const start = Number(await amount.textContent());
   const original = await add.elementHandle();
   await add.hover();
   await page.mouse.down();
@@ -137,7 +161,9 @@ test('holding Add updates the same controls and stops exactly at housing capacit
   } finally {
     await page.mouse.up();
   }
+  await expect(amount).toHaveText(String(start + limit - initial));
   await minus.tap();
+  await expect(amount).toHaveText(String(start + limit - initial - 1));
   await expect(count).toHaveAttribute('data-amount', String(limit - 1));
   await expect(add).toBeEnabled();
   await expect(page.locator('[data-action="recipe-adjust:archer,1"]')).toBeEnabled();

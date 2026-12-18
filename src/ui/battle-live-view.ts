@@ -1,8 +1,8 @@
 import { campaignStage } from '../game/campaign-catalog';
 import { campaignAmount, campaignResourceKeys, hasRaidLoot } from '../game/campaign-loot';
-import { TROOPS, SPELLS, type SpellKind, type TroopKind } from '../game/data';
-import { isSplitHog, type DeployTroopKind } from '../game/recalled-split-troops';
-import { SQUADS, type SquadKind } from '../game/squads';
+import { TROOPS, SPELLS, TROOP_KEYS, SPELL_KEYS, type SpellKind, type TroopKind } from '../game/data';
+import { SPLIT_HOG_KINDS, isSplitHog, type DeployTroopKind } from '../game/recalled-split-troops';
+import { SQUADS, hasSquads, type SquadKind } from '../game/squads';
 import { isSiege } from '../game/special-troops';
 import { timedBattle, type Battle, type GameModel, type Unit } from '../game/model';
 import { HERO_SOURCE, type HeroKind } from '../game/native-hero-data';
@@ -14,11 +14,22 @@ import { rageVialRemaining } from './rage-vial-feedback';
 import { battleModeInfo } from './battle-scout-view';
 import { deploymentCardState } from './hud-state';
 
+export function allForcesSpent(b: Battle) {
+  if (!b.started || b.hero?.unitId === null || b.nativeHeroes?.some(h => h.unitId === null))
+    return false;
+  for (const k of TROOP_KEYS)
+    if (b.remaining[k] > 0 && !(b.siegeDeployed && isSiege(k))) return false;
+  for (const k of SPELL_KEYS) if (b.spells[k] > 0) return false;
+  for (const k of SPLIT_HOG_KINDS) if (b.recalledSplits?.[k]?.length) return false;
+  return !hasSquads(b.remaining);
+}
+
 export function battleLiveView(model: GameModel) {
   const b = model.battle;
   if (!b?.started || b.finished || model.replay) return null;
   const mode = battleModeInfo(b);
-  const settlement = model.battleSettlementQuote()!;
+  const caps = model.battleLootCaps();
+  const settlement = model.battleSettlementQuote(caps)!;
   const available = b.availableLoot ?? campaignStage(b.index, b.catalog);
   const loot =
     !hasRaidLoot(b)
@@ -40,6 +51,7 @@ export function battleLiveView(model: GameModel) {
   return {
     ...mode,
     settlement,
+    caps,
     loot,
     ladderDelta,
     elapsed: b.elapsed,
@@ -295,6 +307,10 @@ export function battleHeroView(model: GameModel, kind: HeroKind) {
     level: hero.level,
     fraction,
     phoenix: phoenixLife !== undefined,
+    portal,
+    axe,
+    barrier,
+    abilityUsed: hero.abilityUsed,
     tome,
     vialActive,
     selected,

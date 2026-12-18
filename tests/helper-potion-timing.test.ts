@@ -1,5 +1,6 @@
 import { expect, it } from 'vitest';
-import { advanceBoostedHelper } from '../src/game/helper-potion-timing';
+import { workPeriods } from '../src/game/work-periods';
+import { advanceBoostedHelper, advanceWorkHelper } from '../src/game/helper-potion-timing';
 import { advanceBoost, type Boost } from '../src/game/magic-items';
 import { advanceHelper, startHelperJob, type HelperState } from '../src/game/helpers';
 
@@ -15,7 +16,7 @@ function timer(end: number) {
 }
 
 // Independent work-budget oracle: consume the original work, rather than repeatedly
-// pulling back a deadline. Windows here contain one assignment and one potion.
+// pulling back a deadline. Windows here contain one assignment, one potion and an optional snack.
 function workBudget(
   work: number,
   helperStart: number,
@@ -23,15 +24,24 @@ function workBudget(
   helperRate: number,
   potionRate: number,
   now: number,
+  snackStart = Infinity,
+  snackRate = 0,
 ) {
   let remaining = work,
     extra = 0,
     helperSaved = 0;
   const boundaries = [
     ...new Set(
-      [0, helperStart, helperStart + HOUR, potionStart, potionStart + HOUR, now].filter(
-        (t) => t <= now,
-      ),
+      [
+        0,
+        helperStart,
+        helperStart + HOUR,
+        potionStart,
+        potionStart + HOUR,
+        snackStart,
+        snackStart + HOUR,
+        now,
+      ].filter((t) => t <= now),
     ),
   ].sort((a, b) => a - b);
   for (let i = 1; i < boundaries.length; i++) {
@@ -39,14 +49,15 @@ function workBudget(
       until = boundaries[i];
     const h = from >= helperStart && from < helperStart + HOUR ? helperRate : 0;
     const p = from >= potionStart && from < potionStart + HOUR ? potionRate : 0;
-    const rate = 1 + h + p,
+    const snack = from >= snackStart && from < snackStart + HOUR ? snackRate : 0;
+    const rate = 1 + h + p + snack,
       span = until - from;
     if (remaining <= span * rate) {
       const exact = remaining / rate;
       return { end: from + Math.ceil(exact), helperSaved: (helperSaved + h * exact) / 1000 };
     }
     remaining -= span * rate;
-    extra += span * (h + p);
+    extra += span * (h + p + snack);
     helperSaved += span * h;
   }
   return { end: work - extra, helperSaved: helperSaved / 1000 };
@@ -59,31 +70,45 @@ it('matches an independent work-budget oracle across source levels and staggered
     for (const level of kind === 'builder' ? [1, 4, 8] : [1, 6, 12])
       for (const minutes of [7, 30, 60, 420, 1020, 1800, 2400])
         for (const helperMinute of [0, 30, 90])
-          for (const potionMinute of [0, 15, 75]) {
-            const h: HelperState = { level },
-              t = timer(minutes * MINUTE);
-            startHelperJob(kind, h, { building: 1, level: 1 }, helperMinute * MINUTE);
-            const boost: Boost = {
-              start: potionMinute * MINUTE,
-              end: potionMinute * MINUTE + HOUR,
-              applied: potionMinute * MINUTE,
-            };
-            advanceBoostedHelper(kind, h, boost, potion, 3 * HOUR, () => t);
-            const expected = workBudget(
-              minutes * MINUTE,
-              helperMinute * MINUTE,
-              potionMinute * MINUTE,
-              level,
-              potion - 1,
-              3 * HOUR,
-            );
-            expect(t.end).toBe(expected.end);
-            // Completion rounds to a millisecond; saved-time attribution can differ by less than that.
-            expect(Math.abs((h.saved ?? 0) - expected.helperSaved)).toBeLessThanOrEqual(0.001);
-            cases++;
-          }
+          for (const potionMinute of [0, 15, 75])
+            for (const snackMinute of [Infinity, 0, 10, 45, 60, 120]) {
+              const h: HelperState = { level },
+                t = timer(minutes * MINUTE);
+              startHelperJob(kind, h, { building: 1, level: 1 }, helperMinute * MINUTE);
+              const boost: Boost = {
+                start: potionMinute * MINUTE,
+                end: potionMinute * MINUTE + HOUR,
+                applied: potionMinute * MINUTE,
+              };
+              const snack = kind === 'builder' ? 'builder-bite' : 'study-soup';
+              const periods = workPeriods(
+                kind === 'builder' ? 'builders' : 'laboratory',
+                boost,
+                potion,
+                Number.isFinite(snackMinute)
+                  ? { [snack]: { autoAt: [snackMinute * MINUTE] } }
+                  : undefined,
+                0,
+                3 * HOUR,
+              );
+              advanceWorkHelper(kind, h, periods, 3 * HOUR, () => t);
+              const expected = workBudget(
+                minutes * MINUTE,
+                helperMinute * MINUTE,
+                potionMinute * MINUTE,
+                level,
+                potion - 1,
+                3 * HOUR,
+                snackMinute * MINUTE,
+                kind === 'builder' ? 1 : 3,
+              );
+              expect(t.end).toBe(expected.end);
+              // Completion rounds to a millisecond; saved-time attribution can differ by less than that.
+              expect(Math.abs((h.saved ?? 0) - expected.helperSaved)).toBeLessThanOrEqual(0.001);
+              cases++;
+            }
   }
-  expect(cases).toBe(378);
+  expect(cases).toBe(2268);
 });
 
 it.each([60, 300, 400])(

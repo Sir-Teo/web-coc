@@ -1,5 +1,6 @@
+import { readTowerGraph } from './tower-meshes';
 import raw from '../../reference/cannon/runtime.json' with { type: 'json' };
-import { nativeScenePoses, type NativeMeshGraph, type NativeMatrix } from './native-mesh';
+import { nativeScenePoses, type NativeMatrix } from './native-mesh';
 import { CANNON_ART } from './cannon-art';
 import { CANNON, CANNON_BUILDING, cannonStats, cannonProjectileRow } from './cannon-stats';
 import type { Battle, Building } from './model';
@@ -7,7 +8,7 @@ import type { CannonShot, CannonTrailPoint } from './cannon-attack';
 import { TROOPS } from './data';
 import { battleDefenseTarget } from './battle-index';
 
-export const CANNON_GRAPH = raw as unknown as NativeMeshGraph;
+export const CANNON_GRAPH = readTowerGraph(raw);
 export type CannonVisualState = 'setup' | 'constructing' | 'upgrading' | 'ruin';
 export interface CannonPose {
   state: CannonVisualState;

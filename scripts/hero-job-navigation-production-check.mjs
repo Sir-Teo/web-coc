@@ -140,11 +140,14 @@ try {
       await fieldTap(36, 33);
       await tap('magic-items');
       await tap('item-potion:hero-potion');
+      if (!baselineDist) await tap('item-confirm');
       await page.locator('.modal [data-action="close"]').tap();
     }
+    if (await page.locator('.building-context').isVisible()) await fieldTap(38.5, 31);
+    await shot('before-army');
     await page.locator('.train-add').tap();
     await page.locator('.modern-army-actions [data-action="heroes"]').tap();
-    const overview = page.locator('.hero-body > .hero-stats-note').first();
+    const overview = page.locator(baselineDist ? '.hero-body > .hero-stats-note' : '.hero-hall-lineup > p').first();
     const warden = page.locator('.hero-section[data-hero="warden"]');
     if (readiness) {
       const buff = await read();
@@ -196,6 +199,7 @@ try {
     }
     await shot('job-destination');
     await finish.tap();
+    if (!baselineDist) await page.locator('[data-action="confirm-finish"]').tap();
     const completed = await read();
     expect(completed).toMatchObject({level:6, upgradeEnd:undefined, ready:true, lineup:pending.lineup});
     await shot('completed');

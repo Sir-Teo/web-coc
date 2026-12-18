@@ -2,12 +2,12 @@ import type { TroopKind } from '../game/data';
 import { TROOPS } from '../game/data';
 import type { GameModel } from '../game/model';
 import { practiceDefense } from '../game/practice-defense';
-import { buildingButton, castleText } from './building-menu';
+import { actionCaption, buildingButton, castleText } from './building-menu';
 import { button, html } from './menu-controls';
 
 export function castleModeButton(m: GameModel) {
   const next = m.state.practiceDefense?.mode === 'sleep' ? 'guard' : 'sleep';
-  return buildingButton(`castle_${next}`, `castle-mode:${next}`, castleText[next]);
+  return buildingButton(`castle_${next}`, `castle-mode:${next}`, actionCaption(`castle_${next}`, castleText[next]));
 }
 
 export function castleDefense(m: GameModel, image: (kind: TroopKind) => string) {

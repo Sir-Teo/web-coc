@@ -111,7 +111,7 @@ try {
     const start = async () => {
       await page.locator('.attack-btn').tap();
       await tap('practice');
-      await expect(page.locator('.battle-clock')).toContainText('SCOUTING');
+      await expect(page.locator('.scouting-hud-top .battle-clock')).toContainText('Battle starts in:');
       await page.waitForFunction(() => !window.qa.scene.battleArtPending());
       await tap('troop:pekka');
       const point = await page.evaluate(() => {
@@ -125,7 +125,7 @@ try {
         return { x: p.x, y: p.y };
       });
       await page.touchscreen.tap(point.x, point.y);
-      await expect(page.locator('.battle-clock')).toContainText('BATTLE ENDS IN');
+      await expect(page.locator('.battle-live-top .battle-clock')).toContainText('Battle ends in:');
     };
     const stars = page.locator('#battle-stars');
     const score = async (count, destruction) => {

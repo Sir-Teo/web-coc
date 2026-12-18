@@ -237,8 +237,8 @@ test('Treasure wallet and storage blockers, fractional room and cancellation con
     hud.updateLive();
   });
   await expect(buy(page)).toBeDisabled();
-  await expect(panel(page)).toContainText('Not enough storage space!');
-  await expect(accept(page)).toHaveCount(0);
+  await expect(panel(page)).toContainText('Your storage cannot fit all of the Dark Elixir.');
+  await expect(accept(page)).toBeVisible();
   await page.evaluate(() => {
     const { model: m, hud } = window.__game;
     m.state.dark = m.resourceCap('dark') - Math.floor(m.resourceCap('dark') / 2);

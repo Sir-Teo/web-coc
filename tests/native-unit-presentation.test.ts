@@ -1,4 +1,6 @@
 import fs from 'node:fs';
+import { unitSheet } from '../src/game/camp-sheets';
+import { PRE_EXPANSION_TROOP_KEYS } from '../src/game/data';
 import { describe, expect, it, vi } from 'vitest';
 import { makeBuilding, type Battle, type Unit } from '../src/game/model';
 import { defendingHero, stepDefendingHeroes } from '../src/game/defending-heroes';
@@ -265,6 +267,57 @@ describe('unit motion tracker', () => {
 });
 
 describe('troop native presentation', () => {
+  it('registers flying clips at ground through interpolation and keeps bars tied to source size', () => {
+    const kinds = ['archer', 'giant', 'balloon', 'dragon', 'stoneslammer'] as const;
+    const { p } = loadedTroopPresentation(kinds);
+    const battle = battleOf(kinds.map((kind, i) => unit(i + 1, 8, 8, { kind, level: 1 })));
+    const sprites = new Map();
+    p.render(battle, false, iso, 46, sprites);
+    const height = (id: number) => p.barHeight(id)!;
+    expect(height(2)).toBeGreaterThan(height(1));
+    expect(height(3)).toBeGreaterThan(height(2));
+    expect(height(5)).toBeGreaterThan(height(3));
+    const y = iso(8, 8).y;
+    for (const u of battle.units) expect(viewsOf(p).get(u.id)).toMatchObject({ y });
+    const shifted = (x: number, y: number) => iso(x + 0.5, y);
+    p.render(battle, false, shifted, 46, sprites, undefined, undefined, 0, false, true);
+    for (const u of battle.units) {
+      expect(viewsOf(p).get(u.id)).toMatchObject({ y: y + 8 });
+      expect(viewsOf(p).get(u.id)!.view.renders).toBe(1);
+    }
+    p.destroy();
+  });
+
+  it('updates scale and concealment immediately even on a skipped animation frame', () => {
+    const archer = unit(1, 8, 8);
+    const battle = battleOf([archer]);
+    const p = troops();
+    const draw = () => p.render(battle, false, iso, 46, new Map(), undefined, undefined, 2);
+    draw();
+    archer.shrink = { since: 1, until: 2, timeLost: 0 };
+    draw();
+    expect(viewsOf(p).get(1)).toMatchObject({ shrunk: true, sample: { scale: 0.6 } });
+    archer.native = { effects: { invisibleUntil: 3 } };
+    draw();
+    expect(viewsOf(p).get(1)).toMatchObject({ invisible: true });
+    battle.elapsed = 3;
+    draw();
+    expect(viewsOf(p).get(1)).toMatchObject({ shrunk: false, invisible: false, sample: { scale: 1.2 } });
+    p.destroy();
+  });
+
+  it('keeps walk sheet tops close to the first native level', () => {
+    const { p } = loadedTroopPresentation(PRE_EXPANSION_TROOP_KEYS);
+    const battle = battleOf(PRE_EXPANSION_TROOP_KEYS.map((kind, i) =>
+      unit(i + 1, 8, 8, { kind, level: 1 })));
+    p.render(battle, false, iso, 46, new Map());
+    for (const u of battle.units) {
+      const top = unitSheet(u.kind, 1)!.top;
+      expect(Math.abs(top - (p.barHeight(u.id)! - 4)), u.kind).toBeLessThan(16);
+    }
+    p.destroy();
+  });
+
   for (const kind of ['battleblimp', 'loglauncher'] as const)
     for (const level of [1, 6])
       it(`moving-fire ${kind} ${level} draws its release take while traveling, freezing and rewinding`, () => {
@@ -733,6 +786,13 @@ describe('troop native presentation', () => {
     const renders = [...views.values()].map(({ view }) => view.renders);
     // Distant units were resampled on only some frames.
     expect(Math.min(...renders)).toBeLessThan(frames);
+    // Applying or expiring frost must repaint every unit, including staggered poses.
+    for (const u of units) u.native = { effects: { frozenUntil: battle.elapsed + 1 } };
+    p.render(battle, false, iso, 70, new Map());
+    expect(p.lodFrozen).toBe(0);
+    battle.elapsed += 1;
+    p.render(battle, false, iso, 70, new Map());
+    expect(p.lodFrozen).toBe(0);
     // Both preference changes must redraw immediately, even on a paused clock.
     p.render(battle, true, iso, 70, new Map());
     expect(p.lodFrozen).toBe(0);

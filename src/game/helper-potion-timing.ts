@@ -7,6 +7,7 @@ import {
   type HelperTarget,
   type HelperTimer,
 } from './helpers';
+import type { WorkPeriod } from './work-periods';
 import type { Boost } from './magic-items';
 
 /**
@@ -22,26 +23,42 @@ export function advanceBoostedHelper(
   now: number,
   timerOf: (target: HelperTarget) => HelperTimer | undefined,
 ): ReturnType<typeof advanceHelper> {
+  return advanceWorkHelper(kind, helper, [{ ...boost, multiplier }], now, timerOf);
+}
+
+export function advanceWorkHelper(
+  kind: HelperKind,
+  helper: HelperState,
+  periods: readonly WorkPeriod[],
+  now: number,
+  timerOf: (target: HelperTarget) => HelperTimer | undefined,
+): ReturnType<typeof advanceHelper> {
   const timer = helper.job && timerOf(helper.job.target);
-  if (!timer) return advanceHelper(kind, helper, now, timerOf);
+  if (!timer || !periods.length) return advanceHelper(kind, helper, now, timerOf);
   let result: ReturnType<typeof advanceHelper>;
   const record = (value: typeof result) => {
     if (value === 'ready' || (value === 'state' && result !== 'ready') || !result)
       result = value ?? result;
   };
-  const potionStart = Math.max(boost.start, boost.applied);
-  const potionEnd = Math.min(now, boost.end);
-  let at = Math.min(now, boost.applied, helper.job!.applied);
+  let index = 0;
+  let at = Math.min(now, periods[0].applied, helper.job!.applied);
   while (at < now) {
     const job = helper.job;
     const workEnd = job && helperWorkEnd(kind, helper)!;
     const helperRate =
       job && job.applied <= at && at < workEnd! ? helperLevel(kind, helper.level)!.multiplier : 0;
-    const potionRate = at >= potionStart && at < potionEnd ? multiplier - 1 : 0;
-    const boundaries = [now, potionStart, potionEnd];
+    while (index < periods.length && periods[index].end <= at) index++;
+    const period = periods[index];
+    const boundaries = [now];
+    let boostRate = 0;
+    if (period) {
+      const start = Math.max(period.start, period.applied);
+      if (at >= start) boostRate = period.multiplier - 1;
+      boundaries.push(start, period.end);
+    }
     if (job) boundaries.push(job.applied, workEnd!, helper.readyAt ?? now);
     const until = Math.min(...boundaries.filter((value) => value > at));
-    const rate = helperRate + potionRate;
+    const rate = helperRate + boostRate;
     const end = timer.end;
     const done = end - rate * (until - at) <= until;
     const stop = done ? Math.max(at, Math.ceil((end + rate * at) / (1 + rate))) : until;

@@ -503,6 +503,16 @@
     "ADJUST": "Adjust",
     "RESET": "Reset"
   },
+  "deploymentSize": {
+    "phone": {
+      "min": 80,
+      "max": 150
+    },
+    "tablet": {
+      "min": 60,
+      "max": 135
+    }
+  },
   "popup": 17928,
   "adjust": {
     "close": {
@@ -607,5 +617,13 @@
       "x": 334.95,
       "y": 178.6
     }
-  }
+  },
+  "textSizes": {
+    "settings": 20,
+    "adjust": 20,
+    "twoRows": 17,
+    "row": 14,
+    "audio": 14
+  },
+  "sliderScale": 0.94921875
 }

@@ -1,3 +1,4 @@
+import { resumeOriginalCoach } from './opening-missions';
 import { test, expect, type Page } from '@playwright/test';
 import { emptyArmy } from '../../src/game/army';
 import { initialSave } from '../../src/game/model';
@@ -42,13 +43,14 @@ test.use({
   // Firefox emulates touch and viewport size without mobile meta-viewport support.
   isMobile: async ({ browserName }, use) => use(browserName !== 'firefox'),
 });
-test('a compact phone completes and rearms after its first campaign raid', async ({
+test('a compact phone resumes an earlier village, completes and rearms after its first campaign raid', async ({
   page,
 }, info) => {
   test.setTimeout(120000);
   await page.goto('/?lazyart');
   await expect(page.locator('#loading')).toBeHidden({ timeout: 30000 });
   const coach = page.locator('.coach-banner');
+  await resumeOriginalCoach(page);
   await buildFirstMine(page);
   const train = page.getByRole('button', { name: 'Edit Army' });
   await expect(train).toBeVisible();
@@ -149,7 +151,7 @@ test('a compact phone completes and rearms after its first campaign raid', async
   });
   expect(settled.lastArmy).toEqual(original.army);
   expect(record.replay).toBeDefined();
-  const title = result.getByRole('heading', { name: 'Victory!' });
+  const title = result.getByRole('heading', { name: 'Victory' });
   await expect(title).toBeFocused();
   await expect(title).toBeInViewport();
   const completion = 'Gold Mine is ready! +2 XP';
@@ -163,7 +165,7 @@ test('a compact phone completes and rearms after its first campaign raid', async
   await page.keyboard.press('Shift+Tab');
   await expect(result.getByRole('button', { name: 'Watch replay' })).toBeFocused();
   await page.keyboard.press('Shift+Tab');
-  const home = result.getByRole('button', { name: 'Return to village' });
+  const home = result.getByRole('button', { name: 'Return Home' });
   await expect(home).toBeFocused();
   await home.tap();
   await expect.poll(homeCamera).toEqual(villageView);
@@ -231,6 +233,7 @@ test('starter huts reflect the first builder reservation before and after reload
           .some((view) => view.signature?.includes('builder_out=false')));
     });
   await expect.poll(hasIdleHuts).toBe(true);
+  await resumeOriginalCoach(page);
   await buildFirstMine(page);
   await expect.poll(signs).toEqual([true, false]);
   const deadline = await page.evaluate(() =>

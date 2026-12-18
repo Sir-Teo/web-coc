@@ -5,13 +5,24 @@ import json
 import re
 from zipfile import ZipFile
 
+import numpy as np
+
 from native_art.apk import attachment_source
 from native_art.bundle import ROOT, digest
 from native_art.layout import placements
 from native_art.sc6 import SC6, require
 from native_art.source_csv import decoded_rows, inherited_levels, records
-from native_art.ui_atlas import extent, frame_layers, stretch, ui_renderer
+from native_art.ui_atlas import extent, frame_layers, pixel_bounds, stretch, ui_renderer
 
+
+OVERVIEW_LABELS = {
+    'edit': 'TID_TROOP_TRAINING_INFO_TAP_TO_EDIT',
+    'heroes': 'TID_ARMY_OVERVIEW_HINT_HEROES',
+    'spells': 'TID_ARMY_OVERVIEW_HINT_SPELLS',
+    'factory': 'TID_ARMY_OVERVIEW_HINT_SPELLS_BUILD_SPELLFACTORY',
+    'siege': 'TID_ARMY_OVERVIEW_HINT_SIEGE',
+    'workshop': 'TID_ARMY_OVERVIEW_HINT_SIEGE_BUILD_WORKSHOP',
+}
 
 RECIPE_LABELS = {
     'use': 'TID_BUTTON_USE_PRESET',
@@ -84,11 +95,13 @@ def recipe_cards(ui, meta, draw, asset, labels):
 
     # The authored height is smaller than the fixed top and bottom combined.
     # Stretch horizontally, then scale the complete button down vertically.
-    action = actions[0]['id']
+    yield from short_button(ui, draw, asset, actions[0]['id'], 4073, 'recipe-action')
+
+
+def short_button(ui, draw, asset, action, grid, name):
     clip = ui.clip(action)
     slot, transform, tint = clip['frames'][0][0]
-    grid = clip['children'][slot]
-    require(grid == 4073, 'Review recipe action background')
+    require(clip['children'][slot] == grid, 'Review recipe action background')
     f, table = ui.clips[grid]
     shape, = f.values(table, 5, 'H')
     commands = list(ui.commands(shape))
@@ -100,7 +113,28 @@ def recipe_cards(ui, meta, draw, asset, labels):
     matrix[1, 1] = height
     color = ui.color(clip['bank'], tint)
     face = draw([(idx, vertices, matrix, color) for idx, vertices in commands])
-    yield asset('recipe-action', face, dict(clip=action, frame=0, layer=grid))
+    yield asset(name, face, dict(clip=action, frame=0, layer=grid))
+
+
+def cookbook(ui, meta, draw, asset, labels):
+    root = ui.exports['army_preset_item_community']
+    slots = placements(ui, root)
+    meta['cookbook'] = dict(clip=root, slots=slots, guide=labels['TID_BUTTON_GUIDE'])
+    for key in ('button_load', 'button_save_army', 'button_share'):
+        require(slots[key]['id'] == meta['assets']['recipe-action']['source']['clip'],
+                'Review Cookbook buttons')
+    yield asset('community', draw(frame_layers(ui, 'community', root, [5965])),
+                dict(clip=root, layer=5965))
+    for key, bg, emblem in [('event', 22312, 20945), ('creator', 22309, 20943)]:
+        clip = slots['header_'+key]['id']
+        fields = placements(ui, clip)
+        title = ui.text_field(fields['army_title']['id'])
+        require(title['font'] == 'Supercell-Magic' and title['fontSize'] == 14,
+                'Review Cookbook title')
+        for part, layer in [('header', bg), ('icon', emblem)]:
+            yield asset('community-'+key+'-'+part, draw(frame_layers(ui, key, clip, [layer])),
+                        dict(clip=clip, layer=layer))
+    yield from short_button(ui, draw, asset, slots['button_guide']['id'], 4413, 'community-guide')
 
 
 def shared_army(ui, meta, draw, asset, labels):
@@ -148,8 +182,9 @@ def navigation(archive, ui, meta, draw, asset):
     poses = ['active', 'inactive']
     titles = ['TID_TRAINING_TAB_TITLE_' + key for key in ('ARMY', 'PRESETS', 'COMMUNITY_PRESETS')]
     texts = archive.read('assets/localization/texts.csv')
-    keys = {*titles, *RECIPE_LABELS.values(), 'TID_INFO_ARMY_PRESET_DRAG', 'TID_COPY_ACTION_BUTTON'}
+    keys = {'TID_BUTTON_GUIDE', *titles, *OVERVIEW_LABELS.values(), *RECIPE_LABELS.values(), 'TID_INFO_ARMY_PRESET_DRAG', 'TID_COPY_ACTION_BUTTON'}
     labels = {row[0]: row[1] for row in decoded_rows(texts) if row and row[0] in keys}
+    meta['overviewLabels'] = {k: labels[v] for k, v in OVERVIEW_LABELS.items()}
     for i, tab in enumerate(tabs):
         tab['label'] = labels[titles[i]]
         tab['source'] = 'army_title' if i == 0 else titles[i]
@@ -163,6 +198,7 @@ def navigation(archive, ui, meta, draw, asset):
     require(close['source'] == slots['close_button']['id'] and
             digest((ROOT/'public'/close['path']).read_bytes()) == close['sha256'], 'Review shared close')
     yield from recipe_cards(ui, meta, draw, asset, labels)
+    yield from cookbook(ui, meta, draw, asset, labels)
     yield from shared_army(ui, meta, draw, asset, labels)
     meta['navigation'] = dict(root=root, tabs=tabs, save=save, close=slots['close_button'],
                               bounds=slots['bounds']['bounds'], content=slots['content']['bounds'],
@@ -202,6 +238,8 @@ def castle_plans(archive):
     catalog = json.loads((ROOT/'reference/army-recipes/catalog.json').read_text())
     codes = json.loads((ROOT/'tests/fixtures/native-army-codes.json').read_text())
     recipes = table('cookbook_armies')
+    require({r[recipes[0].index('ArmyType')] for r in recipes[2:]} == {'Event'},
+            'Review Cookbook header variants')
     column = recipes[0].index('ArmyCode')
     require({r[0]: r[column] for r in recipes[2:]} == codes and
             sources['cookbook_armies'] == catalog['sources']['logic/cookbook_armies.csv'],
@@ -237,6 +275,15 @@ def overview(ui, layout, meta, draw, asset):
         slots = placements(ui, clip)
         meta['areas'][mode] = dict(clip=clip, bounds=slots['bounds']['bounds'],
             **{k: slots[k+'_area']['bounds'] for k in names+['hero']})
+        for group in ('spells', 'siege'):
+            hint = ui.text_field(slots[OVERVIEW_LABELS[group]]['id'])
+            require((hint['font'], hint['fontSize'], hint['fontColor']) ==
+                    ('CCBackBeat Light', 16, 0xffab9384), 'Review Army unlock hint')
+        for group in ('troops', 'spells', 'siege'):
+            prompt = placements(ui, slots['empty_'+group]['id'])[OVERVIEW_LABELS['edit']]
+            field = ui.text_field(prompt['id'])
+            require((field['font'], field['fontSize'], field['fontColor']) ==
+                    ('Supercell-Magic', 13, 0xffab9384), 'Review Army edit prompt')
         layers = frame_layers(ui, mode, clip, [20910, 20911, 20912, 20913]+[22222]*4)
         require(len(layers) == 4+4*9, 'Review Army lane slices')
         for index, name in enumerate(names):
@@ -272,15 +319,161 @@ def overview_items(ui, meta, draw, asset):
         items[key] = dict(export=name, clip=clip, slots=slots)
         yield asset('summary-'+key, draw(frame_layers(ui, key, clip, [layer])),
                     dict(clip=clip, layer=layer))
+    # The tall hero slots share a backplate, light rays and lower shading.
+    for size in ('small', 'medium'):
+        clip = ui.exports['hero_item_'+size]
+        slots = placements(ui, clip)
+        layers = [22557, 14104, 4621, 22560]
+        yield asset('hero-panel-'+size, draw(frame_layers(ui, size, clip, layers)),
+                    dict(clip=clip, layers=layers, bounds=slots['bounds']['bounds'],
+                         gear=[slots['gear1'], slots['gear2']]))
     meta['overviewItems'] = items
     troop, spell, hero = [v['slots'] for v in items.values()]
     require(troop['level'] == spell['level'] == hero['level'] and
             troop['minus_button'] == spell['minus_button'], 'Review overview badge placement')
-    for key, clip, layer in [('minus', troop['minus_button']['id'], 21105),
+    gear = placements(ui, ui.exports['hero_slot_gear'])['slot1']['id']
+    tier = placements(ui, gear)['feature_bg']['id']
+    require(ui.clip(tier)['labels'] == ['tier1', 'tier2', 'tier3'], 'Review hero gear')
+    for frame, (name, layer) in enumerate([('common', 6163), ('epic', 6164), ('legendary', 6165)]):
+        yield asset('summary-'+name, draw(frame_layers(ui, name, tier, [layer], frame)),
+                    dict(clip=tier, layer=layer, frame=frame))
+    for key, clip, layer in [('pet', hero['pet_icon']['id'], 567),
+                             ('minus', troop['minus_button']['id'], 21105),
                              ('upgrade', hero['upgrading']['id'], 22085),
                              ('silver', items['troop']['clip'], troop['bg2']['id'])]:
         yield asset('summary-'+key, draw(frame_layers(ui, key, clip, [layer])),
                     dict(clip=clip, layer=layer))
+
+
+def lineup_geometry(ui, meta, spell):
+    """Register the nested icon, counter and controls inside each artwork crop."""
+    def crop(name):
+        source = meta['assets'][name]['source']
+        layers = frame_layers(ui, name, source['clip'], [source['layer']], source.get('frame', 0))
+        return pixel_bounds(np.array([extent(layer) for layer in layers]))
+
+    def transform(parent, name):
+        clip = ui.clip(parent)
+        (slot, t), = [(s, t) for s, t, _ in clip['frames'][0] if clip['names'][s] == name]
+        return clip['children'][slot], ui.matrix(clip['bank'], t)
+
+    def place(matrix, bounds):
+        require(matrix[0, 1] == matrix[1, 0] == 0, 'Review rotated lineup art')
+        return [float(n) for x, y in (bounds[:2], bounds[2:]) for n in (matrix @ [x, y, 1])[:2]]
+
+    def pct(ratio):
+        return f'{ratio*100:.5f}'.rstrip('0').rstrip('.') + '%'
+
+    css = ['/* Generated by scripts/import-apk-army.py from sc/ui.sc. */']
+    for kind in ('troop', 'spell'):
+        name = 'shared-'+kind
+        source = meta['assets'][name]['source']
+        x, y, right, bottom = crop(name)
+        w, h = right-x, bottom-y
+        fields = meta['shared']['card']
+        badge_id, badge = transform(source['clip'], 'lvlbadge')
+        require(ui.clip(badge_id)['children'][0] == 562 and
+                ui.text_field(fields['amount']['id'])['fontSize'] == 12, 'Review preset counters')
+        css.append(f'.preset-unit-face.{kind} {{')
+        css.append(f'  aspect-ratio: {w} / {h};')
+        for selector, bounds in [('img', fields['troop_icon']['bounds']),
+                                 ('.preset-amount', fields['amount']['bounds']),
+                                 ('.preset-level', place(badge, crop('level')))]:
+            l, t, r, b = bounds
+            css.append(f'  {selector} {{')
+            css.append(f'    left: {pct((l-x)/w)};')
+            css.append(f'    top: {pct((t-y)/h)};')
+            css.append(f'    width: {pct((r-l)/w)};')
+            css.append(f'    height: {pct((b-t)/h)};')
+            css.append('  }')
+        css.append('}')
+    items = meta['overviewItems']
+    require(crop('summary-troop') == crop('summary-spell') == crop('summary-silver')
+            and crop('troop-card') == crop('spell-card'), 'Review lineup backgrounds')
+    for name in ('icon', 'lvlbadge', 'minus_button', 'count'):
+        first, a = transform(items['troop']['clip'], name)
+        second, b = transform(items['spell']['clip'], name)
+        require(first == second and np.array_equal(a, b), 'Review shared overview ' + name)
+    for selector, parent, frame in [
+        ('.army-overview-bar .army-chip:not(.hero)', meta['troop'], 'troop-card'),
+        ('.army-overview-bar .army-chip.spell', spell, 'spell-card'),
+        ('#drawer .army-summary .army-chip', items['troop']['clip'], 'summary-troop'),
+    ]:
+        x, y, right, bottom = crop(frame)
+        w, h = right-x, bottom-y
+        icon, outer = transform(parent, 'icon')
+        field, inner = transform(icon, '')
+        image = place(outer @ inner, ui.text_field(field)['bounds'])
+        badge, matrix = transform(parent, 'lvlbadge')
+        require(badge == meta['assets']['level']['source']['clip'], 'Review lineup badge')
+        level = place(matrix, crop('level'))
+        grouped = frame == 'summary-troop'
+        count = placements(ui, parent)['count' if grouped else 'troop_donate_count']['bounds']
+        css.append(f"""{selector} {{
+  --art-ratio: {w} / {h};
+  img {{
+    left: {pct((image[0]-x)/w)};
+    top: {pct((image[1]-y)/h)};
+    width: {pct((image[2]-image[0])/w)};
+    height: {pct((image[3]-image[1])/h)};
+  }}
+  small {{
+    left: {pct(((level[0]+level[2])/2-x)/w)};
+    top: {pct(((level[1]+level[3])/2-y)/h)};
+    width: {pct((level[2]-level[0])/w)};
+  }}
+  b {{
+    left: {pct((count[0]-x)/w)};
+    top: {pct(((count[1]+count[3])/2-y)/h)};
+  }}""")
+        if grouped:
+            _, matrix = transform(parent, 'minus_button')
+            l, t, r, b = place(matrix, crop('summary-minus'))
+            css.append(f"""  .army-chip-minus {{
+    left: {pct(((l+r)/2-x)/w)};
+    top: {pct(((t+b)/2-y)/h)};
+    width: {pct((r-l)/w)};
+    aspect-ratio: {r-l:g} / {b-t:g};
+  }}""")
+        css.append('}')
+    hero = items['hero']['clip']
+    x, y, r, b = crop('summary-hero')
+    w, h = r-x, b-y
+    pet, pet_matrix = transform(hero, 'pet_icon')
+    _, level_matrix = transform(hero, 'lvlbadge')
+    _, upgrade_matrix = transform(hero, 'upgrading')
+    frame = crop('summary-pet')
+    bounds = placements(ui, pet)['pet_icon_bounds']['bounds']
+    gear = ui.exports['hero_slot_gear']
+    slot, first = transform(gear, 'slot1')
+    second_slot, second = transform(gear, 'slot2')
+    tier, bg = transform(slot, 'feature_bg')
+    require(slot == second_slot and first[1, 2] < second[1, 2]
+            and tier == meta['assets']['summary-common']['source']['clip'],
+            'Review equipment slots')
+    gl, gt, gr, gb = place(bg, crop('summary-common'))
+    css.append('#drawer .summary-hero {')
+    for selector, box, base in [
+        ('.summary-portrait > img', items['hero']['slots']['icon']['bounds'], (x, y, w, h)),
+        ('.summary-portrait b', place(level_matrix, crop('hero-level')), (x, y, w, h)),
+        ('.summary-pet', place(pet_matrix, frame), (x, y, w, h)),
+        ('.summary-pet img', bounds, (frame[0], frame[1], frame[2]-frame[0], frame[3]-frame[1])),
+        ('&.upgrading .summary-portrait::after', place(upgrade_matrix, crop('summary-upgrade')), (x, y, w, h)),
+        ('.summary-gear img', placements(ui, slot)['icon']['bounds'], (gl, gt, gr-gl, gb-gt)),
+    ]:
+        l, t, right, bottom = box
+        left, top, width, height = base
+        # Anchor the upgrade marker to the right so its readable minimum stays inside.
+        horizontal = (f'right: {pct((left+width-right)/width)}' if 'upgrading' in selector
+                      else f'left: {pct((l-left)/width)}')
+        css.append(f"""  {selector} {{
+    {horizontal};
+    top: {pct((t-top)/height)};
+    width: {pct((right-l)/width)};
+    height: {pct((bottom-t)/height)};
+  }}""")
+    css.append('}')
+    return ROOT/'src/ui/lineup-geometry.css', ('\n'.join(css)+'\n').encode()
 
 
 def generate(archive):
@@ -321,6 +514,7 @@ def generate(archive):
     yield from overview(ui, layout, meta, draw, asset)
     yield from overview_items(ui, meta, draw, asset)
     yield from navigation(archive, ui, meta, draw, asset)
+    yield lineup_geometry(ui, meta, spell)
     meta['castlePlans'] = castle_plans(archive)
     yield ROOT/'reference/hud/army-19.json', (json.dumps(meta, indent=2)+'\n').encode()
 

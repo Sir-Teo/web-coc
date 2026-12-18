@@ -49,7 +49,7 @@
     overflow-x: auto;
     overflow-y: hidden;
     overscroll-behavior-inline: contain;
-    scroll-snap-type: x proximity;
+    scroll-snap-type: x mandatory;
     scrollbar-width: thin;
     background: transparent;
     border: 0;
@@ -61,27 +61,33 @@
     paint-order: stroke fill;
   }
   article {
+    /* item_townhall_starbonus cropped at (9,6), including the selected rim. */
     isolation: isolate;
+    &:focus-visible {
+      outline: 2px solid #ffedac;
+      outline-offset: -2px;
+      border-radius: 12px;
+    }
     scroll-snap-align: center;
     flex: none;
     position: relative;
     height: min(94cqh, 168cqi);
-    aspect-ratio: 255 / 446;
+    aspect-ratio: 257 / 446;
     display: grid;
-    grid-template-rows: 31% 8% 8% 16% 9% 24%;
+    grid-template-rows: 32% 6% 9.25% 15.7% 10.12% 23.55%;
     justify-items: center;
     align-items: center;
     font-size: clamp(11px, min(4.4cqh, 7cqi), 20px);
     line-height: 1;
     &::before {
       position: absolute;
-      inset: 11% 2% 0;
+      inset: 10.99% 1.56% 0 2.72%;
       content: '';
       z-index: -1;
       background: url('/assets/hud-native/v19/star-bonus-tier.png') center/100% 100%;
     }
     &[aria-current]::before {
-      inset: 10% 0 0;
+      inset: 10.09% 0 0;
       background-image: url('/assets/hud-native/v19/star-bonus-current.png');
     }
     h2,
@@ -91,13 +97,17 @@
       white-space: nowrap;
     }
     h3 {
-      font-size: 0.92em;
+      width: 86%;
+      align-self: end;
+      margin-bottom: 2%;
+      text-align: left;
+      font: 700 max(11px, 0.9em)/1.25 var(--body);
       color: #ffedc8;
     }
   }
   .bonus-townhall {
-    height: 100%;
-    width: 58%;
+    height: 92%;
+    width: 56.42%;
     object-fit: contain;
   }
   .bonus-amounts,
@@ -113,15 +123,17 @@
   }
   [data-amount] {
     display: grid;
-    grid-template-columns: 20% 1fr;
-    gap: 3%;
-    padding: 0 5%;
+    grid-template-columns: 21% 1fr;
     align-items: center;
     min-height: 0;
-    font-size: 0.94em;
-    text-align: right;
+    font-size: max(11px, 0.8em);
+    text-align: left;
+    .bonus-ores & {
+      font-size: max(11px, 0.7em);
+    }
     img {
-      width: 100%;
+      width: 78%;
+      justify-self: center;
       height: min(5cqh, 8cqi);
       object-fit: contain;
     }
@@ -259,4 +271,104 @@
       }
     }
   }
+}
+
+.star-bonus .bonus-changed {
+  margin: 0;
+  padding: 6px 8px;
+  border-radius: 6px;
+  color: #832d0b;
+  background: #ffdfad;
+  font-size: 12px;
+}
+#modal-root .star-bonus-actions {
+  justify-content: center;
+  align-items: center;
+  .game-btn {
+    flex: 1 1 0;
+    box-sizing: border-box;
+    min-width: 0;
+    max-width: 198px;
+    min-height: 44px;
+    height: clamp(46px, 18cqi, 76px);
+    font-size: clamp(11px, 3.9cqi, 16px);
+    padding-inline: 3px;
+  }
+  [data-action='star-bonus'] {
+    border: 0;
+    padding-left: min(11cqi, 45px);
+    background: url('/assets/hud-native/v19/star-bonus-claim.png') center / 100% 100% no-repeat;
+    &:disabled {
+      filter: grayscale(1);
+    }
+  }
+}
+
+.achievements-body .bonus-cycle,
+.achievements-body .bonus-claim {
+  display: grid;
+  gap: 6px;
+  align-content: start;
+}
+.achievements-body .bonus-quote {
+  container: bonus-quote / inline-size;
+}
+@media (min-width: 560px) {
+  .achievements-body .star-bonus:has(.bonus-cycle) {
+    grid-template-columns: minmax(0, 43fr) minmax(0, 57fr);
+    column-gap: 14px;
+    align-items: start;
+    .bonus-quote {
+      grid-area: 1 / 2 / 3;
+      align-self: center;
+    }
+    .star-bonus-receipt {
+      grid-column: 1/-1;
+    }
+    .star-bonus-stars {
+      grid-template-columns: 20% 60% 20%;
+      img {
+        max-width: 100%;
+      }
+    }
+    .star-bonus-progress > b {
+      font-size: clamp(11px, 2cqi, 14px);
+    }
+  }
+  #modal-root .star-bonus-actions .game-btn {
+    height: clamp(44px, 8cqi, 70px);
+    font-size: clamp(11px, 1.8cqi, 16px);
+    &[data-action='star-bonus'] {
+      padding-left: min(5cqi, 45px);
+    }
+  }
+}
+@media (max-height: 600px) {
+  .achievements-body .star-bonus:has(.bonus-cycle) {
+    padding: 4px 8px 7px;
+    gap: 3px 10px;
+    .bonus-cycle,
+    .bonus-claim,
+    .star-bonus-progress {
+      gap: 3px;
+    }
+    .star-bonus-stars {
+      padding: 2px;
+      img {
+        width: 32px;
+        height: 30px;
+      }
+    }
+    .star-bonus-note {
+      font-size: 11px;
+      line-height: 1.22;
+    }
+    .star-bonus-reward tbody th,
+    .star-bonus-reward td {
+      padding-block: 2px;
+    }
+  }
+}
+.bonus-cycle .star-bonus-head {
+  scroll-margin-top: 6px;
 }

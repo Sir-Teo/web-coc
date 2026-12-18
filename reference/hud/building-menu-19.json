@@ -11,12 +11,13 @@
     "ui_7.sctx": "22ed827187c16e9024bafd8ec199a5d7f2e6c19588e2742ede18b02297fd6c25",
     "ui_4.sctx": "7344b1d4a58e4c9e19945430fc882d3fcb29702069765625d286eee935d9e2cc",
     "ui_1.sctx": "899036c7b65465ea3c3a9046959dfed6fa684fe7df3b72e785135a79a27bd372",
-    "ui_0.sctx": "116593dceeb92a72ef9066e7ecee035dce6a2ce3373ae21af083d049ef9eee58"
+    "ui_0.sctx": "116593dceeb92a72ef9066e7ecee035dce6a2ce3373ae21af083d049ef9eee58",
+    "ui_3.sctx": "3981e7909934d4fb6492ae6c8c2f8de7146b6b6e21194c144586717162c137e0"
   },
   "path": "assets/hud-native/v19/building-menu.png",
   "cell": 100,
   "columns": 5,
-  "rows": 8,
+  "rows": 9,
   "menu": {
     "button_area": {
       "id": 23969,
@@ -1496,7 +1497,152 @@
         }
       },
       "rgbaSha256": "64a3d927cd0b23769b5fe5487f62487c4f6721c1760ba4e2c52e3a0cae4d82db"
+    },
+    "villager_lab": {
+      "x": 4,
+      "y": 7,
+      "export": "buildingbutton_villager_lab",
+      "layers": [
+        24218,
+        7973
+      ],
+      "slots": {
+        "text": {
+          "id": 23742,
+          "x": -43.0,
+          "y": 11.5,
+          "bounds": [
+            -45.0,
+            9.5,
+            45.0,
+            41.5
+          ]
+        },
+        "notification": {
+          "id": 4306,
+          "x": 39.25,
+          "y": -40.5
+        },
+        "ready": {
+          "id": 12201,
+          "x": 25.9,
+          "y": -53.0
+        },
+        "cooldown": {
+          "id": 7419,
+          "x": 39.55,
+          "y": -39.8
+        }
+      },
+      "rgbaSha256": "aebd879b5598bf74cc53f78057c321178217ce557d91feb98dbd35c6cb595f7c"
+    },
+    "villager_alchemist": {
+      "x": 0,
+      "y": 8,
+      "export": "buildingbutton_villager_alchemist",
+      "layers": [
+        24218,
+        7972
+      ],
+      "slots": {
+        "text": {
+          "id": 23742,
+          "x": -43.0,
+          "y": 11.5,
+          "bounds": [
+            -45.0,
+            9.5,
+            45.0,
+            41.5
+          ]
+        },
+        "notification": {
+          "id": 4306,
+          "x": 39.25,
+          "y": -40.5
+        },
+        "ready": {
+          "id": 12201,
+          "x": 25.9,
+          "y": -53.0
+        },
+        "cooldown": {
+          "id": 7419,
+          "x": 39.55,
+          "y": -39.8
+        }
+      },
+      "rgbaSha256": "2c7a4c9a664090387f09ac81d41aaccecad2ee6ff328e32d6cea9a9fa65dda5e"
+    },
+    "villager_prospector": {
+      "x": 1,
+      "y": 8,
+      "export": "buildingbutton_villager_prospector",
+      "layers": [
+        24218,
+        7974
+      ],
+      "slots": {
+        "text": {
+          "id": 23742,
+          "x": -43.0,
+          "y": 11.5,
+          "bounds": [
+            -45.0,
+            9.5,
+            45.0,
+            41.5
+          ]
+        },
+        "notification": {
+          "id": 4306,
+          "x": 39.25,
+          "y": -40.5
+        },
+        "ready": {
+          "id": 12201,
+          "x": 25.9,
+          "y": -53.0
+        },
+        "cooldown": {
+          "id": 7419,
+          "x": 39.55,
+          "y": -39.8
+        },
+        "gold_pass": {
+          "id": 24656,
+          "x": -36.5,
+          "y": -39.35
+        }
+      },
+      "rgbaSha256": "8126b41c309a405a4f19c04331a5392e63015afb96bdbd4a07c3fb8adcc950d9"
     }
+  },
+  "captions": {
+    "info": "Info",
+    "move": "",
+    "train": "Edit Army",
+    "upgrade_troop": "Research",
+    "treasury": "Treasury",
+    "rotate": "Rotate",
+    "blacksmith": "Equipment",
+    "pets": "Hero Pets",
+    "cancel": "Cancel",
+    "store": "Stash",
+    "chiefs_journey": "",
+    "castle_guard": "",
+    "castle_sleep": "",
+    "spelltower": "",
+    "villager": "",
+    "villager_lab": "",
+    "villager_alchemist": "",
+    "villager_prospector": ""
+  },
+  "helperNames": {
+    "builder": "Builder's Apprentice",
+    "lab": "Lab Assistant",
+    "alchemist": "Alchemist",
+    "prospector": "Prospector"
   },
   "wall": {
     "select": "Select row",
@@ -1523,7 +1669,135 @@
     "removeTitle": "Confirm removal",
     "removeText": "Are you sure you want to remove movable <obstacle>? Used <booster> won't be refunded."
   },
-  "sha256": "bf808bd90abde0aae8068d2c06f8bd98db51abe6dfab2a9d9eb56bef39b55b53",
+  "helperBadges": {
+    "ready": {
+      "x": 2,
+      "y": 8,
+      "dx": 8,
+      "dy": -8,
+      "layer": 12201,
+      "rgbaSha256": "a6bacf7a34f77ca49788f398f5390765ae408e5d2f14500cfebf55866a546d18"
+    },
+    "cooldown": {
+      "x": 3,
+      "y": 8,
+      "dx": 8,
+      "dy": -8,
+      "layer": 7419,
+      "rgbaSha256": "31c49f0fbdecec5c7faefa943ba170743b91cee4d50ade640bd51841968564a4"
+    },
+    "gold_pass": {
+      "x": 4,
+      "y": 8,
+      "dx": -8,
+      "dy": -8,
+      "layer": 24656,
+      "rgbaSha256": "7ae6b2f21a60869c8381db68263f4aaf937911c001e7394f4fc348c5ec17acef"
+    }
+  },
+  "sha256": "06767d7c27f11b3e85df259cde1b8d9f4e278770e5926d997b0a249b034d8a84",
+  "helperTimers": {
+    "path": "assets/hud-native/v19/helper-timers.png",
+    "faces": {
+      "villager": {
+        "index": 0,
+        "layers": [
+          24335,
+          7971
+        ]
+      },
+      "villager_lab": {
+        "index": 1,
+        "layers": [
+          24335,
+          7973
+        ]
+      },
+      "villager_alchemist": {
+        "index": 2,
+        "layers": [
+          24335,
+          7972
+        ]
+      },
+      "villager_prospector": {
+        "index": 3,
+        "layers": [
+          24335,
+          7974
+        ]
+      }
+    },
+    "fields": {
+      "resting": {
+        "TID_BUTTON_TIMER_AVAILABLE_IN": {
+          "bounds": [
+            -46.7,
+            -45.85,
+            46.3,
+            -13.85
+          ],
+          "fontSize": 14,
+          "color": "#ffffff",
+          "font": "CCBackBeat Light"
+        },
+        "time": {
+          "bounds": [
+            -42.7,
+            24.7,
+            42.3,
+            41.7
+          ],
+          "fontSize": 12,
+          "color": "#ffffff",
+          "font": "Supercell-Magic"
+        }
+      },
+      "working": {
+        "TID_BOOST_TIME_LEFT": {
+          "bounds": [
+            -46.7,
+            -45.85,
+            46.3,
+            -13.85
+          ],
+          "fontSize": 14,
+          "color": "#ffffff",
+          "font": "CCBackBeat Light"
+        },
+        "time_left": {
+          "bounds": [
+            -42.7,
+            24.7,
+            42.3,
+            41.7
+          ],
+          "fontSize": 12,
+          "color": "#d5ff95",
+          "font": "Supercell-Magic"
+        }
+      }
+    },
+    "labels": {
+      "resting": "Available in:",
+      "working": "Boost left:"
+    },
+    "sha256": "7d48154a191693e757c7729ed4f1a6670a47d7b79c1d7b8adb9a189e9e7c906a",
+    "rgbaSha256": "5c14c1d0637ad4bbc5231166d32630b7a44919e6013ef3ff158ebf90d470a0ad"
+  },
+  "helperClock": {
+    "path": "assets/hud-native/v19/helper-clock.png",
+    "bounds": [
+      25,
+      -57,
+      54,
+      -24
+    ],
+    "frames": 40,
+    "fps": 60,
+    "sha256": "6cfdf65d43217ca74b9e3f0fe352cf6879c48a65e930ef1a46c9b88d57036215",
+    "rgbaSha256": "cec1f7386a9bedb5b0ae0a81b62b63d756817b0f375473b46dc3e13941fcbcf3"
+  },
   "charges": {
     "path": "assets/hud-native/v19/building-charges.png",
     "rows": {

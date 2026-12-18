@@ -1,3 +1,4 @@
+import collection from '../../reference/hud/collection-19.json';
 import { GEM_TEXTS } from '../game/gem-costs';
 import { currencyImage } from './icons';
 import { button, html, n, setText } from './menu-controls';
@@ -78,16 +79,19 @@ function packNote(view: Pack) {
 
 function packTerms(view: Pack) {
   const { name, quote, reviewed } = view;
-  const price = ({ amount, gems }: Pack['reviewed']) => `${n(amount)} ${name} for ${n(gems)} gems`;
+  const price = ({ amount, gems }: Pick<Pack['reviewed'], 'amount' | 'gems'>) =>
+    `${n(amount)} ${name} for ${n(gems)} ${gems === 1 ? 'gem' : 'gems'}`;
   return {
     action: 'treasure-buy',
     label: quote.amount ? `Buy ${price(quote)}` : 'Purchase unavailable',
     disabled: !view.canBuy,
     priced: !!quote.amount,
     values: {
-      line: quote.amount
-        ? GEM_TEXTS.packText.replace('<count>', n(quote.amount)).replace('<resource>', name)
-        : GEM_TEXTS.packLocked,
+      line: view.fillInstead
+        ? collection.partialPurchase.replaceAll('<item>', name).replace('<num>', n(quote.amount))
+        : quote.amount
+          ? GEM_TEXTS.packText.replace('<count>', n(quote.amount)).replace('<resource>', name)
+          : GEM_TEXTS.packLocked,
       wallet: n(view.wallet),
       'after-gems': quote.amount && view.afterGems >= 0 ? n(view.afterGems) : '—',
       stored: shortfallNumber(view.stored),
@@ -173,7 +177,7 @@ export function gemOfferBody(view: View | Pack) {
 }
 
 export function gemFooter(
-  kind: 'shortfall' | 'treasure' | 'speedup',
+  kind: 'shortfall' | 'treasure' | 'speedup' | 'trader',
   action: string,
   label: string,
   content: string,
@@ -187,7 +191,10 @@ export function gemFooter(
     'offer-buy',
     `data-${kind}-primary ${disabled ? 'disabled' : ''} ${priced ? 'data-priced' : ''} aria-label="${html(label)}" aria-describedby="offer-status"`,
   );
-  return `<footer class="${cls}">${cancel}${buy}
+  const dismiss = kind === 'trader'
+    ? button('trader-cancel', html(GEM_TEXTS.cancel), 'offer-secondary', 'autofocus')
+    : cancel;
+  return `<footer class="${cls}">${dismiss}${buy}
     ${button('gem-details', 'Details', 'offer-secondary', 'aria-expanded="false" aria-controls="offer-details"')}
   </footer>`;
 }

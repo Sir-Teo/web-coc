@@ -3,7 +3,7 @@ import { armyFromLink } from './game/army-share';
 import Phaser from 'phaser';
 import './app.css';
 import './game/import-retry';
-import { GameModel } from './game/model';
+import { GameModel, guidedVillage } from './game/model';
 import { OBSTACLES } from './game/obstacles';
 import { VillageScene, prepareHomeArt } from './game/scene';
 import { AudioManager } from './game/audio';
@@ -19,6 +19,7 @@ import {
 import { acquireVillage, SessionUnavailableError } from './game/session';
 import { layoutFromLink } from './game/layout-share';
 import { HUD } from './ui/hud';
+import { offlineDeploymentArt } from './ui/deployment-card';
 import { developerToolsEnabled } from './dev/access';
 import { configureDisplay, displaySize } from './game/display';
 import { correctCappedClock } from './game/capped-clock';
@@ -48,7 +49,7 @@ async function boot() {
       releaseSession();
       throw error;
     }
-    const model = new GameModel(saved);
+    const model = new GameModel(saved ?? guidedVillage());
     const audio = new AudioManager();
     audio.effectsVolume = model.state.settings.effectsVolume ?? 1;
     audio.musicVolume = model.state.settings.musicVolume ?? MUSIC_VOLUME;
@@ -101,6 +102,8 @@ async function boot() {
       if (pendingPreview()?.kind === kind) history.replaceState(null, '');
     };
     scene.onReveal = () => {
+      // The initial render happens under an inert loading screen. Hit-test once it lifts.
+      if (!model.state.tutorial || model.showBuilderHint) hud.markCoachTarget();
       // Keep the URL intact until the preview can be shown and focused. A terrain retry
       // reloads this address and must still have the original link.
       if (!offerSharedLinks()) {
@@ -223,13 +226,17 @@ async function boot() {
     const battlePhase = () =>
       !model.battle ? 'none' : model.battle.finished ? 'finished' : 'active';
     let lastBattlePhase = battlePhase();
+    let lastRaidId = model.state.raidLog?.[0]?.id;
     const screenAwake = new ScreenAwake();
     const stopEconomyTimer = visibleInterval(() => {
       if (!scene.ready) return;
       model.tick(Date.now());
       const phase = battlePhase();
-      const settled = phase !== lastBattlePhase && phase !== 'active';
+      // A short raid can start and return home entirely between timer ticks.
+      const raidId = model.state.raidLog?.[0]?.id;
+      const settled = phase !== 'active' && (phase !== lastBattlePhase || raidId !== lastRaidId);
       lastBattlePhase = phase;
+      lastRaidId = raidId;
       void persist(settled);
       // A live raid or a playing replay (the first-run Goblin raid is one) keeps the
       // phone's screen on; the village and a finished raid's results do not.
@@ -272,7 +279,11 @@ async function boot() {
       if (model.editing) hud.toast(layoutRecovered);
       void saveGame(model.state);
       // After the boot preload, on idle: the worker install must not compete with it.
-      if (!import.meta.env.DEV) registerOfflineSupport();
+      if (!import.meta.env.DEV)
+        registerOfflineSupport(
+          !!model.state.openingMissions && !model.state.goblinRaidSeen,
+          () => [...scene.offlineArmyArt(), ...offlineDeploymentArt(model)],
+        );
     };
     // Structured browser QA surface; no renderer internals in saved data.
     const debug = { model, scene, game, hud, audio };

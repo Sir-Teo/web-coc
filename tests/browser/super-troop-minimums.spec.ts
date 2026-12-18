@@ -1,3 +1,4 @@
+import descriptions from '../../reference/hud/unit-descriptions-19.json' with { type: 'json' };
 import { openVillage } from './open-village';
 import { expect, test } from '@playwright/test';
 
@@ -50,7 +51,10 @@ for (const c of [
           .filter({ has: page.getByText('Boost requirement', { exact: true }) })
           .locator('dd'),
       ).toHaveText(`TH12 · ${c.baseName} level 8`);
-      await expect(page.locator('.troop-info-hero p')).toContainText('Super Troop boost');
+      await expect(page.locator('.troop-info-hero p')).toHaveText(
+        descriptions[c.name as keyof typeof descriptions],
+      );
+      await expect(page.locator('.super-comparison p')).toHaveText(`Level 8 ${c.baseName} is needed.`);
       await expect(page.locator('.troop-info-hero p')).not.toContainText('Barracks level');
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
         c.width,

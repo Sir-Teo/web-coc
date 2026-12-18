@@ -24,3 +24,12 @@ python3 scripts/import-native-helpers.py --check
 ```
 
 This re-downloads the pinned tables, verifies their SHA-256 values and requires the committed JSON to match byte for byte.
+
+## Compare the supplied package
+
+Run `python3 scripts/import-native-helpers.py --check-apk "$APK"` to compare the
+local package with this catalog without downloading or replacing the pinned
+sources. Content version 19.32.20 matches all 34 levels, names, descriptions,
+conversion resources and caps, and the 82,800-second cooldown. The 27 levels
+for the Builder’s Apprentice, Lab Assistant and Alchemist are playable. The
+seven Prospector rows supply the [seasonal exchange preview](../../docs/HELPERS.md#prospector). Live Gold Pass claims remain unavailable.

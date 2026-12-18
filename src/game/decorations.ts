@@ -35,6 +35,7 @@ export const DECORATIONS: Record<DecorationKind, DecorationDef> = Object.fromEnt
 // Hero Banners share placement, collision and editor handling with other non-targetable
 // map objects. They have no Shop entry, inventory count, price or charge effect.
 export const bannerKey = (hero: HeroKind) => 'hero-banner-' + hero;
+export const bannerRadius = (kind: HeroKind) => banners.heroes[kind].guard.AlertRadius / 100;
 export const BANNER_SIZE = Number(banners.flag.Width);
 export interface HeroBanner {
   kind: HeroKind;

@@ -73,9 +73,6 @@
     &:enabled:hover {
       filter: brightness(1.08);
     }
-    &:enabled:active {
-      scale: 0.97;
-    }
   }
   .inventory-tray,
   .inventory-card {
@@ -221,14 +218,28 @@
     gap: 5px;
     align-content: start;
   }
-  .inventory-dual:has(.inventory-sell) {
+  /* Scroll the description and live quote together. Keep both commands
+     fully visible even when the selected item has a long description. */
+  .inventory-card:has(.inventory-dual) {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(52px, 1fr) auto;
+    gap: 4px;
+    padding-block: 5px;
+  }
+  .inventory-reading {
+    display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    .inventory-use {
-      display: contents;
-    }
-    .inventory-use > :not(button) {
-      grid-column: 1/-1;
-    }
+    align-content: start;
+    gap: 6px 12px;
+    overflow: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    padding: 3px;
+  }
+  .inventory-dual {
+    width: min(100%, 390px);
+    justify-self: center;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     button {
       height: clamp(44px, 9cqi, 54px);
     }
@@ -285,6 +296,9 @@
     }
   }
   @container inventory (width < 480px) {
+    .inventory-reading {
+      grid-template-columns: 1fr;
+    }
     .inventory-card {
       grid-template-columns: 1fr;
       font-size: 12px;
@@ -324,12 +338,35 @@
       font-size: 12px;
       padding: 6px;
     }
+    .inventory-reading {
+      grid-template-columns: 1fr;
+      gap: 3px;
+    }
+    .inventory-dual button {
+      height: 44px;
+    }
     .inventory-summary {
       grid-column: 1/-1;
       padding-block: 2px;
     }
     .inventory-tile {
       font-size: 11px;
+    }
+  }
+
+  @media (max-height: 360px) and (orientation: landscape) {
+    .inventory-reading {
+      .inventory-content,
+      .inventory-use {
+        display: contents;
+      }
+      h3 {
+        grid-row: 1;
+      }
+      .inventory-note {
+        grid-row: 2;
+        margin: 2px 0;
+      }
     }
   }
 

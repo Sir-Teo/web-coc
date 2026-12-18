@@ -43,6 +43,20 @@ test('a tray rebuild preserves star feedback, socket order and compact damage pl
     };
   });
   expect(progression).toEqual({ count: 1, same: true, spin: 2000 });
+  const flash = plate.locator('.score-flash');
+  await expect(flash).toHaveCount(1);
+  const glow = await flash.evaluate(async el => {
+    for (const animation of el.getAnimations({ subtree: true })) {
+      animation.pause();
+      animation.currentTime = 67;
+    }
+    const rays = getComputedStyle(el, '::after');
+    const img = new Image();
+    img.src = rays.backgroundImage.split('"')[1];
+    await img.decode();
+    return [rays.mixBlendMode, img.naturalWidth, img.naturalHeight];
+  });
+  expect(glow).toEqual(['plus-lighter', 22 * 64, 64]);
   await expect(page.locator('#star-callout')).toHaveText('Awesome!');
   await expect(plate.locator('img').first()).toHaveAttribute('src', /score-earned.png/);
   await expect(plate.locator('img').last()).toHaveAttribute('src', /score-empty.png/);
@@ -53,6 +67,14 @@ test('a tray rebuild preserves star feedback, socket order and compact damage pl
     }
   });
   await page.screenshot({ path: `${dir}/first-star.png` });
+  const fade = await page.locator('#star-callout b').evaluate(el => {
+    const animation = el.getAnimations()[0];
+    return [600, 1450, 1850, 2000].map(time => {
+      animation.currentTime = time;
+      return Number(getComputedStyle(el).opacity);
+    });
+  });
+  expect(fade).toEqual([1, 0, 0, 0]);
   await page.evaluate(() => {
     const { model, hud } = window.__game;
     model.state.settings.reducedMotion = true;
@@ -64,6 +86,7 @@ test('a tray rebuild preserves star feedback, socket order and compact damage pl
     }
     hud.render();
   });
+  await expect(flash).toHaveCount(0);
   await expect(page.locator('#star-callout')).toHaveText('Excellent!');
   await expect(page.locator('#battle-stars')).toHaveAttribute('data-stars', '2');
   expect(
@@ -166,7 +189,7 @@ test('replay inspection works after deployment with touch and keyboard, and a se
   });
   expect(target.started).toBe(true);
   await expect(page.locator('.battle-clock')).toContainText('Replay ends in:');
-  await expect(page.locator('#battle-timer')).toHaveText('0:03');
+  await expect(page.locator('#battle-timer')).toHaveText('3s');
   await page.touchscreen.tap(target.x, target.y);
   await expect(page.locator('#toast')).toContainText('Cannon');
   await expect(page.locator('#toast')).toContainText('Range');

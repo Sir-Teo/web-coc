@@ -209,3 +209,45 @@ test('Builder Potion reviews the running work and leaves its Book intact', async
     }),
   ).toEqual([0, 3600, 1]);
 });
+
+test('the producer Potion counts all working resource types and rejects a changed roster', async ({
+  page,
+}) => {
+  await page.evaluate(async () => {
+    const { makeBuilding } = await import('/src/game/model.ts');
+    const { model: m, hud } = window.__game;
+    m.townhall!.level = 10;
+    m.state.buildings = m.state.buildings.filter(
+      (b) => !['goldmine', 'collector', 'darkdrill'].includes(b.kind),
+    );
+    const mine = makeBuilding(m.state.nextId++, 'goldmine', 5, 5);
+    const pump = makeBuilding(m.state.nextId++, 'collector', 10, 5);
+    const drill = makeBuilding(m.state.nextId++, 'darkdrill', 15, 5);
+    const busy = makeBuilding(m.state.nextId++, 'goldmine', 20, 5);
+    busy.upgradeEnd = m.clock + 600000;
+    m.state.buildings.push(mine, pump, drill, busy);
+    m.selected = mine.id;
+    m.addMagicItem('resource-potion');
+    m.changed();
+    hud.render();
+  });
+  const control = page.locator('[data-item-role="resources"]');
+  await control.tap();
+  await expect(page.locator('.inventory-question')).toContainText(
+    'Double the production of all 3 collectors for 24h?',
+  );
+  await page.evaluate(() => {
+    const { model: m } = window.__game;
+    m.state.buildings.find((b) => b.kind === 'darkdrill')!.upgradeEnd = m.clock + 30000;
+    m.changed();
+  });
+  await expect(page.locator('.inventory-confirm')).toBeDisabled();
+  await page.locator('.inventory-confirm').dispatchEvent('click');
+  expect(await page.evaluate(() => window.__game.model.magicItemCount('resource-potion'))).toBe(1);
+  await page.locator('.inventory-cancel').tap();
+  await control.tap();
+  await expect(page.locator('.inventory-question')).toContainText('all 2 collectors');
+  await page.locator('.inventory-confirm').tap();
+  await expect(page.locator('[data-collector-boost="active"]')).toContainText('24h');
+  expect(await page.evaluate(() => window.__game.model.magicItemCount('resource-potion'))).toBe(0);
+});

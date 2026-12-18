@@ -15,11 +15,15 @@ import { heroRosterIcon, rosterIcon } from './roster-art';
 type Row = ReturnType<typeof battleLogRow>;
 const art = '/assets/hud-native/v19/';
 
+// Reuse locale data across the history and only load it when a record is shown.
+let calendar: Intl.DateTimeFormat | undefined;
+let time: Intl.DateTimeFormat | undefined;
 function date(at: number) {
   const d = new Date(at);
-  return Number.isFinite(d.getTime())
-    ? `${d.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' })} · ${d.toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' })}`
-    : 'Unknown date';
+  if (!Number.isFinite(d.getTime())) return 'Unknown date';
+  calendar ??= new Intl.DateTimeFormat(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
+  time ??= new Intl.DateTimeFormat(undefined, { hour: '2-digit', minute: '2-digit' });
+  return `${calendar.format(d)} · ${time.format(d)}`;
 }
 
 function rewards(view: Row) {
@@ -36,6 +40,15 @@ function rewards(view: Row) {
     )
     .join('');
   return `<div class="raid-loot">${points}${wallet ? `<div class="raid-wallet" aria-label="Raid loot received">${wallet}</div>` : r.ladder ? '<p>Victory bonuses go to storage.</p>' : '<p>Practice · no army losses or rewards</p>'}</div>`;
+}
+
+function bonusStats({ leagueReward: bonus }: Row['record']) {
+  if (!bonus) return '';
+  const rows = bonus.rows.filter((row) => row.gross).map((row) =>
+    `<li data-log-bonus="${row.kind}">${GEM_TEXTS[row.kind]} +${n(row.received)}${row.lost ? ` · ${n(row.lost)} lost` : ''}</li>`,
+  );
+  if (!rows.length) return '';
+  return `<h4>League Bonus · ${bonus.percent}%${bonus.multiplier > 1 ? ` × ${bonus.multiplier}` : ''}</h4><ul>${rows.join('')}</ul>`;
 }
 
 function lineup(view: Row) {
@@ -84,7 +97,7 @@ function lineup(view: Row) {
     stats: `<section id="raid-stats-${r.id}" class="raid-stats" hidden>
       <h4>${summary}</h4>${details ? `<ul>${details}</ul>` : ''}
       ${r.ladder?.casual ? '<p>Regular battle · No trophy change</p>' : r.ladder ? `<p>Opponent ${n(r.ladder.opponent)} · stake +${n(r.ladder.win)} / −${n(r.ladder.loss)}</p>` : ''}
-      ${cargo}</section>`,
+      ${bonusStats(r)}${cargo}</section>`,
   };
 }
 

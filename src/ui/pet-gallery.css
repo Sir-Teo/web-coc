@@ -10,9 +10,6 @@
   container: pet-shop / inline-size;
 
   background: #eae8e0 padding-box;
-  .modal-header:not(:has(.panel-back-btn)) .panel-heading {
-    padding-left: calc(clamp(44px, 8cqi, 50px) + 2px);
-  }
   .panel-heading h1 {
     transform: translateY(calc(-0.13 * var(--head)));
   }
@@ -51,11 +48,11 @@
       height: 97%;
       object-fit: contain;
     }
-    > div {
+    > :is(div, .pet-job-link) {
       paint-order: stroke fill;
       -webkit-text-stroke: 2.5px #1c2018;
     }
-    > div > small {
+    > :is(div, .pet-job-link) > small {
       display: block;
       font:
         bold clamp(12px, 2.2cqi, 17px)/1.25 'Clash Text',
@@ -63,9 +60,20 @@
       -webkit-text-stroke: 0;
       color: #e2ffda;
     }
-    > div > small:nth-child(2) {
+    > :is(div, .pet-job-link) > small:nth-child(2) {
       margin-top: 5%;
     }
+  }
+  .pet-job-link {
+    cursor: pointer;
+    font: inherit;
+    color: inherit;
+    background: transparent;
+    border: 0;
+    padding: 0;
+    min-height: 44px;
+    text-align: inherit;
+    text-shadow: inherit;
   }
   .pet-working {
     grid-template-columns: 32% minmax(0, 1fr) 27%;
@@ -139,9 +147,6 @@
     text-shadow: inherit;
     border-radius: 10px;
     cursor: pointer;
-    &:active {
-      transform: scale(0.97);
-    }
     &:focus-visible {
       outline: 3px solid #248ade;
       outline-offset: 1px;
@@ -293,7 +298,7 @@
   #modal-root .modal[data-panel='pets']:has(.pet-house-body) .pet-banner {
     margin-block: 5px;
     font-size: 14px;
-    > div > small {
+    > :is(div, .pet-job-link) > small {
       font-size: 12px;
     }
     .pet-job-controls:has(.potion-control) > small {

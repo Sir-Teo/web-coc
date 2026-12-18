@@ -13,6 +13,86 @@ short landscape, leaving more of the recorded battlefield visible. Desktop contr
 retain their text labels. This presentation change adds no recording version.
 
 
+## Defending hero timing and return paths
+
+Version 337 applies to battles with defending heroes. The
+[hero banner importer](../scripts/import-apk-hero-banners.py) verifies
+the attack interval, new-target delay, attack range, alert radius and
+search radius at every level in the supplied package. The
+[guard fields](../reference/hud/hero-banners-19.json) use milliseconds
+and hundredths of a tile.
+
+| Defender | Attack period | New target delay | Range | Alert radius | Search radius |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Barbarian King | 1,200 ms | 0 ms | 1 | 12 | 10 |
+| Archer Queen | 750 ms | 0 ms | 5 | 13 | 10 |
+| Grand Warden | 1,800 ms | 0 ms | 7 | 13 | 10 |
+| Royal Champion | 1,200 ms | 400 ms | 3 | 12 | 10 |
+| Minion Prince | 850 ms | 450 ms | 4.5 | 12 | 10 |
+| Dragon Duke | 1,200 ms | 0 ms | 1.25 | 12 | 10 |
+
+An idle hero can have one attack ready. Waiting longer gives no extra
+hits. On acquisition, the remaining cooldown and new-target delay run
+together. Poison, frost and stun affect the clock. The local simulation
+retains a target inside the alert ring and uses the smaller radius to
+search for a replacement while alerted. This prevents alternating between
+chase and return every step. Changing targets discards the previous path.
+Ground heroes route to the unit or banner center with the shared non-wall
+building list.
+
+The [guard tests](../tests/hero-guard.test.ts) check idle time, replacement,
+thaw and return. In a recorded duel sampled every 50 ms, the defending
+Prince hits at 450 ms in version 337 and 50 ms in version 336. Both
+recordings reproduce their original states through export and backward
+seeks. The APK establishes the values above. Delay overlap, target retention,
+movement and impact timing still need device comparison.
+
+## Target selection after pushback
+
+Version 336 reads `PickNewTargetAfterPushback` from the supplied character data
+for Lava Pups, Ice Hound Pups and the Warden equipment's Lavaloon Pups.
+When an air push or Eagle Artillery displacement ends, a pup drops its building
+or defender target and cancels any unfinished attack. The next update selects
+from the landing position. Recovery and shots in flight are preserved.
+Earlier recordings keep the target. The flag is verified against APK content
+19.32.20. The exact frame of reacquisition still needs a device comparison.
+
+## Friendly proximity for rage abilities
+
+Version 335 applies the [package proximity flags](../reference/troops/research-gaps-19.json)
+to Baby Dragon Tantrum, its squad version and Dragon Duke Royal Rampage.
+An active flying ally can suppress rage while untargetable. The attached
+Angry Jelly on a nearby ground Hero is one example. The 4.5 and 6 tile
+radii remain the same. Versions through 334 retain their original checks.
+The [portable recording tests](../tests/friendly-eligibility.test.ts)
+seek across the Jelly deployment in both versions.
+
+## Yeti damage thresholds
+
+Version 334 uses the [package thresholds](../reference/yeti-recall/README.md)
+at every level. Yeti releases one Yetimite per 1,200 damage taken and Super
+Yeti releases one Electromite per 800. The troop guide and combat simulation
+read the same rule. Earlier recordings keep their original level-specific
+thresholds. Recall still preserves the accumulated damage and the stock
+already released in versions that support it.
+
+## Opening raid
+
+Version 333 marks the opening defense with `tutorialGoblins`. The
+[APK profile](../reference/campaign/opening-raid-19.json) supplies six attackers
+with 1 HP and a speed of 7.5 tiles per second. Ordinary armies and older
+recordings retain regular Goblin stats. The marker travels with a portable
+replay and is independent of the viewer’s Back to village control.
+
+The [importer](../scripts/import-apk-opening-raid.py) follows `step2 defend`
+from missions through NPCs to the character table. It verifies that the shared
+attack and targeting fields match a level 1 Goblin. Landing positions and the
+three waves at 0, 3 and 6 seconds are local choices.
+
+```sh
+python3 scripts/import-apk-opening-raid.py "$APK" --check
+```
+
 ## Entering an active spell
 
 Version 332 reads `APPLY_ACTIVE_SPELLS_FOR_DEPLOYED_TROOPS` from the supplied

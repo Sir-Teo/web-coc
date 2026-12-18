@@ -251,7 +251,7 @@ for (const viewport of [{ width: 390, height: 844 }, { width: 568, height: 320 }
       return { gold: m.state.gold, elixir: m.state.elixir, progress: m.state.nativeCampaign };
     });
     await expect(page.locator('.result-stars')).toHaveAttribute('aria-label', '1 of 3 stars');
-    const next = page.getByRole('button', { name: 'Scout Goblin Outpost', exact: true });
+    const next = page.getByRole('button', { name: 'Next Level · Scout Goblin Outpost', exact: true });
     await expect(next).toBeInViewport({ ratio: 1 });
     await expect(action('raid-again')).toBeInViewport({ ratio: 1 });
     await expect(action('home')).toBeInViewport({ ratio: 1 });

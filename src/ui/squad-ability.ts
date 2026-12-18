@@ -10,7 +10,10 @@ export function squadAbilityText(kind: SquadKind, level: number) {
     case 'shield': return `${value}s invulnerable`;
     case 'invisible': return `${value}s invisible`;
     case 'focus': return 'One shared target';
-    case 'rage': return `+${value}% damage away from other air troops`;
+    case 'rage':
+      if ('attack' in ability && 'radius' in ability)
+        return `+${value}% damage, +${ability.attack}% attack speed · ${ability.radius} tiles from other air troops`;
+      throw new Error('Missing squad rage stats');
     default: throw new Error('Unknown squad ability ' + mode);
   }
 }

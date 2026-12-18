@@ -137,3 +137,13 @@
     height: 72.0000%; transform: scaleX(0.953333);
   }
 }
+#deployment-cards .warden-slot {
+  .warden-stance { left: 56.6875%; top: 80.8962%; width: 38.0284%; height: 20.7976%; }
+  [data-hero-state='ability-ready'] .warden-stance {
+    left: calc(var(--x) + 95 * var(--unit));
+    top: calc(var(--y) + 215 * var(--unit));
+    width: calc(69 * var(--unit));
+    height: calc(50 * var(--unit));
+  }
+  &:has(.warden-swap:not([hidden])) .warden-stance { left: 39.3750%; top: 66.3208%; width: 58.7500%; height: 28.3019%; }
+}

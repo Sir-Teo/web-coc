@@ -1,6 +1,19 @@
+import {
+  applyHelperReview,
+  reviewAssignment,
+  reviewConversion,
+  reviewStop,
+} from '../src/ui/helper-review';
 import { describe, expect, it } from 'vitest';
 import { GameModel, makeBuilding } from '../src/game/model';
-import { alchemistCap, CONVERT_RESOURCES, HELPER_KINDS, helperLevels } from '../src/game/helpers';
+import {
+  alchemistCap,
+  CONVERT_RESOURCES,
+  HELPER_KINDS,
+  helperLevels,
+  startHelperJob,
+  type HelperTarget,
+} from '../src/game/helpers';
 import { conversionQuote, helperSessionPreview, helperTargetDetail } from '../src/ui/helper-hut';
 
 function village(th = 18) {
@@ -108,23 +121,91 @@ describe('Helper Hut display projections', () => {
       m.state.helpers = { [kind]: { level: 4 } };
       const boost = kind === 'builder' ? 'builders' : 'laboratory';
       const extra = kind === 'builder' ? 9 : 23;
-      expect(helperSessionPreview(m, kind, m.clock + 600_000)).toEqual({
+      const target: HelperTarget =
+        kind === 'builder' ? { building: 1, level: 18 } : { research: 'archer', level: 1 };
+      const preview = (seconds: number) =>
+        helperSessionPreview(m, kind, { target, end: m.clock + seconds * 1000 });
+      expect(preview(600)).toEqual({
+        remaining: 600,
         elapsed: 120,
         saved: 480,
         finishes: true,
       });
-      expect(helperSessionPreview(m, kind, m.clock + 100_000_000)).toEqual({
+      expect(preview(100000)).toEqual({
+        remaining: 100000,
         elapsed: 3600,
         saved: 14400,
         finishes: false,
       });
       m.state.boosts = { [boost]: { start: m.clock, applied: m.clock, end: m.clock + 60_000 } };
       const total = (5 + extra) * 60 + 5 * 120;
-      expect(helperSessionPreview(m, kind, m.clock + total * 1000)).toEqual({
+      expect(preview(total)).toEqual({
+        remaining: 900,
         elapsed: 180,
         saved: 720,
         finishes: true,
       });
     });
   }
+});
+
+it('keeps future automatic snacks and recurring sessions out of today’s helper credit', () => {
+  const m = village();
+  const hour = 3600000;
+  const h = (m.state.helpers!.lab = { level: 4 });
+  const target = { research: 'archer', level: 1 } as const;
+  startHelperJob('lab', h, target, m.clock, true);
+  m.state.research = { kind: 'archer', end: m.clock + 40 * hour };
+  m.addMagicItem('study-soup');
+  const original = structuredClone(m.state);
+  const preview = helperSessionPreview(m, 'lab', m.helperJobs('lab')[0]);
+  expect(m.state).toEqual(original);
+  expect(preview).toEqual({ elapsed: 3600, saved: 14400, finishes: false, remaining: 29 * 3600 });
+  const finish = m.clock + preview.remaining * 1000;
+  m.tick(finish - 1);
+  expect(m.state.research?.end).toBe(finish);
+  m.tick(finish);
+  expect(m.state.research).toBeUndefined();
+});
+
+describe('Helper Hut confirmations', () => {
+  it('allows elapsed work but rejects replacement targets and replayed approvals', () => {
+    const m = village();
+    m.state.helpers = { lab: { level: 4 } };
+    m.state.research = { kind: 'archer', end: m.clock + 600000 };
+    const review = () => reviewAssignment(m, 'lab', m.helperJobs('lab')[0], true)!;
+    const replaced = review();
+    m.state.research = { ...m.state.research };
+    expect(applyHelperReview(m, replaced)).toBe(false);
+    const current = review();
+    m.state.research.end -= 1000;
+    expect(applyHelperReview(m, current)).toBe(true);
+    expect(applyHelperReview(m, current)).toBe(false);
+    const stale = reviewStop(m, 'lab')!;
+    const h = m.helper('lab')!;
+    h.job = { ...h.job! };
+    expect(applyHelperReview(m, stale)).toBe(false);
+    const stop = reviewStop(m, 'lab')!;
+    expect(applyHelperReview(m, stop)).toBe(true);
+    expect(h.job.repeat).toBeUndefined();
+    expect(applyHelperReview(m, stop)).toBe(false);
+  });
+
+  it('locks the input and stored output even when maximum conversion was selected', () => {
+    const m = village();
+    m.state.helpers = { alchemist: { level: 1 } };
+    m.state.gold = 100000;
+    m.state.elixir = m.resourceCap('elixir') - 100;
+    const review = reviewConversion(m, 'gold', 'elixir', null)!;
+    expect(review.quote.kept).toBe(100);
+    m.state.elixir++;
+    expect(applyHelperReview(m, review)).toBe(false);
+    expect(m.state.gold).toBe(100000);
+    m.state.elixir--;
+    m.state.gold += 50000;
+    expect(applyHelperReview(m, review)).toBe(true);
+    expect(m.state.gold).toBe(150000 - review.quote.take);
+    expect(m.state.elixir).toBe(m.resourceCap('elixir'));
+    expect(applyHelperReview(m, review)).toBe(false);
+  });
 });

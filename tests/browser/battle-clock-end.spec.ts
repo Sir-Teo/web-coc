@@ -43,7 +43,7 @@ test('a timed result and completed replay show elapsed time, and a rewind restor
 
   const clock = page.locator('.battle-clock');
   await expect(clock).toContainText('Battle ends in:');
-  await expect(page.locator('#battle-timer')).toHaveText('0:01');
+  await expect(page.locator('#battle-timer')).toHaveText('1s');
   await expect(page.locator('.result-modal')).toHaveCount(0);
   await page.evaluate(() => {
     const { model, scene } = window.__game;
@@ -63,5 +63,5 @@ test('a timed result and completed replay show elapsed time, and a rewind restor
 
   await page.locator('[data-action="replay-jump:-10"]').click();
   await expect(clock).toContainText('Replay ends in:');
-  await expect(page.locator('#battle-timer')).toHaveText('0:10');
+  await expect(page.locator('#battle-timer')).toHaveText('10s');
 });
