@@ -290,6 +290,7 @@
 @container log (min-width: 736px) {
   #modal-root .modal[data-panel='battle-log'] {
     .modal-header {
+      margin-inline: -4.65px;
       padding: 0;
       .panel-heading {
         position: absolute;
@@ -301,7 +302,6 @@
       .close-btn {
         width: min(51px, var(--head));
         height: min(51px, var(--head));
-        margin-right: -4.65px;
         margin-bottom: max(0px, calc(var(--head) - 63px));
       }
     }
@@ -383,7 +383,25 @@
     }
   }
 }
-@container log (max-width: 735px) {
+@container log (width < 736px) {
+  #modal-root .modal[data-panel='battle-log'] .modal-header {
+    display: grid;
+    --side: clamp(44px, 8cqi, 50px);
+    grid-template-columns: var(--side) minmax(0, 1fr) var(--side);
+    .panel-heading {
+      grid-area: 1 / 2;
+      place-self: center;
+      width: min(250px, 100%);
+    }
+    .panel-back-btn {
+      grid-area: 1 / 1;
+      width: 100%;
+    }
+    .close-btn {
+      grid-area: 1 / 3;
+    }
+  }
+
   .raid-record {
     .raid-entry {
       grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);

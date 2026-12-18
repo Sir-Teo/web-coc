@@ -50,7 +50,7 @@ export function armyCapacityButton(m: GameModel, kind: 'troops' | 'spells') {
   return button(
     `army-jump:${kind}`,
     `${armyGlyph(kind)}<span>${name}<b>${amount}/${limit}</b></span>`,
-    'army-category',
+    'army-category game-btn stone',
     `data-army-capacity="${kind}" aria-label="${label}" aria-description="${description}" title="${description}" data-capacity-state="${meter.state}" style="--capacity-used:${meter.percent}%"`,
   );
 }
@@ -140,7 +140,9 @@ export function lineupStacks(
         level: m.armySpellLevel(k),
       });
   }
-  return stacks;
+  // Match the troop, spell and siege sections in the expanded overview.
+  const order = { troop: 0, spell: 1, siege: 2, hero: 3 };
+  return stacks.sort((a, b) => order[a.family] - order[b.family]);
 }
 
 /** Keep this row independent of search, unlocks and catalog order changes.

@@ -161,12 +161,6 @@
   border-radius: 8px;
   font-size: clamp(12px, 1.8cqi, 15px);
   line-height: 1.25;
-  progress {
-    height: 9px;
-    width: 100%;
-    min-width: 0;
-    accent-color: #54880d;
-  }
   b { color: #376000; }
   b:empty { display: none; }
 }

@@ -92,9 +92,9 @@
   .village-view #hud .worker-counter {
     --worker-size: clamp(86px, 14vh, 119px);
     position: absolute;
-    top: var(--hud-top);
+    top: calc(var(--hud-top) + (var(--tool-size) - max(44px, var(--worker-size) * 0.47)) / 2);
     left: max(
-      calc(var(--camera-left) + var(--tool-size) + var(--badge-size) + 12px),
+      var(--tools-end),
       calc((100% + var(--edge-l) - var(--edge-r) - var(--worker-size)) / 2)
     );
   }
@@ -102,8 +102,7 @@
   @media (min-width: 670px) {
     .village-view #hud .worker-counter:has(.researcher-count) {
       --research-gap: calc(var(--worker-size) * 0.209);
-      --tools-end: calc(var(--camera-left) + var(--tool-size) + var(--badge-size) + 18px);
-      --wallet-start: calc(100vw - var(--edge-r) - clamp(134px, 29vh, 200px) - 56px);
+      --wallet-start: calc(100vw - var(--edge-r) - var(--wallet-width) - 56px);
       --extra: 0px;
       --worker-size: clamp(
         52px,
@@ -124,25 +123,14 @@
       display: flex;
     }
   }
-  @media (min-width: 871px) {
-    .village-view #hud .coach-banner {
-      top: calc(var(--hud-top) + 60px);
-    }
-  }
   @media (max-width: 669px) {
     .village-view #hud .worker-counter {
       --worker-size: 76px;
-      left: calc((100% + var(--edge-l) - var(--edge-r) - var(--worker-size)) / 2 - 24px);
-      top: calc(var(--hud-top) + var(--profile) + 5px);
     }
+    /* Only the paired counters need a second row on narrow screens. */
     .village-view #hud .worker-counter:has(.researcher-count) {
       left: calc((100% + var(--edge-l) - var(--edge-r)) / 2 - var(--worker-size) - 30px);
-    }
-    .village-view #hud:has(.coach-banner) .worker-counter {
-      left: auto;
-      top: auto;
-      bottom: var(--above-action);
-      right: var(--edge-r);
+      top: calc(var(--hud-top) + var(--profile) + 5px);
     }
   }
 }
@@ -370,21 +358,11 @@
     em.short {
       color: #ffafa2;
     }
-    progress {
-      appearance: none;
-      width: 82px;
-      height: 14px;
-      border: 0;
-      background: url('/assets/hud-native/v19/queue-empty.png') center / 100% 100%;
-    }
-    progress::-webkit-progress-bar {
-      background: none;
-    }
-    progress::-webkit-progress-value {
-      background: url('/assets/hud-native/v19/queue-filled.png') center / 100% 100%;
-    }
-    progress::-moz-progress-bar {
-      background: url('/assets/hud-native/v19/queue-filled.png') center / 100% 100%;
+    .builder-option-facts:has(progress) {
+      justify-self: end;
+      justify-items: center;
+      width: min(82px, 100%);
+      font-variant-numeric: tabular-nums;
     }
   }
   @media (max-width: 364px) {

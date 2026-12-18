@@ -2429,10 +2429,7 @@ body:has(#ui.drawer-open, #ui .battle-enemy, #ui .modal-backdrop) #update-ready 
 .army-filters input,
 .army-filters select {
   min-width: 0;
-  height: 30px;
-  @media (pointer: coarse) and (min-height: 375px) {
-    height: 44px;
-  }
+  height: 44px;
   padding: 0 8px;
   border: 1px solid #c8b98c;
   border-radius: 8px;
@@ -2545,8 +2542,10 @@ body:has(#ui.drawer-open, #ui .battle-enemy, #ui .modal-backdrop) #update-ready 
   display: grid;
   place-items: center;
   padding: 0;
-  background: linear-gradient(#ffe38a, #e6a634);
-  border-color: #8a5a17;
+  background: none;
+  box-shadow: none;
+  border: 0;
+  border-image: url('/assets/hud-native/v19/button-gold.png') 66 30 34 30 fill / 60% 25% 31% 25% stretch;
 }
 
 /* Keyboard map access (M cursor, B building list). */
@@ -4408,11 +4407,6 @@ body:has(#ui.drawer-open, #ui .battle-enemy, #ui .modal-backdrop) #update-ready 
   [data-hero-upgrade-note] {
   color: #915030;
 }
-.hero-hall-upgrade progress {
-  width: 100%;
-  height: 10px;
-  accent-color: #669358;
-}
 .hero-hall-action-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -4914,11 +4908,6 @@ body:has(#ui.drawer-open, #ui .battle-enemy, #ui .modal-backdrop) #update-ready 
   )
   [data-pet-research-note] {
   color: #915030;
-}
-.pet-research-card progress {
-  width: 100%;
-  height: 10px;
-  accent-color: #669358;
 }
 .pet-research-actions {
   display: grid;
@@ -5762,11 +5751,6 @@ body:has(#ui.drawer-open, #ui .battle-enemy, #ui .modal-backdrop) #update-ready 
   display: grid;
   gap: 6px;
   min-width: 0;
-}
-.crafted-job progress {
-  width: 100%;
-  height: 13px;
-  accent-color: #5b873e;
 }
 .crafted-job-actions {
   display: grid;

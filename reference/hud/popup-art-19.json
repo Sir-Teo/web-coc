@@ -1,0 +1,139 @@
+{
+  "textures": {
+    "progress_bars_0.sctx": "dcb62299537a44234c0671a44e724dbf44bffc64314e8affdaa39cb34b9af618",
+    "progress_bars_1.sctx": "d9051b7c74481f993464cda72d5748ccca80ad8401ff747b7ec84712a4d69890",
+    "progress_bars_2.sctx": "fdeffe94e3f5d35659b5d15bc349a5f8e51923e654f9d867c53e5efb236d18ae",
+    "progress_bars_3.sctx": "1197f2752dcdbcb086415ff1c34c5a8a074afd32a9513db3f2a39d649d914940",
+    "progress_bars_4.sctx": "557bcee844e4125d507495107fac62423a9424e2c97f3fa8c5674eed348c59e3",
+    "progress_bars_5.sctx": "b27d082d9b97fa6e76e81ee6657d3800e7409b6dcd0c01ec19a412b6d4d66164",
+    "ui_0.sctx": "116593dceeb92a72ef9066e7ecee035dce6a2ce3373ae21af083d049ef9eee58",
+    "ui_1.sctx": "899036c7b65465ea3c3a9046959dfed6fa684fe7df3b72e785135a79a27bd372",
+    "ui_3.sctx": "3981e7909934d4fb6492ae6c8c2f8de7146b6b6e21194c144586717162c137e0"
+  },
+  "assets": {
+    "main-bg": {
+      "source": {
+        "clip": 1,
+        "cuts": [
+          -7.0,
+          -5.0,
+          7.0,
+          5.0
+        ]
+      },
+      "path": "assets/hud-native/v19/popup-main-bg.png",
+      "size": [
+        138,
+        128
+      ],
+      "sha256": "f22bd1b6fee0b33702867ae1c53c63e22b6a86cf7e9cbff667fdde9b96b9a82e"
+    },
+    "main-fill-green": {
+      "source": {
+        "clip": 3,
+        "cuts": [
+          -1.0,
+          -5.0,
+          1.0,
+          5.0
+        ]
+      },
+      "path": "assets/hud-native/v19/popup-main-fill-green.png",
+      "size": [
+        72,
+        112
+      ],
+      "sha256": "c955220ab8f2e73e6f022adc31042145231b196af4d0b856919bf4aaaa28388f"
+    },
+    "main-highlight": {
+      "source": {
+        "clip": 5,
+        "cuts": [
+          -1.0,
+          -1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "path": "assets/hud-native/v19/popup-main-highlight.png",
+      "size": [
+        54,
+        36
+      ],
+      "sha256": "8fa4b2193681b3bcdb8938983e751103326d09b5f3fbac858f62aecc367c4ce3"
+    },
+    "small-bg": {
+      "source": {
+        "clip": 7,
+        "cuts": [
+          -2.0,
+          -2.0,
+          2.0,
+          2.0
+        ]
+      },
+      "path": "assets/hud-native/v19/popup-small-bg.png",
+      "size": [
+        36,
+        34
+      ],
+      "sha256": "d2902f1d1b9e7c0ad0f5fc001a1338c0f07de0f180dccaa7b793a886d2db7d1e"
+    },
+    "small-fill-green": {
+      "source": {
+        "clip": 9,
+        "cuts": [
+          -1.0,
+          -1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "path": "assets/hud-native/v19/popup-small-fill-green.png",
+      "size": [
+        28,
+        28
+      ],
+      "sha256": "eefd3c40f0c59fc20dd6f4958bed60cde36099087f42aba4d90772bb7425b2c8"
+    },
+    "small-highlight": {
+      "source": {
+        "clip": 11,
+        "cuts": [
+          -1.0,
+          -1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "path": "assets/hud-native/v19/popup-small-highlight.png",
+      "size": [
+        16,
+        16
+      ],
+      "sha256": "807ec01d3cc840aa5fe78bba163af1e6e0cb274db8996eb6ed3a2c33e539873b"
+    },
+    "speech": {
+      "source": 22659,
+      "path": "assets/hud-native/v19/popup-speech.png",
+      "size": [
+        342,
+        183
+      ],
+      "sha256": "765223b72fe843a424ac7d273d504bd2e2b9daf4abe12834760b7b594b7ae85b"
+    },
+    "continue": {
+      "source": 22658,
+      "path": "assets/hud-native/v19/popup-continue.png",
+      "size": [
+        170,
+        64
+      ],
+      "sha256": "55e4802b859e612a74bc3a0c8e43f9fd2eddd82a16d5eb26ea884db37c858860"
+    }
+  },
+  "scenes": {
+    "ui/sc/progress_bars.sc": "c5791d2ffcd541478d3519526dec584d2802d9cfc79f16a429cd46f0c0662f73",
+    "sc/ui.sc": "173525eb0fa6110dfc4d8917ec533e21d2b5b3c276e20d07c108862799daefe4"
+  }
+}

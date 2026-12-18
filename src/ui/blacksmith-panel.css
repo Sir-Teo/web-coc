@@ -1,8 +1,9 @@
 /* Equipment is one workspace. The inventory and inspector share a row when
    there is room, and each becomes a swipeable page on smaller screens. */
 .modal.blacksmith-modal {
-  width: 1040px;
-  height: min(780px, 100%);
+  width: min(1318px, 100%);
+  height: min(660px, 100%);
+  @media (orientation: portrait) { height: min(780px, 100%); }
   container: forge / inline-size;
   display: grid;
   grid-template: auto auto minmax(0, 1fr) auto / minmax(0, 1fr);
@@ -534,7 +535,7 @@
     stretch;
 }
 .equipment-stats tr:has(.stat-bar) {
-  padding-bottom: 13px;
+  padding-bottom: 15px;
 }
 .equipment-stats td {
   display: block;
@@ -575,8 +576,8 @@
 }
 .equipment-stats .stat-bar {
   position: absolute;
-  inset: auto 10px 6px 46px;
-  height: 5px;
+  inset: auto 8px 6px 46px;
+  height: 7px;
 }
 .equipment-scroll > h3 {
   margin-top: 10px;

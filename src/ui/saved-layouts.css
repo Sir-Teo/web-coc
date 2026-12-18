@@ -4,6 +4,7 @@
   width: 904px;
   max-width: 100%;
   max-height: 100%;
+  @media (min-width: 964px) { max-height: min(631px, 100%); }
   container: layouts / inline-size;
   border-width: var(--head) 10px 12px;
   border-image: url('/assets/hud-native/v19/layout-frame.png') 24 fill stretch;
@@ -12,12 +13,12 @@
     align-items: end;
     padding: 0 1px;
     .panel-heading {
-      flex: 0 1 250px;
+      width: min(250px, 100%);
+      justify-self: center;
       background: url('/assets/hud-native/v19/layout-tab.png') center/100% 100% no-repeat;
       display: grid;
       place-items: center;
       height: min(70px, var(--head));
-      margin-right: auto;
     }
     h1 {
       margin: 0;

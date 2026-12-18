@@ -161,12 +161,15 @@
 .troop-stats > .unit-stat {
   grid-column: auto;
   display: grid;
-  grid-template-columns: 34px minmax(0, 1fr);
+  --stat-icon-size: 34px;
+  --stat-gap: 6px;
+  --stat-inset: 9px;
+  grid-template-columns: var(--stat-icon-size) minmax(0, 1fr);
   grid-template-rows: auto auto;
   align-content: center;
   background: url('/assets/hud-native/v19/info-stat.png') center/100% 100% no-repeat;
-  gap: 0 6px;
-  padding: 6px 9px 9px;
+  gap: 0 var(--stat-gap);
+  padding: 6px var(--stat-inset) 9px;
   position: relative;
   min-height: 57px;
 }
@@ -184,14 +187,14 @@
   text-align: left;
   line-height: 1.15;
 }
-.troop-stats > div:has(.unit-meter) {
+.troop-stats > .unit-stat:has(.unit-meter) {
   padding-bottom: 15px;
 }
 .unit-meter {
   position: absolute;
   bottom: 6px;
-  left: 6px;
-  right: 6px;
+  left: calc(var(--stat-inset) + var(--stat-icon-size) + var(--stat-gap));
+  right: var(--stat-inset);
   height: 7px;
   border-radius: 5px;
   overflow: hidden;
@@ -365,9 +368,10 @@
     padding: 3px 4px 5px;
   }
   .troop-stats > .unit-stat {
-    grid-template-columns: 24px minmax(0, 1fr);
-    padding: 4px 5px 7px;
-    gap: 0 4px;
+    --stat-icon-size: 24px;
+    --stat-gap: 4px;
+    --stat-inset: 5px;
+    padding: 4px var(--stat-inset) 7px;
     min-height: 46px;
   }
   .troop-stats dt,

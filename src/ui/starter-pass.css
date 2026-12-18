@@ -419,7 +419,7 @@
 
 .starter-challenge {
   display: grid;
-  grid-template-columns: 70px minmax(0, 1fr) auto;
+  grid-template-columns: 70px minmax(0, 1fr) 86px;
   align-items: center;
   min-width: 0;
   gap: 10px;

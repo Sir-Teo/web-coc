@@ -19,11 +19,16 @@ test('opening coach remains readable and its controls stay out of the wallet at 
   const coach = page.getByRole('region', { name: firstStep });
   const watch = coach.locator('.coach-cannon');
   const skip = coach.getByRole('button', { name: 'Skip', exact: true });
+  await expect(skip).toHaveCSS('border-image-source', /button-stone\.png/);
+  await expect(watch).toHaveCSS('border-image-source', /popup-continue\.png/);
+  expect(await coach.evaluate((el) => getComputedStyle(el, '::before').borderImageSource))
+    .toContain('popup-speech.png');
   for (const [width, height] of [
     [320, 568],
     [568, 320],
     [390, 844],
     [844, 390],
+    [900, 675],
     [1440, 960],
   ]) {
     await page.setViewportSize({ width, height });
@@ -34,11 +39,15 @@ test('opening coach remains readable and its controls stay out of the wallet at 
       expect((await control.boundingBox())!.height).toBeGreaterThanOrEqual(44);
       await expect(control).toBeEnabled();
     }
+    const primary = (await watch.boundingBox())!;
+    const exit = (await skip.boundingBox())!;
+    expect(Math.abs(primary.y - exit.y)).toBeLessThan(1);
+    expect(primary.x + primary.width).toBeLessThan(exit.x);
     const overlapped = await coach.evaluate((el) => {
       const rect = el.getBoundingClientRect();
       return [
         ...document.querySelectorAll<HTMLElement>(
-          '.resource-bar, .resource-plus, .resource-topline',
+          '.player-hud, .resource-bar, .resource-plus, .resource-topline',
         ),
       ].filter((other) => {
         const r = other.getBoundingClientRect();

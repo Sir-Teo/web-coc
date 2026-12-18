@@ -56,6 +56,44 @@ test('the training screen keeps all three tab faces aligned while navigating and
   }
 });
 
+test('Edit Army aligns the starting troops and both rows of editing buttons', async ({ page }) => {
+  await openVillage(page, 'tap');
+  await page.locator('.train-add').tap();
+  for (const [width, height] of [
+    [320, 568],
+    [390, 844],
+    [568, 320],
+    [844, 390],
+    [1200, 800],
+  ]) {
+    await page.setViewportSize({ width, height });
+    const issues = await page.locator('.army-strip').evaluate((strip) => {
+      const bounds = strip.getBoundingClientRect();
+      const problems: string[] = [];
+      for (const control of strip.closest('.drawer-sheet')!.querySelectorAll(
+        '.army-filters input, .army-filters select, .army-tile .troop-info-button, .army-bulk button',
+      )) {
+        const { width, height } = control.getBoundingClientRect();
+        if (width && height && Math.min(width, height) < 44) problems.push('small training control');
+      }
+      for (const tile of [...strip.querySelectorAll('.army-tile')].slice(0, 2)) {
+        const box = tile.getBoundingClientRect();
+        if (box.left < bounds.left || box.right > bounds.right + 1) problems.push('cut off card');
+        const add = tile.querySelectorAll('.add-row button');
+        const remove = tile.querySelectorAll('.remove-row button');
+        for (const i of [0, 1]) {
+          const a = add[i].getBoundingClientRect();
+          const b = remove[i].getBoundingClientRect();
+          if (Math.abs(a.left - b.left) > 1 || Math.abs(a.right - b.right) > 1)
+            problems.push('uneven columns');
+        }
+      }
+      return problems;
+    });
+    expect(issues, `${width} × ${height}`).toEqual([]);
+  }
+});
+
 test('the Army save shortcut finds a free slot and never writes until a slot is chosen', async ({
   page,
 }) => {

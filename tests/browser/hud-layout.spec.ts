@@ -268,6 +268,32 @@ test.describe('dense touch controls', () => {
   });
 });
 
+test('opening village keeps the tutorial controls aligned and reachable', async ({ page }) => {
+  await page.goto('/?lazyart');
+  await expect(page.locator('.coach-banner')).toBeVisible();
+  await expect(page.locator('#loading')).toBeHidden();
+  for (const [width, height] of [[568, 320], [800, 600], [844, 390], [320, 480], [320, 568], [390, 650], [390, 844]]) {
+    await page.setViewportSize({ width, height });
+    await expect.poll(() => obscuredControls(page), { message: `${width}×${height}` }).toEqual([]);
+    const aligned = await page.evaluate(() => {
+      const rect = (selector: string) => document.querySelector(selector)!.getBoundingClientRect();
+      if (innerWidth > innerHeight) {
+        const camera = rect('.camera-toggle');
+        const help = rect('.status-chips [data-action="help"]');
+        const worker = rect('.worker-count');
+        return camera.top === help.top && camera.width === help.width &&
+          Math.abs(worker.top + worker.height / 2 - camera.top - camera.height / 2) < 1;
+      }
+      const awards = rect('.left-tools [data-action="achievements"]');
+      const zoom = rect('.camera-tools [data-action="zoom-in"]');
+      return awards.top === zoom.top && awards.width === zoom.width &&
+        rect('.collect-btn').bottom < rect('.attack-btn').top &&
+        rect('.native-settings-btn').bottom < rect('.shop-btn').top;
+    });
+    expect(aligned, `${width}×${height} opening HUD`).toBe(true);
+  }
+});
+
 test('compact first-run coaching leaves Collect, Shop and Skip actionable', async ({ page }) => {
   await boot(page);
   for (const [width, height] of [

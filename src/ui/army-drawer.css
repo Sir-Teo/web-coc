@@ -10,7 +10,7 @@
     flex: none;
     display: grid;
     grid-template-columns: auto minmax(0, 1fr);
-    gap: 5px 10px;
+    gap: 5px 8px;
     align-items: center;
     padding: 0 0 5px;
   }
@@ -41,12 +41,11 @@
     padding: 4px 12px 8px;
     color: var(--ink);
     text-shadow: none;
-    background: linear-gradient(#fffdf2, #f2dec1);
-    border: 2px solid #3d3024;
+    justify-content: center;
+    background: none;
+    border: 2px solid transparent;
+    border-image: var(--button-face);
     border-radius: 9px;
-    box-shadow:
-      inset 0 2px white,
-      inset 0 -3px #be9f79;
   }
   .army-category > span {
     display: flex;
@@ -77,6 +76,15 @@
   .army-category:is([data-capacity-state='full'], [data-capacity-state='over-capacity']) b {
     color: #8b4827;
   }
+  @media (min-width: 701px) {
+    .army-categories {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+    }
+    .army-filters :is(input, select) {
+      height: 44px;
+    }
+  }
   .army-filters input {
     background: #fffaf0;
     box-shadow: inset 0 2px 1px #b8a88a;
@@ -102,11 +110,13 @@
     flex: none;
     height: 44px;
     padding: 0 10px;
-    background: linear-gradient(#98795b, #684d38);
-    box-shadow:
-      inset 0 2px #ffd99d88,
-      inset 0 -3px #38261b;
-    border: 1px solid #221912;
+    background: none;
+    box-shadow: none;
+    border: 1px solid transparent;
+    border-image: var(--gold-face);
+    text-shadow: 0 1px 2px #412715;
+    -webkit-text-stroke: 2px #412715;
+    paint-order: stroke fill;
     border-radius: 8px;
     font-size: 13px;
     color: white;
@@ -141,6 +151,20 @@
     color: white;
     cursor: pointer;
     isolation: isolate;
+  }
+  /* Separate unit families without splitting the keyboard/scroll order. */
+  .army-chip + .army-chip:is(.spell, .siege, .hero) {
+    &:not(.spell + .spell, .siege + .siege, .hero + .hero) {
+      margin-inline-start: 10px;
+      &::before {
+        content: '';
+        position: absolute;
+        inset: 8% auto 8% -9px;
+        width: 2px;
+        background: #948a82;
+        pointer-events: none;
+      }
+    }
   }
   .army-chip.spell {
     background-image: url('/assets/hud-native/v19/army-spell-card.png');
@@ -238,9 +262,10 @@
     outline-offset: -3px;
   }
   .modern-army-actions {
-    min-width: clamp(174px, 21vw, 224px);
-    width: clamp(174px, 21vw, 224px);
+    min-width: var(--army-tools-width);
+    width: var(--army-tools-width);
     padding-right: 9px;
+    margin-right: 0;
     border-right: 2px solid #b7a78c;
   }
   .modern-army-actions .game-btn {
@@ -260,15 +285,18 @@
   .drawer-foot.army-over-capacity {
     background: #803d26;
   }
-  @media (min-width: 701px) and (max-width: 1049px) {
-    .modern-army-actions .game-btn:not([data-action='clear-army']) {
+  @media (min-width: 701px) {
+    .modern-army-actions .game-btn {
       flex-direction: column;
       gap: 1px;
       padding: 3px 0 5px;
       font-size: 10px;
+      @media (min-height: 551px) {
+        min-height: 60px;
+        font-size: clamp(10px, 1vw, 12px);
+      }
     }
-    .modern-army-actions .game-btn .village-icon,
-    .modern-army-actions .game-btn > svg {
+    .modern-army-actions .game-btn :is(.village-icon, .army-glyph, svg) {
       width: 21px;
       height: 21px;
     }
@@ -306,12 +334,17 @@
       gap: 4px;
     }
     .modern-army-actions {
-      min-width: 105px;
-      width: 105px;
       gap: 4px;
     }
     .modern-army-actions .game-btn {
       font-size: 10px;
+      @media (orientation: portrait) and (min-height: 650px) {
+        min-height: 58px;
+        :is(.village-icon, .army-glyph, svg) {
+          width: 25px;
+          height: 25px;
+        }
+      }
     }
     .modern-army-actions .village-icon {
       width: 20px;
@@ -342,10 +375,21 @@
       grid-row: 4;
     }
   }
+  @media (max-width: 345px) and (orientation: portrait) {
+    .modern-army-actions {
+      padding-right: 0;
+      border-right: none;
+    }
+    .army-filters input::placeholder { font-size: 13px; }
+  }
   @media (max-height: 550px) {
     .army-head {
       row-gap: 4px;
       padding-bottom: 4px;
+      @media (max-height: 350px) {
+        row-gap: 2px;
+        padding-bottom: 2px;
+      }
     }
     .army-chip {
       width: 44px;
@@ -353,6 +397,7 @@
     }
     .army-overview-chips {
       min-height: 48px;
+      @media (max-height: 350px) { min-height: 44px; padding-block: 0; }
     }
     .army-overview-bar {
       padding-block: 0;
@@ -360,8 +405,9 @@
   }
   @media (max-height: 400px) and (min-width: 701px) {
     .modern-army-actions {
-      width: 218px;
-      min-width: 218px;
+      gap: 4px;
+      .army-action-label { display: none; }
+      .army-action-compact { display: block; }
     }
     .modern-army-actions .village-icon {
       height: 19px;
@@ -374,8 +420,6 @@
   }
   @media (max-width: 700px) and (max-height: 450px) {
     .modern-army-actions {
-      width: 150px;
-      min-width: 150px;
       grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: 4px;
       padding-right: 5px;
@@ -412,9 +456,11 @@
         padding: 2px 0;
       }
     }
-    @container training (min-height: 96px) {
+    @container training (min-height: 92px) {
       .modern-army-actions {
-        grid-template-columns: repeat(3, 48px);
+        grid-template-columns: repeat(3, 44px);
+        gap: 2px;
+        padding-right: 2px;
       }
     }
   }

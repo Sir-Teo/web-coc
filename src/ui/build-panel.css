@@ -689,21 +689,17 @@
   width: 44px;
   height: 44px;
   border-radius: 10px;
-  border: 2px solid #342720;
-  background: linear-gradient(#fffdf2, #efdab0);
-  box-shadow:
-    inset 0 -4px #c1a06b,
-    inset 0 1px white;
+  border: 2px solid transparent;
+  background: none;
+  border-image: var(--stone-face);
+  box-shadow: none;
 }
 .build-filter-toggle .village-icon {
   width: 29px;
   height: 29px;
 }
 .build-filter-toggle[data-filtered='true'] {
-  background: linear-gradient(#dcf787, #8ac429);
-  box-shadow:
-    inset 0 -4px #67931a,
-    inset 0 1px white;
+  border-image: var(--gold-face);
 }
 .build-filter-toggle[data-filtered='true']::after {
   content: '✓';
@@ -759,16 +755,16 @@
     padding: 3px 1px 5px;
     gap: 3px;
     font-size: 12px;
-    background: linear-gradient(#fffef5, #ede3ce);
-    border: 2px solid #806f56;
+    background: none;
+    border: 2px solid transparent;
+    border-image: var(--stone-face);
     color: #402e1c;
     text-shadow: none;
-    box-shadow: inset 0 -3px #b5a58c;
+    -webkit-text-stroke: 0;
+    box-shadow: none;
   }
   fieldset button[aria-pressed='true'] {
-    background: linear-gradient(#ffe999, #ffbd28);
-    border-color: #814a1a;
-    box-shadow: inset 0 -3px #d68020;
+    border-image: var(--gold-face);
   }
   fieldset button[data-action='build-choice:reverse'] {
     flex: 0 0 46px;

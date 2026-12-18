@@ -1,3 +1,8 @@
+:root {
+  --stone-face: url('/assets/hud-native/v19/button-stone.png') 60 28 38 28 fill / 60% 14px 38% 14px stretch;
+  --gold-face: url('/assets/hud-native/v19/button-gold.png') 66 30 34 30 fill / 66% 15px 30% 15px stretch;
+}
+
 /* The grid comes from ui.sc. A panel with a dedicated button sprite can
    still reset the border and supply its own face. */
 .game-btn {

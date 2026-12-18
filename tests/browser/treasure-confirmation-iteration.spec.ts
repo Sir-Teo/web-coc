@@ -351,6 +351,11 @@ test('Treasure uses a centered gem button and keeps storage details current whil
   await details.tap();
   const before = panel(page).getByRole('progressbar', { name: 'Storage before purchase' });
   const after = panel(page).getByRole('progressbar', { name: 'Storage after purchase' });
+  const currentTrack = (await before.boundingBox())!;
+  const projectedTrack = (await after.boundingBox())!;
+  expect(currentTrack.width).toBeGreaterThan(0);
+  expect(projectedTrack.x).toBeCloseTo(currentTrack.x);
+  expect(projectedTrack.width).toBeCloseTo(currentTrack.width);
   await expect(before).toHaveAttribute('value', '0');
   await expect(after).toHaveAttribute('value', String(q.amount));
   await page.evaluate(() => {

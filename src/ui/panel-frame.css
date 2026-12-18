@@ -408,6 +408,8 @@
    Tab strips and charge progress have their own header layouts. */
 #modal-root
   .modal:is(
+    [data-panel='layouts'],
+    [data-panel='trader-review'],
     [data-panel='builders'],
     [data-panel='research-queue'],
     [data-panel='blacksmith'],
@@ -430,7 +432,7 @@
     [data-panel='practice-restart']
   )
   .modal-header:not(:has(.hall-tabs)) {
-  --side: clamp(44px, 8cqi, 50px);
+  --side: var(--header-control-size, clamp(44px, 8cqi, 50px));
   display: grid;
   grid-template-columns: var(--side) minmax(0, 1fr) var(--side);
   .panel-badge {
@@ -478,4 +480,54 @@
       }
     }
   }
+}
+
+/* The main progress grid is 32 units high with a 28-unit fill. Keep
+   the horizontal caps independent of the amount and track length. */
+.modal progress:not([hidden]) {
+  appearance: none;
+  display: block;
+  width: 100%;
+  min-width: 0;
+  height: 14px;
+  border: 0;
+  padding: 1px;
+  border-radius: 5px;
+  background: #4d4540;
+  border-image: url('/assets/hud-native/v19/popup-main-bg.png') 44 41 fill / 5px stretch;
+  --meter-fill: url('/assets/hud-native/v19/popup-main-fill-green.png') 36 32 fill / 4px stretch;
+  --meter-gloss: url('/assets/hud-native/v19/popup-main-highlight.png') center top / 100% 35% no-repeat;
+}
+.modal progress::-webkit-progress-bar {
+  background: none;
+}
+.modal progress::-webkit-progress-value {
+  background: var(--meter-gloss);
+  border-image: var(--meter-fill);
+}
+.modal progress::-moz-progress-bar {
+  background: var(--meter-gloss);
+  border-image: var(--meter-fill);
+}
+
+/* Narrow capacity and challenge tracks use the small variant. */
+.modal :is(.cargo-meter, .starter-challenge .journey-bar) {
+  display: block;
+  height: 10px;
+  padding: 1px;
+  border: 0;
+  border-radius: 4px;
+  background: #51433a;
+  border-image: url('/assets/hud-native/v19/popup-small-bg.png') 9 10 fill / 3px stretch;
+  box-shadow: none;
+  overflow: hidden;
+  > i {
+    background: url('/assets/hud-native/v19/popup-small-highlight.png') center top / 100% 40% no-repeat;
+    border-image: url('/assets/hud-native/v19/popup-small-fill-green.png') 10 fill / 3px stretch;
+    box-shadow: none;
+  }
+}
+.modal .practice-cargo-summary[data-capacity-state='over'] .cargo-meter i {
+  border-image: none;
+  background: #ad633d;
 }

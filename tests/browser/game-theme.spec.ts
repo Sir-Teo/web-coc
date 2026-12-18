@@ -93,9 +93,8 @@ for (const [width, height] of [
     const armyShortcuts = army.locator('.army-action-compact');
     await expect(armyShortcuts).toHaveCount(6);
     await expect(army.getByRole('tab')).toHaveCount(3);
-    if (width <= 700) {
-      // Iteration 04 retains captions on narrow landscape and smaller phones,
-      // not just tall portrait phones. Check every label, not just the first.
+    if (width <= 700 || height <= 400) {
+      // Short landscape drawers also use the compact captions.
       for (const shortcut of await armyShortcuts.all()) await expect(shortcut).toBeVisible();
       await expect(army.getByRole('tab', { name: 'Saved Recipes', exact: true })).toBeVisible();
     } else {

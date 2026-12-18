@@ -97,8 +97,7 @@
   .camera-tools,
   .army-tray,
   .edit-toolbar,
-  .placement-banner,
-  .coach-banner
+  .placement-banner
 ),
 #toast {
   background: var(--ui-enamel);
@@ -112,7 +111,6 @@
 }
 
 .status-chips button span,
-.coach-banner small,
 .placement-banner small {
   color: var(--ui-on-dark-muted);
 }
@@ -1231,6 +1229,9 @@
   min-width: 0;
 }
 .building-list-item {
+  border-image: var(--stone-face);
+  background: none;
+  box-shadow: none;
   min-width: 0;
   min-height: 72px;
   display: grid;
@@ -1402,9 +1403,8 @@
   width: 100%;
 }
 .info-job-progress {
-  width: min(100%, 320px);
-  height: 10px;
-  accent-color: #4c882c;
+  max-width: 320px;
+  margin-inline: auto;
 }
 
 /* Town Hall ladder: readable tier navigation, actual village state and catalog entry limits. */
@@ -1523,11 +1523,6 @@
   padding: 7px;
   background: #f1e6ca;
   border-radius: 8px;
-}
-.progression-overview progress {
-  width: 100%;
-  height: 8px;
-  accent-color: #487b35;
 }
 .progression-locate {
   min-height: 44px;

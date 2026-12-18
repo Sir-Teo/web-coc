@@ -351,7 +351,7 @@
   @media (min-width: 824px) and (min-height: 624px) {
     border-image-slice: 67 10 13 fill;
     .modal-header {
-      padding-right: 0;
+      padding-inline: 0;
       .panel-heading { translate: 0 4px; }
     }
     .size-body {

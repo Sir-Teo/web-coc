@@ -39,6 +39,10 @@
 }
 #ui:has(.coach-banner) #drawer:has(> [data-drawer='army']) {
   --top-gap: calc(76px + env(safe-area-inset-top));
+  @media (max-height: 350px) {
+    --top-gap: calc(74px + env(safe-area-inset-top));
+    .army-strip { padding-block: 2px; }
+  }
   &::before {
     top: var(--top-gap);
   }
@@ -49,11 +53,7 @@
     --top-gap: calc(53px + env(safe-area-inset-top));
     /* Keep the live notice and both editing rows above the home indicator. */
     @media (max-width: 700px) {
-      --top-gap: calc(48px + env(safe-area-inset-top));
-      .army-head {
-        row-gap: 2px;
-        padding-bottom: 2px;
-      }
+      --top-gap: calc(26px + env(safe-area-inset-top));
       .army-strip {
         padding-block: 2px;
       }
@@ -73,6 +73,23 @@
   animation: none;
 }
 #drawer .drawer-sheet[data-drawer='army'] {
+  container-type: inline-size;
+  --army-tools-width: clamp(174px, 21vw, 224px);
+  @media (max-width: 700px) {
+    --army-tools-width: 105px;
+    @media (max-height: 450px) and (orientation: landscape) {
+      --army-tools-width: 155px;
+      @media (max-height: 350px) {
+        --army-tools-width: 139px;
+      }
+    }
+    @media (max-width: 345px) and (orientation: portrait) {
+      --army-tools-width: 92px;
+    }
+  }
+  @media (min-width: 701px) and (max-height: 400px) {
+    --army-tools-width: 198px;
+  }
   .army-strip {
     flex: 1;
     margin-inline: 0;
@@ -84,17 +101,20 @@
     }
   }
   .army-categories {
-    margin-left: 5px;
+    margin-left: 8px;
   }
   .army-filters {
-    margin-right: 5px;
+    margin-right: 8px;
   }
   .army-overview-bar {
-    margin-inline: 5px;
+    margin-inline: 8px;
   }
   @media (max-width: 700px) {
     .army-filters {
-      margin-left: 5px;
+      margin-left: 8px;
+    }
+    @media (orientation: portrait) {
+      .army-categories { margin-right: 8px; }
     }
     @media (orientation: landscape) {
       .army-overview-bar {
@@ -107,6 +127,27 @@
   flex: 1;
   min-height: 0;
 }
+/* The status message has a dedicated row above the tabs even when the
+   home indicator and siege reserve are both present. */
+@media (max-height: 350px) and (max-width: 700px) {
+  #ui:has(#drawer:not([inert]) > [data-drawer='army']):not(:has(.coach-banner, .modal-backdrop)) #toast.show {
+    --notice: calc(100% - env(safe-area-inset-left) - env(safe-area-inset-right) - 12px);
+    max-width: var(--notice);
+    width: max-content;
+    top: calc(1px + env(safe-area-inset-top));
+    inset-inline: env(safe-area-inset-left) env(safe-area-inset-right);
+    margin-inline: auto;
+    padding: 3px 8px;
+    font-size: 11px;
+    line-height: 13px;
+    transform: none;
+  }
+  :is(.army-head, .training-window) .training-header {
+    padding-top: 0;
+    border-bottom-width: 1px;
+  }
+}
+
 /* training_screen_2025. The first face is 392 units wide. Both recipe
    faces use the same 348-unit art. Keep their centers fixed on tab change. */
 .training-window .modal-header {
@@ -180,6 +221,8 @@
 }
 .training-tab:first-child[aria-selected='true'] {
   margin-right: var(--save);
+  /* Balance the label on the full face when Save has enough room. */
+  padding-left: clamp(0px, 100cqi - 370px, var(--save));
 }
 .training-tab:first-child[aria-selected='true']::before {
   content: none;

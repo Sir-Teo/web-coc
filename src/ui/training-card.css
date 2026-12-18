@@ -2,7 +2,7 @@
    tray leaves room and reserve a whole column for a Super Troop offer. */
 #drawer .army-strip {
   --card-width: 112px;
-  --bulk-height: 26px;
+  --bulk-height: 44px;
   display: grid;
   grid-auto-flow: column;
   /* Count rows at the normal card height, then let full or locked cards
@@ -27,20 +27,32 @@
   .army-actions {
     align-self: start;
   }
+  @media (pointer: fine) and (orientation: portrait) {
+    --bulk-height: 26px;
+  }
   @media (pointer: coarse) {
-    --bulk-height: 44px;
     --card-width: 108px;
     grid-template-rows: repeat(auto-fill, minmax(max-content, 254px));
   }
   @media (max-height: 550px) {
     --card-width: 92px;
     padding-block: 4px;
-    @media (pointer: fine) {
-      --bulk-height: 31px;
+  }
+  @media (min-width: 701px) and (min-height: 551px) {
+    /* Fit whole columns within the actual drawer, including split views. */
+    @supports (width: calc(1px * round(1px / 1px, 1))) {
+      --available: calc(100cqw - 16px - var(--army-tools-width));
+      --columns: max(1, round(nearest, var(--available) / 120px, 1));
+      --card-width: clamp(100px, var(--available) / var(--columns) - 8px, 120px);
     }
   }
   @media (max-width: 700px) and (orientation: portrait) {
-    --card-width: clamp(104px, 27vw, 108px);
+    /* Leave two complete troop columns beside the tools on phones. */
+    --card-width: clamp(96px, (100cqw - var(--army-tools-width) - 32px) / 2, 120px);
+    @media (max-width: 345px) {
+      --card-width: clamp(96px, (100cqw - var(--army-tools-width) - 24px) / 2, 112px);
+      column-gap: 4px;
+    }
   }
 }
 .army-tile {
@@ -162,16 +174,11 @@
     position: absolute;
     top: 0;
     right: 0;
-    width: min(38px, 38%);
-    height: min(38px, 38%);
+    width: 44px;
+    height: 44px;
     padding: 0;
     border-radius: 8px;
     background: var(--info, url('/assets/hud-native/v19/training-info.png')) no-repeat;
-    @media (pointer: coarse) {
-      /* Leave the portrait center free for training even on the tutorial cards. */
-      width: min(44px, 48%);
-      height: 44px;
-    }
     &:hover {
       filter: brightness(1.1);
     }
@@ -219,14 +226,15 @@
     }
   }
   .army-bulk {
-    display: flex;
-    gap: 4px;
+    display: grid;
+    grid-template-columns: 44px minmax(44px, 1fr);
+    gap: 8px;
+    button:only-child { grid-column: 1 / -1; }
     button {
       display: flex;
       align-items: center;
       justify-content: center;
       gap: 2px;
-      flex: 1;
       min-width: 44px;
       min-height: var(--bulk-height);
       padding: 2px;
@@ -234,12 +242,9 @@
       line-height: 1;
     }
     .train-extra[data-army-fill] {
-      flex: 1.8;
+      white-space: normal;
       font-size: 10px;
       letter-spacing: -0.2px;
-    }
-    &.remove-row {
-      gap: 8px;
     }
   }
   .boost-left {
@@ -247,9 +252,7 @@
     font-size: 11px;
   }
   .shop-buy {
-    @media (pointer: coarse) {
-      min-height: 44px;
-    }
+    min-height: 44px;
     white-space: normal;
     min-width: 0;
   }
@@ -290,6 +293,23 @@
     }
   }
 }
+/* Fit the portrait beside two 44px actions and their 8px gap. */
+@media (max-height: 550px) and (min-width: 568px) {
+  .army-tile {
+    --columns: 2;
+    @media (min-width: 808px) { --columns: 3; }
+    --tile-width: clamp(
+      192px,
+      (100cqw - 16px - var(--army-tools-width)) / var(--columns) - 8px,
+      204px
+    );
+    --card-width: min(92px, var(--tile-width) - 100px);
+    grid-template-columns: var(--card-width) minmax(
+      96px, calc(var(--tile-width) - var(--card-width) - 4px)
+    );
+    column-gap: 4px;
+  }
+}
 /* A live notice and safe insets can take a row out of the training strip.
    Keep editing buttons above the stats even when the notice disappears. */
 @media (max-height: 400px), (max-width: 350px) and (max-height: 600px) {
@@ -302,10 +322,6 @@
 }
 @media (max-height: 355px) {
   .army-tile {
-    @media (pointer: fine) {
-      --card-width: 84px;
-      --bulk-height: 28px;
-    }
     h3 {
       min-height: 14px;
       font-size: 10px;
@@ -315,24 +331,23 @@
     }
   }
   #ui:has(#toast.show) .army-tile {
-    /* Keep housing and the level badge inside the shortened scrollport. */
-    --card-width: clamp(68px, 23vh, 80px);
-    .army-bulk {
-      --bulk-height: 38px;
-      order: -1;
+    /* A one-line heading and two editing rows fit the 99px safe area. */
+    row-gap: 0;
+    h3 {
+      min-height: 11px;
+      line-height: 11px;
     }
   }
 }
 
-/* At 320px high the coach and the two-line header leave only 56px
-   for the highlighted portrait. The coach already explains preparation. */
+/* The coach already explains preparation. Give that footer space to the portrait. */
 @media (max-height: 370px) {
   #ui:has(.coach-banner) .drawer-sheet[data-drawer='army'] {
     .drawer-foot:not(:has(button, .army-footer-status)) {
       display: none;
     }
     .army-tile {
-      --card-width: 74px;
+      --card-width: 92px;
     }
     .army-prepared-count {
       font-size: 8px;
