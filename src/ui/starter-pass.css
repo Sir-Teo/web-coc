@@ -27,8 +27,10 @@
     left: calc(50% - 22px);
   }
 }
-@media (min-width: 568px) and (min-aspect-ratio: 4/3) {
+@media (min-width: 568px) and (min-aspect-ratio: 4/3),
+       (min-width: 480px) and (height < 480px) {
   #hud .starter-launch {
+    top: auto;
     left: calc(100% + var(--pass-gap));
     bottom: calc(var(--action-size) * 3.25 / 126);
     width: var(--pass-size);

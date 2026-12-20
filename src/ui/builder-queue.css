@@ -68,7 +68,7 @@
     }
   }
 }
-@media (max-width: 700px) and (aspect-ratio < 4/3) {
+@media (max-width: 700px) and (aspect-ratio < 4/3) and ((width < 480px) or (min-height: 480px)) {
   #hud .village-status {
     left: var(--hud-left);
     top: 91px;
@@ -88,7 +88,8 @@
     }
   }
 }
-@media (min-width: 568px) and (min-aspect-ratio: 4/3) {
+@media (min-width: 568px) and (min-aspect-ratio: 4/3),
+       (min-width: 480px) and (height < 480px) {
   .village-view #hud .worker-counter {
     --worker-size: clamp(86px, 14vh, 119px);
     position: absolute;
@@ -127,7 +128,13 @@
     .village-view #hud .worker-counter {
       --worker-size: 76px;
     }
-    /* Only the paired counters need a second row on narrow screens. */
+    /* Below 568px the wallet also crowds a lone builder counter. */
+    @media (width < 568px) {
+      .village-view #hud .worker-counter {
+        left: calc(50% - var(--worker-size) / 2);
+        top: calc(var(--hud-top) + var(--profile) + 5px);
+      }
+    }
     .village-view #hud .worker-counter:has(.researcher-count) {
       left: calc((100% + var(--edge-l) - var(--edge-r)) / 2 - var(--worker-size) - 30px);
       top: calc(var(--hud-top) + var(--profile) + 5px);

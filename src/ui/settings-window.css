@@ -206,6 +206,7 @@
   }
   [data-settings-save-state='failed'],
   .settings-rollback,
+  [data-settings-offline='failed'] [role='status'],
   [data-settings-offline='partial'] [role='status'] {
     color: #72341d;
     background: #f7d7b8;

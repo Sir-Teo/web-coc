@@ -204,3 +204,13 @@ it('inserts a recipe at its destination and moves the associated undo history', 
   expect(m.state.army).toEqual(army);
   expect(validateSave(m.state)).toBe(true);
 });
+
+it('only offers recipes whose siege machines are attainable at that Town Hall', () => {
+  const unavailable = [];
+  for (let th = 10; th <= 17; th++) {
+    const m = village(th);
+    for (const recipe of armyRecipesFor(th))
+      if (!m.armyRecipes.includes(recipe)) unavailable.push([th, recipe.name]);
+  }
+  expect(unavailable).toEqual([[11, 'Mass Dragons'], [12, 'Miner-a-rama!']]);
+});

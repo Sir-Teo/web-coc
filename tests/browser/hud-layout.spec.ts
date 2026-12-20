@@ -5,6 +5,12 @@ import { useDevelopedVillage } from './developed-village';
 const sizes = [
   [320, 480],
   [320, 568],
+  [480, 320],
+  [500, 350],
+  [550, 350],
+  [550, 381],
+  [500, 414],
+  [560, 432],
   [568, 320],
   [667, 375],
   [700, 390],
@@ -64,7 +70,15 @@ for (const developed of [false, true]) {
   }) => {
     test.setTimeout(60000);
     await boot(page);
-    if (developed) await useDevelopedVillage(page);
+    if (developed) {
+      await useDevelopedVillage(page);
+      await page.evaluate(() => {
+        const { model, hud } = window.__game;
+        model.state.dark = 100000;
+        model.changed();
+        hud.render();
+      });
+    }
     for (const [width, height] of sizes) {
       await page.setViewportSize({ width, height });
       await expect
@@ -84,7 +98,7 @@ for (const developed of [false, true]) {
         const issues: string[] = [];
         const same = (...values: number[]) => Math.max(...values) - Math.min(...values) <= 1;
         if (!same(...groups.flatMap((r) => [r.width, r.height]))) issues.push('unequal squares');
-        if (matchMedia('(min-width: 568px) and (min-aspect-ratio: 4/3)').matches) {
+        if (matchMedia('(min-width: 568px) and (min-aspect-ratio: 4/3), (min-width: 480px) and (height < 480px)').matches) {
           if (!same(awards.left, log.left, box('.attack-btn').left)) issues.push('left edge');
           if (!same(store.right, edit.right, settings.right, box('.shop-btn').right))
             issues.push('right edge');
@@ -457,4 +471,21 @@ test.describe('Campaign loot with compact battle controls', () => {
     await surrender.tap();
     await expect(page.locator('[data-action="end"]')).toBeVisible();
   });
+});
+
+test('compact Settings opens at its center with all four resources visible', async ({ page }) => {
+  await boot(page);
+  await useDevelopedVillage(page);
+  await page.setViewportSize({ width: 550, height: 350 });
+  await page.evaluate(() => {
+    const { model, hud } = window.__game;
+    model.state.dark = 100000;
+    model.changed();
+    hud.render();
+  });
+  const settings = page.locator('#hud [data-action="settings"]');
+  await expect(settings).toBeVisible();
+  const box = (await settings.boundingBox())!;
+  await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+  await expect(page.getByRole('dialog', { name: 'Settings' })).toBeVisible();
 });

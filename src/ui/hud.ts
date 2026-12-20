@@ -5939,7 +5939,7 @@ export class HUD {
         break;
       }
       case 'offline-retry':
-        if (offlineStatus() === 'partial' && !retryOfflineWarm()) this.toast('Offline storage is not ready. Try again when the connection is available.');
+        if ((offlineStatus() === 'partial' || offlineStatus() === 'failed') && !retryOfflineWarm()) this.toast('Offline storage is not ready. Try again when the connection is available.');
         this.render();
         break;
       case 'import-cancel':
@@ -6108,8 +6108,7 @@ export class HUD {
     this.presetNames.clear();
     this.recipeEditor = undefined;
     this.model.returnHome();
-    this.model.resumeEditor();
-    this.model.tick(Date.now());
+    this.model.initializeVillage();
     applyMotionPreference(this.model);
     this.audio.effectsVolume = data.settings.effectsVolume ?? 1;
     this.audio.musicVolume = data.settings.musicVolume ?? MUSIC_VOLUME;
@@ -7874,9 +7873,7 @@ export class HUD {
       );
     if (isGearable(b.kind) && !b.geared) {
       const quote = gearUpQuote(b.kind);
-      const geared = m.state.buildings.filter(
-        (v) => v.kind === b.kind && (v.geared || v.improving === 'gearup'),
-      ).length;
+      const geared = m.gearUpCount(b.kind);
       if (quote && b.level >= quote.level && geared < quote.limit)
         html += this.contextPaidButton('gearup', `gear-up:${b.id}`, 'Gear Up', quote);
     }

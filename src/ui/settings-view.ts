@@ -48,6 +48,7 @@ export function settingsSaveStatus(ok: boolean | undefined) {
 
 export function offlineSettingsView(status: OfflineStatus) {
   if (status === 'unsupported') return { state: status, title: 'Offline unavailable', detail: 'Offline play is not available in this browser session.', retry: false };
+  if (status === 'failed') return { state: status, title: 'Offline setup failed', detail: 'Check your connection and retry to enable offline play.', retry: true };
   if (status === 'preparing') return { state: status, title: 'Preparing offline play…', detail: 'The game is storing the art loaded in this session.', retry: false };
   const scope = 'Your village and art you have already seen are saved; unvisited campaign villages need a connection.';
   if (status === 'ready') return { state: status, title: 'Ready offline', detail: scope, retry: false };

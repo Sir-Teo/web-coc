@@ -155,7 +155,8 @@
 
 /* Keep the village open between the two corner actions. Editors, combat,
    and portrait have separate tool and tray requirements. */
-@media (min-width: 568px) and (min-aspect-ratio: 4/3) {
+@media (min-width: 568px) and (min-aspect-ratio: 4/3),
+       (min-width: 480px) and (height < 480px) {
   #ui.village-view {
     --edge-l: max(var(--hud-left), 2.1vw);
     --edge-r: max(var(--hud-right), 2.1vw);
@@ -489,7 +490,7 @@
 
 /* In portrait the camera is always open. Align both sides to the same
    grid between the wallet and the Battle and Build corners. */
-@media (aspect-ratio < 4/3), (max-width: 567px) {
+@media ((aspect-ratio < 4/3) or (max-width: 567px)) and ((width < 480px) or (min-height: 480px)) {
   #ui.village-view:not(:has(.building-context, .placement-banner)) #hud,
   #ui.village-view:has(.coach-banner):has(.placement-banner) #hud {
     --tool-size: clamp(44px, 5.6vh, 56px);

@@ -35,9 +35,10 @@ function loadedPaths() {
 /**
  * What offline play can rely on right now: 'unsupported' (no service worker, or a development
  * page), 'preparing' until the worker has stored this page's boot art, 'ready' once it has, or
- * 'partial' when some of that art could not be stored (a retry is offered).
+ * 'partial' when some art could not be stored. 'failed' allows retrying registration or installation.
  */
-export type OfflineStatus = 'unsupported' | 'preparing' | 'ready' | 'partial';
+export type OfflineStatus = 'unsupported' | 'preparing' | 'ready' | 'partial' | 'failed';
+let retryRegistration: (() => void) | undefined;
 let opening = false;
 let status: OfflineStatus = 'unsupported';
 let onStatus: (status: OfflineStatus) => void = () => {};
@@ -54,6 +55,10 @@ function setStatus(next: OfflineStatus) {
 /** Asks the active worker to store this page's art again (after a partial warm-up). */
 export function retryOfflineWarm() {
   const worker = 'serviceWorker' in navigator ? navigator.serviceWorker.controller : null;
+  if (status === 'failed' && retryRegistration) {
+    retryRegistration();
+    return true;
+  }
   if (!worker) return false;
   try {
     worker.postMessage({ type: 'warm', opening, urls: loadedPaths() });
@@ -169,11 +174,17 @@ export function registerOfflineSupport(unfinishedDefense = false, army: () => re
     if (updating) window.location.reload();
     else post(container.controller);
   });
-  idle(() => {
+  const watched = new WeakSet<ServiceWorkerRegistration>();
+  const register = () => {
+    if (status !== 'preparing') setStatus('preparing');
     container
       .register('/sw.js')
       .then((registration) => {
-        post(registration.installing ?? container.controller);
+        // Warm both the release serving this tab and any replacement installing alongside it.
+        post(container.controller ?? registration.active);
+        post(registration.installing);
+        if (watched.has(registration)) return;
+        watched.add(registration);
         // Pages stay on the release their worker serves; a newer one waits until offered.
         const offer = () => {
           const waiting = registration.waiting;
@@ -183,15 +194,27 @@ export function registerOfflineSupport(unfinishedDefense = false, army: () => re
           });
         };
         offer();
-        registration.addEventListener('updatefound', () => {
+        const watchInstall = () => {
           const next = registration.installing;
-          next?.addEventListener('statechange', () => {
+          if (!next) return;
+          const changed = () => {
             if (next.state === 'installed') offer();
-          });
-        });
+            if (next.state === 'redundant' && !container.controller && !registration.active)
+              setStatus('failed');
+          };
+          next.addEventListener('statechange', changed);
+          changed();
+        };
+        registration.addEventListener('updatefound', watchInstall);
+        watchInstall();
       })
-      .catch((error) => console.warn(error));
-  });
+      .catch((error) => {
+        console.warn(error);
+        setStatus('failed');
+      });
+  };
+  retryRegistration = register;
+  idle(register);
 }
 
 /** A small prompt to reload onto a downloaded update; the village is saved on unload. */

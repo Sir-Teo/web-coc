@@ -107,7 +107,8 @@ const MITE_DAMAGE_VERSION = 334;
 const RAGE_PROXIMITY_VERSION = 335;
 const PUSH_RETARGET_VERSION = 336;
 const HERO_GUARD_VERSION = 337;
-export const REPLAY_VERSION = HERO_GUARD_VERSION;
+const DEPLOYMENT_ACCOUNTING_VERSION = 338;
+export const REPLAY_VERSION = DEPLOYMENT_ACCOUNTING_VERSION;
 
 const spellCastMargin = (version: number) =>
   version >= SPELL_CAST_MARGIN_VERSION ? attackControls.spellCastMargin : 0;
@@ -688,6 +689,12 @@ export function replayBattle(setup: ReplaySetup, version = REPLAY_VERSION): Batt
     ...(version >= 266 && recall && s.heroes?.some(({ pet }) => pet?.kind === 'crow')
       ? { nativeIndependentRavenRecall: true as const }
       : {}),
+    ...(version >= DEPLOYMENT_ACCOUNTING_VERSION && recall && SQUAD_KEYS.some(k => s.army[k])
+      ? { nativeSquadRecall: true as const } : {}),
+    ...(version >= DEPLOYMENT_ACCOUNTING_VERSION &&
+      (SQUAD_KEYS.some(k => s.army[k]) || s.spells.revive ||
+        (s.heroes?.length && s.buildings.some(b => b.kind === 'builder' && b.level > 1)))
+      ? { nativeDeploymentAccounting: true as const } : {}),
     ...(version >= 265 && campaignEagle && recall
       ? { nativeEagleRecallHousing: true as const }
       : {}),

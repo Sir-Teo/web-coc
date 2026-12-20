@@ -260,3 +260,20 @@ describe('Town Hall 11-18 village upgrades', () => {
     expect(validateSave(migrateSave(m.state))).toBe(false);
   });
 });
+
+it('counts consumed gear and lets a legacy extra geared Cannon finish the TH17 merges', () => {
+  const m = village(17, [
+    makeBuilding(10, 'cannon', 30, 30, 21),
+    makeBuilding(11, 'cannon', 34, 30, 21),
+    makeBuilding(12, 'multigeartower', 38, 30),
+    makeBuilding(13, 'ricochetcannon', 30, 35),
+    makeBuilding(14, 'ricochetcannon', 34, 35),
+  ]);
+  expect(m.gearUpCount('archertower')).toBe(1);
+  expect(m.gearUp(10)).toBe(false);
+  m.state.buildings.find(b => b.id === 10)!.geared = true;
+  expect(validateSave(m.state)).toBe(true);
+  const restored = new GameModel(structuredClone(m.state));
+  expect(restored.merge('ricochetcannon', 10)).toBe(true);
+  expect(restored.countOf('ricochetcannon')).toBe(3);
+});

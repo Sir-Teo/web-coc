@@ -62,11 +62,11 @@ With a completed Castle and a Siege Machine prepared, select **Review cargo** on
 
 ## Choices
 
-- **Which recipes appear.** In the original a server calendar picks which rows are live (`EnabledByCalendar`). This game has no server, so the Cookbook shows every row whose Town Hall range includes the village's.
+- **Which recipes appear.** In the original a server calendar picks which rows are live (`EnabledByCalendar`). This game has no server, so the Cookbook offers rows in the village’s Town Hall range whose Siege Machines can be unlocked at that tier.
 - **Starter Armies.** Town Halls 4 to 9 have names in `texts.csv` (`TID_STARTERARMY_*`) but no rows, because their armies come from the server. Below Town Hall 10 the Cookbook says when its recipes begin.
 - **Clan Castle.** Each recipe's Clan Castle troops and spells sit in a folded "Clan Castle · not used here" section. This game has no clan to send them.
 - **Warden mode.** Some codes give the Grand Warden a mode (`m1`). The importer records it. Loading a Cookbook recipe leaves your chosen Warden mode unchanged.
-- **Mass Dragons.** The client's Town Hall 11 row carries the same code as Root Titans (Town Hall 16), so a Town Hall 11 village cannot train it. It stays as the client has it.
+- **Workshop limits.** The source catalog keeps all 37 recipes for sharing and saved armies. The Cookbook omits Mass Dragons at Town Hall 11, where there is no Workshop, and Miner-a-rama! at Town Hall 12, where the Workshop stops at level 3 and Siege Barracks requires level 4.
 
 Every button and the Clan Castle toggle are at least 44 pixels tall at phone width, and the window does not scroll sideways.
 

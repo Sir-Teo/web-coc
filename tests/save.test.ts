@@ -1,5 +1,5 @@
 import { it, expect, vi, afterEach } from 'vitest';
-import { IDBFactory, IDBDatabase as FakeIDBDatabase } from 'fake-indexeddb';
+import { IDBFactory, IDBObjectStore as FakeStore, IDBDatabase as FakeIDBDatabase } from 'fake-indexeddb';
 import { GameModel, initialSave } from '../src/game/model';
 import {
   forgetReplacedVillage,
@@ -358,4 +358,64 @@ it('opens an existing progress-only undo backup', async () => {
   state.gold = 314;
   local.set('crown-clan-save-v1-before-import', JSON.stringify({ at: 123, state }));
   expect(replacedVillage()).toMatchObject({ at: 123, state: { gold: 314 } });
+});
+
+it('keeps the last valid copies when a bad checkpoint would corrupt them', async () => {
+  const { backup } = await replayStorage();
+  const state = initialSave();
+  state.gems = 987;
+  expect(await saveGame(state)).toBe(true);
+  state.gems = 250;
+  state.dark = NaN;
+  expect(await saveGame(state)).toBe(false);
+  expect(backup().gems).toBe(987);
+  expect((await loadSave())!.gems).toBe(987);
+});
+
+it('does not boot a blank village after a failed primary read', async () => {
+  const { local } = await replayStorage();
+  await saveGame({ ...initialSave(), gems: 987 });
+  local.clear();
+  const read = vi.spyOn(FakeStore.prototype, 'get').mockImplementationOnce(() => {
+    throw Error('Transient village read failure');
+  });
+  try {
+    await expect(loadSave()).rejects.toThrow('Transient village read failure');
+  } finally {
+    read.mockRestore();
+  }
+  expect((await loadSave())!.gems).toBe(987);
+});
+
+it('preserves an unread replay across autosave and loads its healthy sibling', async () => {
+  await replayStorage();
+  const state = recordedVillage();
+  const second = structuredClone(state.raidLog![0]);
+  second.id = state.nextId++;
+  state.raidLog!.push(second);
+  expect(await saveGame(state)).toBe(true);
+  const get = FakeStore.prototype.get;
+  const read = vi.spyOn(FakeStore.prototype, 'get').mockImplementation(function (this: IDBObjectStore, key) {
+    if (String(key).startsWith('replay:' + second.id + ':')) throw Error('Transient replay read failure');
+    return get.call(this, key);
+  });
+  try {
+    const loaded = (await loadSave())!;
+    expect(loaded.raidLog![0].replay).toBeDefined();
+    expect(loaded.raidLog![1].replay).toBeUndefined();
+    expect(await saveGame(loaded)).toBe(true);
+  } finally {
+    read.mockRestore();
+  }
+  expect((await loadSave())!.raidLog).toEqual(state.raidLog);
+});
+
+it('archives the original JSON before repairing a non-finite post-import balance', async () => {
+  const { local } = await replayStorage();
+  const state = recordedVillage();
+  state.dark = NaN;
+  const text = JSON.stringify(state);
+  local.set('crown-clan-save-v1', text);
+  expect((await loadSave())!.dark).toBe(0);
+  expect(JSON.parse(local.get('crown-clan-save-v1-damaged')!).copies[0].text).toBe(text);
 });

@@ -170,8 +170,8 @@ async function boot() {
     let lastPersistAt = 0;
     /** Collector drift alone (no structural change) is written this often, not every 5 s. */
     const PASSIVE_SAVE_MS = 60_000;
-    const savesInFlight = new Set<number>();
-    let lastAttemptedRevision = -1;
+    const savesInFlight = new Map<number, number>();
+    let lastAttempt = 0;
     const persist = async (force = false) => {
       if (model.hasBuildingDrag) {
         // A live preview must never become a saved location.
@@ -182,14 +182,15 @@ async function boot() {
       if (
         !scene.ready ||
         !ownsSession ||
-        lastSavedRevision === revision ||
-        savesInFlight.has(revision)
+        // Combat advances without changing the village revision between commands.
+        (!(force && model.battle && !model.replay) &&
+          (lastSavedRevision === revision || savesInFlight.has(revision)))
       )
         return;
       // A hidden tab can be discarded before a queued transaction finishes.
       // Forced saves must reach saveGame's synchronous backup immediately.
       if (!force && savesInFlight.size) return;
-      // Battles mutate revision every step and collectors bump it every second:
+      // Collectors bump the revision every second:
       // persist at most every 5s so the full stringify stays off the hot path.
       // During an attack or replay only transient battle state changes, so timed
       // saves wait for the battle to settle (see the economy timer); a forced persist
@@ -204,20 +205,20 @@ async function boot() {
         return;
       // A failed write waits for the next window too, instead of retrying every second.
       lastPersistAt = now;
-      lastAttemptedRevision = revision;
-      savesInFlight.add(revision);
+      const attempt = ++lastAttempt;
+      savesInFlight.set(revision, attempt);
       try {
         // A raid in progress has spent its deployed troops but settles only on pagehide, which a
         // discarded hidden tab may never fire. Store the raid settled at its current score; if
         // the player returns, the raid continues and its real result is saved over it.
         const ok = await saveGame(model.battle ? model.settledState() : model.state);
-        if (ownsSession && revision === lastAttemptedRevision) hud.setSaveState(ok);
+        if (ownsSession && attempt === lastAttempt) hud.setSaveState(ok);
         if (ok && revision > lastSavedRevision) {
           lastSavedRevision = revision;
           lastSavedStructural = structural;
         }
       } finally {
-        savesInFlight.delete(revision);
+        if (savesInFlight.get(revision) === attempt) savesInFlight.delete(revision);
       }
     };
     hud.onLayoutFinished = () => { void persist(true); };

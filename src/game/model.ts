@@ -10,7 +10,7 @@ import { LIMITED_WALL_LEVEL, remainingWallUpgrades, WALL_UPGRADE_LIMIT } from '.
 import { townHallWeapon } from './construction';
 import { spawnGarrisonDefender } from './garrison-combat';
 import { occupancy, validArrangement } from './layout-migration';
-import { deploymentSize } from '../../reference/hud/settings-19.json';
+import hudSettings from '../../reference/hud/settings-19.json' with { type: 'json' };
 import openingRaid from '../../reference/campaign/opening-raid-19.json' with { type: 'json' };
 import attackControls from '../../reference/hud/battle-controls-19.json' with { type: 'json' };
 import layoutSource from '../../reference/hud/layouts-19.json' with { type: 'json' };
@@ -909,6 +909,7 @@ export interface Save {
 }
 export interface Unit {
   squad?: SquadCommand;
+  squadMember?: true;
   id: number;
   kind: UnitKind;
   /** Explicit level for units without an army research entry (spawned units). */
@@ -1120,6 +1121,9 @@ export interface Battle {
   nativeSiegeWallDamageOnly?: true;
   /** Version 264: campaign Eagle Artillery counts each deployed roster hero once. */
   nativeEagleHeroHousing?: true;
+  /** Replay 338 fixes squad stock, defense housing and pending revival. */
+  nativeDeploymentAccounting?: true;
+  nativeSquadRecall?: true;
   /** Version 265: recalled troops keep their campaign Eagle deployment weight. */
   nativeEagleRecallHousing?: true;
   /** Version 266: a Greedy Raven stays on the field when its Hero is recalled. */
@@ -1754,6 +1758,7 @@ export const SPELL_BOUNDARY_WARNING = `Cast within ${attackControls.spellCastMar
 export const GOBLIN_RAID_SIZE = openingRaid.count;
 const GOBLIN_RAID_TICK = 0.05;
 // Portable saves accept both device ranges. Resizing never rewrites the preference.
+const { deploymentSize } = hudSettings;
 export const DEPLOYMENT_SIZE = {
   ...deploymentSize,
   min: Math.min(deploymentSize.phone.min, deploymentSize.tablet.min),
@@ -1980,6 +1985,10 @@ export class GameModel {
   clock = Date.now();
   constructor(saved?: Save, now = Date.now()) {
     this.state = saved ?? initialSave(now);
+    this.initializeVillage(now);
+  }
+  /** Startup, replacement and undo must all apply the same legacy defaults before ticking. */
+  initializeVillage(now = Date.now()) {
     if (this.state.editorOrigin) this.resumeEditor();
     expandArmyRoster(this.state);
     this.migrateLegacyEquipment();
@@ -2657,6 +2666,15 @@ export class GameModel {
         ),
     );
   }
+  mergeGearMatches(b: Building, geared: boolean) {
+    // Legacy villages could gear another input after building Multi-Gear.
+    // Only relax the requirement for the last pair of Cannons or the
+    // last Archer Tower when no further standard defense can be built.
+    if (!!b.geared === geared) return true;
+    if (!b.geared || !this.countOf('multigeartower')) return false;
+    return (b.kind === 'cannon' && this.maxCount(b.kind) === 2) ||
+      (b.kind === 'archertower' && this.maxCount(b.kind) === 1);
+  }
   /** Merge inputs available now for a merged defense, or the reason it cannot start. */
   mergeCandidates(result: MergedKind, anchor?: number, reviewed?: readonly number[]) {
     const quote = mergeQuote(result);
@@ -2674,7 +2692,7 @@ export class GameModel {
           !chosen.includes(b) &&
           b.kind === input.kind &&
           b.level >= input.level &&
-          !!b.geared === input.geared,
+          this.mergeGearMatches(b, input.geared),
       );
       if (!match)
         return {
@@ -2746,6 +2764,14 @@ export class GameModel {
     this.changed();
     return true;
   }
+  /** Merged defenses keep their geared inputs even during construction. */
+  gearUpCount(kind: BuildingKind) {
+    const consumed = mergeInputs('multigeartower').some(input => input.kind === kind && input.geared)
+      ? this.countOf('multigeartower') : 0;
+    return consumed + this.state.buildings.filter(
+      b => b.kind === kind && (b.geared || b.improving === 'gearup'),
+    ).length;
+  }
   /** Master Builder gear-up. This village has no Builder Base, so its prerequisite is waived. */
   gearUp(id: number) {
     if (this.battle) return false;
@@ -2753,11 +2779,7 @@ export class GameModel {
     if (!b || !isGearable(b.kind) || b.geared || b.upgradeEnd || b.constructing) return false;
     const quote = gearUpQuote(b.kind);
     if (!quote || b.level < quote.level) return false;
-    if (
-      this.state.buildings.filter(
-        (v) => v.kind === b.kind && (v.geared || v.improving === 'gearup'),
-      ).length >= quote.limit
-    ) {
+    if (this.gearUpCount(b.kind) >= quote.limit) {
       this.notify(`Only ${quote.limit} ${BUILDINGS[b.kind].name} can be geared up.`);
       return false;
     }
@@ -2780,11 +2802,7 @@ export class GameModel {
             b.level < quote.level
           )
             return 'This gear-up is no longer available.';
-          if (
-            this.state.buildings.filter(
-              (v) => v.kind === b.kind && (v.geared || v.improving === 'gearup'),
-            ).length >= quote.limit
-          )
+          if (this.gearUpCount(b.kind) >= quote.limit)
             return 'The gear-up limit has been reached.';
           return this.busy >= this.builders ? 'All builders are busy.' : null;
         },
@@ -2955,6 +2973,10 @@ export class GameModel {
   researchUnlockIssue(kind: LabKind) {
     if (isSquad(kind)) return this.squadTrainingIssue(kind);
     return isSpellKind(kind) ? this.spellTrainingIssue(kind) : this.troopTrainingIssue(kind);
+  }
+  private permanentResearchLevel(kind: LabKind) {
+    if (isSquad(kind)) return this.state.squadLevels?.[kind] ?? 1;
+    return (isSpellKind(kind) ? this.state.spellLevels?.[kind] : this.state.troopLevels?.[kind]) ?? 1;
   }
   researchLevel(kind: LabKind) {
     if (isSquad(kind)) return this.squadLevel(kind);
@@ -5586,7 +5608,7 @@ export class GameModel {
     return true;
   }
   /** The first missing training requirement, shared by controls and preparation commands. */
-  troopTrainingIssue(kind: TroopKind): { label: string; message: string } | null {
+  troopTrainingIssue(kind: TroopKind, replacingArmy = false): { label: string; message: string } | null {
     const original = superOriginal(kind),
       name = TROOPS[kind].name;
     if (original) {
@@ -5602,6 +5624,11 @@ export class GameModel {
         };
       if ((this.state.superBoosts?.[kind] ?? 0) <= this.clock)
         return { label: 'Boost to train', message: `Activate the ${name} boost before training.` };
+      if (!replacingArmy) {
+        const { prepared, limit } = this.superBoostSlots();
+        if (prepared.size >= limit && !prepared.has(kind))
+          return { label: 'Two types prepared', message: 'Use or remove a prepared Super Troop type first.' };
+      }
     }
     const facility = troopFacility(kind),
       level = TROOP_UNLOCK[kind];
@@ -5812,8 +5839,14 @@ export class GameModel {
     if (spellHousing > spellCapacity)
       shortfalls.push(`Spells need ${spellHousing} spaces, but your factories hold ${spellCapacity}.`);
     if (shortfalls.length) return shortfalls.join(' ');
-    const troop = TROOP_KEYS.find((k) => army[k] > this.state.army[k] && !this.troopUnlocked(k));
-    if (troop) return this.troopTrainingIssue(troop)!.message;
+    const supers = TROOP_KEYS.filter(k => army[k] > 0 && superOriginal(k));
+    if (supers.length > nativeGlobal('MAX_ACTIVE_SUPER_LICENCES'))
+      return 'Prepare at most two Super Troop types.';
+    for (const k of TROOP_KEYS) {
+      if (army[k] <= this.state.army[k]) continue;
+      const issue = this.troopTrainingIssue(k, true);
+      if (issue) return issue.message;
+    }
     const spell = SPELL_KEYS.find(
       (k) => spells[k] > this.state.spells[k] && !this.spellUnlocked(k),
     );
@@ -6026,7 +6059,10 @@ export class GameModel {
   }
   /** The Cookbook recipes offered at this Town Hall (docs/ARMY-RECIPES.md). */
   get armyRecipes() {
-    return armyRecipesFor(this.townhallLevel);
+    const workshop = this.maxLevel('workshop');
+    return armyRecipesFor(this.townhallLevel).filter(recipe =>
+      !TROOP_KEYS.some(k => recipe.army[k] && isSiege(k) && TROOP_UNLOCK[k] > workshop),
+    );
   }
   /**
    * Makes a Cookbook recipe the active army, as the original's Use does: its troops, siege
@@ -6052,7 +6088,8 @@ export class GameModel {
    * own recipes: in the first empty slot, or over `slot` (which Undo save can restore).
    */
   saveArmyRecipe(id: string, slot?: number) {
-    const recipe = this.armyRecipes.find((r) => r.id === id);
+    // Keep source recipes portable even when the current Workshop cannot train them.
+    const recipe = armyRecipesFor(this.townhallLevel).find((r) => r.id === id);
     if (this.battle || !recipe) return false;
     const target = slot ?? this.freeRecipeSlot;
     if (!Number.isInteger(target) || target < 0 || target > 2) {
@@ -7154,7 +7191,7 @@ export class GameModel {
       if (!r || r.end <= now) return [];
       const name = researchName(r.kind);
       return [
-        { target: { research: r.kind, level: this.researchLevel(r.kind) }, name, end: r.end },
+        { target: { research: r.kind, level: this.permanentResearchLevel(r.kind) }, name, end: r.end },
       ];
     }
     const jobs: { target: HelperTarget; name: string; end: number }[] = [];
@@ -7187,7 +7224,7 @@ export class GameModel {
       if (hero?.level === target.level) timer = hero;
     } else {
       const r = this.state.research;
-      if (r?.kind !== target.research || this.researchLevel(r.kind) !== target.level) return;
+      if (r?.kind !== target.research || this.permanentResearchLevel(r.kind) !== target.level) return;
       return {
         get end() {
           return r.end;
@@ -8563,6 +8600,7 @@ export class GameModel {
     while (released < queue.length && queue[released].at <= b.elapsed + 1e-9) {
       const { kind, x, y, at, command } = queue[released++];
       const unit = this.placeTroop(b, kind, x, y, undefined, at);
+      if (b.nativeSquadRecall) unit.squadMember = true;
       if (command) {
         unit.squad = command;
         if (command.invisibleUntil) unitEffects(unit).invisibleUntil = command.invisibleUntil;
@@ -11318,6 +11356,7 @@ export class GameModel {
     this.replay = null;
     this.replayRunner = null;
     this.replayData = null;
+    this.replayKeyframes = [];
     this.recording = null;
     this.battle = null;
     this.practiceGuide = null;

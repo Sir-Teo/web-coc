@@ -57,6 +57,8 @@ reference also describes a separate check on the types in the camps and
 queue. If those already contain two different Super Troop types, both
 activation methods block a third type until one is used or removed. A player
 can still reboost a type already prepared if an active boost slot is free.
+Training also checks the two prepared types after a boost expires. Replacing
+the army checks the new lineup, so it can swap one type for another.
 
 ## Stopping a boost
 

@@ -10,7 +10,7 @@ const selected = process.env.PRODUCTION_BROWSER;
 if (selected && !projects.some((project) => project.name === selected))
   throw Error('PRODUCTION_BROWSER must be chromium or webkit.');
 
-export default defineConfig(base, {
+export default defineConfig({ ...base, webServer: undefined }, {
   testMatch: 'late-art-build.spec.ts',
   timeout: 90000,
   use: {

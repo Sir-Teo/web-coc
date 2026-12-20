@@ -2,7 +2,7 @@ import { openingRoute } from './opening-missions';
 import { nameIssue, validChief } from './chief-name';
 import { collectorBoostCost, collectorBoostMs } from './collector-boost';
 import { practiceDefense } from './practice-defense';
-import { validSquadStock, validSquadLevels, isSquad, SQUADS } from './squads';
+import { validSquadStock, validSquadLevels, isSquad, SQUADS, hasSquads, withSquadMembers } from './squads';
 import { readCastlePlan } from './army-counts';
 import { validSnacks } from './snacks';
 import { validStashedEffects } from './charge-effects';
@@ -106,7 +106,7 @@ const QUEST_IDS = [
  * predate specialist troops. Add only missing expansion fields, preserving
  * existing progress and leaving malformed values for validation to reject.
  */
-export function migrateSave(input: unknown): unknown {
+export function migrateSave(input: unknown, onRepair?: () => void): unknown {
   if (!input || typeof input !== 'object') return input;
   const raw = input as { version?: unknown };
   if (raw.version !== 1 && raw.version !== 2 && raw.version !== 3 && raw.version !== 4)
@@ -123,7 +123,34 @@ export function migrateSave(input: unknown): unknown {
           hall.weaponLevel !== undefined && validWeaponLevel(hall.weaponLevel, 'townhall', 17))
         delete hall.weaponLevel;
   }
-  if (version === 4) return validateVersion(s, version) ? s : input;
+  if (version === 4) {
+    let repaired = false;
+    if (Array.isArray(s.raidLog) && s.raidLog.length) {
+      // An imported village missing dark elixir settled its first raid to NaN
+      // in IndexedDB (null in JSON). It started with a zero balance.
+      if (s.dark === null || Number.isNaN(s.dark)) {
+        s.dark = 0;
+        repaired = true;
+      }
+      for (const record of s.raidLog) {
+        const used = record?.deployed;
+        if (!used || typeof used !== 'object' || !(record.spells?.recall > 0) ||
+            !validSquadStock(used) || !hasSquads(used)) continue;
+        // Pre-338 Recall credited individual reserves for squad bodies.
+        // Only repair deficits explainable by the actual deployed formations.
+        const counts = withSquadMembers(used);
+        for (const kind of TROOP_KEYS) {
+          if (!Number.isInteger(used[kind]) || used[kind] >= 0 || counts[kind] < 0) continue;
+          used[kind] = 0;
+          if (record.levels && typeof record.levels === 'object') delete record.levels[kind];
+          repaired = true;
+        }
+      }
+    }
+    if (!validateVersion(s, version)) return input;
+    if (repaired) onRepair?.();
+    return s;
+  }
   const record = (value: unknown) =>
     value && typeof value === 'object' ? (value as Record<string, number>) : undefined;
   const army = record(s.army);
@@ -751,22 +778,22 @@ async function attachReplays(save: Save): Promise<Save> {
     (record) => !record.replay && storedReplays.has(REPLAY_KEY(record)),
   );
   if (!db || !wanted.length) return save;
-  let replays: unknown[];
-  try {
-    const store = db.transaction('saves').objectStore('saves');
-    replays = await Promise.all(
-      wanted.map(
-        (record) =>
-          new Promise<unknown>((resolve, reject) => {
-            const req = store.get(REPLAY_KEY(record));
-            req.onsuccess = () => resolve(req.result);
-            req.onerror = () => reject(req.error);
-          }),
-      ),
-    );
-  } catch {
-    return save;
-  }
+  // Isolate requests so an aborted read cannot take its siblings with it.
+  const database = db;
+  const replays = await Promise.all(wanted.map(async record => {
+    const key = REPLAY_KEY(record);
+    try {
+      return await new Promise<unknown>((resolve, reject) => {
+        const req = database.transaction('saves').objectStore('saves').get(key);
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    } catch {
+      // Exclude unread payloads from this session's pruning candidates.
+      storedReplays.delete(key);
+      return undefined;
+    }
+  }));
   const full = structuredClone(save);
   for (const [i, record] of wanted.entries()) {
     const target = full.raidLog!.find((r) => r.id === record.id)!;
@@ -794,11 +821,15 @@ export async function loadSave(): Promise<Save | undefined> {
   let primary: unknown;
   let backupText: string | null = null;
   replacedDatabaseText = null;
+  db?.close();
+  db = null;
+  storedReplays.clear();
+  let backupUnreadable = false;
   try {
     backupText = localStorage.getItem(KEY);
     backup = JSON.parse(backupText || 'null');
   } catch {
-    /* Try IndexedDB. */
+    backupUnreadable = backupText === null;
   }
   try {
     db = await new Promise((resolve, reject) => {
@@ -818,7 +849,6 @@ export async function loadSave(): Promise<Save | undefined> {
       req.onsuccess = () => resolve(req.result);
       req.onerror = () => reject(req.error);
     });
-    storedReplays.clear();
     for (const key of keys)
       if (typeof key === 'string' && key.startsWith('replay:')) storedReplays.set(key, undefined);
     if (keys.includes(REPLACED_KEY))
@@ -827,12 +857,22 @@ export async function loadSave(): Promise<Save | undefined> {
         req.onsuccess = () => resolve(typeof req.result === 'string' ? req.result : null);
         req.onerror = () => resolve(null);
       });
-  } catch {
-    /* A valid local backup remains usable. */
+  } catch (error) {
+    // Continue from a backup only in local-only mode. Never let startup
+    // overwrite a primary we couldn't read, even after a transient failure.
+    db?.close();
+    db = null;
+    storedReplays.clear();
+    if (backupText === null && primary === undefined && typeof indexedDB !== 'undefined')
+      throw error;
   }
+  if (backupUnreadable && primary === undefined) throw Error('Could not read the village backup.');
   const originals = [primary, backup];
-  primary = migrateSave(primary);
-  backup = migrateSave(backup);
+  const repairs: SaveRecoveryError['copies'] = [];
+  primary = migrateSave(primary, () => repairs.push({ source: 'primary', text: JSON.stringify(originals[0]) }));
+  backup = migrateSave(backup, () => repairs.push({ source: 'backup', text: backupText! }));
+  if (repairs.length && !await preserveDamagedSave(repairs))
+    throw new SaveRecoveryError(repairs);
   const migrated = [primary, backup];
   const valid = migrated.filter(validateSave);
   commitRevision = Math.max(commitRevision, ...valid.map((s) => s.saveRevision ?? 0));
@@ -895,6 +935,8 @@ export async function preserveDamagedSave(copies: SaveRecoveryError['copies']) {
   return kept;
 }
 export async function saveGame(state: Save): Promise<boolean> {
+  // Never replace a healthy village with a checkpoint that cannot be loaded.
+  if (!validateSave(state) || commitRevision >= Number.MAX_SAFE_INTEGER) return false;
   let stored = false;
   // Every commit outranks every earlier one in either store, whatever its economy clock says.
   state.saveRevision = ++commitRevision;

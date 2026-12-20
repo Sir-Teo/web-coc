@@ -10,11 +10,11 @@ export interface MergeInputView {
   notes: string[];
 }
 
-function eligible(building: Building, input: MergeInput) {
+function eligible(model: GameModel, building: Building, input: MergeInput) {
   return (
     building.kind === input.kind &&
     building.level >= input.level &&
-    !!building.geared === input.geared &&
+    model.mergeGearMatches(building, input.geared) &&
     !building.constructing &&
     !building.upgradeEnd
   );
@@ -26,7 +26,7 @@ export function mergeInputViews(model: GameModel, kind: MergedKind): MergeInputV
   const used = new Set<number>();
   // Allocate all eligible inputs first, in the exact unanchored model order.
   const rows = mergeInputs(kind).map((requirement) => {
-    const building = pool.find((b) => !used.has(b.id) && eligible(b, requirement));
+    const building = pool.find((b) => !used.has(b.id) && eligible(model, b, requirement));
     if (building) used.add(building.id);
     return { requirement, building };
   });
@@ -54,13 +54,13 @@ export function mergeInputViews(model: GameModel, kind: MergedKind): MergeInputV
     if (candidate.constructing) notes.push('Under construction');
     else if (candidate.upgradeEnd) notes.push('Upgrade or gear-up in progress');
     if (candidate.level < requirement.level) notes.push(`Needs level ${requirement.level}`);
-    if (!!candidate.geared !== requirement.geared)
+    if (!model.mergeGearMatches(candidate, requirement.geared))
       notes.push(requirement.geared ? 'Gear-up required' : 'Requires a non-geared defense');
     const state = candidate.constructing
       ? 'constructing'
       : candidate.upgradeEnd
         ? 'working'
-        : !!candidate.geared !== requirement.geared
+        : !model.mergeGearMatches(candidate, requirement.geared)
           ? 'gear'
           : 'level';
     return { requirement, building: candidate, state, notes };

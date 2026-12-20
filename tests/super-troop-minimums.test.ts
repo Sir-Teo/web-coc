@@ -166,3 +166,19 @@ it('blocks both Rocket Balloon boost payments until Town Hall 12', () => {
   m.train('rocketballoon');
   expect(m.state.army.rocketballoon).toBe(1);
 });
+
+it('limits prepared types even when both new boosts were activated before training', () => {
+  const m = village('swordsman', 8);
+  m.state.troopLevels!.archer = 8;
+  m.state.troopLevels!.goblin = 7;
+  m.state.army.superbarbarian = 1;
+  m.boostSuperTroop('sneakygoblin');
+  m.boostSuperTroop('superarcher');
+  m.train('superarcher');
+  m.train('sneakygoblin');
+  expect(m.state.army).toMatchObject({ superarcher: 1, sneakygoblin: 0 });
+  const target = { ...m.state.army, sneakygoblin: 1 };
+  expect(m.armyPreparationIssue(target, m.state.spells)).toMatch(/two Super Troop types/);
+  target.superbarbarian = 0;
+  expect(m.armyPreparationIssue(target, m.state.spells)).toBeNull();
+});

@@ -333,6 +333,20 @@ test('a removed built art chunk keeps the release reload path', async ({ page })
 
 test.describe('recovered art with the real service worker', () => {
   test.use({ serviceWorkers: 'allow' });
+
+  test('Settings can retry after the first worker download fails', async ({ page, context, baseURL }) => {
+    await context.addCookies([{ name: 'worker-failure', value: 'yes', url: baseURL! }]);
+    await page.addInitScript(save => localStorage.setItem('crown-clan-save-v1', save), fixtureSave());
+    await page.goto('/');
+    await expect(page.locator('html')).toHaveAttribute('data-offline', 'failed', { timeout: 30000 });
+    await page.getByRole('button', { name: 'Settings', exact: true }).click();
+    const retry = page.getByRole('button', { name: 'Retry offline storage' });
+    await expect(retry).toBeVisible();
+    await context.clearCookies({ name: 'worker-failure' });
+    await retry.click();
+    await expect(page.locator('html')).toHaveAttribute('data-offline', 'ready', { timeout: 45000 });
+    await expect(retry).toBeHidden();
+  });
   for (const activatedElsewhere of [false, true])
     test(`an update prompt reloads ${activatedElsewhere ? 'after another tab activates the release' : 'a waiting release'}`, async ({
       page,

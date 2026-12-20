@@ -13,6 +13,15 @@ short landscape, leaving more of the recorded battlefield visible. Desktop contr
 retain their text labels. This presentation change adds no recording version.
 
 
+## Squad deployments and pending Revive casts
+
+Version 338 keeps squad members in their formations when Recall or Cosmic
+Portal returns individual troops. Eagle Artillery and armed Builder Huts
+count deployed squads at the housing cost of each formation. Armed Builder
+Huts also count each deployed hero. When the last attacker falls during a
+Revive cast, the battle waits for its effect before checking for defeat.
+Earlier recordings keep their original behavior.
+
 ## Defending hero timing and return paths
 
 Version 337 applies to battles with defending heroes. The

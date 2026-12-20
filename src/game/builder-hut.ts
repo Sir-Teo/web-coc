@@ -1,4 +1,4 @@
-import { castCount, deployedCount } from './army';
+import { castCount, deployedCount, deployedSquadHousing } from './army';
 import { armedBuilderHutsList } from './building-lists';
 import { BUILDINGS, SPELL_KEYS, SPELLS, TROOP_KEYS, TROOPS } from './data';
 import type { LateCombatContext } from './late-campaign';
@@ -93,8 +93,11 @@ export function deployedHousingSpace(battle: Battle) {
         SPELLS[kind].space *
         castCount(battle, kind)) /
       100;
-  if (battle.hero && battle.hero.unitId !== null)
-    total += (BUILDER_HUT_HOUSING.hero * BUILDER_HUT_HOUSING.barbarianKing) / 100;
+  total += BUILDER_HUT_HOUSING.unit * deployedSquadHousing(battle) / 100;
+  const heroes = battle.nativeDeploymentAccounting && battle.nativeHeroes
+    ? battle.nativeHeroes.filter(hero => hero.deployed).length
+    : Number(!!battle.hero && battle.hero.unitId !== null);
+  total += heroes * BUILDER_HUT_HOUSING.hero * BUILDER_HUT_HOUSING.barbarianKing / 100;
   return total;
 }
 

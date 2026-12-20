@@ -13,6 +13,11 @@ const server = await preview({
       name: 'late-art-unavailable-host',
       configurePreviewServer(server) {
         server.middlewares.use((request, response, next) => {
+          if (request.url === '/sw.js' && /(?:^|;\s*)worker-failure=yes(?:;|$)/.test(request.headers.cookie ?? '')) {
+            response.writeHead(503, { 'cache-control': 'no-store' });
+            response.end('Worker unavailable');
+            return;
+          }
           if (!/(?:^|;\s*)late-art-offline=yes(?:;|$)/.test(request.headers.cookie ?? ''))
             return next();
           response.writeHead(503, { 'content-type': 'text/plain', 'cache-control': 'no-store' });

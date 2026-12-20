@@ -92,7 +92,7 @@ export const ARMY_RECIPES: readonly ArmyRecipe[] = ROWS.map((row) => {
     castle: { troops: troops(row.castle.troops), spells: spells(row.castle.spells) },
   };
 });
-/** The recipes the Cookbook offers at a Town Hall level, in the client's order. */
+/** Source recipes in the client's order, before filtering by attainable Workshop level. */
 export const armyRecipesFor = (townhall: number) =>
   ARMY_RECIPES.filter((r) => r.townHall[0] <= townhall && townhall <= r.townHall[1]);
 export const armyRecipe = (id: string) => ARMY_RECIPES.find((r) => r.id === id);

@@ -120,3 +120,23 @@ it('reads the restored army again on worker takeover and on retry', async () => 
   expect(retryOfflineWarm()).toBe(true);
   expect(post.mock.lastCall?.[0].urls).toContain('/undo.webp');
 });
+
+it('allows an offline setup retry after a failed initial worker download', async () => {
+  vi.resetModules();
+  const active = { postMessage: vi.fn() };
+  const register = vi.fn().mockRejectedValueOnce(Error('503')).mockResolvedValue({
+    active, addEventListener: vi.fn(),
+  });
+  vi.stubGlobal('navigator', { serviceWorker: { controller: null, register, addEventListener: vi.fn() } });
+  vi.stubGlobal('window', { requestIdleCallback: true, addEventListener: vi.fn() });
+  vi.stubGlobal('document', { documentElement: { dataset: {} } });
+  vi.stubGlobal('requestIdleCallback', (callback: () => void) => callback());
+  vi.spyOn(console, 'warn').mockImplementation(() => {});
+  const { registerOfflineSupport, offlineStatus, retryOfflineWarm } = await import('../src/offline');
+  registerOfflineSupport();
+  await vi.waitFor(() => expect(offlineStatus()).toBe('failed'));
+  expect(retryOfflineWarm()).toBe(true);
+  expect(offlineStatus()).toBe('preparing');
+  await vi.waitFor(() => expect(active.postMessage).toHaveBeenCalledOnce());
+  expect(register).toHaveBeenCalledTimes(2);
+});

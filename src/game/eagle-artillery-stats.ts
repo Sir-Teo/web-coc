@@ -1,4 +1,4 @@
-import { castCount, deployedCount } from './army';
+import { castCount, deployedCount, deployedSquadHousing } from './army';
 import source from '../../reference/eagle-artillery/combat.json' with { type: 'json' };
 import { TROOPS, SPELLS, SPELL_KEYS, TROOP_KEYS, type SpellKind, type UnitKind } from './data';
 import type { Battle } from './model';
@@ -84,6 +84,7 @@ export function eagleArtilleryDeployedHousing(battle: Battle) {
         100,
     );
   }
+  total += Math.trunc(g.UNIT_HOUSING_COST_MULTIPLIER * deployedSquadHousing(battle) / 100);
   const heroSpace = Math.trunc((g.HERO_HOUSING_COST_MULTIPLIER * housing.hero.housingSpace) / 100);
   if (battle.nativeEagleHeroHousing && battle.nativeHeroes) {
     for (const hero of battle.nativeHeroes) if (hero.deployed) total += heroSpace;

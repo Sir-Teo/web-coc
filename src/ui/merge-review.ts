@@ -61,7 +61,7 @@ export function mergeReviewView(model: GameModel, pending: PendingMergeReview) {
       if (current.constructing) notes.push('Under construction');
       else if (current.upgradeEnd) notes.push('Upgrade or gear-up in progress');
       if (current.level < requirement.level) notes.push(`Requires level ${requirement.level}`);
-      if (!!current.geared !== requirement.geared)
+      if (!model.mergeGearMatches(current, requirement.geared))
         notes.push(requirement.geared ? 'Gear-up required' : 'Requires a non-geared defense');
     }
     const eligible = notes.length === 0;

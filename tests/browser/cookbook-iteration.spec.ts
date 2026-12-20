@@ -219,7 +219,7 @@ test('every Cookbook tier, card, named preview and control fits five sizes in al
   writeFileSync(`${evidence}/regression-audit.json`, JSON.stringify(audit, null, 2));
 });
 
-test('every source recipe saves and overwrites all three slots, and eligible Use routes apply the intended composition', async ({
+test('every attainable recipe saves and overwrites all three slots, and eligible Use routes apply the intended composition', async ({
   page,
 }) => {
   test.setTimeout(120000);
@@ -268,6 +268,11 @@ test('every source recipe saves and overwrites all three slots, and eligible Use
       hud.show('cookbook');
       hud.render();
       const card = () => document.querySelector<HTMLElement>(`[data-recipe="${recipe.id}"]`)!;
+      if (['CA_TH11_Moose_MassDragons', 'EV_TH12_ClasheramaMassMiners'].includes(recipe.id)) {
+        if (card()) throw Error('Unattainable recipe offered: ' + recipe.id);
+        hud.closePanel();
+        continue;
+      }
       const click = (action: string) =>
         document.querySelector<HTMLButtonElement>(`[data-action="${action}"]`)!.click();
       const saved = (slot: number) =>
@@ -334,7 +339,7 @@ test('every source recipe saves and overwrites all three slots, and eligible Use
     }
     return out;
   });
-  expect(result).toHaveLength(37);
+  expect(result).toHaveLength(35);
   expect(
     result.filter(({ id, blocked, ...checks }) => Object.values(checks).some((ok) => !ok)),
   ).toEqual([]);

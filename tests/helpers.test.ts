@@ -334,3 +334,20 @@ describe('seasonal Prospector', () => {
       expect(validateSave({ ...save, prospector: { ...save.prospector, ...invalid } })).toBe(false);
   });
 });
+
+it.each([true, false])('keeps a repeating Lab Assistant during boosted raids (practice %s)', practice => {
+  const m = village(12);
+  m.state.buildings.push(makeBuilding(m.state.nextId++, 'barracks', 35, 35, 6));
+  m.state.army.swordsman = 1;
+  m.buyHelper('lab');
+  const end = m.clock + 10 * HOUR;
+  m.state.research = { kind: 'swordsman', end };
+  expect(m.assignHelper('lab', m.helperJobs('lab')[0].target, true)).toBe(true);
+  m.addMagicItem('power-potion');
+  expect(m.usePotion('power-potion')).toBe(true);
+  m.startBattle(0, practice);
+  expect(m.troopLevel('swordsman')).toBeGreaterThan(1);
+  m.tick(m.clock + 1000);
+  expect(m.state.research.end).toBe(end - 1000);
+  expect(m.state.helpers?.lab?.job).toBeDefined();
+});

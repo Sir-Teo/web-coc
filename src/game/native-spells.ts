@@ -900,6 +900,8 @@ export function recallUnits(
     .filter(
       (u) =>
         liveAttacker(u, at) &&
+        // A squad member has no independent card or stock to return to.
+        !u.squadMember &&
         !u.native?.effects?.portal &&
         (deployable(u) || (battle.nativeSplitRecall && isSplitHog(u.kind))) &&
         !isTotem(u) &&
@@ -1227,6 +1229,7 @@ export function nativeSpellCanStillFight(cast: NativeSpellCast, battle: Battle) 
     (cast.hits < cast.total &&
       (num(row, 'Damage') > 0 ||
         num(row, 'BuildingDamagePermil') > 0 ||
+        (battle.nativeDeploymentAccounting && num(row, 'ResurrectHitpointPercentage') > 0) ||
         num(row, 'PoisonDPS') > 0)) ||
     pendingSummons(cast, row) ||
     (!!text(row, 'ChainSpell') && cast.hits === 0)
