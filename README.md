@@ -6,6 +6,8 @@ Can your village survive your own army? Build your defenses, train a raiding par
 
 Progress saves in your browser on each device.
 
+**Collaborators welcome!** [Join Teo’s Browser Games on Discord](https://discord.gg/zAMzkMEWF6), then head to [#web-coc](https://discord.com/channels/1584071860339871786/1584072031475863652) to share village layouts, test raids, or work on new features.
+
 ## Town Hall 18
 
 <table>
