@@ -9,6 +9,9 @@ import {
 } from '../src/game/presentation-clock';
 import { cannonEffectPoses } from '../src/game/cannon-effects';
 import { battleBuilding, battleUnit } from '../src/game/battle-index';
+import { loadCannonArt } from '../src/game/cannon-poses';
+
+await loadCannonArt();
 
 const iso = (x: number, y: number) => ({ x: (x - y) * 32, y: (x + y) * 16 });
 const battle = () =>

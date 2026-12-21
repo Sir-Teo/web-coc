@@ -1,4 +1,5 @@
 import type Phaser from 'phaser';
+import { decodeForUpload } from './staged-upload';
 
 /** Frame size of a sprite sheet; a texture without one is a single image. */
 export type SheetFrames = { frameWidth: number; frameHeight: number };
@@ -76,7 +77,7 @@ export class LazyTextures {
     try {
       const image = new Image();
       image.src = url;
-      await image.decode();
+      await decodeForUpload(image);
       if (!this.scene.textures.exists(key)) {
         if (sheet) this.scene.textures.addSpriteSheet(key, image, sheet);
         else this.scene.textures.addImage(key, image);

@@ -1,5 +1,6 @@
 import type Phaser from 'phaser';
 import { nativeMeshTexture, type NativeMeshGraph } from './native-mesh';
+import { decodeForUpload } from './staged-upload';
 
 export type NativeRow = Readonly<Record<string, string>>;
 /** Shared shape of the lazily fetched battle art packs (projectiles, effects, defenses). */
@@ -112,7 +113,7 @@ export class NativeArtPacks<T extends { scenes: Record<string, NativeMeshGraph> 
             if (!this.scene.textures.exists(key)) {
               const image = new Image();
               image.src = '/' + texture.path;
-              await image.decode();
+              await decodeForUpload(image);
               if (!this.alive || !active) return;
               if (!this.scene.textures.exists(key)) {
                 this.scene.textures.addImage(key, image);

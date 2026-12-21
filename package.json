@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite --host 0.0.0.0",
-    "build": "npm run typecheck && vite build && node scripts/webp-dist.mjs && node scripts/build-sw.mjs",
+    "build": "npm run typecheck && vite build && node scripts/webp-dist.mjs && node scripts/startup-html.mjs && node scripts/build-sw.mjs",
     "preview": "vite preview --host 0.0.0.0",
     "test": "vitest run",
     "test:e2e": "playwright test",
@@ -64,6 +64,7 @@
     "@playwright/test": "1.63.0",
     "@types/node": "^26.5.1",
     "fake-indexeddb": "^6.2.5",
+    "postcss": "^8.5.28",
     "prettier": "^3.9.6",
     "sharp": "^0.35.4",
     "typescript": "^5.9.3",

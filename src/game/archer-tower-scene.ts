@@ -100,8 +100,11 @@ export function villageArcherTowerBounds(
  */
 export function preloadVillageArcherTowers(scene: Phaser.Scene, levels: Iterable<number> = []) {
   const wanted = [...levels];
-  NativeLevelPages.preload(scene, ARCHER_TOWER_GRAPH, 'archer-tower-body', wanted);
-  NativeLevelPages.preload(scene, TOWER_ARCHER_GRAPH, 'archer-tower-resident', wanted);
+  // A village without a tower needs no pages yet, not even the shared ones.
+  if (wanted.length) {
+    NativeLevelPages.preload(scene, ARCHER_TOWER_GRAPH, 'archer-tower-body', wanted);
+    NativeLevelPages.preload(scene, TOWER_ARCHER_GRAPH, 'archer-tower-resident', wanted);
+  }
   for (const [path, sound] of Object.entries(ARCHER_TOWER_SOUNDS))
     scene.load.binary(archerTowerSample(path), '/' + sound.path);
 }

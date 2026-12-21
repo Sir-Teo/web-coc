@@ -24,6 +24,7 @@ import {
   unitAnimationClock,
   unitStatusTint,
 } from './unit-status-tint';
+import { decodeForUpload } from './staged-upload';
 
 /** One hero, pet or guardian drawn this frame; references the sim object, never copies it. */
 interface Actor {
@@ -171,7 +172,7 @@ export class HeroNativePresentation {
           request.images.add(image);
           try {
             image.src = `${directory}/${file}`;
-            await image.decode();
+            await decodeForUpload(image);
             if (!current()) return;
             const existed = this.scene.textures.exists(texture);
             const loaded = existed

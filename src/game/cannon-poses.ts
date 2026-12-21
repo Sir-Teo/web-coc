@@ -1,6 +1,6 @@
 import { readTowerGraph } from './tower-meshes';
-import raw from '../../reference/cannon/runtime.json' with { type: 'json' };
-import { nativeScenePoses, type NativeMatrix } from './native-mesh';
+import { nativeScenePoses, type NativeMatrix, type NativeMeshGraph } from './native-mesh';
+import { LazyGraph, artBoxBounds } from './lazy-graph';
 import { CANNON_ART } from './cannon-art';
 import { CANNON, CANNON_BUILDING, cannonStats, cannonProjectileRow } from './cannon-stats';
 import type { Battle, Building } from './model';
@@ -8,7 +8,14 @@ import type { CannonShot, CannonTrailPoint } from './cannon-attack';
 import { TROOPS } from './data';
 import { battleDefenseTarget } from './battle-index';
 
-export const CANNON_GRAPH = readTowerGraph(raw);
+/** The largest defense mesh: a new village has no Cannon, so it arrives after the first frame. */
+const CANNON_SOURCE = new LazyGraph<NativeMeshGraph>('Cannon', async () => {
+  const raw = await import('../../reference/cannon/runtime.json');
+  return { default: readTowerGraph(raw.default) };
+});
+export const loadCannonArt = () => CANNON_SOURCE.load();
+export const cannonArtLoaded = () => CANNON_SOURCE.loaded;
+export const cannonGraph = () => CANNON_SOURCE.get();
 export type CannonVisualState = 'setup' | 'constructing' | 'upgrading' | 'ruin';
 export interface CannonPose {
   state: CannonVisualState;
@@ -59,7 +66,7 @@ export function cannonPoses(level: number, pose: CannonPose) {
   const { scale: s, anchorX: x, anchorY: y } = CANNON_ART;
   const root: NativeMatrix = [s, 0, -x * s, 0, s, -y * s];
   const sample = (name: string) =>
-    nativeScenePoses(CANNON_GRAPH, name, pose.time, { turret: pose.turret, gearup: false }, root);
+    nativeScenePoses(cannonGraph(), name, pose.time, { turret: pose.turret, gearup: false }, root);
   if (pose.state === 'ruin') return sample(row.rubble);
   if (pose.state === 'constructing')
     return [...sample(row.base), ...sample(CANNON_BUILDING.ExportNameConstruction)];
@@ -76,11 +83,11 @@ const sourceBounds = new Map<number, Bounds | undefined>();
 function sourceBound(id: number): Bounds | undefined {
   if (sourceBounds.has(id)) return sourceBounds.get(id);
   const points: number[][] = [];
-  const shapes = CANNON_GRAPH.shapes[id];
+  const shapes = cannonGraph().shapes[id];
   if (shapes)
     for (const [, v] of shapes) for (let i = 0; i < v.length; i += 4) points.push([v[i], v[i + 1]]);
   else {
-    const clip = CANNON_GRAPH.clips[id],
+    const clip = cannonGraph().clips[id],
       seen = new Set<string>();
     for (const frame of clip.frames)
       for (const [slot, transform] of frame) {
@@ -90,7 +97,7 @@ function sourceBound(id: number): Bounds | undefined {
         seen.add(key);
         const b = sourceBound(clip.children[slot]);
         if (!b) continue;
-        const [a, c, x, d, e, y] = CANNON_GRAPH.matrices[transform];
+        const [a, c, x, d, e, y] = cannonGraph().matrices[transform];
         for (const [px, py] of [
           [b[0], b[1]],
           [b[2], b[1]],
@@ -117,13 +124,14 @@ export function cannonBounds(level: number, state: CannonVisualState = 'setup'):
   if (bounds.has(key)) return bounds.get(key)!;
   const row = cannonStats(level);
   if (!row) throw Error(`Unsupported native Cannon level: ${level}`);
+  if (!CANNON_SOURCE.loaded) return artBoxBounds(CANNON_ART);
   const names =
     state === 'ruin'
       ? [row.rubble]
       : state === 'constructing'
         ? [row.base, CANNON_BUILDING.ExportNameConstruction]
         : [row.base, row.body, ...(state === 'upgrading' ? [row.scaffold] : [])];
-  const boxes = names.map((n) => sourceBound(CANNON_GRAPH.exports[n])!).filter(Boolean),
+  const boxes = names.map((n) => sourceBound(cannonGraph().exports[n])!).filter(Boolean),
     s = CANNON_ART.scale;
   const result: Bounds = [
     (Math.min(...boxes.map((b) => b[0])) - CANNON_ART.anchorX) * s,
@@ -172,6 +180,6 @@ export function cannonProjectilePose(
     rotation,
     progress: shot.flight.progress,
     export: row.ExportName,
-    poses: nativeScenePoses(CANNON_GRAPH, row.ExportName, time, {}, [c, -sn, 0, sn, c, 0]),
+    poses: nativeScenePoses(cannonGraph(), row.ExportName, time, {}, [c, -sn, 0, sn, c, 0]),
   };
 }

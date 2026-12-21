@@ -147,6 +147,19 @@ Elixir Drill graphs, about 1.7 MB of the old 7.6 MB `scene-graphs` chunk, load t
 their presentations draw nothing until the graph is in, leaving the fallback sprite. The
 production build fails when the precached startup shell outgrows its budget
 (`STARTUP_BUDGET` in `scripts/build-sw.mjs`).
+The Cannon graph loads this way too, before boot only when the home village has a Cannon.
+
+Production bundles only the engine modules the game uses. `scripts/vite-phaser-engine.mjs`
+resolves `phaser` to `scripts/phaser-engine.cjs`, which lists them; the dev server keeps the
+whole engine. Code that starts using another Phaser class, factory or loader type must add it
+there: `tests/phaser-engine.test.ts` compares the list with every use in `src/`.
+
+After Vite and the WebP pass, `scripts/startup-html.mjs` prepares the page itself. It inlines
+the rules the loading screen uses and moves the full stylesheet behind the screen's markup,
+where it still holds back the game script. On a first visit, recognized by the missing save,
+the page also preloads the opening village's packs, level-1 pages and portraits. Markup added
+to the loading screen needs its ids and classes to match the pattern in that script
+(`tests/startup-html.test.ts` checks `index.html`).
 
 The boot preload only carries what the home village draws. The rarely seen Cannon
 pages load in one batch once the village appears. Each defense family the village
@@ -164,7 +177,11 @@ a garrison opens, and the procedural King sheets only for recordings made before
 roster. Native village packs are fetched outside the
 Phaser loader: the home village's packs download alongside the preload, and the
 loading screen waits for them briefly; a battle's packs download when it starts.
-Images are decoded off the main thread before upload (`image-decode.ts`), and a
+Images are decoded off the main thread before upload: `decode()` alone is not enough, because
+Chrome decodes an `<img>` again inside `texImage2D`, so `staged-upload.ts` hands the first
+upload an `ImageBitmap` of the same file. New texture loaders should await `decodeForUpload`
+instead of `image.decode()`. Samples for the home village's defenses wait for the heavy-art
+batch, since browsers play nothing before the first tap. A
 texture that has not arrived yet draws nothing rather than Phaser's black
 placeholder.
 

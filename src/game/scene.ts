@@ -145,7 +145,7 @@ import { preloadCastles, CastlePresentation, castleSleeping } from './castle-sce
 import { castleArtLoaded, castleBounds, loadCastleArt } from './castle-graph';
 import { CANNON_ART } from './cannon-art';
 import { preloadCannons, CannonPresentation } from './cannon-scene';
-import { cannonBounds } from './cannon-poses';
+import { cannonBounds, loadCannonArt } from './cannon-poses';
 import { preloadSeekingMines, SeekingMinePresentation } from './seeking-mine-scene';
 import { SEEKING_MINE_ART } from './seeking-mine-art';
 import {
@@ -210,6 +210,7 @@ import { SWEEPER_ART } from './air-control-art';
 import { preloadSweepers, SweeperPresentation } from './air-sweeper-scene';
 import { loadSweeperArt, sweeperArtLoaded, sweeperBounds } from './air-sweeper-poses';
 import { SWEEPER, sweeperAngle } from './air-control-stats';
+import { enableStagedUploads } from './staged-upload';
 import { configureQuadRendering } from './quad-renderer';
 import { CAMERA_KEYS, type SpellKind, type TroopKind } from './data';
 import { campArt } from './camp-art';
@@ -656,11 +657,13 @@ const ART_FAMILIES: ArtFamily[] = [
  * preload queues their textures. One that fails simply loads on demand later.
  */
 export async function prepareHomeArt(buildings: Building[]) {
-  const preparing = Promise.allSettled(
-    ART_FAMILIES.filter((family) => family.prepare && buildings.some(family.draws)).map((family) =>
-      family.prepare!(),
+  const preparing = Promise.allSettled([
+    ...ART_FAMILIES.filter((family) => family.prepare && buildings.some(family.draws)).map(
+      (family) => family.prepare!(),
     ),
-  );
+    // A village without a Cannon fetches the graph with the rest of the heavy art.
+    ...(buildings.some((b) => b.kind === 'cannon') ? [loadCannonArt()] : []),
+  ]);
   // The scene can start with portraits while a stalled graph finishes in the background.
   await new Promise<void>((resolve) => {
     const timer = setTimeout(resolve, HOME_ART_WAIT_MS);
@@ -1006,6 +1009,7 @@ export class VillageScene extends Phaser.Scene {
     this.audio = audio;
   }
   preload() {
+    enableStagedUploads((this.game.renderer as Phaser.Renderer.WebGL.WebGLRenderer).gl);
     this.bootFamilyFiles.clear();
     for (const callback of this.bootWaiters.splice(0)) callback();
     // The home village's native building art is fetched outside the Phaser loader; start it now
@@ -1037,14 +1041,14 @@ export class VillageScene extends Phaser.Scene {
       frameHeight: indicators.frameHeight,
     });
     this.load.image('cannon', '/assets/buildings/cannon.webp');
-    // Level 1 too: a tower bought from the Shop draws natively from its first frame.
-    preloadVillageArcherTowers(this, [
-      1,
-      ...home.filter((b) => b.kind === 'archertower').map((b) => b.level),
-    ]);
+    preloadVillageArcherTowers(
+      this,
+      home.filter((b) => b.kind === 'archertower').map((b) => b.level),
+    );
     for (const file of this.load.list)
       if (/^archer-tower-(body|resident):mesh:/.test(file.key))
         markRecoverableBootImage(file);
+    this.deferBootSounds();
     // Per-level fallback sprites: Level 1 and the home village's own levels load now; any other
     // level loads when something first draws it (see deferredTexture), as Level 1 meanwhile.
     const owned = (kind: string) =>
@@ -1127,6 +1131,43 @@ export class VillageScene extends Phaser.Scene {
       this.load.off('progress', onProgress);
       this.load.off('loaderror', onLoadError);
     });
+  }
+  /** Boot families' samples by loader key, waiting for the village to appear or for a retry. */
+  private bootSounds = new Map<string, string>();
+  /**
+   * Browsers play nothing before the first tap, so a sample cannot be needed by the first frame.
+   * Take them out of the boot queue, where each delays the village; they join the heavy art.
+   */
+  private deferBootSounds() {
+    this.bootSounds.clear();
+    for (const file of [...this.load.list]) {
+      if (file.type !== 'binary') continue;
+      this.bootSounds.set(file.key, file.url as string);
+      this.load.list.delete(file);
+      this.bootFamilyFiles.delete(file);
+    }
+  }
+  private queueBootSounds() {
+    for (const [key, url] of this.bootSounds) this.load.binary(key, url);
+  }
+  /** Binds the samples that arrived. The rest stay listed for the next attempt. */
+  private bindBootSounds() {
+    for (const key of [...this.bootSounds.keys()])
+      if (registerCachedSample(this, this.audio.samples, key)) this.bootSounds.delete(key);
+    this.bootSoundRetryAt = this.bootSounds.size
+      ? performance.now() + artRetryDelay(++this.bootSoundAttempts)
+      : undefined;
+  }
+  private bootSoundAttempts = 0;
+  private bootSoundRetryAt: number | undefined;
+  private retryBootSounds(now: number) {
+    if (this.bootSoundRetryAt === undefined || this.bootSoundRetryAt > now) return;
+    // Any batch using the loader finishes first; the next check comes a second later.
+    if (this.load.isLoading()) return;
+    this.bootSoundRetryAt = undefined;
+    this.load.once(Phaser.Loader.Events.COMPLETE, () => this.bindBootSounds());
+    this.queueBootSounds();
+    this.load.start();
   }
   private offerTerrainRetry(failed: boolean) {
     const loading = document.querySelector('#loading');
@@ -2297,6 +2338,7 @@ export class VillageScene extends Phaser.Scene {
       )
       .map(([family]) => family);
     if (due.length) void this.loadFamilies(due);
+    this.retryBootSounds(now);
     if (this.heavyArtRetryAt !== undefined && this.heavyArtRetryAt <= now) {
       this.heavyArtRetryAt = undefined;
       this.heavyArt = undefined;
@@ -2341,6 +2383,7 @@ export class VillageScene extends Phaser.Scene {
   private retryArtNow = () => {
     for (const failure of this.failedFamilies.values()) failure.retryAt = 0;
     if (this.heavyArtRetryAt !== undefined) this.heavyArtRetryAt = 0;
+    if (this.bootSoundRetryAt !== undefined) this.bootSoundRetryAt = 0;
     if (this.lateArtFailure) this.lateArtFailure.retryAt = 0;
     this.retryFailedArt(performance.now(), true);
     if (this.model.battle && this.audible()) {
@@ -2520,14 +2563,21 @@ export class VillageScene extends Phaser.Scene {
       };
       const kick = () => {
         let failed = false;
-        const failure = () => (failed = true);
+        // A missing sample is retried on its own and never holds back artwork.
+        const failure = (file: Phaser.Loader.File) => {
+          if (!this.bootSounds.has(file.key)) failed = true;
+        };
         this.load.on(Phaser.Loader.Events.FILE_LOAD_ERROR, failure);
         this.load.once(Phaser.Loader.Events.COMPLETE, () => {
           this.load.off(Phaser.Loader.Events.FILE_LOAD_ERROR, failure);
           if (failed)
             this.model.notify('Some village art could not load. It will retry automatically.');
-          done(failed);
+          this.bindBootSounds();
+          void shopTower.then(() => done(failed));
         });
+        this.queueBootSounds();
+        // A tower bought from the Shop draws natively from its first frame.
+        const shopTower = this.villageArcherTowers.prefetchLevels([1]);
         // The village's own Cannon levels load with the batch; others load as they first draw.
         preloadCannons(
           this,
@@ -2540,8 +2590,12 @@ export class VillageScene extends Phaser.Scene {
         if (EAGER_FAMILIES) void this.loadFamilies(this.deferredFamilies);
       };
       // The late-campaign bundle may own the loader; wait for it first.
-      if (this.load.isLoading()) this.load.once(Phaser.Loader.Events.COMPLETE, kick);
-      else kick();
+      const start = () => {
+        if (shutdown) return done(true);
+        if (this.load.isLoading()) this.load.once(Phaser.Loader.Events.COMPLETE, kick);
+        else kick();
+      };
+      loadCannonArt().then(start, () => done(true));
     }).finally(() => this.events.off(Phaser.Scenes.Events.SHUTDOWN, onShutdown));
     return this.heavyArt;
   }

@@ -133,6 +133,12 @@ const warmArt = Object.keys(hashes).filter((url) =>
   /^\/assets\/hud-native\/v19\/army-(?:area-.+|summary-.+|title-.+|attack|lane|castle|troops|spells|clear|level|hero-level|save|close|header|tab-active|recipes-inactive)\.webp$/.test(url),
 );
 
+// The opening's first project is a Cannon. Its mesh loads after the village appears, possibly
+// after the page listed what it had fetched, so name the chunk here.
+const cannonMesh = viteManifest['reference/cannon/runtime.json']?.file;
+if (cannonMesh) warmArt.push('/' + cannonMesh);
+else console.warn('The Vite manifest lists no Cannon mesh chunk; it will not be warmed.');
+
 // Only unfinished openings need the defense and reward before first use.
 // Follow the same level filter as TroopNativePresentation.loadLevel.
 const openingArt = [

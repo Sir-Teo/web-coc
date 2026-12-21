@@ -2,6 +2,9 @@ import { test, expect } from '@playwright/test';
 
 // Compare the real deferred troop loader against Phaser's ordinary image upload. The atlas
 // has unrelated body parts above/below each UV region, so a flipped upload fragments units.
+// The deferred loader uploads staged bitmaps (staged-upload.ts), whose premultiplied channels may
+// round one step away from an image upload's; blending can carry that a little further.
+const ROUNDING = 2;
 test('battle troop atlases match ordinary image uploads in both facings and survive restoration', async ({
   page,
 }) => {
@@ -10,7 +13,7 @@ test('battle troop atlases match ordinary image uploads in both facings and surv
   await page.goto('/');
   await page.waitForFunction(() => window.__game?.scene.heavyArtReady);
   await page.locator('[data-action="skip-tutorial"]').click();
-  const report = await page.evaluate(async () => {
+  const report = await page.evaluate(async (rounding) => {
     const { scene, game } = window.__game;
     scene.paused = true;
     scene.tweens.pauseAll();
@@ -21,7 +24,15 @@ test('battle troop atlases match ordinary image uploads in both facings and surv
     const { nativeScenePoses } = await import('/src/game/native-mesh.ts');
     const kinds = ['swordsman', 'archer', 'giant', 'wallbreaker', 'dragon', 'minion'];
     const presentation = scene.troopNativePresentation;
-    await Promise.all(kinds.map((kind) => presentation.load(kind)));
+    let bitmaps = 0;
+    const upload = game.renderer.gl.texImage2D;
+    game.renderer.gl.texImage2D = function (...args: unknown[]) {
+      if (args.at(-1) instanceof ImageBitmap) bitmaps++;
+      return upload.apply(this, args);
+    };
+    await Promise.all(
+      kinds.map((kind) => presentation.packs.has(kind) || presentation.fetchPack(kind, 1)),
+    );
     // Pages upload per level: the first and last levels are the ones drawn below.
     await Promise.all(
       kinds.flatMap((kind) => {
@@ -96,12 +107,7 @@ test('battle troop atlases match ordinary image uploads in both facings and surv
       let different = 0,
         painted = 0;
       for (let i = 0; i < a.length; i += 4) {
-        if (
-          a[i] !== b[i] ||
-          a[i + 1] !== b[i + 1] ||
-          a[i + 2] !== b[i + 2] ||
-          a[i + 3] !== b[i + 3]
-        )
+        if ([0, 1, 2, 3].some((channel) => Math.abs(a[i + channel] - b[i + channel]) > rounding))
           different++;
         if (b[i] !== 69 || b[i + 1] !== 83 || b[i + 2] !== 79) painted++;
       }
@@ -131,12 +137,14 @@ test('battle troop atlases match ordinary image uploads in both facings and surv
     });
     const restored = await capture();
     return {
+      bitmaps,
       initial: compare(actual, reference),
       restored: compare(restored, reference),
       error: gl.getError(),
     };
-  });
+  }, ROUNDING);
   await page.screenshot({ path: 'output/playtest/troop-texture-upload.png' });
+  expect(report.bitmaps).toBeGreaterThan(0);
   expect(report.initial.painted).toBeGreaterThan(20000);
   expect(report.initial.different).toBe(0);
   expect(report.restored.different).toBe(0);

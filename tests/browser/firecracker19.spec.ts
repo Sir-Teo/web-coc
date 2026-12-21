@@ -18,7 +18,11 @@ test('Firecracker levels share the turret pages and launch the packaged rocket i
   save.army.giant = 1;
   expect(validateSave(save)).toBe(true);
   const requests: string[] = [], errors: string[] = [];
-  page.on('request', (req) => requests.push(new URL(req.url()).pathname));
+  page.on('request', (req) => {
+    // The upload's own read of the cached file is not another download.
+    const { pathname } = new URL(req.url());
+    if (req.resourceType() !== 'fetch' || !pathname.endsWith('.png')) requests.push(pathname);
+  });
   page.on('pageerror', (error) => errors.push(error.message));
   page.on('response', (res) => { if (res.status() >= 400) errors.push(res.url()); });
   await page.addInitScript((value) => localStorage.setItem('crown-clan-save-v1', value), JSON.stringify(save));

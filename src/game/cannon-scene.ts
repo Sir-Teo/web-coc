@@ -8,7 +8,7 @@ import { presentationLive, presentationTime } from './presentation-clock';
 import { guardRender } from './render-guard';
 import { NativeLevelPages } from './native-level-pages';
 import { CANNON_ART_LEVELS, cannonAsset, cannonTexture } from './cannon-art';
-import { CANNON_GRAPH, cannonPose, cannonPoses, cannonProjectilePose } from './cannon-poses';
+import { cannonArtLoaded, cannonGraph, cannonPose, cannonPoses, cannonProjectilePose } from './cannon-poses';
 import { cannonStats } from './cannon-stats';
 import {
   CANNON_SOUNDS,
@@ -32,7 +32,7 @@ export function preloadCannons(
   fetching: (key: string) => boolean = () => false,
 ) {
   const wanted = [...levels];
-  NativeLevelPages.preload(scene, CANNON_GRAPH, 'cannon', wanted);
+  NativeLevelPages.preload(scene, cannonGraph(), 'cannon', wanted);
   // Fallback sprites of other levels load when a Cannon of them first draws (see the scene).
   for (const level of CANNON_ART_LEVELS) {
     const key = cannonTexture(level);
@@ -65,7 +65,6 @@ export class CannonPresentation {
   ) {
     this.fx = new NativeEffectViews(scene, 'cannon', 'nativeCannonEffect');
     this.effects = this.fx.views;
-    this.pages = new NativeLevelPages(scene, CANNON_GRAPH, 'cannon');
     this.bindAudio();
   }
   /** Heavy art bundles in after boot; sounds bind when the binaries arrive. */
@@ -75,25 +74,31 @@ export class CannonPresentation {
   }
   /** Heavy textures arrive after boot; the fallback sprite covers until then. */
   artReady = false;
-  private pages: NativeLevelPages;
+  private levelPages?: NativeLevelPages;
+  /** Undefined until the graph that lists the pages is in (see loadCannonArt). */
+  private get pages() {
+    if (!this.levelPages && cannonArtLoaded())
+      this.levelPages = new NativeLevelPages(this.scene, cannonGraph(), 'cannon');
+    return this.levelPages;
+  }
   /** Increments whenever a level's pages arrive, so the scene restyles fallback sprites. */
   get artRevision() {
-    return this.pages.revision;
+    return this.levelPages?.revision ?? 0;
   }
   /**
    * Whether a Cannon of this level draws natively now. A level whose pages are missing starts
    * loading them, and its fallback sprite and shots stay meanwhile.
    */
   drawsLevel(level: number) {
-    return this.artReady && this.pages.has(level);
+    return this.artReady && !!this.pages?.has(level);
   }
   /** Loads these levels' pages now (a new battle's Cannons while scouting); resolves when in. */
   prefetchLevels(levels: Iterable<number>) {
-    return this.pages.prefetch(levels);
+    return this.pages?.prefetch(levels) ?? Promise.resolve();
   }
   /** Scouting can cache the world frame; failed pages still retry on the scene's art timer. */
   retryPages(levels: Iterable<number>, immediate = false) {
-    if (this.artReady) this.pages.retry(levels, immediate);
+    if (this.artReady) this.pages?.retry(levels, immediate);
   }
   handling(id: number, kind: CannonHandling | 'cancel', at: number, x: number, y: number) {
     if (kind === 'cancel') this.homeEffects = this.homeEffects.filter((e) => e.id !== id);

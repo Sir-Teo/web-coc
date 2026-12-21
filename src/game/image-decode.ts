@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import { decodeForUpload, uploadStaged } from './staged-upload';
 
 const RECOVERABLE_BOOT_IMAGE_WAIT_MS = 8000;
 const recoverableBootImages = new WeakSet<Phaser.Loader.File>();
@@ -20,16 +21,46 @@ interface ElementImageFile {
   loader: Phaser.Loader.LoaderPlugin;
 }
 
+interface TextureWrapper {
+  pixels: unknown;
+  flipY: boolean;
+  pma: boolean;
+  _processTexture(): void;
+}
+
+/** Lets a texture's first upload take its image's staged pixels; the image stays its source. */
+function uploadStagedPixels() {
+  const proto = Phaser.Renderer.WebGL.Wrappers.WebGLTextureWrapper
+    .prototype as unknown as TextureWrapper;
+  const process = proto._processTexture;
+  proto._processTexture = function (this: TextureWrapper) {
+    const image = this.pixels;
+    const uploaded =
+      this.flipY &&
+      this.pma &&
+      uploadStaged(image, (bitmap) => {
+        this.pixels = bitmap;
+        try {
+          process.call(this);
+        } finally {
+          this.pixels = image;
+        }
+      });
+    if (!uploaded) process.call(this);
+  };
+}
+
 /**
  * Makes the loader's image-element path (`loader.imageLoadType: 'HTMLImageElement'`) hand an
  * image over only once it is decoded. Browsers decode an `<img>` lazily: without this, the first
  * `texImage2D` of each page decodes the whole PNG synchronously on the main thread, which turned
- * the deferred art batches after boot into a string of 200–350 ms frames. `decode()` does that
- * work off the main thread, so the upload is only an upload.
+ * the deferred art batches after boot into a string of 200–350 ms frames. The pixels are decoded
+ * off the main thread instead and handed to the upload (see staged-upload.ts).
  *
  * Call before the game boots; every ImageFile (and SpriteSheetFile) created afterwards uses it.
  */
 export function decodeLoadedImages() {
+  uploadStagedPixels();
   const proto = Phaser.Loader.FileTypes.ImageFile.prototype as unknown as {
     loadImage(this: ElementImageFile): void;
   };
@@ -60,6 +91,9 @@ export function decodeLoadedImages() {
       : undefined;
     image.src = this.src;
     // decode() rejects for a failed request and for an undecodable file alike.
-    void image.decode().then(() => finish(true), () => finish(false));
+    void decodeForUpload(image).then(
+      () => finish(true),
+      () => finish(false),
+    );
   };
 }

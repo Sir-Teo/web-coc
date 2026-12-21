@@ -11,6 +11,7 @@ import {
   cannonPose,
   cannonPoses,
   cannonProjectilePose,
+  loadCannonArt,
 } from '../src/game/cannon-poses';
 import { cannonEffectPoses, cannonSoundCues, cannonTrailPoses } from '../src/game/cannon-effects';
 import { cannonBattle, cannonVillage } from './fixtures/cannon-battle';
@@ -18,6 +19,7 @@ import { highPressureBattle, highPressureVillage } from './fixtures/high-pressur
 import { nativeBuildings, nativeCampaignIssues, nativeUnlocked } from '../src/game/native-campaign';
 import type { NativeScenePose } from '../src/game/native-mesh';
 import { REPLAY_VERSION } from '../src/game/replay';
+await loadCannonArt();
 const iso = (x: number, y: number) => ({ x: (x - y) * 32, y: (x + y) * 16 });
 
 it('retains all source levels and prices while respecting every home Town Hall gate', () => {

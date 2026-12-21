@@ -25,6 +25,7 @@ import {
   unitStatusTint,
   type UnitStatusTint,
 } from './unit-status-tint';
+import { decodeForUpload } from './staged-upload';
 interface State {
   scene: string;
   exports: string[];
@@ -261,16 +262,15 @@ export class TroopNativePresentation {
     images: Set<HTMLImageElement>,
   ) {
     if (!current() || this.scene.textures.exists(key)) return;
-    // Keep a top-down image source, as Phaser's loader does. ImageBitmap uploads ignore
-    // WebGL's UNPACK_FLIP_Y_WEBGL and UNPACK_PREMULTIPLY_ALPHA_WEBGL flags: the old fast
-    // path sampled unrelated atlas regions, leaving troops as disconnected body fragments.
-    // decode() still completes asynchronously, and the retained image also works for color
-    // bakes and context restoration without a second, flipped copy of the texture page.
+    // Keep a top-down image source, as Phaser's loader does: it also serves color bakes and
+    // context restoration without a second, flipped copy of the texture page. Never hand Phaser
+    // a plain ImageBitmap. WebGL ignores the flip and premultiply flags for one, which once left
+    // troops as disconnected body fragments; staged-upload.ts creates its bitmaps to suit.
     const image = new Image();
     images.add(image);
     try {
       image.src = '/' + path;
-      await image.decode();
+      await decodeForUpload(image);
       if (current() && !this.scene.textures.exists(key)) this.scene.textures.addImage(key, image);
     } finally {
       images.delete(image);

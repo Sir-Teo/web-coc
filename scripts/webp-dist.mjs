@@ -62,8 +62,10 @@ async function worker() {
     webpBytes += webp.length;
   }
 }
-// Bound the number of full-resolution PNG and WebP buffers held at once.
-const workers = Math.min(availableParallelism(), sharp.concurrency(), 4);
+// Bound the number of full-resolution PNG and WebP buffers held at once. Do not read
+// `sharp.concurrency()` here: that is threads per image, and it is 1 on glibc Linux, which
+// encoded the whole library on a single core. A lossless encode runs on one thread anyway.
+const workers = Math.min(availableParallelism(), 4);
 await Promise.all(Array.from({ length: workers }, worker));
 
 // Every PNG under assets/ now has a WebP beside it, so any path to one can switch, including

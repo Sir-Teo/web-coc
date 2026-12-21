@@ -62,7 +62,10 @@ test('per-level fallback sprites load when a level first draws, not at boot', as
 
 test('a kind the village lacks loads its base sprite when one first draws', async ({ page }) => {
   const requested: string[] = [];
-  page.on('request', (r) => requested.push(new URL(r.url()).pathname));
+  // An image's upload reads its file again, from the cache; count what the images themselves ask for.
+  page.on('request', (r) => {
+    if (r.resourceType() !== 'fetch') requested.push(new URL(r.url()).pathname);
+  });
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/');
   await page.waitForFunction(() => window.__game?.scene.artSettled);

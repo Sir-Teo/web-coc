@@ -1,7 +1,7 @@
 import raw from '../../reference/cannon/effects.json' with { type: 'json' };
 import { nativeParticleSampler, type NativeParticlePose } from './native-particles';
 import { visualRandom } from './visual-random';
-import { CANNON_GRAPH, cannonFlightPoint } from './cannon-poses';
+import { cannonGraph, cannonFlightPoint } from './cannon-poses';
 import { cannonProjectileRow } from './cannon-stats';
 import type { CannonShot } from './cannon-attack';
 import { CANNON_ART } from './cannon-art';
@@ -17,13 +17,16 @@ export const cannonSample = (path: string) =>
 export const cannonHandlingEffect = (kind: CannonHandling) =>
   kind === 'pickup' ? 'Basic Turret Pickup' : 'Basic Turret Placing';
 const n = (row: Row, key: string) => Number(row[key] ?? 0);
-const particle = nativeParticleSampler(CANNON_GRAPH, CANNON_ART.scale, {
-  reducedEmitters: ['DefenceHit'],
-  signedSpeed: true,
-  directionalRadius: true,
-  orientTravelToParent: true,
-  altitudeScale: CANNON_ART.altitudeScale,
-});
+let sampler: ReturnType<typeof nativeParticleSampler> | undefined;
+/** Built on first use: the graph loads after the startup bundle (see loadCannonArt). */
+const particle: ReturnType<typeof nativeParticleSampler> = (...args) =>
+  (sampler ??= nativeParticleSampler(cannonGraph(), CANNON_ART.scale, {
+    reducedEmitters: ['DefenceHit'],
+    signedSpeed: true,
+    directionalRadius: true,
+    orientTravelToParent: true,
+    altitudeScale: CANNON_ART.altitudeScale,
+  }))(...args);
 
 export function cannonSoundCues(
   id: number,

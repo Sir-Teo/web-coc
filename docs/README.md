@@ -81,6 +81,7 @@ notes in those references are not current release guarantees.
 
 - [Recorded attacks](REPLAYS.md)
 - [Battle performance](BATTLE-PERFORMANCE.md)
+- [Startup and texture upload performance](STARTUP-PERFORMANCE.md)
 - [Projectile simulation](PROJECTILE-SIMULATION.md)
 - [Balloon bombs](BALLOON-BOMBS.md)
 - [Battle feedback timing](EFFECT-TIMING.md)

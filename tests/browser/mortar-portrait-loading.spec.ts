@@ -74,6 +74,8 @@ test('a phone scouting two level-6 Mortars loads their portrait and the placemen
   const portraits: string[] = [];
   const errors: string[] = [];
   page.on('request', (request) => {
+    // The upload's own read of the cached file is not another download.
+    if (request.resourceType() === 'fetch') return;
     if (/\/mortar-native\/level-\d+\.png$/.test(request.url())) portraits.push(request.url());
   });
   page.on('pageerror', (error) => errors.push(error.message));

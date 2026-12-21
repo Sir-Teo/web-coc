@@ -25,6 +25,7 @@ import { runtimeBudget } from './runtime-budget';
 import { collectorProduction, isCollector } from './collector-production';
 import { homeLevels, homeFamilies, expandedLevel } from './home-expansion';
 import index from '../../reference/full-client/village-art.json' with { type: 'json' };
+import { decodeForUpload, stageUpload } from './staged-upload';
 
 interface Reference {
   scene: string;
@@ -93,7 +94,7 @@ function fetchLevel(key: string, pack: Pack, level: number) {
           const image = decoded.get(textureKey, async () => {
             const element = new Image();
             element.src = '/' + texture.path;
-            await element.decode();
+            await decodeForUpload(element);
             return element;
           });
           images.set(textureKey, await image);
@@ -388,6 +389,12 @@ export class VillageNativePresentation {
     this.pendingLevels.set(job, request);
     try {
       const images = await fetchLevel(key, pack, level);
+      // An image from the warm cache has given its staged pixels up already.
+      await Promise.all(
+        [...images].map(([textureKey, image]) =>
+          this.scene.textures.exists(textureKey) ? undefined : stageUpload(image),
+        ),
+      );
       if (!this.alive || this.pendingLevels.get(job) !== request) return;
       for (const [textureKey, image] of images)
         if (!this.scene.textures.exists(textureKey))

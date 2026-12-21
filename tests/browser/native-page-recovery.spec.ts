@@ -23,7 +23,7 @@ for (const actor of [
       const path = await page.evaluate(async (part) => {
         const graph =
           part === 'cannon'
-            ? (await import('/src/game/cannon-poses.ts')).CANNON_GRAPH
+            ? (await import('/src/game/cannon-poses.ts')).cannonGraph()
             : (await import('/src/game/archer-tower-art.ts'))[
                 part === 'body' ? 'ARCHER_TOWER_GRAPH' : 'TOWER_ARCHER_GRAPH'
               ];

@@ -7,6 +7,8 @@ test('camp sheets load once per occupied kind and keep their authored ground poi
 }) => {
   const requests: string[] = [];
   page.on('request', (request) => {
+    // The upload's own read of the cached file is not another download.
+    if (request.resourceType() === 'fetch') return;
     const path = new URL(request.url()).pathname;
     if (path.includes('/camp-troops/')) requests.push(path);
   });
@@ -143,6 +145,8 @@ test('Electro Dragon upgrades grow the same sprite without a new texture request
 }) => {
   const requests: string[] = [];
   page.on('request', (request) => {
+    // The upload's own read of the cached file is not another download.
+    if (request.resourceType() === 'fetch') return;
     if (request.url().includes('/camp-troops/electrodragon')) requests.push(request.url());
   });
   await openVillage(page);

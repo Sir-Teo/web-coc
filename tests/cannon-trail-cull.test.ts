@@ -2,6 +2,9 @@ import { expect, it } from 'vitest';
 import type { CannonShot } from '../src/game/cannon-attack';
 import { CANNON_EMITTERS, cannonTrailPoses } from '../src/game/cannon-effects';
 import { cannonProjectileRow } from '../src/game/cannon-stats';
+import { loadCannonArt } from '../src/game/cannon-poses';
+
+await loadCannonArt();
 
 const iso = (x: number, y: number) => ({ x: (x - y) * 32, y: (x + y) * 16 });
 

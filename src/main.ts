@@ -141,6 +141,8 @@ async function boot() {
       // a large resolve/bandwidth cost, especially on mobile GPUs; retain linear texture filtering.
       render: { pixelArt: false, antialias: true, antialiasGL: false, autoMobileTextures: false },
       input: { activePointers: 3 },
+      // AudioManager plays every sound; without this Phaser opens a second, unused AudioContext.
+      audio: { noAudio: true },
       // A long press on a phone (streaming troops, holding a building) fires contextmenu;
       // the canvas has no menu of its own to offer.
       disableContextMenu: true,

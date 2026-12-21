@@ -1,5 +1,6 @@
 import type Phaser from 'phaser';
 import { nativeMeshTexture, type NativeMeshGraph } from './native-mesh';
+import { decodeForUpload } from './staged-upload';
 
 /**
  * Level pages of a graph bundled into the code (scripts/native-pages.mjs): each page names the
@@ -80,7 +81,7 @@ export class NativeLevelPages {
         textures.map(async ([id, texture]) => {
           const image = new Image();
           image.src = '/' + texture.path;
-          await image.decode();
+          await decodeForUpload(image);
           return [nativeMeshTexture(this.prefix, id), image] as const;
         }),
       );

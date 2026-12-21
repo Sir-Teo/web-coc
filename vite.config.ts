@@ -5,6 +5,7 @@ import { campaignTables } from './scripts/vite-campaign.mjs';
 import { hudAssets } from './scripts/vite-hud-assets.mjs';
 import { nativePages } from './scripts/vite-native-pages.mjs';
 import { importRetry } from './scripts/vite-import-retry.mjs';
+import { phaserEngine } from './scripts/vite-phaser-engine.mjs';
 
 type ModuleInfo = { isEntry: boolean; importers: readonly string[] } | null;
 
@@ -33,7 +34,7 @@ const SCENE_GRAPH =
   /\/reference\/(?:.*\/(?:[\w-]*runtime|defender|castle|effect-art|defense-art|effects)\.json$|characters\/|garrison\/)/;
 
 export default defineConfig({
-  plugins: [campaignTables(), hudAssets(), nativePages(), towerMeshes(), runtimeTables(), importRetry()],
+  plugins: [phaserEngine(), campaignTables(), hudAssets(), nativePages(), towerMeshes(), runtimeTables(), importRetry()],
   build: {
     // scripts/build-sw.mjs reads the chunk graph to precache only what the entry imports
     // statically, then removes the manifest from dist.
@@ -43,7 +44,8 @@ export default defineConfig({
     rollupOptions: {
       output: {
         manualChunks: (id: string, meta: { getModuleInfo: (id: string) => ModuleInfo }) => {
-          if (id.includes('node_modules/phaser')) return 'phaser';
+          if (id.includes('node_modules/phaser') || id.endsWith('/scripts/phaser-engine.cjs'))
+            return 'phaser';
           if (id.includes('node_modules')) return 'vendor';
           // Developer tools are not given a manual chunk: main.ts imports the small
           // access check statically and the panel lazily, and a named `dev` chunk
