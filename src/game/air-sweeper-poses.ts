@@ -36,7 +36,7 @@ let animation:
     >
   | undefined;
 /** The loading clip's labelled frame ranges, read once the graph has arrived. */
-export function sweeperAnimation() {
+function sweeperAnimation() {
   if (animation) return animation;
   const loading = SWEEPER_SOURCE.get().clips['981'];
   const label = (name: string) => Number(loading.labels.find((v) => v[1] === name)![0]);

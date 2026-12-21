@@ -189,9 +189,6 @@ export function nativeGlobal(name: string, fallback = 0) {
 }
 export const nativeGlobalArray = (name: string, column = 'NumberArray') =>
   (combat.globals[name] ?? []).map((row) => num(row, column));
-/** Town Hall level table rows (1..18) including per-building count columns. */
-export const nativeTownHall = (level: number): NativeRow =>
-  combat.townhall[Math.max(1, Math.min(combat.townhall.length, Math.floor(level) || 1)) - 1];
 export const nativeSuperLicence = (name: string): NativeRow | undefined =>
   combat.superLicences[name]?.[0];
 export const nativeSuperLicences = () => Object.keys(combat.superLicences);

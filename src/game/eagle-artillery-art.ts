@@ -1,7 +1,7 @@
 /** Registered original Eagle Artillery previews: dormant turret frame zero over the source base
  * shadow, rendered by the importer at 2× over common native bounds [-131,-42,121,185]. The world
  * adapter uses the shared 1.2 scale and an 80-unit anchor above the four-tile footprint center. */
-export const EAGLE_ARTILLERY_PREVIEW_BOUNDS = [-131, -42, 121, 185] as const;
+const EAGLE_ARTILLERY_PREVIEW_BOUNDS = [-131, -42, 121, 185] as const;
 const [left, top, right, bottom] = EAGLE_ARTILLERY_PREVIEW_BOUNDS;
 export const EAGLE_ARTILLERY_ART = {
   scale: 1.2,

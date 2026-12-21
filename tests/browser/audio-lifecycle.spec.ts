@@ -45,7 +45,12 @@ test('muting effects stops native and fallback sounds while music keeps playing'
       return source;
     };
     const played = audio.samples.shot('village-coins_collect_01.ogg', 0.7);
+    // Force the synthesized fallback, which plays until a sound's samples arrive.
+    const { shot } = audio.samples;
+    audio.samples.shot = () => false;
+    audio.playEffect = () => false;
     audio.play('deploy');
+    audio.samples.shot = shot;
     document.querySelector<HTMLButtonElement>('.toggle[data-action="sound"]').click();
     ctx.createBufferSource = create;
     ctx.createOscillator = createOscillator;
@@ -65,9 +70,10 @@ test('muting effects stops native and fallback sounds while music keeps playing'
   expect(result.sound).toBe(false);
   expect(result.music).toBe(true);
   expect(result.state).toBe('running');
-  expect(result.toneStops).toHaveLength(2);
-  expect(result.toneStops[0]).toHaveLength(1);
-  expect(result.toneStops[1]).toEqual([]);
+  // Each note schedules its own end; muting then ends every one of them at once.
+  const scheduled = result.toneStops.filter((args) => args.length);
+  expect(scheduled.length).toBeGreaterThan(0);
+  expect(result.toneStops.slice(scheduled.length)).toEqual(scheduled.map(() => []));
 });
 
 test('a delayed battle intro stays silent after combat starts and result music stops at home', async ({

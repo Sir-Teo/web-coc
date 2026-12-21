@@ -86,7 +86,7 @@ const HISTORY = 16;
 const center = (tower: Building) => ({ x: tower.x + 1.5, y: tower.y + 1.5 });
 const familyState = (battle: Battle) =>
   ((battle.late ??= {}).monolith ??= { towers: {}, projectiles: [] });
-export function monolithTowerState(battle: Battle, tower: Building): MonolithTowerState {
+function monolithTowerState(battle: Battle, tower: Building): MonolithTowerState {
   return (familyState(battle).towers[tower.id] ??= {
     targetId: null,
     windup: 0,

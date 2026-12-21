@@ -48,7 +48,7 @@ export function darkDrillPoses(
 }
 
 /** Local world registration shared by the other three-tile native buildings. */
-export const DARK_DRILL_ROOT: NativeMatrix = [1.2, 0, 0, 0, 1.2, -96];
+const DARK_DRILL_ROOT: NativeMatrix = [1.2, 0, 0, 0, 1.2, -96];
 
 export function drillReservoir(building: Building) {
   const { capacity } = collectorProduction('darkdrill', building.level, building.supercharge);

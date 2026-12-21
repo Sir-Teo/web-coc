@@ -7,8 +7,8 @@ import { lateBuildingHidden } from './late-campaign';
 import { buildingsOfKind } from './building-lists';
 
 /** Public client data: 600 hundredths of a tile; destruction threshold 50. */
-export const TESLA_TRIGGER = TESLA.trigger;
-export const TESLA_REVEAL_PERCENT = 50;
+const TESLA_TRIGGER = TESLA.trigger;
+const TESLA_REVEAL_PERCENT = 50;
 
 export function concealedTesla(battle: Battle, building: Building) {
   return (

@@ -1,7 +1,7 @@
 import source from '../../reference/spell-tower/combat.json' with { type: 'json' };
 
 export const SPELL_TOWER_ART_LEVELS = source.levels.map((row) => row.level);
-export const SPELL_TOWER_ART_WEAPONS = ['rage', 'poison', 'invisibility', 'earthquake'] as const;
+const SPELL_TOWER_ART_WEAPONS = ['rage', 'poison', 'invisibility', 'earthquake'] as const;
 /** Earthquake unlocks at level 4; earlier levels have no Earthquake portrait. */
 export const spellTowerArtWeapons = (level: number) =>
   SPELL_TOWER_ART_WEAPONS.filter((weapon) => weapon !== 'earthquake' || level >= 4);

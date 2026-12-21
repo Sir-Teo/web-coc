@@ -415,7 +415,8 @@ test('cast art keeps a fallback during loading and failure, then recovers at the
         .length,
     };
   });
-  expect(fallback).toEqual({ ready: false, rings: 1 });
+  // One ring for the replay's own cast, one for the cast added above.
+  expect(fallback).toEqual({ ready: false, rings: 2 });
   release();
   await page.waitForFunction(
     () => window.__game.scene.overgrowthPresentation.layer.status('Entangle_predeploy') === 'none',

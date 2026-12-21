@@ -10,7 +10,7 @@ import type { TrapState } from './traps';
 type Row = Record<string, string>;
 type Point = { x: number; y: number };
 export const SEEKING_MINE_EFFECTS = raw.effects as Record<string, Row[]>;
-export const SEEKING_MINE_EMITTERS = raw.particles as Record<string, Row[]>;
+const SEEKING_MINE_EMITTERS = raw.particles as Record<string, Row[]>;
 export const SEEKING_MINE_SOUNDS = raw.sounds;
 export const seekingMineSample = (path: string) =>
   `seeking-mine-${path.split('/').at(-1)!.replace('.ogg', '')}`;

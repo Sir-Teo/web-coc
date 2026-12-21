@@ -30,7 +30,7 @@ export function spikeStats(level: number) {
  * reference/full-client/combat.json; interpretations that the columns do not spell out are
  * documented beside the reader and in docs/NATIVE-DEFENSES.md with the official wiki reference.
  */
-export const NATIVE_DEFENSE_SOURCE = {
+const NATIVE_DEFENSE_SOURCE = {
   eagleartillery: 'Eagle Artillery',
   scattershot: 'Scattershot',
   firecrackertower: 'Firecracker Tower',

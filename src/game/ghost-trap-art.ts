@@ -7,7 +7,7 @@ import { skeletonTrapArt, skeletonTrapTexture } from './skeleton-art';
  * `troop_trap_land_lvl1_unarmed`. All three are already captured losslessly by the Skeleton Trap
  * native import (tiers 3 and 1), so the Ghost Trap draws those original frames directly.
  */
-export const GHOST_TRAP_EXPORTS = {
+const GHOST_TRAP_EXPORTS = {
   armed: { tier: 3, clip: 'ground' },
   triggered: { tier: 1, clip: 'ground-trigger' },
   broken: { tier: 1, clip: 'spent' },

@@ -212,7 +212,7 @@ export { MAX_TOWNHALL, BUILDING_COUNTS, unlockTownHall } from './tiers';
 const SOURCE_KIND: Partial<Record<BuildingKind, string>> = { eagleartillery: 'eagle' };
 /** Progression and artwork key of a family whose client name differs from its building kind. */
 export const sourceKind = (kind: string) => SOURCE_KIND[kind as BuildingKind] ?? kind;
-export const extendedBuildingStats = (kind: BuildingKind, level: number) => {
+const extendedBuildingStats = (kind: BuildingKind, level: number) => {
   const family = nativeProgression.buildings[SOURCE_KIND[kind] ?? kind];
   const row = family?.levels[level - 1];
   return row && (row.townhall > 8 || (kind === 'townhall' && level > 8)) ? row : undefined;

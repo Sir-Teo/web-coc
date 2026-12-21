@@ -166,7 +166,7 @@ export const randomPoint = (cast: NativeSpellCast, index: number, radius: number
   return { x: cast.x + Math.cos(angle) * reach, y: cast.y + Math.sin(angle) * reach };
 };
 
-export function buildingSpellImmune(row: NativeRow, b: Building) {
+function buildingSpellImmune(row: NativeRow, b: Building) {
   return (
     isTrap(b.kind) ||
     (b.kind === 'wall' && flag(row, 'ImmunityWalls')) ||

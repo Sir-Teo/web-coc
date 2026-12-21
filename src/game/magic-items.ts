@@ -88,7 +88,7 @@ export const MAGIC_ITEM_KINDS: readonly MagicItemKind[] = Object.keys(MAGIC_ITEM
  * The ceiling a saved count may reach. Grants respect each item's own limit, but villages saved
  * before the limits were imported may hold more, as the client lets older surplus stay.
  */
-export const MAX_MAGIC_ITEMS = 99;
+const MAX_MAGIC_ITEMS = 99;
 export type MagicItems = Partial<Record<MagicItemKind, number>>;
 /** A running potion: when it started, ends, and how far it has moved its timers. */
 export interface Boost {

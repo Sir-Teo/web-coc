@@ -3,7 +3,8 @@ import { expect, test, type Page } from '@playwright/test';
 import { existsSync, readdirSync } from 'node:fs';
 import { expectCancelledTroopDecode, watchTroopImageDecodes } from './image-decode-watch';
 
-const KINDS = ['miner', 'healer', 'witch', 'golem', 'apprenticewarden'];
+// Unpaged packs: a level page (scripts/native-pages.mjs) holds its own copy of the skull.
+const KINDS = ['superminer', 'lavapup', 'superwitch', 'supergiant', 'apprenticewarden'];
 const SHARED = 'troop:shared:characters:mesh:2';
 test.use({
   viewport: { width: 390, height: 844 },
@@ -86,15 +87,15 @@ test('five troop packs share one skull page and preserve it while another troop 
   await page.evaluate(() => {
     const presentation = window.__game.scene.troopNativePresentation;
     presentation.clear();
-    presentation.releaseExcept(new Set(['witch']));
+    presentation.releaseExcept(new Set(['superwitch']));
   });
   await expectShared(page);
   expect(
     await page.evaluate(() => [...window.__game.scene.troopNativePresentation.packs.keys()]),
-  ).toEqual(['witch']);
-  await warm(page, ['golem']);
+  ).toEqual(['superwitch']);
+  await warm(page, ['supergiant']);
   await page.evaluate(() =>
-    window.__game.scene.troopNativePresentation.releaseExcept(new Set(['golem'])),
+    window.__game.scene.troopNativePresentation.releaseExcept(new Set(['supergiant'])),
   );
   await expectShared(page);
   await page.evaluate(async () => {
@@ -119,7 +120,7 @@ test('five troop packs share one skull page and preserve it while another troop 
   expect(await page.evaluate((key) => window.__game.scene.textures.exists(key), SHARED)).toBe(
     false,
   );
-  await warm(page, ['healer']);
+  await warm(page, ['lavapup']);
   await expectShared(page);
   expect(errors).toEqual([]);
 });
@@ -147,7 +148,7 @@ test('a released troop decode cannot resurrect the skull page after its last own
   });
   try {
     await page.evaluate(() =>
-      window.__game.scene.troopNativePresentation.prefetch(['miner', 'healer'], () => 1),
+      window.__game.scene.troopNativePresentation.prefetch(['superminer', 'lavapup'], () => 1),
     );
     await expect.poll(() => requested).toBeGreaterThan(0);
     await page.evaluate(() => window.__game.scene.troopNativePresentation.releaseExcept());
@@ -163,7 +164,7 @@ test('a released troop decode cannot resurrect the skull page after its last own
       false,
     );
     await page.unroute(path);
-    await warm(page, ['miner']);
+    await warm(page, ['superminer']);
     await expectShared(page);
   } finally {
     release();
@@ -187,21 +188,21 @@ test('cancelling one troop load keeps the skull page needed by a retained pendin
   });
   try {
     await page.evaluate(() =>
-      window.__game.scene.troopNativePresentation.prefetch(['miner', 'healer'], () => 1),
+      window.__game.scene.troopNativePresentation.prefetch(['superminer', 'lavapup'], () => 1),
     );
     await page.waitForFunction(() => {
       const pending = window.__game.scene.troopNativePresentation.pendingLevels;
-      return ['miner#1', 'healer#1'].every((key) => pending.has(key));
+      return ['superminer#1', 'lavapup#1'].every((key) => pending.has(key));
     });
     await page.evaluate(() =>
-      window.__game.scene.troopNativePresentation.releaseExcept(new Set(['healer'])),
+      window.__game.scene.troopNativePresentation.releaseExcept(new Set(['lavapup'])),
     );
     release();
-    await warm(page, ['healer']);
+    await warm(page, ['lavapup']);
     await expectShared(page);
     expect(
       await page.evaluate(() => [...window.__game.scene.troopNativePresentation.packs.keys()]),
-    ).toEqual(['healer']);
+    ).toEqual(['lavapup']);
     expect(errors).toEqual([]);
   } finally {
     release();

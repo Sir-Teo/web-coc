@@ -43,8 +43,7 @@
   flex-wrap: wrap;
   overflow-wrap: anywhere;
 }
-.result-remaining .resource-icon,
-.result-bonus-table :is(.resource-icon, .gear-image) {
+.result-remaining .resource-icon {
   width: 15px;
   height: 16px;
   font-size: 12px;

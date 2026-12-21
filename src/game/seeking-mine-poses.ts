@@ -22,7 +22,7 @@ export type SeekingMineVisualState =
   'setup' | 'constructing' | 'upgrading' | 'triggered' | 'spent' | 'ruin';
 export const seekingMineClip = (name: string) =>
   seekingMineGraph().clips[seekingMineGraph().exports[name]];
-export const seekingMineClipTime = (name: string, age: number) =>
+const seekingMineClipTime = (name: string, age: number) =>
   Math.max(
     0,
     Math.min(age, (seekingMineClip(name).timeline.length - 1) / seekingMineClip(name).fps),

@@ -1,6 +1,6 @@
 import source from '../../reference/monolith/combat.json' with { type: 'json' };
 
-export const MONOLITH_LEVELS = source.levels;
+const MONOLITH_LEVELS = source.levels;
 export const MONOLITH_PROJECTILES = source.projectiles;
 /** Pinned client values converted from hundredths of a tile and milliseconds. */
 export const MONOLITH = {

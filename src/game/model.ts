@@ -1772,7 +1772,7 @@ export const nextBattleSpeed = (speed: BattleSpeed) =>
   BATTLE_SPEEDS[(BATTLE_SPEEDS.indexOf(speed) + 1) % BATTLE_SPEEDS.length];
 /** Practice and ladder matches scout for 30 seconds and fight for three minutes. */
 /** The longest a Practice guide waits for a building to fall, in battle seconds. */
-export const GUIDE_WAIT_LIMIT = 60;
+const GUIDE_WAIT_LIMIT = 60;
 export const timedBattle = (b: { practice: boolean; ladder?: LadderMatch }) =>
   b.practice || !!b.ladder;
 /** One refused action, including its original identity and eligibility guard. */
@@ -11696,7 +11696,7 @@ interface TileGrid {
 const TILE_GRID_SLOTS = 6;
 const tileGrids: TileGrid[] = [];
 /** Drop every cached route grid (a new battle or replay runner). Never needed for results. */
-export function resetPathCaches() {
+function resetPathCaches() {
   tileGrids.length = 0;
   resetSubtileGrids();
 }
@@ -11996,9 +11996,9 @@ function searchTilePath(
  */
 export const STALLED_BATTLE_SECONDS = 30;
 /** Units the player did not deploy: spawned by another unit, a hero ability or a spell. */
-export const summonedUnit = (u: Unit) => !!u.summoned || u.native?.owner !== undefined;
+const summonedUnit = (u: Unit) => !!u.summoned || u.native?.owner !== undefined;
 /** Version 54: the most crowd separation may move one unit in a second (tiles). */
-export const SEPARATION_TILES_PER_SECOND = 2;
+const SEPARATION_TILES_PER_SECOND = 2;
 // Reused separation buckets: per (tile, layer) linked lists in insertion order.
 const SEPARATION_CELLS = FULL_MAP_SIZE * FULL_MAP_SIZE * 2;
 const separationHead = new Int32Array(SEPARATION_CELLS).fill(-1);

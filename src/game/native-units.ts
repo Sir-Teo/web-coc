@@ -130,7 +130,7 @@ export const PET_UNIT_SOURCE = {
 } as const;
 export type HeroUnitKey = keyof typeof HERO_UNIT_SOURCE;
 export type PetUnitKey = keyof typeof PET_UNIT_SOURCE;
-export const HERO_UNIT_KINDS = Object.keys(HERO_UNIT_SOURCE) as HeroUnitKey[];
+const HERO_UNIT_KINDS = Object.keys(HERO_UNIT_SOURCE) as HeroUnitKey[];
 export const PET_UNIT_KINDS = Object.keys(PET_UNIT_SOURCE) as PetUnitKey[];
 const HERO_KIND_MAP: Record<string, true> = Object.create(null);
 for (const k of HERO_UNIT_KINDS) HERO_KIND_MAP[k] = true;
@@ -138,10 +138,8 @@ const PET_KIND_MAP: Record<string, true> = Object.create(null);
 for (const k of PET_UNIT_KINDS) PET_KIND_MAP[k] = true;
 export const isHeroUnitKind = (kind: string): kind is HeroUnitKey => HERO_KIND_MAP[kind] === true;
 export const isPetUnitKind = (kind: string): kind is PetUnitKey => PET_KIND_MAP[kind] === true;
-
-export type NativeTroopKey = keyof typeof TROOP_SOURCE;
 export type SpawnKind = keyof typeof SPAWN_SOURCE;
-export const SPAWN_KINDS = Object.keys(SPAWN_SOURCE) as SpawnKind[];
+const SPAWN_KINDS = Object.keys(SPAWN_SOURCE) as SpawnKind[];
 const SPAWN_KIND_MAP: Record<string, true> = Object.create(null);
 for (const k of SPAWN_KINDS) SPAWN_KIND_MAP[k] = true;
 const SOURCE: Record<string, string> = {
@@ -442,7 +440,7 @@ function computeUnitStats(kind: string, level: number, revised: boolean): Native
 }
 
 /** Housing-free units retain a TroopDef so shared pathing, traps and presentation can read them. */
-export function nativeTroopDef(kind: string): TroopDef {
+function nativeTroopDef(kind: string): TroopDef {
   const s = nativeUnitStats(kind, 1);
   return {
     name: s.name,

@@ -122,7 +122,7 @@ function inRange(tower: Building, u: Unit) {
   return d >= SCATTERSHOT.minRange * SCATTERSHOT.minRange && d <= max * max;
 }
 
-export function scattershotState(battle: Battle) {
+function scattershotState(battle: Battle) {
   return (battle.late!.scattershot ??= {
     nextSubtick: 0,
     towers: {},

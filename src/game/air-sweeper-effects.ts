@@ -7,8 +7,8 @@ import type { SampleCue } from './sample-audio';
 
 type Row = Record<string, string>;
 export type SweeperHandling = 'pickup' | 'place';
-export const SWEEPER_EFFECTS = raw.effects as Record<string, Row[]>;
-export const SWEEPER_EMITTERS = raw.particles as Record<string, Row[]>;
+const SWEEPER_EFFECTS = raw.effects as Record<string, Row[]>;
+const SWEEPER_EMITTERS = raw.particles as Record<string, Row[]>;
 export const SWEEPER_SOUNDS = raw.sounds;
 export const sweeperSample = (path: string) =>
   `airsweeper-${path.split('/').at(-1)!.replace('.ogg', '')}`;

@@ -88,7 +88,7 @@ export interface GarrisonShot {
 /** Kinds resolved before version 44 keep their complete, unbounded attack history. */
 const LEGACY_KINDS: ReadonlySet<GarrisonKind> = new Set(['dragon', 'balloon']);
 /** Presentation needs only recent attacks; older records are pruned deterministically. */
-export const GARRISON_ATTACK_HISTORY = 16;
+const GARRISON_ATTACK_HISTORY = 16;
 
 /** The release scheduler supplies the explicit exit point and simulation birth time. */
 export function spawnGarrisonDefender(

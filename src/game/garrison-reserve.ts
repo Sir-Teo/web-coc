@@ -29,7 +29,7 @@ export interface GarrisonTarget {
 
 /** Explicit replay/input bound, unrelated to a Castle's normal housing capacity. */
 export const MAX_GARRISON_TROOPS = 700;
-export const GARRISON_TRIGGER_RADIUS = 13;
+const GARRISON_TRIGGER_RADIUS = 13;
 
 /** Stable FNV-1a rank; a local deterministic stand-in for the documented random tie order. */
 function tieRank(seed: number, castleId: number, kind: GarrisonKind) {
@@ -76,16 +76,6 @@ export function createGarrisonReserve(
           (a.kind < b.kind ? -1 : 1)),
   );
   return { castleId, mode, troops: normalized, released: 0 };
-}
-
-export function garrisonCanTarget(target: GarrisonTarget, troop: GarrisonTroop, at: number) {
-  const stats = garrisonStats(troop.kind, troop.level);
-  return (
-    target.hp > 0 &&
-    !target.ejected &&
-    (target.spawnedAt ?? 0) <= at &&
-    (target.flying ? stats.airTargets : stats.groundTargets)
-  );
 }
 
 /** One search event, not a frame clock. Timing belongs to the versioned battle scheduler. */

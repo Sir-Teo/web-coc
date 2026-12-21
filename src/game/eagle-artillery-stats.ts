@@ -60,7 +60,7 @@ export const eagleArtilleryTroopHousing = (kind: UnitKind) =>
   troopRow(kind)?.housingSpace ?? TROOPS[kind].space;
 export const eagleArtilleryGroupWeight = (kind: UnitKind, hero: boolean) =>
   hero ? housing.hero.enemyGroupWeight : (troopRow(kind)?.enemyGroupWeight ?? TROOPS[kind].space);
-export const eagleArtillerySpellHousing = (kind: SpellKind) =>
+const eagleArtillerySpellHousing = (kind: SpellKind) =>
   (housing.spells[kind as keyof typeof housing.spells] as { housingSpace: number } | undefined)
     ?.housingSpace ?? SPELLS[kind].space;
 export const EAGLE_ARTILLERY_HOUSING = housing;

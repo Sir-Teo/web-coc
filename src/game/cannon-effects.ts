@@ -9,7 +9,7 @@ import type { SampleCue } from './sample-audio';
 
 type Row = Record<string, string>;
 export type CannonHandling = 'pickup' | 'place';
-export const CANNON_EFFECTS = raw.effects as Record<string, Row[]>;
+const CANNON_EFFECTS = raw.effects as Record<string, Row[]>;
 export const CANNON_EMITTERS = raw.particles as Record<string, Row[]>;
 export const CANNON_SOUNDS = raw.sounds;
 export const cannonSample = (path: string) =>

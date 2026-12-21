@@ -1,3 +1,4 @@
+import { waitUntil } from './wait-until';
 import { openVillage } from './open-village';
 import { expect, test } from '@playwright/test';
 import { attackingWitchBattle } from '../fixtures/attacking-witch';
@@ -56,23 +57,27 @@ for (const c of [
       scene.sync();
       scene.drawOverlay(0);
     }, data);
-    await page.waitForFunction(async ({ parent, level, child, tier }) => {
-      const { scene, audio } = window.__game,
-        { nativeUnitStats } = await import('/src/game/native-units.ts'),
-        { nativeProjectilePack } = await import('/src/game/native-projectile-poses.ts'),
-        { troopSoundFiles, troopSample } = await import('/src/game/troop-sounds.ts'),
-        shot = nativeUnitStats(child, tier).projectile;
-      return (
-        [
-          [parent, level],
-          [child, tier],
-        ].every(([kind, level]) =>
-          scene.troopNativePresentation.levelsReady.get(kind)?.has(level),
-        ) &&
-        (!shot || scene.nativeProjectiles.packs.packs.has(nativeProjectilePack(shot))) &&
-        troopSoundFiles(child).every((file) => audio.samples.has(troopSample(file)))
-      );
-    }, c);
+    await waitUntil(
+      page,
+      async ({ parent, level, child, tier }) => {
+        const { scene, audio } = window.__game,
+          { nativeUnitStats } = await import('/src/game/native-units.ts'),
+          { nativeProjectilePack } = await import('/src/game/native-projectile-poses.ts'),
+          { troopSoundFiles, troopSample } = await import('/src/game/troop-sounds.ts'),
+          shot = nativeUnitStats(child, tier).projectile;
+        return (
+          [
+            [parent, level],
+            [child, tier],
+          ].every(([kind, level]) =>
+            scene.troopNativePresentation.levelsReady.get(kind)?.has(level),
+          ) &&
+          (!shot || scene.nativeProjectiles.packs.packs.has(nativeProjectilePack(shot))) &&
+          troopSoundFiles(child).every((file) => audio.samples.has(troopSample(file)))
+        );
+      },
+      c,
+    );
     expect(await page.evaluate(() => window.__game.model.battle.units)).toEqual([]);
     const warmed = requests.length;
     const result = await page.evaluate(async ({ parent, child, death }) => {
@@ -135,6 +140,8 @@ for (const c of [
     if (c.parent === 'golem') {
       const released = await page.evaluate(() => {
         const { model, scene } = window.__game;
+        // Deploying from an injected battle took a Golem the home army never had.
+        model.state.army.golem = 0;
         model.returnHome();
         scene.sync();
         return !scene.troopNativePresentation.packs.has('golemite');

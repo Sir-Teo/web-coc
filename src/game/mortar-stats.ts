@@ -11,7 +11,7 @@ export const MORTAR = {
 export const MORTAR_BUILDING = source.building;
 export const mortarStats = (level: number) => MORTAR_LEVELS[level - 1];
 // The compact projectile table keeps the original fields used by simulation and rendering.
-export const MORTAR_PROJECTILES = projectiles;
+const MORTAR_PROJECTILES = projectiles;
 export function mortarProjectileRow(level: number) {
   const row = mortarStats(level);
   if (!row) throw Error(`Unsupported native Mortar level: ${level}`);

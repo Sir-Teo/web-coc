@@ -29,7 +29,7 @@ const need = (resource: GemResource, missing: number) =>
 export function buildingListTile(b: Building) {
   return `Tile ${b.x + 1}, ${b.y + 1}`;
 }
-export const normalizeBuildingSearch = (value: string) =>
+const normalizeBuildingSearch = (value: string) =>
   value
     .toLowerCase()
     .replace(/[^\p{L}\p{N}]+/gu, ' ')

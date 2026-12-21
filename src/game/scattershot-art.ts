@@ -1,7 +1,7 @@
 /** Registered original Scattershot previews: turret frame 225 (loaded rest pose, throwing away from
  * the viewer) over the rapidfire base, rendered by the importer at 2× over common native bounds
  * [-78,-13,70,117]. The world adapter uses the shared 1.2 scale and 80-unit anchor. */
-export const SCATTERSHOT_PREVIEW_BOUNDS = [-78, -13, 70, 117] as const;
+const SCATTERSHOT_PREVIEW_BOUNDS = [-78, -13, 70, 117] as const;
 export const SCATTERSHOT_PREVIEW_TURRET = 225;
 const [left, top, right, bottom] = SCATTERSHOT_PREVIEW_BOUNDS;
 export const SCATTERSHOT_ART = {

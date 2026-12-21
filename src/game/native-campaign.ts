@@ -345,7 +345,7 @@ export function nativeDefendingHeroes(index: number) {
   });
 }
 /** Defending heroes the source names but this game cannot field. */
-export function defendingHeroIssues(index: number): string[] {
+function defendingHeroIssues(index: number): string[] {
   const stage = NATIVE_CAMPAIGN[index];
   const rows = stage?.defendingHeroes ?? [];
   return rows.flatMap(({ hero, level }) => {

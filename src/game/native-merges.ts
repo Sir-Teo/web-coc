@@ -59,7 +59,7 @@ export function consumedByMerges(
   return consumed;
 }
 
-export const GEARABLE = ['cannon', 'archertower', 'mortar'] as const;
+const GEARABLE = ['cannon', 'archertower', 'mortar'] as const;
 export type GearableKind = (typeof GEARABLE)[number];
 export const isGearable = (kind: BuildingKind): kind is GearableKind =>
   (GEARABLE as readonly string[]).includes(kind);

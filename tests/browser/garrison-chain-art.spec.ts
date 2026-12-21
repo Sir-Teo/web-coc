@@ -17,10 +17,12 @@ for (const viewport of [
     });
     await page.goto('/');
     await page.waitForFunction(() => window.__game?.scene.artSettled);
-    await page.locator('#loading').waitFor({ state: 'detached' });
+    await page.locator('[data-action="skip-tutorial"]').click();
     expect(requests).toEqual([]);
     await page.evaluate(async () => {
       const { scene } = window.__game;
+      const { loadCharacterArt } = await import('/src/game/character-art.ts');
+      await loadCharacterArt();
       const { spawnGarrisonDefender } = await import('/src/game/garrison-combat.ts');
       const { iso } = await import('/src/game/scene.ts');
       scene.model.startBattle(0, true);
@@ -116,9 +118,11 @@ test('keeps chain fallbacks after an art failure and recovers when back online',
   await page.route(pack, (route) => route.fulfill({ status: 503, body: 'retry' }));
   await page.goto('/');
   await page.waitForFunction(() => window.__game?.scene.artSettled);
-  await page.locator('#loading').waitFor({ state: 'detached' });
+  await page.locator('[data-action="skip-tutorial"]').click();
   await page.evaluate(async () => {
     const { scene } = window.__game;
+    const { loadCharacterArt } = await import('/src/game/character-art.ts');
+    await loadCharacterArt();
     const { spawnGarrisonDefender } = await import('/src/game/garrison-combat.ts');
     const { iso } = await import('/src/game/scene.ts');
     scene.model.startBattle(0, true);

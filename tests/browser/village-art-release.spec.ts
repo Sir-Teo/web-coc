@@ -143,17 +143,31 @@ test('leaving a village releases its exclusive pages and keeps shared home pages
   const requests: string[] = [];
   page.on('request', (request) => {
     const path = new URL(request.url()).pathname;
-    if (townHallPages.has(path)) requests.push(path);
+    // A staged upload reads the decoded image's bytes back from the browser cache.
+    if (townHallPages.has(path) && request.resourceType() !== 'fetch') requests.push(path);
   });
   await boot(page);
-  const home = await page.evaluate((prefix) => {
-    const { scene } = window.__game;
-    const textures = Object.entries(scene.textures.list).filter(([key]) => key.startsWith(prefix));
-    window.__homeTownHallTextures = new Map(textures);
-    return textures.map(([key]) => key);
-  }, prefix);
+  const homeLevel = await page.evaluate(() => window.__game.model.townhallLevel);
+  // The skipped tutorial's lower Town Hall leaves with its village; only this level's pages stay.
+  const drawn = Object.entries(pack.scenes).flatMap(([name, graph]) =>
+    Object.entries(graph.textures)
+      .filter(([, texture]) => !texture.levels || texture.levels.includes(homeLevel))
+      .map(([id]) => `${prefix}${name}:mesh:${id}`),
+  );
+  const home = await page.evaluate(
+    ({ prefix, drawn }) => {
+      const { scene } = window.__game;
+      const textures = Object.entries(scene.textures.list).filter(([key]) =>
+        key.startsWith(prefix),
+      );
+      window.__homeTownHallTextures = new Map(textures.filter(([key]) => drawn.includes(key)));
+      return textures.map(([key]) => key);
+    },
+    { prefix, drawn },
+  );
+  expect(await page.evaluate(() => window.__homeTownHallTextures.size)).toBeGreaterThan(0);
   const level = await scout(page);
-  expect(level).toBeGreaterThan(1);
+  expect(level).toBeGreaterThan(homeLevel);
   await page.waitForFunction(
     (level) =>
       window.__game.scene.villageNativePresentation.levelsReady.get('townhall')?.has(level),

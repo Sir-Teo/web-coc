@@ -14,7 +14,7 @@ import type { Building } from './model';
  * buildings leave a walkable lane between them. Width-1 objects block their whole tile; in this
  * engine walls stay passable at a breaking cost, exactly as on the legacy tile grid.
  */
-export const SUBTILES = 2;
+const SUBTILES = 2;
 const CELLS = (FULL_MAP_SIZE * SUBTILES) ** 2;
 const PADDED_SIDE = FULL_MAP_SIZE * SUBTILES + 2;
 const PADDED_CELLS = PADDED_SIDE * PADDED_SIDE;

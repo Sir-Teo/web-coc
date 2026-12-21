@@ -1,3 +1,4 @@
+import { waitUntil } from './wait-until';
 import { openVillage } from './open-village';
 import { expect, test, type Page } from '@playwright/test';
 async function seek(page: Page, at: number) {
@@ -66,19 +67,23 @@ for (const { level, width } of [
         primary: r.targets[0],
       };
     }, level);
-    await page.waitForFunction(async (level) => {
-      const { scene, audio, model } = window.__game,
-        { troopSoundFiles, troopSample } = await import('/src/game/troop-sounds.ts');
-      const files = troopSoundFiles('electromite');
-      return (
-        model.battle.units.length === 0 &&
-        !scene.battleArtPending() &&
-        scene.troopNativePresentation.levelsReady.get('electromite')?.has(level) &&
-        files.every((f) => audio.samples.has(troopSample(f))) &&
-        scene.nativeProjectiles.layer.status('Zappies Attack') === 'ready' &&
-        scene.nativeProjectiles.layer.status('SuperYetimite Hit') === 'ready'
-      );
-    }, level);
+    await waitUntil(
+      page,
+      async (level) => {
+        const { scene, audio, model } = window.__game,
+          { troopSoundFiles, troopSample } = await import('/src/game/troop-sounds.ts');
+        const files = troopSoundFiles('electromite');
+        return (
+          model.battle.units.length === 0 &&
+          !scene.battleArtPending() &&
+          scene.troopNativePresentation.levelsReady.get('electromite')?.has(level) &&
+          files.every((f) => audio.samples.has(troopSample(f))) &&
+          scene.nativeProjectiles.layer.status('Zappies Attack') === 'ready' &&
+          scene.nativeProjectiles.layer.status('SuperYetimite Hit') === 'ready'
+        );
+      },
+      level,
+    );
     expect(requests).toContain('/assets/electromite-native/attack/graph.json');
     expect(requests).toContain('/assets/electromite-native/hit/graph.json');
     await page.evaluate(async () => {

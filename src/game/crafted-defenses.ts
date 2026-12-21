@@ -12,12 +12,6 @@ import { unlockTownHall } from './tiers';
 export type CraftedKind = 'candle' | 'hunter' | 'cake';
 export const CRAFTED_KINDS: readonly CraftedKind[] = ['candle', 'hunter', 'cake'];
 export type ModuleLevels = [number, number, number];
-export interface CraftingState {
-  /** The defense on the platform; absent while the station stands empty. */
-  chosen?: CraftedKind;
-  /** Module levels by defense, kept when switching. */
-  modules: Record<CraftedKind, ModuleLevels>;
-}
 interface ModuleLevel {
   value: number;
   second?: number;

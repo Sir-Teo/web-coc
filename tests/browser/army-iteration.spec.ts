@@ -149,7 +149,8 @@ for (const profile of ['starter', 'late'] as const) {
             if (info.disabled || info.getAttribute('aria-label') !== `About ${def.name}`)
               description('info action');
             if (tile.dataset.training === 'siege') {
-              if (tile.querySelector('[data-action^="train-five:"]')) description('invalid siege batch');
+              if (tile.querySelector('[data-action^="train-five:"]'))
+                description('invalid siege batch');
             } else if (troop) {
               const five = tile.querySelector<HTMLButtonElement>(
                 `[data-action="train-five:${key}"]`,
@@ -395,7 +396,12 @@ test('compact Army pickers fit their longest labels without shrinking the search
         const style = getComputedStyle(control);
         const usableWidth =
           control.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
-        context.font = `${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
+        // The prompt has its own, smaller size on narrow phones.
+        const { fontSize } = getComputedStyle(
+          control,
+          control instanceof HTMLInputElement ? '::placeholder' : undefined,
+        );
+        context.font = `${style.fontWeight} ${fontSize} ${style.fontFamily}`;
         const labels =
           control instanceof HTMLSelectElement
             ? [...control.options].map((option) => option.label)

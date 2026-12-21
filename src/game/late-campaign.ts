@@ -162,13 +162,13 @@ const FAMILIES = [
   },
 ] as const;
 
-export const LATE_DEFENSE_KINDS: ReadonlySet<BuildingKind> = new Set([
+const LATE_DEFENSE_KINDS: ReadonlySet<BuildingKind> = new Set([
   'eagleartillery',
   'scattershot',
   'monolith',
   'spelltower',
 ]);
-export const LATE_TRAP_KINDS: ReadonlySet<BuildingKind> = new Set(['tornadotrap']);
+const LATE_TRAP_KINDS: ReadonlySet<BuildingKind> = new Set(['tornadotrap']);
 export const LATE_NPC_BUILDINGS: ReadonlySet<NpcBuildingKind> = new Set([
   'comm-mast',
   'goblin-hall',
@@ -178,7 +178,7 @@ export const LATE_NPC_BUILDINGS: ReadonlySet<NpcBuildingKind> = new Set([
   'freeze-trap',
   'ghost-trap',
 ]);
-export const isLateKind = (kind: BuildingKind) =>
+const isLateKind = (kind: BuildingKind) =>
   LATE_DEFENSE_KINDS.has(kind) || LATE_TRAP_KINDS.has(kind);
 export const isLateBuilding = (b: Pick<Building, 'kind' | 'npc'>) =>
   isLateKind(b.kind) || (b.npc !== undefined && LATE_NPC_BUILDINGS.has(b.npc));

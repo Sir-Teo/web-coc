@@ -155,13 +155,13 @@ export function battleSpellView(model: GameModel, kind: SpellKind) {
     reason: count <= 0 ? 'All spells cast' : `Select ${SPELLS[kind].name} to cast`,
   };
 }
-export function heroRevivalPending(battle: Battle, hero: NativeBattleHero, unit?: Unit) {
+function heroRevivalPending(battle: Battle, hero: NativeBattleHero, unit?: Unit) {
   return !!hero.phoenix?.pending || (!!unit && unit.hp <= 0 && pendingHeroRevive(battle, unit.id));
 }
-export function shortHeroName(kind: HeroKind) {
+function shortHeroName(kind: HeroKind) {
   return HERO_SOURCE[kind].replace(/^(Barbarian|Archer|Grand|Royal|Minion|Dragon) /, '');
 }
-export function portalFeedback(hero: NativeBattleHero, unit: Unit | undefined, now: number) {
+function portalFeedback(hero: NativeBattleHero, unit: Unit | undefined, now: number) {
   if (hero.recalledPortalTier !== undefined)
     return { hint: 'Redeploy outside the red boundary to gain Haste' };
   if (!unit || unit.hp <= 0) return;
@@ -171,7 +171,7 @@ export function portalFeedback(hero: NativeBattleHero, unit: Unit | undefined, n
   if (haste > 0) return { label: `Haste ${haste}s`, hint: `Portal Pendant · Haste ${haste}s` };
 }
 
-export function axeFeedback(hero: NativeBattleHero, now: number) {
+function axeFeedback(hero: NativeBattleHero, now: number) {
   if (!hero.repeat) return;
   const { remaining, until, readyAt } = hero.repeat;
   const seconds = (end: number) => Math.ceil(end - now - 1e-9);

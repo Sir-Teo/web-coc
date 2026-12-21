@@ -70,7 +70,7 @@ export function campaignStageView(model: GameModel, index: number, armyReady = m
   };
 }
 export type CampaignStageView = ReturnType<typeof campaignStageView>;
-export function campaignMatches(row: CampaignStageView, filter: CampaignFilter) {
+function campaignMatches(row: CampaignStageView, filter: CampaignFilter) {
   return (
     filter === 'all' ||
     (filter === 'open'

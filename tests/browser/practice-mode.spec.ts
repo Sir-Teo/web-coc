@@ -1,3 +1,4 @@
+import { waitUntil } from './wait-until';
 import { openCampaignList } from '../../scripts/open-campaign-list.mjs';
 import { test, expect, type Page } from '@playwright/test';
 
@@ -739,7 +740,7 @@ for (const [index, animation, count] of [
     await boot(page, 12);
     await page.locator('.modal [data-action="close"]').tap();
     await page.evaluate((index) => window.__game.model.startCampaign(index, false), index);
-    await page.waitForFunction(async (animation) => {
+    await waitUntil(page, async (animation) => {
       const { characterArtLoaded } = await import('/src/game/character-art.ts');
       return characterArtLoaded(animation) && window.__game.scene.artSettled;
     }, animation);

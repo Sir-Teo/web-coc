@@ -2227,7 +2227,7 @@ function zapChain(
       hit: [target.id],
     });
 }
-export function stepNativeChains(ctx: NativeTroopContext) {
+function stepNativeChains(ctx: NativeTroopContext) {
   const battle = ctx.battle;
   const pending: NativeChainHop[] = [];
   for (const hop of battle.nativeChains ?? []) {
@@ -2996,7 +2996,7 @@ export function resolveNativeDeath(ctx: NativeTroopContext, u: Unit) {
       stepDamageSpawns(ctx, u, s, at, true);
   }
 }
-export function stepNativeDeaths(ctx: NativeTroopContext) {
+function stepNativeDeaths(ctx: NativeTroopContext) {
   const battle = ctx.battle;
   for (const blast of battle.nativeDeaths ?? []) {
     if (blast.resolved || blast.at > battle.elapsed + 1e-9) continue;

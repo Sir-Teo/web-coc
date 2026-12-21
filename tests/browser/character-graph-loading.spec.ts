@@ -1,3 +1,4 @@
+import { waitUntil } from './wait-until';
 import { openVillage } from './open-village';
 import { expect, test, type Page } from '@playwright/test';
 
@@ -77,7 +78,8 @@ for (const blocked of ['Archer9', 'Defending Builder']) {
       const ids = await spawn(page);
       await expect.poll(() => requested).toBe(1);
       const other = blocked === 'Archer9' ? 'Defending Builder' : 'Archer9';
-      await page.waitForFunction(
+      await waitUntil(
+        page,
         async (other) => (await import('/src/game/character-art.ts')).characterArtLoaded(other),
         other,
       );
@@ -234,10 +236,14 @@ for (const actor of [
       await bootShared(page);
       const ids = await spawn(page, actor.kind, actor.level);
       await expect.poll(() => requested).toBe(true);
-      await page.waitForFunction(async (animation) => {
-        const art = await import('/src/game/character-art.ts');
-        return !!art.characterArts()[animation];
-      }, actor.animation);
+      await waitUntil(
+        page,
+        async (animation) => {
+          const art = await import('/src/game/character-art.ts');
+          return !!art.characterArts()[animation];
+        },
+        actor.animation,
+      );
       const pending = await page.evaluate(
         async ({ actor, id }) => {
           const art = await import('/src/game/character-art.ts');

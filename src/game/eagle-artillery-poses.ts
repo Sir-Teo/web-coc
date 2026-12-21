@@ -27,7 +27,7 @@ export const EAGLE_ARTILLERY_BASE_GRAPH = baseRaw as unknown as NativeMeshGraph;
 export type EagleArtilleryVisualState = 'active' | 'upgrading' | 'ruin';
 const FPS = 24;
 const { scale, anchorX, anchorY } = EAGLE_ARTILLERY_ART;
-export const EAGLE_ARTILLERY_ROOT: NativeMatrix = [
+const EAGLE_ARTILLERY_ROOT: NativeMatrix = [
   scale,
   0,
   -anchorX * scale,
@@ -153,7 +153,7 @@ export function eagleArtilleryPivot(level: number, frame: number) {
 }
 
 /** Transformed vertex bounds of composed poses (renderer-free, so combat tests can import it). */
-export function eagleArtilleryPoseBounds(
+function eagleArtilleryPoseBounds(
   poses: readonly NativeScenePose[],
 ): [number, number, number, number] | undefined {
   let left = Infinity,

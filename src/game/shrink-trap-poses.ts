@@ -16,8 +16,8 @@ const SHRINK_SOURCE = new LazyGraph<NativeMeshGraph>(
 export const loadShrinkArt = () => SHRINK_SOURCE.load();
 export const shrinkArtLoaded = () => SHRINK_SOURCE.loaded;
 export const shrinkGraph = () => SHRINK_SOURCE.get();
-export const SHRINK_EFFECTS = effects.effects as Record<string, Record<string, string>[]>;
-export const SHRINK_EMITTERS = effects.particles as Record<string, Record<string, string>[]>;
+const SHRINK_EFFECTS = effects.effects as Record<string, Record<string, string>[]>;
+const SHRINK_EMITTERS = effects.particles as Record<string, Record<string, string>[]>;
 export const SHRINK_SOUNDS = effects.sounds;
 export const shrinkSample = (path: string) => `shrink-${path.split('/').at(-1)}`;
 const { scale, anchorX, anchorY } = SHRINK_ART;

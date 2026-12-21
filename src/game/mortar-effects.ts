@@ -10,7 +10,7 @@ import type { SampleCue } from './sample-audio';
 type Row = Record<string, string>;
 export type MortarHandling = 'pickup' | 'place';
 export const MORTAR_EFFECTS = raw.effects as Record<string, Row[]>;
-export const MORTAR_EMITTERS = raw.particles as Record<string, Row[]>;
+const MORTAR_EMITTERS = raw.particles as Record<string, Row[]>;
 export const MORTAR_SOUNDS = raw.sounds;
 export const mortarSample = (path: string) =>
   `mortar-${path.split('/').at(-1)!.replace('.ogg', '')}`;

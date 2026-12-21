@@ -83,7 +83,7 @@ export type HelperReview = NonNullable<
 
 // Time may advance while the player reads the prompt. Never transfer the
 // approval to a replacement job or accept a different storage loss.
-export function helperReviewCurrent(m: GameModel, r: HelperReview) {
+function helperReviewCurrent(m: GameModel, r: HelperReview) {
   if (m.battle || m.editing || !m.helperHut) return false;
   const h = m.helper(r.kind);
   if (!h) return false;

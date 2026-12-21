@@ -261,6 +261,15 @@ test('a failed Golden page recovers through the shared foundation key', async ({
   })();
   const ids = await reserve(page, ['goldendragon']);
   await recovery;
+  // Recovery rebuilds the defenders, which a paused scene would not draw again.
+  await page.evaluate(() => {
+    window.__game.scene.paused = false;
+  });
+  await page.waitForFunction(
+    (ids) =>
+      ids.every((id) => window.__game.scene.garrisonPresentation.defenders.get(id)?.objects.length),
+    ids,
+  );
   await expectShared(page, ids);
   expect(errors).toEqual([]);
 });

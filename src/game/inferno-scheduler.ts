@@ -5,7 +5,7 @@ import {
   type InfernoMode,
 } from './inferno-weapon';
 
-export const INFERNO_TICK_MS = 64;
+const INFERNO_TICK_MS = 64;
 export interface InfernoSlot {
   targetId: number | null;
   lockedMs: number;

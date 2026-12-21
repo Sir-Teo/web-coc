@@ -22,7 +22,7 @@ export const NATIVE_TRAP_SOURCE: Partial<Record<BuildingKind, string>> = {
   tornadotrap: 'Tornado Trap',
   gigabomb: 'Giga Bomb',
 };
-export const trapRow = (kind: BuildingKind, level: number) =>
+const trapRow = (kind: BuildingKind, level: number) =>
   nativeRow('traps', NATIVE_TRAP_SOURCE[kind]!, level);
 
 export function nativeTrapValues(kind: BuildingKind, level: number) {

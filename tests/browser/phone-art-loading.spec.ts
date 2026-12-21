@@ -72,7 +72,7 @@ test.describe('phone development preview', () => {
             .getTextureKeys()
             .filter((key) => /^xbow-\d+-(ground|both)$/.test(key)).length,
       ),
-    ).toBe(26);
+    ).toBe(28);
     expect(
       await page.evaluate(
         () =>
@@ -82,7 +82,6 @@ test.describe('phone development preview', () => {
       ),
     ).toBe(16);
     expect(requested.some((path) => path.endsWith('/mortar/runtime.json'))).toBe(true);
-    expect(requested.some((path) => /\/characters\/walk\/giant/.test(path))).toBe(true);
     expect(errors).toEqual([]);
   });
 

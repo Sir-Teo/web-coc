@@ -21,10 +21,10 @@ export interface LadderMatch {
 
 /** Opponents sit within this many trophies of the attacker. */
 export const LADDER_SPREAD = 100;
-export const LADDER_MAX_WIN = 59;
-export const LADDER_MAX_LOSS = 39;
+const LADDER_MAX_WIN = 59;
+const LADDER_MAX_LOSS = 39;
 /** The largest trophy count a ladder match will offer against. */
-export const LADDER_MAX_TROPHIES = 100_000;
+const LADDER_MAX_TROPHIES = 100_000;
 
 const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value));
 

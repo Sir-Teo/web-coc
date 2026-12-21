@@ -656,7 +656,7 @@ function researchForLaboratory(m: GameModel) {
   delete m.state.research;
 }
 /** Highest level of a spell the Laboratory permits; every row names the level it needs. */
-export function spellLevelForLaboratory(kind: SpellKind, laboratory: number) {
+function spellLevelForLaboratory(kind: SpellKind, laboratory: number) {
   let level = 1;
   while (
     level < maxSpellLevelFor(kind) &&

@@ -33,7 +33,7 @@ const CHESTS = catalog.oreChests as unknown as Chests;
 
 /** The item slug for a wiki display name (Frost Flake is the client's Frost Charm). */
 const SLUG_BY_DISPLAY = new Map(ITEM_NAMES.map(itemSlug).map((slug) => [itemName(slug), slug]));
-export const journeyItemSlug = (display: string) => SLUG_BY_DISPLAY.get(display);
+const journeyItemSlug = (display: string) => SLUG_BY_DISPLAY.get(display);
 /** Each hero's Epic items in the order the track hands them out. */
 export const JOURNEY_EPICS = Object.fromEntries(
   Object.entries(catalog.epics).map(([hero, names]) => [

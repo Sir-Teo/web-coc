@@ -25,7 +25,7 @@ export function stoneSlammerSecondaryStats(level: number) {
   if (!result) cache.set(level, (result = resolveStats(level)));
   return result;
 }
-export function stoneSlammerSecondaryDamage(level: number, distance: number) {
+function stoneSlammerSecondaryDamage(level: number, distance: number) {
   const s = stoneSlammerSecondaryStats(level);
   if (distance > s.radius + 1e-9) return 0;
   const span = s.falloffEnd - s.falloffStart,

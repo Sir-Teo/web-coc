@@ -169,9 +169,9 @@ const ELECTRO_SURGERY_CARGO_VERSION = 286;
  * abilities, spawned units and statuses, the Town Hall 11–18 defenses with their weapon columns,
  * and the complete hero roster with equipment and pets in place of the single King.
  */
-export const NATIVE_VERSION = 51;
+const NATIVE_VERSION = 51;
 /** Heroes, equipment and pets arrived with the same version as the rest of the native rules. */
-export const NATIVE_HERO_VERSION = NATIVE_VERSION;
+const NATIVE_HERO_VERSION = NATIVE_VERSION;
 /** Versions 34–35 preserve their prior Cannon rules; 34 also keeps fixed Mortar flight.
  * Version 44 adds late single-player campaign levels and entities without changing earlier rules.
  * Version 45 adds the Town Hall 9 home ceilings without changing any combat rule.
@@ -422,8 +422,8 @@ const PRE_LATE_CAMPAIGN_LEVELS: Readonly<Record<string, number>> = {
 export const REPLAY_LIMIT = 5;
 export const MAX_REPLAY_STEPS = 60_000;
 export const MAX_REPLAY_ACTIONS = 2000;
-export const MAX_REPLAY_TROOPS = 700;
-export const MAX_REPLAY_SPELLS = 100;
+const MAX_REPLAY_TROOPS = 700;
+const MAX_REPLAY_SPELLS = 100;
 export const MAX_REPLAY_STEPS_PER_UPDATE = 100;
 export const MAX_REPLAY_UPDATE_MS = 8;
 export type ReplayAction = { step: number } & (

@@ -8,7 +8,7 @@ import { TROOP_ORDER, SPELL_ORDER } from './army-roster';
 import { quickArmyCapacity } from './quick-armies';
 
 /** The lineup that the existing recipe application would leave in this village. */
-export function recipeHeroOutcome(
+function recipeHeroOutcome(
   model: GameModel,
   recipe: ArmyRecipe,
   plan = model.presetHeroPlan(recipe),

@@ -11,12 +11,12 @@ import { visualRandom } from './visual-random';
 type Row = Record<string, string>;
 export const TORNADO_GRAPH = graph as unknown as NativeMeshGraph;
 export const TORNADO_VFX_GRAPH = vfxGraph as unknown as NativeMeshGraph;
-export const TORNADO_EFFECTS = effects.effects as Record<string, Row[]>;
-export const TORNADO_EMITTERS = effects.particles as Record<string, Row[]>;
+const TORNADO_EFFECTS = effects.effects as Record<string, Row[]>;
+const TORNADO_EMITTERS = effects.particles as Record<string, Row[]>;
 export const TORNADO_SOUNDS = effects.sounds;
 export const tornadoSample = (path: string) => `tornado-${path.split('/').at(-1)}`;
-export const TORNADO_APPEAR = 'Shrink Trap Appear';
-export const TORNADO_DEPLOY = 'ps_trap_tornadoTrap';
+const TORNADO_APPEAR = 'Shrink Trap Appear';
+const TORNADO_DEPLOY = 'ps_trap_tornadoTrap';
 /** Depths below every y-sorted object; the pulled troops and buildings draw above them. */
 export const TORNADO_DEPTH = {
   shadow: -870,

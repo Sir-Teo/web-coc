@@ -28,7 +28,7 @@ const excluded = new Set([
   'furnace',
   'firemite',
 ]);
-export const troopLauncherStats = (level: number) => barrelStats('trooplauncher', level);
+const troopLauncherStats = (level: number) => barrelStats('trooplauncher', level);
 
 function friendlyWeight(battle: Battle, unit: Unit) {
   if (excluded.has(unit.kind) || !friendlyCombatant(unit, battle.elapsed)) return 0;

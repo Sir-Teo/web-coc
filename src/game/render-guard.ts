@@ -4,7 +4,7 @@
  * freezes the game for good. Presentations skip the offending object and log once instead.
  */
 const reported = new Set<string>();
-export function warnOnce(key: string, message: string) {
+function warnOnce(key: string, message: string) {
   if (reported.has(key)) return;
   reported.add(key);
   console.warn(message);

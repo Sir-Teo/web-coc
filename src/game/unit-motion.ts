@@ -7,7 +7,7 @@
  * advanced, and treats a unit as moving for a short grace window after its last displacement:
  * a paused replay (clock frozen) holds the current state, and seeks restart the history.
  */
-export const MOTION_GRACE = 0.12;
+const MOTION_GRACE = 0.12;
 const EPSILON = 1e-5;
 
 interface MotionRecord {

@@ -39,7 +39,7 @@ export interface ElectromiteZap {
   targetBuilding: boolean;
 }
 const EPS = 1e-9;
-export const ELECTROMITE_EFFECT_LIFETIME = 10;
+const ELECTROMITE_EFFECT_LIFETIME = 10;
 const rules = (level: number) => {
   const s = nativeUnitStats('electromite', level);
   return { stats: s, ability: nativeRow('abilities', s.ability, s.abilityLevel) };

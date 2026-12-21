@@ -15,7 +15,7 @@ type Row = Record<string, string>;
 type Point = { x: number; y: number };
 export type WizardTowerHandling = 'pickup' | 'place';
 export const WIZARD_TOWER_EFFECTS = raw.effects as Record<string, Row[]>;
-export const WIZARD_TOWER_EMITTERS = raw.particles as Record<string, Row[]>;
+const WIZARD_TOWER_EMITTERS = raw.particles as Record<string, Row[]>;
 export const WIZARD_TOWER_SOUNDS = raw.sounds;
 export type WizardTowerEffectPose = NativeParticlePose & {
   graph: 'wizardtower' | 'wizardtower-effects';

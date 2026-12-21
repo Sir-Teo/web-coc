@@ -1,7 +1,7 @@
 import { nativeRow, num } from './native-data';
 
 /** Original d8b308 advances motion and the stop counter in16/1000-second steps. */
-export const NATIVE_PROJECTILE_STEP = 0.016;
+const NATIVE_PROJECTILE_STEP = 0.016;
 
 /**
  * Original collision is tested before StopToTargetTime. A target reachable in one

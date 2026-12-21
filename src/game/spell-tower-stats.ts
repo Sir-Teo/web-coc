@@ -2,12 +2,11 @@ import source from '../../reference/spell-tower/combat.json' with { type: 'json'
 import type { SpellTowerWeapon } from './late-campaign';
 import { nativeWeapon, type SpellTowerMode } from './native-defense-stats';
 
-export const SPELL_TOWER_LEVELS = source.levels;
+const SPELL_TOWER_LEVELS = source.levels;
 /** Client HERO_RAGE_MULTIPLIER and HERO_RAGE_SPEED_MULTIPLIER, as fractions. */
 export const SPELL_TOWER_HERO = { rage: source.hero.rage / 100, speed: source.hero.speed / 100 };
 /** Native movement-speed points convert at eight per tile/second (docs/SPELL-PROGRESSION.md). */
 const SPEED_POINTS_PER_TILE = 8;
-export type SpellTowerSpellStats = ReturnType<typeof spellTowerWeapon>['spell'];
 
 /** Source weapon, bottle and spell values converted to tiles and seconds. */
 export function spellTowerWeapon(weapon: SpellTowerWeapon) {
@@ -57,7 +56,7 @@ export function spellTowerWeapon(weapon: SpellTowerWeapon) {
     },
   };
 }
-export const SPELL_TOWER_WEAPON_KEYS = ['rage', 'poison', 'invisibility'] as const;
+const SPELL_TOWER_WEAPON_KEYS = ['rage', 'poison', 'invisibility'] as const;
 export const SPELL_TOWER = Object.fromEntries(
   SPELL_TOWER_WEAPON_KEYS.map((key) => [key, spellTowerWeapon(key)]),
 ) as Record<SpellTowerWeapon, ReturnType<typeof spellTowerWeapon>>;

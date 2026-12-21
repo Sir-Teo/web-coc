@@ -120,7 +120,7 @@ export function spellTowerState(battle: Battle, tower: Building): SpellTowerTowe
     casts: 0,
   });
 }
-export function spellTowerUnitState(unit: Unit): SpellTowerUnitState {
+function spellTowerUnitState(unit: Unit): SpellTowerUnitState {
   return ((unit.late ??= {}).spellTower ??= {
     poisonDps: 0,
     poisonTime: 0,

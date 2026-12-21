@@ -1,3 +1,4 @@
+import { waitUntil } from './wait-until';
 import { openVillage } from './open-village';
 import { expect, test, type Page } from '@playwright/test';
 import { superHogSplitRecording } from '../fixtures/super-hog-split';
@@ -26,7 +27,8 @@ async function scout(page: Page, data: unknown, kinds: string[], width: number, 
     await expect
       .poll(() => requests.has('/assets/effects-native/super-hog-rider-land-hit/graph.json'))
       .toBe(true);
-  await page.waitForFunction(
+  await waitUntil(
+    page,
     async ({ kinds, landing }) => {
       const { audio, scene } = window.__game,
         { troopSoundFiles, troopSample } = await import('/src/game/troop-sounds.ts');

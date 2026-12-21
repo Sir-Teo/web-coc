@@ -36,7 +36,7 @@ function observe(battle: Battle, now: number) {
 }
 
 /** Seconds of presentation time since the finish, clamped to the grace window. */
-export function presentationOverrun(battle: Battle, now = performance.now()) {
+function presentationOverrun(battle: Battle, now = performance.now()) {
   const state = observe(battle, now);
   if (!battle.finished || state.finishedAt === undefined) return 0;
   return Math.max(0, Math.min(PRESENTATION_GRACE, (now - state.finishedAt) / 1000));

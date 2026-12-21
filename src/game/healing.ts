@@ -15,7 +15,7 @@ import {
 /** Supercell's HEAL_STACK_PERCENT and Healer records; see docs/LATE-TROOPS.md. */
 export const HEALER_STACK = [1, 1, 0.9, 0.9, 0.7, 0.4, 0.1, 0] as const;
 export const HEALER_HERO_SCALE = 0.55;
-export const HEALER_RADIUS = 1.5;
+const HEALER_RADIUS = 1.5;
 const HEALER_RADIUS_SQ = HEALER_RADIUS * HEALER_RADIUS;
 const groundAlly = (battle: Battle, u: Unit) =>
   u.hp > 0 && !TROOPS[u.kind].flying && troopHealingEligible(battle, u);

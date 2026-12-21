@@ -2,6 +2,13 @@ import { openVillage } from './open-village';
 import { expect, test, type Page, type Request } from '@playwright/test';
 import { expectCancelledTroopDecode, watchTroopImageDecodes } from './image-decode-watch';
 
+interface NativeTexture {
+  path: string;
+  width: number;
+  height: number;
+  levels?: number[];
+}
+
 test.use({
   viewport: { width: 390, height: 844 },
   deviceScaleFactor: 3,
@@ -52,23 +59,34 @@ async function resident(page: Page) {
   });
 }
 
+/** Texture bytes of the pages one level of a served pack draws. */
+async function pageBytes(page: Page, kind: string, level = 1) {
+  const response = await page.request.get(`/assets/troops-native/${kind}/graph.json`);
+  const { scenes } = await response.json();
+  const pages = new Map<string, number>();
+  for (const { textures } of Object.values<{ textures: Record<string, NativeTexture> }>(scenes))
+    for (const { path, width, height, levels } of Object.values(textures))
+      if (!levels || levels.includes(level)) pages.set(path, width * height * 4);
+  return [...pages.values()].reduce((sum, bytes) => sum + bytes, 0);
+}
+
 test('changing the home army releases obsolete packs and an empty army releases every troop page', async ({
   page,
 }) => {
   const errors: string[] = [];
   page.on('pageerror', (error) => errors.push(error.message));
   await boot(page);
-  for (const [kind, bytes] of [
-    ['electrodragon', 86_187_200],
-    ['flameflinger', 55_628_752],
-    ['archer', 762_184],
-    [null, 0],
-  ] as const) {
+  for (const kind of ['electrodragon', 'flameflinger', 'archer', null]) {
+    const bytes = kind ? await pageBytes(page, kind) : 0;
     await army(page, kind);
     expect(await resident(page)).toEqual({ kinds: kind ? [kind] : [], bytes, error: 0 });
   }
   await army(page, 'flameflinger');
-  expect(await resident(page)).toEqual({ kinds: ['flameflinger'], bytes: 55_628_752, error: 0 });
+  expect(await resident(page)).toEqual({
+    kinds: ['flameflinger'],
+    bytes: await pageBytes(page, 'flameflinger'),
+    error: 0,
+  });
   expect(errors).toEqual([]);
 });
 
@@ -86,9 +104,9 @@ for (const phase of ['metadata', 'texture'])
       const pack = await (
         await page.request.get('/assets/troops-native/electrodragon/graph.json')
       ).json();
-      const texture = Object.values(pack.scenes.chr_electro_dragon.textures).sort(
-        (a, b) => b.width * b.height - a.width * a.height,
-      )[0];
+      const texture = Object.values<NativeTexture>(pack.scenes.chr_electro_dragon.textures)
+        .filter(({ levels }) => !levels || levels.includes(1))
+        .sort((a, b) => b.width * b.height - a.width * a.height)[0];
       url = `**/${texture.path}`;
     }
     let release!: () => void;
@@ -117,12 +135,16 @@ for (const phase of ['metadata', 'texture'])
       if (phase === 'metadata' || browserName === 'chromium')
         await expect.poll(() => cancelled, { timeout: 2000 }).toBe(true);
       await page.waitForTimeout(250);
-      expect(await resident(page)).toEqual({ kinds: ['archer'], bytes: 762_184, error: 0 });
+      expect(await resident(page)).toEqual({
+        kinds: ['archer'],
+        bytes: await pageBytes(page, 'archer'),
+        error: 0,
+      });
       await page.unroute(url);
       await army(page, 'electrodragon');
       expect(await resident(page)).toEqual({
         kinds: ['electrodragon'],
-        bytes: 86_187_200,
+        bytes: await pageBytes(page, 'electrodragon'),
         error: 0,
       });
       expect(errors).toEqual([]);

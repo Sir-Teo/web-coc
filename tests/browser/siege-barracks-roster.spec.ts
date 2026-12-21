@@ -1,3 +1,4 @@
+import { waitUntil } from './wait-until';
 import { openVillage } from './open-village';
 import { expect, test } from '@playwright/test';
 import { deploymentLifecycleRecording } from '../fixtures/deployment-lifecycle';
@@ -38,7 +39,8 @@ for (const c of [
       scene.sync();
       scene.drawOverlay(0);
     }, r.data);
-    await page.waitForFunction(
+    await waitUntil(
+      page,
       async ({ level, pekka, wizard, hasPekka }) => {
         const { scene, audio } = window.__game,
           { nativeUnitStats } = await import('/src/game/native-units.ts'),

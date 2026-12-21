@@ -11,8 +11,8 @@ import { teslaVariation, type TeslaShot } from './tesla-attack';
 import type { SampleCue } from './sample-audio';
 
 type Row = Record<string, string>;
-export const TESLA_EFFECTS = raw.effects as Record<string, Row[]>;
-export const TESLA_EMITTERS = raw.particles as Record<string, Row[]>;
+const TESLA_EFFECTS = raw.effects as Record<string, Row[]>;
+const TESLA_EMITTERS = raw.particles as Record<string, Row[]>;
 type Point = { x: number; y: number };
 export type TeslaHandling = 'pickup' | 'place';
 const handlingEffect = (kind: TeslaHandling) =>

@@ -6,7 +6,7 @@ import { activeBoost } from './native-boost';
 
 /** Phaser.TintModes values (kept numeric so pure modules need no Phaser import). */
 export const TINT_MULTIPLY = 0;
-export const TINT_SCREEN = 4;
+const TINT_SCREEN = 4;
 export const NATIVE_FREEZE_TINT = 0xa8e6ff;
 export const NATIVE_POISON_TINT = 0xa6e57a;
 

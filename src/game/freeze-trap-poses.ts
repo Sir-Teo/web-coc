@@ -9,12 +9,12 @@ import { visualRandom } from './visual-random';
 
 type Row = Record<string, string>;
 export const FREEZE_GRAPH = graph as unknown as NativeMeshGraph;
-export const FREEZE_EFFECTS = effects.effects as Record<string, Row[]>;
-export const FREEZE_EMITTERS = effects.particles as Record<string, Row[]>;
+const FREEZE_EFFECTS = effects.effects as Record<string, Row[]>;
+const FREEZE_EMITTERS = effects.particles as Record<string, Row[]>;
 export const FREEZE_SOUNDS = effects.sounds;
 export const freezeSample = (path: string) => `freeze-${path.split('/').at(-1)}`;
-export const FREEZE_APPEAR = 'Bomb Appear';
-export const FREEZE_DEPLOY = ['Freeze deploy lvl1', 'Freeze deploy2 lvl1'] as const;
+const FREEZE_APPEAR = 'Bomb Appear';
+const FREEZE_DEPLOY = ['Freeze deploy lvl1', 'Freeze deploy2 lvl1'] as const;
 export { FROZEN_TINT } from './freeze-trap-art';
 
 const { scale, anchorX, anchorY } = FREEZE_TRAP_ART;

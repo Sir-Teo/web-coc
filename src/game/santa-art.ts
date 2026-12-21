@@ -43,7 +43,7 @@ const affine = (x: number, y: number, scale = 1, angle = 0) => {
   return [c, -s, x, s, c, y];
 };
 const offset = (x: number, y: number) => [(x - y) * 32, (x + y) * 16];
-export function santaFlightFrame(age: number) {
+function santaFlightFrame(age: number) {
   return Math.min(native.flight.length - 1, Math.max(0, Math.floor(age * native.flightFps + 1e-9)));
 }
 /** Stateless presentation makes pause, seek and repeated rendering exact. */

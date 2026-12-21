@@ -77,7 +77,7 @@ export function sourceRandom(seed: number) {
   };
 }
 /** LogicGameObject.Rand(rnd): a stateless 14/16/5 xorshift of `seed + rnd`, masked positive. */
-export function sourceObjectRand(seed: number, rnd: number) {
+function sourceObjectRand(seed: number, rnd: number) {
   let value = (seed + rnd) | 0;
   if (value === 0) value = -1;
   const shifted = value ^ (value << 14);
@@ -278,7 +278,7 @@ export interface GarrisonSummonState {
   /** Summon events for presentation (stable ordinals). */
   events: { n: number; at: number; count: number }[];
 }
-export const GARRISON_SUMMON_HISTORY = 4;
+const GARRISON_SUMMON_HISTORY = 4;
 
 /**
  * Witch summoning. The older combat component starts the timer at `SummonCooldown / 4`, resets it

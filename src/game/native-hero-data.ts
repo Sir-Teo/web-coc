@@ -49,7 +49,6 @@ export const HERO_UNIT = {
   champion: 'royalchampion',
   duke: 'dragonduke',
 } as const satisfies Record<HeroKind, string>;
-export type HeroUnitKind = (typeof HERO_UNIT)[HeroKind];
 
 const RESOURCE: Record<string, Resource> = { Gold: 'gold', Elixir: 'elixir', DarkElixir: 'dark' };
 
@@ -113,7 +112,7 @@ const DEPRECATED = new Set(
 export const ITEM_NAMES = nativeNames('items').filter((name) => !DEPRECATED.has(name));
 export const itemSlug = (name: string) => name.toLowerCase().replace(/[^a-z0-9]+/g, '-');
 export const ITEM_BY_SLUG = new Map(ITEM_NAMES.map((name) => [itemSlug(name), name]));
-export const ITEM_DISPLAY: Record<string, string> = Object.fromEntries(
+const ITEM_DISPLAY: Record<string, string> = Object.fromEntries(
   Object.entries(equipmentTexts.items).map(([name, item]) => [name, item.title]),
 );
 export const itemName = (slug: string) => {
@@ -253,7 +252,6 @@ export const PET_UNIT = {
   sneezy: 'sneezy',
   crow: 'greedyraven',
 } as const satisfies Record<PetKind, string>;
-export type PetUnitKind = (typeof PET_UNIT)[PetKind] | 'phoenixegg';
 export const petRow = (kind: PetKind, level: number): NativeRow =>
   nativeRow('pets', PET_SOURCE[kind], level);
 export const petMaxLevel = (kind: PetKind) => nativeLevelCount('pets', PET_SOURCE[kind]);

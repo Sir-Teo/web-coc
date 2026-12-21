@@ -1,3 +1,4 @@
+import { waitUntil } from './wait-until';
 import { openVillage } from './open-village';
 import { expect, test, type Page } from '@playwright/test';
 async function seek(page: Page, at: number) {
@@ -102,19 +103,23 @@ for (const { level, mode, width } of [
     await expect
       .poll(() => requests.includes('/assets/electro-dragon-native/hit/graph.json'))
       .toBe(true);
-    await page.waitForFunction(async (level) => {
-      const { scene, audio, model } = window.__game,
-        { troopSoundFiles, troopSample } = await import('/src/game/troop-sounds.ts');
-      return (
-        model.battle.units.length === 0 &&
-        !scene.battleArtPending() &&
-        scene.troopNativePresentation.levelsReady.get('electrodragon')?.has(level) &&
-        troopSoundFiles('electrodragon').every((f) => audio.samples.has(troopSample(f))) &&
-        ['Electro Dragon Attack', 'Electro Dragon Attack Chain', 'Mega Tesla Hit'].every(
-          (e) => scene.nativeProjectiles.layer.status(e) === 'ready',
-        )
-      );
-    }, level);
+    await waitUntil(
+      page,
+      async (level) => {
+        const { scene, audio, model } = window.__game,
+          { troopSoundFiles, troopSample } = await import('/src/game/troop-sounds.ts');
+        return (
+          model.battle.units.length === 0 &&
+          !scene.battleArtPending() &&
+          scene.troopNativePresentation.levelsReady.get('electrodragon')?.has(level) &&
+          troopSoundFiles('electrodragon').every((f) => audio.samples.has(troopSample(f))) &&
+          ['Electro Dragon Attack', 'Electro Dragon Attack Chain', 'Mega Tesla Hit'].every(
+            (e) => scene.nativeProjectiles.layer.status(e) === 'ready',
+          )
+        );
+      },
+      level,
+    );
     await page.evaluate(async () => {
       const { makeReplayFile, parseReplayFile } = await import('/src/game/replay-file.ts'),
         { model, scene } = window.__game;

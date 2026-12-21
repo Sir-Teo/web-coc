@@ -161,7 +161,7 @@ function isqrt(value: number) {
   return r;
 }
 
-export function eagleArtilleryState(battle: Battle) {
+function eagleArtilleryState(battle: Battle) {
   return (battle.late!.eagleArtillery ??= {
     nextSubtick: 0,
     deployed: 0,

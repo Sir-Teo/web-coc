@@ -35,7 +35,7 @@ export function nativeSceneryArt(data: number) {
     return { ...obstacleArtPlacement(def), texture: def.texture, path: '/' + def.art.path };
   }
 }
-export const SCENERY_SPRITES = [
+const SCENERY_SPRITES = [
   'pine',
   'rock',
   'sharp-rock',

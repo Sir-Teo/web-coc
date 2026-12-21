@@ -56,7 +56,7 @@ for (const viewport of [
     expect(sprites.map((s) => s.texture)).toEqual([
       'goblin-townhall-native',
       'goblin-hut-native',
-      'cannon',
+      'cannon-level-1',
     ]);
     for (const sprite of sprites) {
       expect(sprite.visible).toBe(true);

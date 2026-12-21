@@ -12,7 +12,7 @@ import construction from '../../reference/shop/construction-19.json' with { type
 import { namedLevels } from './townhall-catalog';
 
 /** Undiscounted original Air Defense rows; pinned in reference/townhall. */
-export const AIR_DEFENSE_LEVELS = namedLevels('Air Defense').map((row) => ({
+const AIR_DEFENSE_LEVELS = namedLevels('Air Defense').map((row) => ({
   dps: row.dps!,
   hp: row.hp!,
   cost: row.cost,

@@ -74,7 +74,7 @@ export function journeyQuestReadiness(
     ready: issue === 'ready',
   };
 }
-export function journeyRewardTitle(reward: JourneyReward, index: number) {
+function journeyRewardTitle(reward: JourneyReward, index: number) {
   if (reward.type === 'elixir' || reward.type === 'dark')
     return `${n(reward.amount)} ${reward.type === 'dark' ? 'Dark Elixir' : 'Elixir'}`;
   if (reward.type === 'ore') return `${n(reward.amount)} ${ORES[reward.ore].name}`;

@@ -46,7 +46,7 @@ export const LATE_GOBLIN_GRAPH = runtime as unknown as NativeMeshGraph;
 export const LATE_GOBLIN_ARROW_GRAPH = characters as unknown as NativeMeshGraph;
 const SCALE = LATE_GOBLIN_SOURCE.worldScale;
 /** Village altitude projection shared with the Archer Tower projectile presentation. */
-export const LATE_GOBLIN_ALTITUDE = 0.6;
+const LATE_GOBLIN_ALTITUDE = 0.6;
 type Point = { x: number; y: number };
 
 export type LateGoblinVisualState = 'intact' | 'ruin';

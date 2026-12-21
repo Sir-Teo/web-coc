@@ -305,7 +305,7 @@ function spawnOffset(row: NativeRow, index: number, perHit: number) {
   return { x: Math.cos(angle) * 0.8, y: Math.sin(angle) * 0.8 };
 }
 /** Boosts a summoned troop carries (Barbarian Puppet rage, Archer Puppet invisibility). */
-export function applyGiven(unit: Unit, row: NativeRow, at: number, battle: Battle) {
+function applyGiven(unit: Unit, row: NativeRow, at: number, battle: Battle) {
   const effects = unitEffects(unit);
   const duration = seconds(row, 'DeactivateAfterTime');
   if (duration <= 0) return;
@@ -521,5 +521,5 @@ export function heroAttackInterval(unit: Unit, at: number, base: number) {
   return override && override.until > at + EPS ? override.seconds : base;
 }
 export const heroStats = heroStatsFor;
-export const heroDistance = (a: Unit, b: Unit) => distance2D(a.x - b.x, a.y - b.y);
-export const isFlyingUnit = (u: Unit) => !!TROOPS[u.kind].flying;
+const heroDistance = (a: Unit, b: Unit) => distance2D(a.x - b.x, a.y - b.y);
+const isFlyingUnit = (u: Unit) => !!TROOPS[u.kind].flying;

@@ -7,7 +7,7 @@ import type { BuildingSpec } from './data';
  * Tower, Monolith and Tornado Trap are not here: they already shipped as campaign families,
  * and their released definitions in data.ts carry the same source numbers.
  */
-export const EXTRA_BUILDING_KINDS = [
+const EXTRA_BUILDING_KINDS = [
   'darkbarracks',
   'darkspellfactory',
   'workshop',
@@ -22,7 +22,7 @@ export const EXTRA_BUILDING_KINDS = [
 ] as const;
 export type ExtraBuildingKind = (typeof EXTRA_BUILDING_KINDS)[number];
 /** Town Hall 11+ traps; their battle rules live in native-traps.ts (version 51+). */
-export const EXTRA_TRAP_KINDS = ['gigabomb'] as const;
+const EXTRA_TRAP_KINDS = ['gigabomb'] as const;
 const TRAP_TEXT: Record<(typeof EXTRA_TRAP_KINDS)[number], string> = {
   gigabomb: 'A visible bomb that explodes once enough troops gather around it, flinging them away.',
 };

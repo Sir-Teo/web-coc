@@ -14,7 +14,12 @@ test('troops deploy and fall with their own sounds, fetched only for the army th
   // The first gesture unlocks audio.
   await page.locator('[data-action="skip-tutorial"]').click();
   const troops = () => requested.filter((p) => p.includes('/audio/troops-native/'));
-  expect(troops()).toEqual([]);
+  // The interface borrows three of these recordings; no battle sound loads at home.
+  expect(
+    troops()
+      .map((path) => path.split('/').pop())
+      .sort(),
+  ).toEqual(['Spell_Revive_Activate.ogg', 'barb_deploy_11.ogg', 'bow_place.ogg']);
   await page.evaluate(async () => {
     const { emptyArmy } = await import('/src/game/army.ts');
     const m = window.__game.model;
@@ -70,9 +75,11 @@ test('troops deploy and fall with their own sounds, fetched only for the army th
   // A Barbarian set beside the Town Hall swings and lands its blows with its own impact.
   const fighter = await page.evaluate(() => {
     const { model: m, scene } = window.__game;
-    const active = (scene.audio.samples as unknown as {
-      active: Map<string, { source: AudioBufferSourceNode }>;
-    }).active;
+    const active = (
+      scene.audio.samples as unknown as {
+        active: Map<string, { source: AudioBufferSourceNode }>;
+      }
+    ).active;
     const starts = new Set<string>();
     (window as typeof window & { troopHitStarts: Set<string> }).troopHitStarts = starts;
     // A short hit can finish between browser polls. Observe the actual buffer start.
@@ -126,7 +133,9 @@ test('troops deploy and fall with their own sounds, fetched only for the army th
 test.describe('Campaign scouting audio', () => {
   test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
 
-  test('keeps the click cue and reserves deployment audio for the battlefield', async ({ page }) => {
+  test('keeps the click cue and reserves deployment audio for the battlefield', async ({
+    page,
+  }) => {
     await page.goto('/');
     await page.waitForFunction(() => window.__game?.scene.artSettled);
     await page.locator('[data-action="skip-tutorial"]').tap();

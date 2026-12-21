@@ -1,3 +1,4 @@
+import { waitUntil } from './wait-until';
 import { openCampaignList } from '../../scripts/open-campaign-list.mjs';
 import { test, expect } from '@playwright/test';
 import { readFile } from 'node:fs/promises';
@@ -334,11 +335,20 @@ test('a removed built art chunk keeps the release reload path', async ({ page })
 test.describe('recovered art with the real service worker', () => {
   test.use({ serviceWorkers: 'allow' });
 
-  test('Settings can retry after the first worker download fails', async ({ page, context, baseURL }) => {
+  test('Settings can retry after the first worker download fails', async ({
+    page,
+    context,
+    baseURL,
+  }) => {
     await context.addCookies([{ name: 'worker-failure', value: 'yes', url: baseURL! }]);
-    await page.addInitScript(save => localStorage.setItem('crown-clan-save-v1', save), fixtureSave());
+    await page.addInitScript(
+      (save) => localStorage.setItem('crown-clan-save-v1', save),
+      fixtureSave(),
+    );
     await page.goto('/');
-    await expect(page.locator('html')).toHaveAttribute('data-offline', 'failed', { timeout: 30000 });
+    await expect(page.locator('html')).toHaveAttribute('data-offline', 'failed', {
+      timeout: 30000,
+    });
     await page.getByRole('button', { name: 'Settings', exact: true }).click();
     const retry = page.getByRole('button', { name: 'Retry offline storage' });
     await expect(retry).toBeVisible();
@@ -389,7 +399,8 @@ test.describe('recovered art with the real service worker', () => {
       await page.evaluate(async () => {
         await (await navigator.serviceWorker.getRegistration())!.update();
       });
-      await page.waitForFunction(
+      await waitUntil(
+        page,
         async () => !!(await navigator.serviceWorker.getRegistration())?.waiting,
       );
       await expect(page.locator('#update-ready')).toBeVisible();
@@ -407,7 +418,7 @@ test.describe('recovered art with the real service worker', () => {
             (version) => caches.has('crown-clan-' + version),
             process.env.CURRENT_ART_VERSION!,
           );
-          await page.waitForFunction(async () => {
+          await waitUntil(page, async () => {
             const registration = await navigator.serviceWorker.getRegistration();
             return (
               registration?.active === navigator.serviceWorker.controller && !registration.waiting
@@ -506,12 +517,13 @@ test.describe('recovered art with the real service worker', () => {
           await (await navigator.serviceWorker.getRegistration())!.update();
         });
       if (phase === 'waiting') {
-        await page.waitForFunction(
+        await waitUntil(
+          page,
           async () => !!(await navigator.serviceWorker.getRegistration())?.waiting,
         );
         await expect(page.locator('#update-ready')).toBeVisible();
       } else if (phase === 'installing') {
-        await page.waitForFunction(async () => {
+        await waitUntil(page, async () => {
           const registration = await navigator.serviceWorker.getRegistration();
           return !registration?.waiting && !!registration?.installing;
         });

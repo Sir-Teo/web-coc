@@ -323,7 +323,7 @@ const labels = (graph: NativeMeshGraph, exportName: string) =>
 
 /** Direction children of a turret clip (`d1`..`dN`), which hold the per-direction attack frames. */
 const directionCache = new WeakMap<NativeMeshGraph, Map<number, readonly string[]>>();
-export function directionNames(graph: NativeMeshGraph, turret: number): readonly string[] {
+function directionNames(graph: NativeMeshGraph, turret: number): readonly string[] {
   let cache = directionCache.get(graph);
   if (!cache) directionCache.set(graph, (cache = new Map()));
   let names = cache.get(turret);
@@ -342,7 +342,7 @@ function firstDirectionClip(graph: NativeMeshGraph, turret: number) {
 }
 
 /** Revenge Tower special-ability tier (1-4) for the destroyed-building count. */
-export function revengeTierIndex(tower: Building, destroyed: number) {
+function revengeTierIndex(tower: Building, destroyed: number) {
   const tier = revengeTier(tower.level, destroyed, tower.supercharge);
   const names = ['DebrisTowerTier1', 'DebrisTowerTier2', 'DebrisTowerTier3', 'DebrisTowerTier4'];
   return Math.max(1, names.indexOf(tier.name) + 1);

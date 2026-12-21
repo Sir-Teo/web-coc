@@ -44,7 +44,7 @@ const exits = [
  * `(widthInTiles << 8) - 128` internal units: half the footprint less a quarter tile
  * (1.25 tiles for a 3×3 Castle, 1.75 for the 4×4 Foreboding Cave).
  */
-export const garrisonExitOffset = (size: number) => size / 2 - 0.25;
+const garrisonExitOffset = (size: number) => size / 2 - 0.25;
 
 export function stepGarrisonReleases(battle: Battle) {
   const garrisons = battle.garrisons;

@@ -7,7 +7,6 @@ import type { Building } from './model';
  * three tiers; claiming a finished tier pays its gems and XP. See reference/achievements.
  */
 export type AchievementDef = (typeof catalog.achievements)[number];
-export type AchievementTier = AchievementDef['tiers'][number];
 
 /** Per-achievement event counts and claimed tiers, keyed by achievement id. */
 export interface AchievementState {

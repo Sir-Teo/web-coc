@@ -59,7 +59,7 @@ export function housesGuardians(b: Pick<Building, 'kind' | 'level'>) {
 
 // Between the Hall upgrade and Shrine placement, retain the earned roster
 // on the Hall. Only an actual housing building can defend or start a job.
-export const retainsGuardians = (b: Pick<Building, 'kind' | 'level'>) =>
+const retainsGuardians = (b: Pick<Building, 'kind' | 'level'>) =>
   housesGuardians(b) || (b.kind === 'townhall' && b.level === 19);
 
 export function validGuardianHousing(buildings: readonly Building[]) {
@@ -219,7 +219,7 @@ export function guardianUpgrade(kind: GuardianKind, level: number, home?: Pick<B
   const [cost, seconds] = quote;
   return { level: level + 1, cost, seconds, resource: 'elixir' as const };
 }
-export const guardianPoisonScale = () =>
+const guardianPoisonScale = () =>
   nativeGlobal('GUARDIAN_POISON_SPEED_MULTIPLIER', 100) / 100;
 
 const center = (b: Building) => ({
@@ -547,7 +547,7 @@ function attack(
   );
 }
 
-export const isGuardian = (d: Defender): d is GuardianDefender => d.kind === 'guardian';
+const isGuardian = (d: Defender): d is GuardianDefender => d.kind === 'guardian';
 
 /** Place the defender once on the first simulation step. */
 export function stepGuardians(ctx: NativeTroopContext, dt: number) {

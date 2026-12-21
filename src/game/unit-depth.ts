@@ -8,14 +8,14 @@
  * defender bars (7600) and effects (8000). An id tie-break separates units standing at the
  * same screen y. Parts of one unit stay well inside the gap between two tie-break slots.
  */
-export const AIR_DEPTH = 7500;
+const AIR_DEPTH = 7500;
 /** Depth step between the ordered parts of one native unit (up to 1000 parts per unit). */
 export const PART_DEPTH_STEP = 1e-6;
 const TIE_SLOTS = 40;
 const TIE_STEP = 1e-3;
 
 /** Unique id-derived offset in [0, 0.04). */
-export function unitDepthTie(id: number) {
+function unitDepthTie(id: number) {
   return ((((id | 0) % TIE_SLOTS) + TIE_SLOTS) % TIE_SLOTS) * TIE_STEP;
 }
 

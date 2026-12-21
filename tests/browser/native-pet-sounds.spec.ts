@@ -1,3 +1,4 @@
+import { waitUntil } from './wait-until';
 import { openVillage } from './open-village';
 import { expect, test } from '@playwright/test';
 
@@ -31,14 +32,18 @@ for (const { kind, width, sample, volume } of [
       scene.drawOverlay(0);
     }, kind);
     await page.waitForFunction(() => !window.__game.scene.battleArtPending());
-    await page.waitForFunction(async (kind) => {
-      const { troopSoundFiles, troopSample } = await import('/src/game/troop-sounds.ts');
-      const files = troopSoundFiles(kind);
-      return (
-        files.length > 0 &&
-        files.every((path) => window.__game.audio.samples.has(troopSample(path)))
-      );
-    }, kind);
+    await waitUntil(
+      page,
+      async (kind) => {
+        const { troopSoundFiles, troopSample } = await import('/src/game/troop-sounds.ts');
+        const files = troopSoundFiles(kind);
+        return (
+          files.length > 0 &&
+          files.every((path) => window.__game.audio.samples.has(troopSample(path)))
+        );
+      },
+      kind,
+    );
     expect(await page.evaluate(() => window.__game.model.battle.units.length)).toBe(0);
     const basename = sample.slice('troop-'.length);
     expect(requested).toContain('/assets/audio/troops-native/' + basename);

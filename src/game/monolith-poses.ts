@@ -16,13 +16,13 @@ export const MONOLITH_GRAPH = runtime as unknown as NativeMeshGraph;
 export const MONOLITH_EFFECTS = runtime.effects as Record<string, Record<string, string>[]>;
 export const MONOLITH_EMITTERS = runtime.particles as Record<string, Record<string, string>[]>;
 export const MONOLITH_SOUNDS = runtime.sounds as Record<string, { path: string; sha256: string }>;
-export const MONOLITH_VIEWS = Object.keys(runtime.turretViews);
+const MONOLITH_VIEWS = Object.keys(runtime.turretViews);
 export type MonolithVisualState = 'setup' | 'constructing' | 'upgrading' | 'ruin';
 const { scale, anchorX, anchorY } = MONOLITH_ART;
 /** Local registration: source root `anchorY` units above the 3×3 ground center. */
-export const MONOLITH_ROOT: NativeMatrix = [scale, 0, -anchorX * scale, 0, scale, -anchorY * scale];
+const MONOLITH_ROOT: NativeMatrix = [scale, 0, -anchorX * scale, 0, scale, -anchorY * scale];
 /** The same projection as the other native turrets: frame 0 aims along +map X, 90 along +map Y. */
-export function monolithDirection(dx: number, dy: number) {
+function monolithDirection(dx: number, dy: number) {
   return (Math.floor((Math.atan2(dy, dx) * 180) / Math.PI) + 360) % 360;
 }
 const clip = (name: string) => MONOLITH_GRAPH.clips[MONOLITH_GRAPH.exports[name]];

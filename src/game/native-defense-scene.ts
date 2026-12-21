@@ -44,7 +44,7 @@ export interface NativeDefensePack extends NativeArtPack {
   beams: Record<string, string>;
 }
 const index = defenseArt as unknown as { kinds: Record<string, { path: string }> };
-export function nativeDefensePack(kind: string, level?: number) {
+function nativeDefensePack(kind: string, level?: number) {
   if (kind === 'multiarchertower' && level === homeLevels.multiarchertower.level)
     return homeLevels.multiarchertower.residents;
   return Object.hasOwn(index.kinds, kind) ? index.kinds[kind].path : undefined;
@@ -83,7 +83,7 @@ const center = (b: Building) => ({
 });
 
 /** Effect columns of a defense at its current level, weapon level and mode. */
-export function nativeDefenseEffects(pack: NativeDefensePack, tower: Building) {
+function nativeDefenseEffects(pack: NativeDefensePack, tower: Building) {
   const level = pack.levels.find((row) => row.level === tower.level) ?? pack.levels.at(-1);
   const columns: Record<string, string> = {};
   for (const [key, value] of Object.entries(level ?? {}))

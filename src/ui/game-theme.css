@@ -270,18 +270,6 @@
   border-color: var(--ui-line);
 }
 
-:is(
-  .shop-count,
-  .shop-note,
-  .campaign-scout-note,
-  .drawer-meta,
-  .army-ready-label,
-  .context-info > small,
-  .context-info > span
-) {
-  color: var(--ui-muted);
-}
-
 .replay-controls input[type='range'] {
   accent-color: var(--ui-gold);
 }

@@ -16,6 +16,7 @@ notes in those references are not current release guarantees.
 
 ## Gameplay and progression
 
+- [Laboratory research](RESEARCH-QUEUE.md)
 - [Single-player campaign rules](CAMPAIGN-RULES.md)
 - [Ladder matches](LADDER.md)
 - [Hero's Journey](HEROES-JOURNEY.md)
@@ -43,7 +44,6 @@ notes in those references are not current release guarantees.
 - [Trap progression and spring behavior](TRAP-PROGRESSION.md)
 - [Home Village wall progression](WALL-PROGRESSION.md)
 - [Wall rows and bulk upgrades](WALL-UPGRADES.md)
-- [Initial wall progression audit (historical)](WALL-PROGRESSION.md)
 - [Moving and rotating wall rows](WALL-MOVEMENT.md)
 - [Persistent village obstacles](OBSTACLES.md)
 - [Decorations](DECORATIONS.md)
@@ -80,7 +80,7 @@ notes in those references are not current release guarantees.
 ## Rendering, interface and performance
 
 - [Recorded attacks](REPLAYS.md)
-- [Battle performance](BATTLE-PERFORMANCE.md)
+- [Battle performance](BATTLE-PERFORMANCE.md) and its [round-by-round log](history/BATTLE-PERFORMANCE-LOG.md)
 - [Startup and texture upload performance](STARTUP-PERFORMANCE.md)
 - [Projectile simulation](PROJECTILE-SIMULATION.md)
 - [Balloon bombs](BALLOON-BOMBS.md)
@@ -97,12 +97,28 @@ notes in those references are not current release guarantees.
 - [Canvas gesture cancellation](INPUT-GESTURES.md)
 - [Native-density rendering](DISPLAY-DENSITY.md)
 - [Level texture pages](TEXTURE-PAGES.md)
+- [Native animation loop metadata](NATIVE-LOOP-PERFORMANCE.md)
 - [Village scenery and camera coverage](TERRAIN-CAMERA.md)
 - [Sprite rendering](SPRITE-RENDERING.md)
 - [Village grid and building footprints](NATIVE-GRID.md)
 - [Native transparency groups](NATIVE-SCENE-RENDERER.md)
 - [Native mesh rendering](NATIVE-MESH-RENDERING.md)
 - [Visual quality pass — September 11, 2026](VISUAL-QUALITY.md)
+
+## Benchmarks and audits
+
+- [CPU battle comparison protocol](BENCHMARK-PROTOCOL.md)
+- [Untimed battle trajectory validation](BATTLE-TRAJECTORY-VALIDATION.md)
+- [Hardware browser and native reference checks](HARDWARE-BATTLE-PROTOCOL.md)
+- [Page and control audit](UI-CONTROL-AUDIT.md) and its [page-by-page iterations](UI-PAGE-ITERATIONS.md)
+- [Shipped asset and phone-flow audit](REA-FIDELITY-AUDIT.md)
+- [Comparison with the original game's screens](ORIGINAL-VIEW-COMPARISON.md)
+- [Retained projectile axis traces](NATIVE-PROJECTILE-AXIS-AUDIT.md)
+- [Retained Spring Trap oracle coverage](NATIVE-SPRING-ORACLE-COVERAGE.md)
+- [Native loader evidence — November 16, 2026](NATIVE-LOADER-EVIDENCE-20261116.md)
+- [Native continuation checkpoint — November 17, 2026](NATIVE-REA-CONTINUATION-20261117.md)
+- [Native data cache recovery](NATIVE-DATA-CACHE-RECOVERY.md)
+- [Recovered trap cache boundary](TRAP-CACHE-RECOVERY-BOUNDARY.md)
 
 ## Art and source references
 

@@ -33,7 +33,7 @@ function tag(objects: readonly Phaser.GameObjects.GameObject[], name: string, va
 }
 
 /** Local alpha for concealed defenders (no source transparency value is known). */
-export const GARRISON_CONCEALED_ALPHA = 0.55;
+const GARRISON_CONCEALED_ALPHA = 0.55;
 
 /** No Flight Zone's Dragon 7 and Balloon 8 use the smaller garrison character batch. */
 export const BOOT_GARRISON_CHARACTERS = ['Dragon7', 'Balloon Goblin8'] as const;

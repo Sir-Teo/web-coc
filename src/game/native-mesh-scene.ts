@@ -370,10 +370,10 @@ const TINT_STEP = 255;
 const TINT_REFS = new Map<string, number>();
 const isTinted = (key: string) => key.includes(':color:');
 let tintTextures: Phaser.Textures.TextureManager | undefined;
-export function retainTint(key: string) {
+function retainTint(key: string) {
   if (isTinted(key)) TINT_REFS.set(key, (TINT_REFS.get(key) ?? 0) + 1);
 }
-export function releaseTint(key: string) {
+function releaseTint(key: string) {
   if (!isTinted(key)) return;
   const left = (TINT_REFS.get(key) ?? 0) - 1;
   if (left > 0) TINT_REFS.set(key, left);

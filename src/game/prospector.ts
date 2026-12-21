@@ -29,7 +29,7 @@ export function validProspector(value: unknown): value is ProspectorSeason {
   );
 }
 
-export function oreLimit(kind: OreKind, level: number) {
+function oreLimit(kind: OreKind, level: number) {
   const row = rows.levels[level - 1] as { capPercent: number };
   return Math.floor(
     (conversion.caps[conversion.resources.indexOf(source[kind])] * row.capPercent) / 100,

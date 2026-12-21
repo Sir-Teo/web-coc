@@ -1,3 +1,4 @@
+import { waitUntil } from './wait-until';
 import { openVillage } from './open-village';
 import { expect, test, type Page } from '@playwright/test';
 import { nativeSuperArcherRecording } from '../fixtures/native-super-archer';
@@ -73,19 +74,23 @@ for (const { level, mode, width } of [
         .poll(() => requests.includes(`/assets/super-archer-native/${name}/graph.json`))
         .toBe(true);
     expect(requests).toContain('/assets/projectiles-native/magic-archer-projectile/graph.json');
-    await page.waitForFunction(async (level) => {
-      const { model, scene, audio } = window.__game,
-        { troopSoundFiles, troopSample } = await import('/src/game/troop-sounds.ts');
-      return (
-        model.battle.units.length === 0 &&
-        !scene.battleArtPending() &&
-        scene.troopNativePresentation.levelsReady.get('superarcher')?.has(level) &&
-        troopSoundFiles('superarcher').every((f) => audio.samples.has(troopSample(f))) &&
-        ['IceArcher_attack', 'IceArcher Hit'].every(
-          (e) => scene.nativeProjectiles.layer.status(e) === 'ready',
-        )
-      );
-    }, level);
+    await waitUntil(
+      page,
+      async (level) => {
+        const { model, scene, audio } = window.__game,
+          { troopSoundFiles, troopSample } = await import('/src/game/troop-sounds.ts');
+        return (
+          model.battle.units.length === 0 &&
+          !scene.battleArtPending() &&
+          scene.troopNativePresentation.levelsReady.get('superarcher')?.has(level) &&
+          troopSoundFiles('superarcher').every((f) => audio.samples.has(troopSample(f))) &&
+          ['IceArcher_attack', 'IceArcher Hit'].every(
+            (e) => scene.nativeProjectiles.layer.status(e) === 'ready',
+          )
+        );
+      },
+      level,
+    );
     await page.evaluate(async () => {
       const { makeReplayFile, parseReplayFile } = await import('/src/game/replay-file.ts'),
         { model, scene } = window.__game;

@@ -393,7 +393,8 @@ test.describe('touch building directory', () => {
     const cdp = await page.context().newCDPSession(page);
     for (const { width, height, insets } of [
       { width: 390, height: 844, insets: { top: 59, left: 0, right: 0, bottom: 34 } },
-      { width: 568, height: 320, insets: { top: 0, left: 59, right: 59, bottom: 21 } },
+      // The smallest landscape screen with a notch: a zoomed iPhone.
+      { width: 693, height: 320, insets: { top: 0, left: 59, right: 59, bottom: 21 } },
     ]) {
       await page.setViewportSize({ width, height });
       await cdp.send('Emulation.setSafeAreaInsetsOverride' as never, { insets } as never);

@@ -22,7 +22,7 @@ export const SPELL_TOWER_SOUNDS = runtime.sounds as Record<
 export type SpellTowerVisualState = 'setup' | 'constructing' | 'upgrading' | 'ruin';
 const { scale, anchorX, anchorY } = SPELL_TOWER_ART;
 /** Local registration shared with the Inferno's `dark_tower_base`: 64 px above the 2×2 center. */
-export const SPELL_TOWER_ROOT: NativeMatrix = [
+const SPELL_TOWER_ROOT: NativeMatrix = [
   scale,
   0,
   -anchorX * scale,
@@ -31,7 +31,7 @@ export const SPELL_TOWER_ROOT: NativeMatrix = [
   -anchorY * scale,
 ];
 /** Local altitude projection of source heights, as used by other native towers. */
-export const SPELL_TOWER_ALTITUDE = 0.8;
+const SPELL_TOWER_ALTITUDE = 0.8;
 const clip = (name: string) => SPELL_TOWER_GRAPH.clips[SPELL_TOWER_GRAPH.exports[name]];
 
 /**

@@ -27,8 +27,8 @@ export interface SourceLevel {
   eject?: number;
 }
 
-export const TOWNHALL_TIERS = catalog.townHalls;
-export const TOWNHALL_GATES = catalog.gates as Readonly<Record<string, readonly number[]>>;
+const TOWNHALL_TIERS = catalog.townHalls;
+const TOWNHALL_GATES = catalog.gates as Readonly<Record<string, readonly number[]>>;
 const LEVELS = catalog.levels as unknown as Readonly<Record<string, readonly SourceLevel[]>>;
 export { STARTING_GRANT, WORKER_GEMS } from './construction';
 
@@ -74,7 +74,7 @@ export const SOURCE_NAME: Partial<Record<BuildingKind, string>> = {
 };
 
 /** Complete original rows for an entity this reference tables, or undefined for the rest. */
-export function sourceLevels(kind: BuildingKind): readonly SourceLevel[] | undefined {
+function sourceLevels(kind: BuildingKind): readonly SourceLevel[] | undefined {
   const name = SOURCE_NAME[kind];
   return name ? LEVELS[name] : undefined;
 }

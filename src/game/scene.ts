@@ -335,7 +335,7 @@ const LOADING_LATE_ART = 'Loading village…';
 export const BATTLE_READY_RETRY = 'Battle ready. Tap the battlefield again.';
 const OFFLINE_LATE_ART = 'Reconnect to load this village.';
 /** Press and hold: the first troop drops after this still press, the stream then speeds up. */
-export const HOLD_DEPLOY_DELAY_MS = 260;
+const HOLD_DEPLOY_DELAY_MS = 260;
 const HOLD_DEPLOY_FIRST_MS = 180;
 const HOLD_DEPLOY_FASTEST_MS = 70;
 /** Milliseconds the interval shrinks per millisecond held. */

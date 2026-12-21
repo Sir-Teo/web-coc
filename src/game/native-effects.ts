@@ -61,7 +61,7 @@ const clamp = (v: number) => Math.max(0, Math.min(1, v));
 const mix = (a: number, b: number, t: number) => a + (b - a) * t;
 
 /** Stable 32-bit identity for visual randomness; never touches the combat RNG. */
-export function nativeEffectSeed(key: string) {
+function nativeEffectSeed(key: string) {
   let h = 0x811c9dc5;
   for (let i = 0; i < key.length; i++) h = Math.imul(h ^ key.charCodeAt(i), 0x01000193);
   return h >>> 0;

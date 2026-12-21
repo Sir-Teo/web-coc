@@ -17,7 +17,7 @@ const FPS = 30;
 const VIEWS = 24;
 const FRAMES_PER_VIEW = 15;
 const { scale, anchorX, anchorY } = SCATTERSHOT_ART;
-export const SCATTERSHOT_ROOT: NativeMatrix = [
+const SCATTERSHOT_ROOT: NativeMatrix = [
   scale,
   0,
   -anchorX * scale,
@@ -35,7 +35,7 @@ export function scattershotView(dx: number, dy: number) {
  * Throw clip phase: AnimationActionFrame (5 at 30 fps) is aligned with the recorded release, so
  * the arm starts 5/30 s early. The pre-roll is predicted from the retained charge state.
  */
-export function scattershotThrowPhase(
+function scattershotThrowPhase(
   level: number,
   tower: ScattershotTowerState | undefined,
   t: number,
@@ -83,7 +83,7 @@ export function scattershotPoses(level: number, state: ScattershotVisualState, t
   ];
 }
 /** Transformed vertex bounds of composed poses (renderer-free, so combat tests can import it). */
-export function scattershotPoseBounds(
+function scattershotPoseBounds(
   poses: readonly NativeScenePose[],
 ): [number, number, number, number] | undefined {
   let left = Infinity,

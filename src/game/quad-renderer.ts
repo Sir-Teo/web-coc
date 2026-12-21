@@ -613,7 +613,7 @@ function batchTrianglesWithTint2(
 }
 
 /** The texture count a sub-batch's shader is compiled for: a power of two, capped at `max`. */
-export function textureBucket(count: number, max: number) {
+function textureBucket(count: number, max: number) {
   if (count <= 1) return 1;
   return Math.min(max, 2 ** Math.ceil(Math.log2(count)));
 }

@@ -53,11 +53,11 @@ import { findPath, distanceTo, type Battle, type Building } from './model';
  *   is measured from the hut center to the building footprint; repairs use the split attack timer
  *   (200 ms windup, 550 ms recovery for healing rows).
  */
-export const DEFENDING_BUILDER = 'Defending Builder';
+const DEFENDING_BUILDER = 'Defending Builder';
 export const DEFENDING_BUILDER_REPAIR_RADIUS = 4;
-export const DEFENDING_BUILDER_HISTORY = 8;
+const DEFENDING_BUILDER_HISTORY = 8;
 /** LogicHitpointComponent: eight healer slots, each held 1,000 ms after a heal. */
-export const DEFENDING_BUILDER_HEAL_SLOTS = 8;
+const DEFENDING_BUILDER_HEAL_SLOTS = 8;
 const HEAL_SLOT_SECONDS = 1;
 const HEAL_STACK_PERCENT = REPAIR_GLOBALS.HEAL_STACK_PERCENT;
 if (REPAIR_GLOBALS.ALLOW_REPAIR_AFTER_DAMAGE_TICKS !== 0)

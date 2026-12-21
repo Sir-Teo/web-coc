@@ -59,7 +59,7 @@ export function nativeEffectPack(effect: string | undefined) {
     if (Object.hasOwn(catalog.effects, effect)) return catalog.packs[catalog.effects[effect]].path;
   return undefined;
 }
-export const nativeEmitterPack = (emitter: string | undefined) =>
+const nativeEmitterPack = (emitter: string | undefined) =>
   emitter && Object.hasOwn(index.emitters, emitter)
     ? index.packs[index.emitters[emitter]].path
     : undefined;

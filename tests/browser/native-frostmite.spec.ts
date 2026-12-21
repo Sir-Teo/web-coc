@@ -1,3 +1,4 @@
+import { waitUntil } from './wait-until';
 import { openVillage } from './open-village';
 import { expect, test, type Page } from '@playwright/test';
 
@@ -69,7 +70,7 @@ for (const { width, level, wave } of [
       };
     }, level);
     await page.waitForFunction(() => !window.__game.scene.battleArtPending());
-    await page.waitForFunction(async () => {
+    await waitUntil(page, async () => {
       const { troopSoundFiles, troopSample } = await import('/src/game/troop-sounds.ts');
       const files = troopSoundFiles('frostmite');
       return (
