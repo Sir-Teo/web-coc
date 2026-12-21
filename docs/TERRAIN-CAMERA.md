@@ -7,12 +7,12 @@ The previous expanded backdrop was displayed at 1.6× world size. After the grid
 ## Artwork and rebuild
 
 - Active source: `art/source/terrain-field-v4.png`, 1672×941, generated with the built-in image tool on September 11, 2026.
-- Shipping asset: `public/assets/environment/terrain-field-v4.webp`, encoded at quality 90 by `node scripts/terrain-assets.mjs`; also included in `npm run assets`.
+- Shipping assets: `public/assets/environment/terrain-field-v4.avif`, and the `.webp` for browsers without AVIF (`src/game/terrain-art.ts` chooses). `node scripts/terrain-assets.mjs` encodes both; also included in `npm run assets`.
 - Exact generation and refinement prompts, generated filenames and dimensions: `art/source/terrain-field-v4.json`.
 - Style reference: `art/source/terrain-expanded-v2.png` (1536×1024). The first new candidate retained conspicuous angular grass patches; the accepted refinement makes the lawn quieter while preserving the surrounding composition.
 - The request asked for 3840×2160. Both actual outputs are 1672×941. No upscaling is used and this is not a 4K source.
 - At the tighter display scale, the new source supplies approximately 29% more horizontal and 9% more vertical source pixels per world unit than the previous backdrop. This is a sampling-density comparison, not a claim of native-game pixel parity.
-- `node scripts/terrain-assets.mjs --check` verifies that the committed WebP exactly matches the current source and encoder. CI performs this check and requires the active terrain in the production loading audit.
+- `node scripts/terrain-assets.mjs --check` verifies that the committed WebP exactly matches the current source and encoder, and that the AVIF's picture stays within 34.5 dB of the source. CI performs this check and requires the active terrain in the production loading audit.
 
 The scene uses one opaque backdrop. The subtle turf overlay is a separate 64×32 repeating texture, clipped to the exact buildable diamond. It has no painted flowers, paths or obstacles. Real trees and rocks remain independent selectable world objects. The forest-and-stream composition and turf colors remain original artwork/local styling; the native [Classic scenery reference](https://clashofclans.fandom.com/wiki/Scenery) also includes scenery details and a beach not fully reproduced here.
 

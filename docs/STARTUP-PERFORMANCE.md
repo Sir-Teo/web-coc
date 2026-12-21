@@ -32,8 +32,27 @@ Loading seven troop types' packs and level-1 pages in the village, unthrottled o
 machine: `texImage2D` blocked the main thread for 422–447 ms before and 63–69 ms after, and the
 longest single upload fell from 48–51 ms to 7–8 ms.
 
+A later round, measured the same way against that build (two interleaved rounds of two visits on
+the emulated phone):
+
+|                            |         Before |          After |
+| -------------------------- | -------------: | -------------: |
+| Village ready              | 4,595–4,909 ms | 4,448–4,566 ms |
+| Terrain                    |  599,248 bytes |  311,029 bytes |
+| Startup scripts and styles |      1,603,711 |      1,538,837 |
+
+First paint and blocked time did not change beyond the noise. The scripts row is `gzip -9`, so it
+differs slightly from the table above.
+
 ## What changed
 
+- **The terrain is an AVIF**, half the WebP's size at the same measured error (34.9 dB against the
+  source). `terrain-art.ts` decodes a one-pixel AVIF first; other browsers load the WebP.
+- **Panels are a separate chunk.** `src/ui/panels.ts` re-exports what only an open panel draws,
+  72 KB gzipped. It loads as the village appears and is part of the offline shell. An action or
+  panel asked for earlier waits for it, and a failed download shows a message and is retried on
+  the next tap. A module the HUD draws outside panels must not move there. Development loads the
+  chunk before the HUD starts.
 - **Only the engine that is used.** Phaser shrank from 1,374,548 to 770,420 bytes (355,827 to
   197,499 gzipped) by bundling the modules in `scripts/phaser-engine.cjs`. Development still
   runs the complete engine.
@@ -64,3 +83,17 @@ staged at once on phones and 192 MiB on desktops; pages beyond that upload the o
 image element stays the texture's source, for color bakes and graphics-context restoration.
 Reading the file for the bitmap relies on the browser's cache. If a file has to be downloaded
 again, staging stops for the rest of the session.
+
+## Compression by the host
+
+GitHub Pages serves gzip only. Measured on the seven startup scripts and styles:
+
+| Encoding         |     Bytes |
+| ---------------- | --------: |
+| gzip, level 6    | 1,554,206 |
+| Brotli, level 4  | 1,501,627 |
+| Brotli, level 11 | 1,203,838 |
+
+A proxy that compresses on the fly uses a fast Brotli level, which saves about 3%. The 350 KB
+saving needs a host that serves files compressed ahead of time at level 11 with
+`Content-Encoding: br`. The site cannot set that header on Pages.

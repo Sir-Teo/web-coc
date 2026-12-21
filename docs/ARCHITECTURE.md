@@ -478,8 +478,8 @@ A root path naming a PNG outside `assets/`, such as the home-screen icons, does 
 those files are never converted and always ship.
 The repository, the dev server and the specs keep reading the PNGs. The production build also generates `sw.js`
 and a content-hashed manifest. The service
-worker precaches the application shell (the page and only the bundles its entry imports
-statically, read from Vite's build manifest; lazy chunks such as the late campaign scene and
+worker precaches the application shell (the page, the bundles its entry imports
+statically, read from Vite's build manifest, and the panel chunk every menu needs; lazy chunks such as the late campaign scene and
 the developer panel are cached when first used). It also installs two atlas pages for
 Payback's Goblin landmarks under a separate 128 KiB budget. During installation the
 worker also makes a best-effort pass over assets observed at boot, Battle mode cards,

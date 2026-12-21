@@ -143,7 +143,22 @@ fallback sprites; the fallback atlas asset checks remain separate. See
 
 `tests/browser/deferred-sprites.spec.ts` checks that boot requests no wall, camp, Cannon or Gold Mine level the village does not own, and that a wall and Gold Mine raised past them draw as Level 1, never as a missing texture, until their sprites arrive. Another case checks that boot requests no Blacksmith, Laboratory, Air Defense or Crafting Station art for a starter village, and that a Blacksmith and a Crafting Station showing a Crafted Defense, once added, draw a transparent stand-in and then their own sprites. Its last case checks that boot requests no campaign scenery or hero portrait for a starter village, and that a Goblin campaign battle's scenery appears with its own textures. `camp-art.spec.ts` now prefetches the levels it builds. `army-unlocks:9`, `king-art:88`, the 568 px case of `spell-progression:32`, the three viewports of `campaign-rules:9`, the two lineup cases of `hero-roster:262`, `building-art:71`, `camp-art:74`, `wall-art:73`, the herohall case of `army-footprints`, `blacksmith:130`, `native-cannon-states:47` and `game.spec` 48, 162 and 268 fail with the same errors on the commit before. With the Pumpkin sheet deferred, `pumpkin-bomb.spec.ts` passes except its trap-state case at line 147, which fails identically on the commit before. With base sprites deferred, the specs that place or draw other kinds (`placement-preview`, `army-footprints`, `defense-progression`, `facility-progression`, `building-art`, `helper-hut`, `crafting-station`, `blacksmith`, `townhall-tiers`, `npc-buildings`, `expansion`, `audit-fixes`, `dark-storage`, `ui-input`, `native-pages`, `decorations`, `obstacles`, `xbow`) pass on one worker except cases that fail identically on the commit before: `army-footprints` herohall, `blacksmith:130`, `building-art:71`, both `dark-storage:11` widths, `defense-progression:217`, `expansion` 97 and 147, `facility-progression:214` and `townhall-tiers` 40 and 56.
 
-The original atlases of paged packs stay in `dist`, unrequested, so the deployed files grow; nothing a player downloads does.
+The build removes a paged pack's original atlases from `dist` unless a built file still names them: about 139 MB that nothing requested.
+
+## Smaller pages for phones
+
+A phone opens at 0.6 to 0.7 CSS pixels per world pixel and draws at most two canvas pixels per CSS pixel, so it sampled large troop pages below their resolution while holding all of it in memory. `scripts/phone-pages.mjs` runs after the WebP step and writes a copy at 75% of the width and height for every troop page that takes 4 MiB or more of texture memory and has at least 1.35 texels per world pixel. The pack names the copy in the page's `phone` field. `runtimeBudget.phonePages` selects it on touch devices whose shorter screen side is under 600 CSS pixels; tablets and desktops keep the full pages. Texture coordinates are fractions of a page, so geometry is unchanged.
+
+The copies are WebP at quality 92 with exact-quality alpha. A linear kernel keeps resampling inside the two-texel border around each shape.
+
+| 107 pages                                       |    Full | Phone copy |
+| ----------------------------------------------- | ------: | ---------: |
+| Download, all pages                             |  213 MB |      79 MB |
+| Texture memory, top level of eight large troops | 240 MiB |    138 MiB |
+
+Seven of those eight troops were compared on a 390×844 screen (the Super Yeti did not draw in either capture). The pictures differ by 44.7 dB at the opening zoom, where no difference is visible, and by 37.5 dB at full zoom, where the copies are slightly softer.
+
+GPU-compressed formats were not used. They would add hundreds of megabytes to a site limited to about 1 GB, and color bakes read the pages' pixels, which a compressed texture does not offer. The dev server has no phone copies; it draws the full pages.
 
 Other defenses with their own renderers still draw from unpaged bundled graphs.
 

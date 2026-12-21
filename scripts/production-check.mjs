@@ -244,6 +244,40 @@ async function checkTowerLoad(browser, save) {
 
 // Exercise the three ways unit pictures are assembled in the shipping bundle.
 // A successful HTTP status alone can be the host's fallback HTML page.
+/** A tap before the panel code arrives waits for it; a failed download reports and can be retried. */
+async function checkPanelLoading(browser) {
+  const context = await browser.newContext({ serviceWorkers: 'block' });
+  try {
+    const page = await context.newPage();
+    let requests = 0;
+    let release;
+    const held = new Promise((resolve) => (release = resolve));
+    await page.route(/\/assets\/panels-[\w-]+\.js/, async (route) => {
+      // The importer asks whether a failed file still exists before it retries.
+      if (route.request().method() === 'HEAD') return route.continue();
+      requests++;
+      await held;
+      if (requests === 1) await route.abort();
+      else await route.continue();
+    });
+    await page.goto(baseURL);
+    const skip = page.locator('[data-action="skip-tutorial"]');
+    await page.waitForFunction(() => document.querySelector('#loading') === null);
+    await skip.click();
+    await expect.poll(() => requests).toBe(1);
+    await expect(skip).toBeVisible();
+    release();
+    await expect(page.locator('#toast')).toContainText('could not load');
+    await skip.click();
+    await expect(skip).toBeHidden();
+    await page.locator('[data-action="settings"]').click();
+    await expect(page.locator('#modal-title')).toHaveText('Settings');
+    expect(requests).toBe(2);
+    return requests;
+  } finally {
+    await context.close();
+  }
+}
 async function checkUnitPortraits(page) {
   await page.locator('.village-profile').click();
   const profile = page.locator('.profile-overview');
@@ -610,9 +644,9 @@ for (const [name, engine] of Object.entries(engines)) {
     ...['lightning', 'heal', 'rage'].map((kind) => `/assets/spells/${kind}-v2.webp`),
     ...Array.from({ length: 14 }, (_, i) => `/assets/catalog-native/army-camp/level-${i + 1}.png`),
     ...Array.from({ length: 20 }, (_, i) => `/assets/catalog-native/wall/level-${i + 1}.png`),
-    '/assets/environment/terrain-field-v4.webp',
+    '/assets/environment/terrain-field-v4.avif',
     ...[
-      ...Object.values(cannonNative.world.textures),
+      // The Cannon's atlases are absent: it draws from level pages (scripts/native-pages.mjs).
       ...Object.values(cannonNative.previews),
       ...Object.values(cannonNative.sounds),
       ...Object.values(mortarNative.world.textures),
@@ -983,6 +1017,7 @@ for (const [name, engine] of Object.entries(engines)) {
     await researchContext.close();
   }
   report[name].towerVillage = await checkTowerLoad(browser, towerSave);
+  report[name].panelRequests = await checkPanelLoading(browser);
   await browser.close();
   if (errors.length) throw new Error(`${name}: ${errors.join('; ')}`);
 }

@@ -1,3 +1,4 @@
+import { terrainUrl } from './terrain-art';
 import { worldOrigin, worldPortrait, VILLAGE_SCALE, villageOffset } from './world-portraits';
 import { ARMY_KEYS } from './army';
 import { armyBodies } from './squads';
@@ -1060,7 +1061,7 @@ export class VillageScene extends Phaser.Scene {
     for (const kind of HERO_KINDS)
       if (this.model.heroProgress(kind))
         this.load.image(`hero-fallback-${kind}`, heroPortraitImage(kind));
-    this.load.image('terrain', '/assets/environment/terrain-field-v4.webp');
+    this.load.image('terrain', terrainUrl);
     // Base sprites only for the kinds the village owns; the Shop's other kinds, and those a
     // battle brings, load when something first draws them (see deferredTexture).
     const ownedKinds = new Set(home.filter((b) => !b.npc).map((b) => b.kind as string));

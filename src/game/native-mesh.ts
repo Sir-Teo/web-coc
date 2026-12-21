@@ -19,8 +19,14 @@ export interface NativeMeshGraph {
   >;
   matrices: number[][];
   colors: number[][];
-  /** `levels`: a level page (scripts/native-pages.mjs) drawn only by these pack levels. */
-  textures: Record<string, { path: string; width: number; height: number; levels?: number[] }>;
+  /**
+   * `levels`: a level page (scripts/native-pages.mjs) drawn only by these pack levels.
+   * `phone`: a smaller copy of the page for small screens (scripts/phone-pages.mjs).
+   */
+  textures: Record<
+    string,
+    { path: string; width: number; height: number; levels?: number[]; phone?: string }
+  >;
 }
 /** Frame count of the resource slot reachable from this export, or 0 without one. */
 const resourceFrames = new WeakMap<NativeMeshGraph, Map<string, number>>();
@@ -295,9 +301,7 @@ function sharedPoses(
       byFrame = new Map();
       byId.set(id, byFrame);
     }
-    const poses = markSharedPoses(
-      sampleNativeScene(graph, name, seconds, controls, root, true, 1),
-    );
+    const poses = markSharedPoses(sampleNativeScene(graph, name, seconds, controls, root, true, 1));
     const total = (fastSharedCount.get(graph) ?? 0) + 1;
     if (total > SHARED_LIMIT) {
       byId.clear();

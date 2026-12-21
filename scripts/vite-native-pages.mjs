@@ -103,11 +103,26 @@ async function packKey(dir, packFile, contents) {
   return hash.digest('hex').slice(0, 16);
 }
 
+/** Drops the paged atlases from the build, except any that a built file still names. */
+async function removeReplaced(outDir, replaced) {
+  const unused = new Set(replaced);
+  for (const file of await fs.readdir(outDir, { recursive: true })) {
+    if (!unused.size) break;
+    if (!/\.(js|json|css|html)$/.test(file)) continue;
+    const text = await fs.readFile(path.join(outDir, file), 'utf8');
+    for (const atlas of unused) if (text.includes(atlas)) unused.delete(atlas);
+  }
+  for (const atlas of unused) await fs.rm(path.join(outDir, atlas), { force: true });
+  return unused.size;
+}
+
 export function nativePages() {
   let root = process.cwd();
   let publicDir = path.join(root, 'public');
   let outDir = path.join(root, 'dist');
   let serving = false;
+  /** Atlases whose every shape moved to pages, as asset paths. */
+  const replaced = new Set();
   const encode = (p) =>
     sharp(p.pixels, { raw: { width: p.width, height: p.height, channels: 4 } })
       .png({ compressionLevel: 6 })
@@ -133,6 +148,7 @@ export function nativePages() {
         `assets/native-pages/${key}`,
       );
       if (!result) return;
+      for (const t of Object.values(JSON.parse(code).textures)) replaced.add(t.path);
       for (const p of result.pages) {
         if (serving) {
           const target = path.join(
@@ -222,8 +238,11 @@ export function nativePages() {
         pages = 0;
       for (const file of packs) {
         const key = await packKey(outDir, file);
+        const { scenes } = JSON.parse(await fs.readFile(path.join(outDir, file), 'utf8'));
         const result = await page(outDir, file, key);
         if (!result) continue;
+        for (const graph of Object.values(scenes))
+          for (const t of Object.values(graph.textures)) replaced.add(t.path);
         for (const p of result.pages) {
           const target = path.join(outDir, p.path);
           await fs.mkdir(path.dirname(target), { recursive: true });
@@ -233,7 +252,11 @@ export function nativePages() {
         await fs.writeFile(path.join(outDir, file), result.json);
         paged++;
       }
-      console.log(`Native pages: ${paged} of ${packs.length} packs paged into ${pages} pages`);
+      const removed = await removeReplaced(outDir, replaced);
+      console.log(
+        `Native pages: ${paged} of ${packs.length} packs paged into ${pages} pages; ` +
+          `${removed} replaced atlases removed`,
+      );
     },
   };
 }

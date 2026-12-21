@@ -16,7 +16,9 @@ const TARGETS = [
   'defending-builder-scene',
 ];
 const coreModule = (id) =>
-  !!id && TARGETS.some((name) => id.split('?')[0].endsWith(`/src/game/${name}.ts`));
+  !!id &&
+  (id.split('?')[0].endsWith('/src/ui/panels.ts') ||
+    TARGETS.some((name) => id.split('?')[0].endsWith(`/src/game/${name}.ts`)));
 const selected = (id, root) => {
   const file = id?.split('?')[0];
   return (

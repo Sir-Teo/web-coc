@@ -51,7 +51,9 @@ export default defineConfig({
           // access check statically and the panel lazily, and a named `dev` chunk
           // would pull shared modules (and a modulepreload) into every player's boot.
           if (id.includes('src/dev/')) return undefined;
-          if (id.includes('src/ui/')) return 'ui';
+          // The panels chunk (src/ui/panels.ts) loads once the village is on screen.
+          if (id.includes('src/ui/'))
+            return eagerlyImported(id, meta.getModuleInfo) ? 'ui' : undefined;
           // Both lazy character entries use this helper. Keep it in the cached startup
           // UI so neither entry retains a failed static import after a URL retry.
           if (id.endsWith('/src/game/character-graph-entry.ts')) return 'ui';

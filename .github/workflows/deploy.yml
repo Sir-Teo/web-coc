@@ -29,7 +29,7 @@ jobs:
         uses: actions/cache@v4
         with:
           path: node_modules/.cache/webp-dist
-          key: webp-dist-${{ hashFiles('public/assets/**/*.png', 'scripts/webp-dist.mjs') }}
+          key: webp-dist-${{ hashFiles('public/assets/**/*.png', 'scripts/webp-dist.mjs', 'scripts/phone-pages.mjs') }}
           restore-keys: webp-dist-
       - name: Build production bundle
         run: npm run build

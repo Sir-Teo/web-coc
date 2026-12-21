@@ -47,6 +47,8 @@ const bootFiles = new Set();
   };
   for (const [key, chunk] of Object.entries(viteManifest)) if (chunk.isEntry) visit(key);
   if (!bootFiles.size) throw new Error('The Vite manifest lists no entry chunk.');
+  // Every menu needs the panel chunk, so an offline copy of the game always holds it.
+  if (viteManifest['src/ui/panels.ts']) visit('src/ui/panels.ts');
 }
 
 // Drop the output of an earlier run so it is neither hashed nor listed.

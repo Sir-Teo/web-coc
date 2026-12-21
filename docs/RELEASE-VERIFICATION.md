@@ -41,7 +41,15 @@ from `dist` fails the check.
 
 Run relevant gameplay specs for the feature being released. The on-demand
 `browser-regression.yml` workflow shards the broader Chromium/WebKit suite and
-runs additional asset and production checks. Passing smoke tests alone does not
+runs additional asset and production checks. Its `browser` input limits a run to one
+engine, and `specs` runs only the named specs in one job, followed by the production
+checks:
+
+```sh
+gh workflow run browser-regression.yml --ref <branch> -f browser=webkit -f specs='terrain-startup native-pages'
+```
+
+Passing smoke tests alone does not
 qualify every map, device or browser.
 
 ## Feature-specific production runners

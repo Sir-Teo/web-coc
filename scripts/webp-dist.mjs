@@ -79,7 +79,7 @@ const TEMPLATE = /(`\/?assets\/(?:[^`$]|\$\{(?:[^{}]|\{[^{}]*\})*\})*?)\.png`/g;
 // exists.
 const SIBLING = /"([^"/\\]+)\.png"/g;
 const converted = new Set(pngs);
-// The UI chunk (vite.config.ts) also joins asset directories to relative names,
+// The UI chunks (vite.config.ts) also join asset directories to relative names,
 // including nested template literals. Check static names against the converted
 // files. Dynamic suffixes are local to this chunk's menu artwork.
 const uiName = /([\w@%$./{}-]+)\.png(?=["'`])/g;
@@ -95,7 +95,7 @@ for (const file of files) {
   if (!/\.(js|json|css|html)$/.test(file)) continue;
   const text = await fs.readFile(file, 'utf8');
   let next = text.replace(REFERENCE, '$1.webp').replace(TEMPLATE, '$1.webp`');
-  if (/^ui-[\w-]+\.js$/.test(path.basename(file))) next = next.replace(uiName, menuTexture);
+  if (/^(?:ui|panels)-[\w-]+\.js$/.test(path.basename(file))) next = next.replace(uiName, menuTexture);
   if (file.endsWith('.json') && file.startsWith(assets + path.sep))
     next = next.replace(SIBLING, (match, name) =>
       converted.has(path.join(path.dirname(file), name + '.png')) ? `"${name}.webp"` : match,

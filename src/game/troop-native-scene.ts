@@ -26,6 +26,7 @@ import {
   type UnitStatusTint,
 } from './unit-status-tint';
 import { decodeForUpload } from './staged-upload';
+import { runtimeBudget } from './runtime-budget';
 interface State {
   scene: string;
   exports: string[];
@@ -346,7 +347,7 @@ export class TroopNativePresentation {
             .map(([id, t]) =>
               this.decodeTexture(
                 nativeMeshTexture(`troop:${kind}:${name}`, id),
-                t.path,
+                (runtimeBudget.phonePages && t.phone) || t.path,
                 current,
                 request.images,
               ),

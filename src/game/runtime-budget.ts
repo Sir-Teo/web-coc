@@ -2,6 +2,8 @@
 interface RuntimeBudget {
   readonly maxDensity: number;
   readonly playFps: number;
+  /** Draw troops from the smaller copies of their largest pages, where the build made one. */
+  readonly phonePages: boolean;
   readonly decodedImageBytes: number;
   /** Pixels decoded ahead of their texture upload; the largest page is 64 MiB. */
   readonly stagedUploadBytes: number;
@@ -13,6 +15,7 @@ interface RuntimeBudget {
 const desktop: RuntimeBudget = {
   maxDensity: Infinity,
   playFps: 0,
+  phonePages: false,
   decodedImageBytes: 64 << 20,
   stagedUploadBytes: 192 << 20,
   freeGroupBytes: 48 << 20,
@@ -22,6 +25,8 @@ const desktop: RuntimeBudget = {
 const mobile: RuntimeBudget = {
   maxDensity: 2,
   playFps: 60,
+  // A tablet's opening view is larger and samples the full pages at their resolution.
+  phonePages: typeof screen === 'object' && Math.min(screen.width, screen.height) < 600,
   decodedImageBytes: 16 << 20,
   stagedUploadBytes: 64 << 20,
   freeGroupBytes: 12 << 20,

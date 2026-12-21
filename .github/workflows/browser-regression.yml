@@ -2,6 +2,16 @@ name: Browser regression (on demand)
 
 on:
   workflow_dispatch:
+    inputs:
+      browser:
+        description: Browser engine
+        type: choice
+        options: [all, chromium, webkit]
+        default: all
+      specs:
+        description: Spec name filters, separated by spaces (empty runs every spec)
+        type: string
+        default: ''
 
 permissions:
   contents: read
@@ -12,15 +22,16 @@ concurrency:
 
 jobs:
   browser:
-    name: ${{ matrix.browser }} (${{ matrix.shard }}/4)
+    name: ${{ matrix.browser }} (${{ inputs.specs && 'selected specs' || format('{0}/4', matrix.shard) }})
     runs-on: ubuntu-latest
     # Native source galleries and later production checks run serially within each shard.
     timeout-minutes: 120
     strategy:
       fail-fast: false
       matrix:
-        browser: [chromium, webkit]
-        shard: [1, 2, 3, 4]
+        browser: ${{ fromJSON(inputs.browser == 'all' && '["chromium","webkit"]' || format('["{0}"]', inputs.browser)) }}
+        # A selection runs in one job, which also checks the production build.
+        shard: ${{ fromJSON(inputs.specs && '[1]' || '[1,2,3,4]') }}
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
@@ -33,16 +44,16 @@ jobs:
       # Distribute individual tests, including large spec files, across runners.
       # One browser worker per runner avoids competing for software-rendering CPU.
       - name: Verify generated campaign scenery
-        if: matrix.browser == 'chromium' && matrix.shard == 1
+        if: matrix.browser == 'chromium' && matrix.shard == 1 && !inputs.specs
         run: node scripts/campaign-scenery-assets.mjs --check
 
       - uses: actions/setup-python@v6
-        if: matrix.browser == 'chromium' && matrix.shard == 1
+        if: matrix.browser == 'chromium' && matrix.shard == 1 && !inputs.specs
         with:
           python-version: '3.11'
 
       - name: Verify native trap reconstruction
-        if: matrix.browser == 'chromium' && matrix.shard == 1
+        if: matrix.browser == 'chromium' && matrix.shard == 1 && !inputs.specs
         run: |
           python -m pip install -r scripts/native_art/requirements.txt
           python scripts/native_art/test_sc6.py
@@ -84,38 +95,43 @@ jobs:
           npm run typecheck:tests
 
       - name: Run browser regressions
-        run: npx playwright test --browser=${{ matrix.browser }} --fully-parallel --shard=${{ matrix.shard }}/4 --workers=1 --reporter=line
+        env:
+          SPECS: ${{ inputs.specs }}
+          SHARD: ${{ inputs.specs && '1/1' || format('{0}/4', matrix.shard) }}
+        run: |
+          read -ra specs <<< "$SPECS"
+          npx playwright test "${specs[@]}" --browser=${{ matrix.browser }} --fully-parallel --shard="$SHARD" --workers=1 --reporter=line
 
       - name: Verify Retina terrain, camera and native trap coverage
         if: matrix.browser == 'webkit' && matrix.shard == 4
         run: npx playwright test tests/browser/terrain-field.spec.ts tests/browser/village-camera.spec.ts tests/browser/native-campaign.spec.ts tests/browser/native-skeleton.spec.ts tests/browser/skeleton-trap.spec.ts tests/browser/pumpkin-bomb.spec.ts tests/browser/santa-trap.spec.ts tests/browser/native-santa-assets.spec.ts --config=playwright.retina.config.ts --browser=webkit
 
       - name: Restore production WebP encodings
-        if: matrix.shard == 1
+        if: ${{ !cancelled() && matrix.shard == 1 }}
         uses: actions/cache@v4
         with:
           path: node_modules/.cache/webp-dist
-          key: webp-dist-${{ hashFiles('public/assets/**/*.png', 'scripts/webp-dist.mjs') }}
+          key: webp-dist-${{ hashFiles('public/assets/**/*.png', 'scripts/webp-dist.mjs', 'scripts/phone-pages.mjs') }}
           restore-keys: webp-dist-
       - name: Build production bundle
-        if: matrix.shard == 1
+        if: ${{ !cancelled() && matrix.shard == 1 }}
         run: npm run build
       - name: Verify production bundle
-        if: matrix.shard == 1
+        if: ${{ !cancelled() && matrix.shard == 1 }}
         timeout-minutes: 6
         run: npm run test:production
         env:
           PRODUCTION_BROWSER: ${{ matrix.browser }}
 
       - name: Verify native campaign production flows
-        if: matrix.shard == 1
+        if: ${{ !cancelled() && matrix.shard == 1 }}
         timeout-minutes: 3
         run: npm run test:campaign:production
         env:
           PRODUCTION_BROWSER: ${{ matrix.browser }}
 
       - name: Verify deferred late campaign loading
-        if: matrix.shard == 1
+        if: ${{ !cancelled() && matrix.shard == 1 }}
         timeout-minutes: 3
         run: npm run test:late-campaign:production
         env:

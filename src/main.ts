@@ -6,6 +6,7 @@ import './game/import-retry';
 import { GameModel, guidedVillage } from './game/model';
 import { OBSTACLES } from './game/obstacles';
 import { VillageScene, prepareHomeArt } from './game/scene';
+import { chooseTerrain } from './game/terrain-art';
 import { AudioManager } from './game/audio';
 import { MUSIC_VOLUME } from './game/music';
 import {
@@ -19,6 +20,7 @@ import {
 import { acquireVillage, SessionUnavailableError } from './game/session';
 import { layoutFromLink } from './game/layout-share';
 import { HUD } from './ui/hud';
+import { loadPanels } from './ui/lazy-panels';
 import { offlineDeploymentArt } from './ui/deployment-card';
 import { developerToolsEnabled } from './dev/access';
 import { configureDisplay, displaySize } from './game/display';
@@ -69,8 +71,10 @@ async function boot() {
       if (model.state.settings.music) audio.music(true);
     });
     // Graphs kept out of the startup bundle, for the families this village already owns.
-    await prepareHomeArt(model.buildings);
+    await Promise.all([prepareHomeArt(model.buildings), chooseTerrain()]);
     const scene = new VillageScene(model, audio);
+    // Browser specs read panels in the same task that opens them.
+    if (import.meta.env.DEV) await loadPanels();
     const hud = new HUD(model, scene, audio);
     type SharedPreview = { kind: 'layout' | 'army'; code: string };
     const pendingPreview = (): SharedPreview | undefined => history.state?.pendingShare;
@@ -102,6 +106,8 @@ async function boot() {
       if (pendingPreview()?.kind === kind) history.replaceState(null, '');
     };
     scene.onReveal = () => {
+      // The first panel a player opens asks again if this fails.
+      loadPanels().catch(() => {});
       // The initial render happens under an inert loading screen. Hit-test once it lifts.
       if (!model.state.tutorial || model.showBuilderHint) hud.markCoachTarget();
       // Keep the URL intact until the preview can be shown and focused. A terrain retry

@@ -1,3 +1,4 @@
+import { terrainUrl } from '../game/terrain-art';
 import { labels, assets } from '../../reference/hud/layouts-19.json';
 import { WORLD, TERRAIN_SCALE, isoInto } from '../game/village-projection';
 import { BUILDINGS } from '../game/data';
@@ -58,7 +59,7 @@ function villagePreview(slot: number, layout: Layout, buildings: Map<number, Bui
   const width = WORLD.width * TERRAIN_SCALE;
   const height = WORLD.height * TERRAIN_SCALE;
   return `<svg aria-hidden="true" preserveAspectRatio="xMidYMid slice" viewBox="${(left + right - w) / 2} ${(top + bottom - h) / 2} ${w} ${h}">
-    <image href="/assets/environment/terrain-field-v4.webp" x="${WORLD.ox - width / 2}" y="${(WORLD.height - height) / 2}" width="${width}" height="${height}" preserveAspectRatio="none"/>
+    <image href="${terrainUrl}" x="${WORLD.ox - width / 2}" y="${(WORLD.height - height) / 2}" width="${width}" height="${height}" preserveAspectRatio="none"/>
     <defs>${defs}</defs>${art}</svg>`;
 }
 
