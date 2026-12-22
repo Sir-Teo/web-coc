@@ -84,7 +84,7 @@ test('a paid camp upgrade updates Info and village art, then moves with the same
     return { id: b.id, x: im.x, y: im.y };
   });
   await page.locator('[data-action="info"]').click();
-  await expect(page.locator('.info-hero img')).toHaveAttribute('src', /army-camp\/level-2.png$/);
+  await expect(page.locator('.info-hero img')).toHaveAttribute('src', /menu-portraits\/army-camp\/level-2\.webp$/);
   await page.locator(`.info-upgrade [data-action="upgrade:${before.id}"]`).click();
   await page.evaluate((id) => {
     const { model: m, scene } = window.__game;
@@ -93,7 +93,7 @@ test('a paid camp upgrade updates Info and village art, then moves with the same
     m.changed();
     scene.sync();
   }, before.id);
-  await expect(page.locator('.info-hero img')).toHaveAttribute('src', /army-camp\/level-3.png$/);
+  await expect(page.locator('.info-hero img')).toHaveAttribute('src', /menu-portraits\/army-camp\/level-3\.webp$/);
   await page.evaluate(
     () =>
       new Promise((resolve) => window.__game.game.events.once('postrender', () => resolve(null))),

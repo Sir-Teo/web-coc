@@ -66,7 +66,7 @@ test('Hero Hall, dark buildings, and King art load with accurate unlock labels',
     .filter({ has: page.getByRole('heading', { name: 'Town Hall 5', exact: true }) });
   await expect(
     th5.locator('.progression-unlock').filter({ hasText: /^Wall/ }).locator('img'),
-  ).toHaveAttribute('src', /catalog-native\/wall\/level-5\.png$/);
+  ).toHaveAttribute('src', /menu-portraits\/wall\/level-5\.webp$/);
   await expect(
     th5
       .locator('.progression-unlock')
