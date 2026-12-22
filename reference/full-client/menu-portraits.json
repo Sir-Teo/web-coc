@@ -1,0 +1,79 @@
+{
+  "levels": {
+    "town-hall": 18,
+    "clan-castle": 14,
+    "gold-storage": 19,
+    "elixir-storage": 19,
+    "dark-elixir-storage": 13,
+    "gold-mine": 17,
+    "elixir-collector": 17,
+    "dark-elixir-drill": 11,
+    "army-camp": 14,
+    "laboratory": 16,
+    "barracks": 19,
+    "dark-barracks": 13,
+    "spell-factory": 9,
+    "dark-spell-factory": 8,
+    "siege-workshop": 9,
+    "hero-hall": 12,
+    "pet-house": 12,
+    "blacksmith": 10,
+    "builders-hut": 4,
+    "helper-hut": 1,
+    "wall": 19,
+    "cannon": 21,
+    "air-defense": 16,
+    "inferno-tower": 12,
+    "multi-archer-tower": 4,
+    "ricochet-cannon": 4,
+    "multi-gear-tower": 3,
+    "firespitter": 3,
+    "revenge-tower": 2,
+    "super-wizard-tower": 2,
+    "crafting-station": 1,
+    "bomb": 14,
+    "spring-trap": 13,
+    "air-bomb": 13,
+    "giant-bomb": 12,
+    "giga-bomb": 4
+  },
+  "pictures": {
+    "decorations-native": [
+      "torch",
+      "white-flag",
+      "flower-box-1",
+      "flower-box-2",
+      "windmeter",
+      "down-arrow-flag",
+      "up-arrow-flag",
+      "skull-altar",
+      "pekka-statue",
+      "skull-flag",
+      "barbarian-statue",
+      "bk-statue"
+    ],
+    "treasure-native": [
+      "dark-10",
+      "dark-100",
+      "dark-50",
+      "elixir-10",
+      "elixir-100",
+      "elixir-50",
+      "gold-10",
+      "gold-100",
+      "gold-50"
+    ],
+    "hud-native/v19": [
+      "fancy-builder-bust",
+      "fancy-crafted-statue"
+    ],
+    "catalog-native/roster": [
+      "hero-archer-queen",
+      "hero-barbarian-king",
+      "hero-dragon-duke",
+      "hero-grand-warden",
+      "hero-minion-prince",
+      "hero-royal-champion"
+    ]
+  }
+}

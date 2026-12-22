@@ -115,6 +115,7 @@ import {
 } from './collector-boost';
 import { collectShortcut, contextCollectButton, patchCollection } from './village-collection';
 import { portraitMode } from '../game/home-expansion';
+import { largePortrait, listPortrait } from './large-portrait';
 import { buildingPortrait, ownedPortrait } from './building-portrait-art';
 import {
   potionControl,
@@ -6248,7 +6249,7 @@ export class HUD {
           const d = BUILDINGS[b.kind];
           const tile = panels.buildingListTile(b);
           const art = ownedPortrait(b);
-          return `<li data-building-list-search="${html(panels.buildingListSearchText(b))}">${button(`select-building:${b.id}`, `<img class="building-list-art" src="${art}" alt="" width="46" height="46" loading="lazy" decoding="async"><span class="building-list-copy"><b>${html(d.name)}</b><small>Level ${b.level} · ${tile}</small><span class="building-list-status" data-building-list-status></span></span>${icon('ChevronRight', 17)}`, 'building-list-item', `data-building-list-id="${b.id}" aria-label="Locate ${html(d.name)}, level ${b.level}, ${tile}"`)}</li>`;
+          return `<li data-building-list-search="${html(panels.buildingListSearchText(b))}">${button(`select-building:${b.id}`, `<img class="building-list-art" src="${listPortrait(art)}" alt="" width="46" height="46" loading="lazy" decoding="async"><span class="building-list-copy"><b>${html(d.name)}</b><small>Level ${b.level} · ${tile}</small><span class="building-list-status" data-building-list-status></span></span>${icon('ChevronRight', 17)}`, 'building-list-item', `data-building-list-id="${b.id}" aria-label="Locate ${html(d.name)}, level ${b.level}, ${tile}"`)}</li>`;
         })
         .join('');
       return {
@@ -7718,12 +7719,12 @@ export class HUD {
                   : row.state === 'working'
                     ? 'Working'
                     : 'Under construction';
-        return `<li data-merge-input="${index}" data-input-state="${row.state}" data-input-id="${b?.id ?? ''}"><div class="merge-input-top"><img src="${hudAsset(input.kind, input.level)}" alt=""><div><span>${html(input.geared ? `Geared-up ${name}` : name)}</span><small>Level ${input.level} · ${input.geared ? 'Geared-up' : 'Standard (not geared-up)'}</small></div></div><strong class="merge-input-state">${state}</strong><small>${html(row.notes.join(' · '))}</small>${b ? `<small class="merge-input-owned">Owned: level ${b.level} · Tile ${b.x}, ${b.y}${b.geared ? ' · Geared-up' : ''}</small>${b.upgradeEnd ? `<small>Time left: <b data-upgrade="${b.id}">${time((buildingFinishAt(m, b) - m.clock) / 1000)}</b></small>` : ''}${button(`select-building:${b.id}`, `${icon('LocateFixed', 15)} Locate ${html(name)}`, 'game-btn stone', `aria-label="Locate ${html(name)} at tile ${b.x}, ${b.y}"`)}` : '<small>Build or finish another required defense.</small>'}</li>`;
+        return `<li data-merge-input="${index}" data-input-state="${row.state}" data-input-id="${b?.id ?? ''}"><div class="merge-input-top"><img src="${largeAsset(input.kind, input.level)}" alt=""><div><span>${html(input.geared ? `Geared-up ${name}` : name)}</span><small>Level ${input.level} · ${input.geared ? 'Geared-up' : 'Standard (not geared-up)'}</small></div></div><strong class="merge-input-state">${state}</strong><small>${html(row.notes.join(' · '))}</small>${b ? `<small class="merge-input-owned">Owned: level ${b.level} · Tile ${b.x}, ${b.y}${b.geared ? ' · Geared-up' : ''}</small>${b.upgradeEnd ? `<small>Time left: <b data-upgrade="${b.id}">${time((buildingFinishAt(m, b) - m.clock) / 1000)}</b></small>` : ''}${button(`select-building:${b.id}`, `${icon('LocateFixed', 15)} Locate ${html(name)}`, 'game-btn stone', `aria-label="Locate ${html(name)} at tile ${b.x}, ${b.y}"`)}` : '<small>Build or finish another required defense.</small>'}</li>`;
       })
       .join('');
     const preview = makeBuilding(0, kind, 0, 0, 1);
     const stats = statRows(preview, 1, Math.max(m.townhallLevel, quote.townhall));
-    return `<div class="modal-body merge-details-body"><div class="merge-details-heading"><img src="${hudAsset(kind, 1)}" alt=""><div><h2>${html(BUILDINGS[kind].name)}</h2><p>Requires Town Hall ${quote.townhall} · Yours: ${m.townhallLevel}</p><p>${view.completed} completed · ${view.constructing} under construction · ${view.count}/${view.limit} placed</p><p>Combine two completed defenses into one. Both inputs are permanently consumed when the merge starts.</p></div></div><h3>Required defenses</h3><ul class="merge-details-inputs">${requirements}</ul><p class="merge-details-status" role="status" data-merge-readiness="${issue ? 'blocked' : view.freeBuilders ? 'ready' : 'busy'}">${html(issue ?? (view.freeBuilders ? 'Both defenses are ready to merge.' : 'Both defenses are ready. All builders are busy.'))}</p><section class="merge-details-quote"><h3>Merge requirements</h3><div class="merge-quote-grid"><div><small>Cost</small><b>${resource(quote.resource)} ${n(quote.cost)} ${funding.currency}</b></div><div><small>Construction time</small><b>${time(quote.seconds)}</b></div><div><small>Builder needed</small><b>1 · ${view.freeBuilders} of ${m.builders} free</b></div></div><div class="merge-funding" data-merge-funding="${funding.state}"><p>Available ${funding.currency}: <b data-merge-balance>${n(funding.balance)}</b> · Storage: <b data-merge-storage>${n(funding.capacity)}</b></p><small data-merge-funding-note>${html(this.mergeFundingText(funding))}</small></div></section><section class="merge-result-preview"><h3>Result · Level 1</h3><p>Preview of the completed merged defense.</p><dl class="merge-result-stats">${stats.map(([glyph, label, value]) => `<div><dt>${icon(glyph, 15)} ${html(label)}</dt><dd>${html(value)}</dd></div>`).join('')}</dl></section></div><footer class="merge-details-footer"><div class="confirm-actions merge-details-actions">${button('close', 'Back to Build', 'game-btn stone')}${inputs?.length ? button(`select-building:${inputs[0].id}`, 'Locate defense', 'game-btn blue', 'aria-description="Locate the first eligible merge input in the village"') : button('progression', 'Town Hall progression', 'game-btn blue')}</div></footer>`;
+    return `<div class="modal-body merge-details-body"><div class="merge-details-heading"><img src="${largeAsset(kind, 1)}" alt=""><div><h2>${html(BUILDINGS[kind].name)}</h2><p>Requires Town Hall ${quote.townhall} · Yours: ${m.townhallLevel}</p><p>${view.completed} completed · ${view.constructing} under construction · ${view.count}/${view.limit} placed</p><p>Combine two completed defenses into one. Both inputs are permanently consumed when the merge starts.</p></div></div><h3>Required defenses</h3><ul class="merge-details-inputs">${requirements}</ul><p class="merge-details-status" role="status" data-merge-readiness="${issue ? 'blocked' : view.freeBuilders ? 'ready' : 'busy'}">${html(issue ?? (view.freeBuilders ? 'Both defenses are ready to merge.' : 'Both defenses are ready. All builders are busy.'))}</p><section class="merge-details-quote"><h3>Merge requirements</h3><div class="merge-quote-grid"><div><small>Cost</small><b>${resource(quote.resource)} ${n(quote.cost)} ${funding.currency}</b></div><div><small>Construction time</small><b>${time(quote.seconds)}</b></div><div><small>Builder needed</small><b>1 · ${view.freeBuilders} of ${m.builders} free</b></div></div><div class="merge-funding" data-merge-funding="${funding.state}"><p>Available ${funding.currency}: <b data-merge-balance>${n(funding.balance)}</b> · Storage: <b data-merge-storage>${n(funding.capacity)}</b></p><small data-merge-funding-note>${html(this.mergeFundingText(funding))}</small></div></section><section class="merge-result-preview"><h3>Result · Level 1</h3><p>Preview of the completed merged defense.</p><dl class="merge-result-stats">${stats.map(([glyph, label, value]) => `<div><dt>${icon(glyph, 15)} ${html(label)}</dt><dd>${html(value)}</dd></div>`).join('')}</dl></section></div><footer class="merge-details-footer"><div class="confirm-actions merge-details-actions">${button('close', 'Back to Build', 'game-btn stone')}${inputs?.length ? button(`select-building:${inputs[0].id}`, 'Locate defense', 'game-btn blue', 'aria-description="Locate the first eligible merge input in the village"') : button('progression', 'Town Hall progression', 'game-btn blue')}</div></footer>`;
   }
   private focusMergeContext(action?: string) {
     const source = action
@@ -7815,7 +7816,7 @@ export class HUD {
           req = row.requirement;
         const kind = b?.kind ?? req.kind,
           level = b?.level ?? req.level;
-        return `<li data-merge-review-input="${row.id ?? ''}" data-input-status="${row.eligible ? 'ready' : 'blocked'}"><div class="merge-review-input-head"><img src="${hudAsset(kind, level)}" alt=""><div><small>${row.selected ? 'Selected defense' : 'Partner defense'}</small><h3>${html(BUILDINGS[kind].name)}</h3><p>Level ${level} · ${(b?.geared ?? req.geared) ? 'Geared-up' : 'Standard (not geared-up)'}</p></div></div><p>${b ? `Tile ${b.x}, ${b.y}` : 'Tile unavailable'}${row.site ? ' · Result site' : ''}</p><strong>${html(row.notes.join(' · '))}</strong></li>`;
+        return `<li data-merge-review-input="${row.id ?? ''}" data-input-status="${row.eligible ? 'ready' : 'blocked'}"><div class="merge-review-input-head"><img src="${largeAsset(kind, level)}" alt=""><div><small>${row.selected ? 'Selected defense' : 'Partner defense'}</small><h3>${html(BUILDINGS[kind].name)}</h3><p>Level ${level} · ${(b?.geared ?? req.geared) ? 'Geared-up' : 'Standard (not geared-up)'}</p></div></div><p>${b ? `Tile ${b.x}, ${b.y}` : 'Tile unavailable'}${row.site ? ' · Result site' : ''}</p><strong>${html(row.notes.join(' · '))}</strong></li>`;
       })
       .join('');
     const location = site
@@ -7823,7 +7824,7 @@ export class HUD {
       : previousSite
         ? `Previously reviewed site: tile ${previousSite.x}, ${previousSite.y}. This review cannot start yet.`
         : 'This review cannot start yet.';
-    return `<div class="modal-body merge-review-body"><div class="merge-review-heading"><img src="${hudAsset(pending.result, 1)}" alt=""><div><h2>${html(name)}</h2><p>Result · Level 1 · ${view.resultCount}/${view.limit} placed</p><p>Requires Town Hall ${quote.townhall} · Yours: ${m.townhallLevel}</p></div></div><div class="merge-review-warning"><strong>${icon('TriangleAlert', 17)} Permanent merge</strong><p>Both reviewed defenses will be permanently consumed when construction starts. This cannot be undone.</p><p data-merge-review-site>${html(location)}</p></div><h3>Defenses to merge</h3><ul class="merge-components">${components}</ul><section class="merge-review-quote"><h3>Construction requirements</h3><div class="merge-quote-grid"><div><small>Cost</small><b>${resource(quote.resource)} ${n(quote.cost)} ${funding.currency}</b></div><div><small>Construction time</small><b>${time(quote.seconds)}</b></div><div><small>Builder needed</small><b data-merge-review-builders>1 · ${view.freeBuilders} of ${m.builders} free</b></div></div><div class="merge-funding" data-merge-review-funding data-merge-funding="${funding.state}"><p>Available ${funding.currency}: <b data-merge-balance>${n(funding.balance)}</b> · Storage: <b data-merge-storage>${n(funding.capacity)}</b></p><small data-merge-funding-note>${html(this.mergeReviewFundingText(view))}</small></div></section></div><footer class="merge-review-footer"><p role="status" data-merge-review-state="${view.state}">${html(this.mergeReviewStatus(view))}</p><div class="confirm-actions merge-review-actions">${button('merge-cancel', 'Cancel', 'game-btn stone')}${button('merge-confirm', html(view.action), `game-btn ${view.state === 'ready' ? 'green' : view.state === 'short' ? 'blue' : 'stone'}`, `${view.issue ? 'disabled' : ''} aria-description="${html(this.mergeReviewStatus(view))}"`)}</div></footer>`;
+    return `<div class="modal-body merge-review-body"><div class="merge-review-heading"><img src="${largeAsset(pending.result, 1)}" alt=""><div><h2>${html(name)}</h2><p>Result · Level 1 · ${view.resultCount}/${view.limit} placed</p><p>Requires Town Hall ${quote.townhall} · Yours: ${m.townhallLevel}</p></div></div><div class="merge-review-warning"><strong>${icon('TriangleAlert', 17)} Permanent merge</strong><p>Both reviewed defenses will be permanently consumed when construction starts. This cannot be undone.</p><p data-merge-review-site>${html(location)}</p></div><h3>Defenses to merge</h3><ul class="merge-components">${components}</ul><section class="merge-review-quote"><h3>Construction requirements</h3><div class="merge-quote-grid"><div><small>Cost</small><b>${resource(quote.resource)} ${n(quote.cost)} ${funding.currency}</b></div><div><small>Construction time</small><b>${time(quote.seconds)}</b></div><div><small>Builder needed</small><b data-merge-review-builders>1 · ${view.freeBuilders} of ${m.builders} free</b></div></div><div class="merge-funding" data-merge-review-funding data-merge-funding="${funding.state}"><p>Available ${funding.currency}: <b data-merge-balance>${n(funding.balance)}</b> · Storage: <b data-merge-storage>${n(funding.capacity)}</b></p><small data-merge-funding-note>${html(this.mergeReviewFundingText(view))}</small></div></section></div><footer class="merge-review-footer"><p role="status" data-merge-review-state="${view.state}">${html(this.mergeReviewStatus(view))}</p><div class="confirm-actions merge-review-actions">${button('merge-cancel', 'Cancel', 'game-btn stone')}${button('merge-confirm', html(view.action), `game-btn ${view.state === 'ready' ? 'green' : view.state === 'short' ? 'blue' : 'stone'}`, `${view.issue ? 'disabled' : ''} aria-description="${html(this.mergeReviewStatus(view))}"`)}</div></footer>`;
   }
   /** Merge and gear-up actions for maxed Cannons, Archer Towers, Mortars and Wizard Towers. */
   private mergeButtons(b: Building) {
@@ -8097,7 +8098,7 @@ export class HUD {
       production ? collectorBoostActions(m, b) + contextCollectButton(m, b) : '',
     ];
     return `<section class="building-context selected-building building-menu" data-anchor="${b.id}" data-building-kind="${b.kind}" data-building-state="${state}" aria-label="${html(d.name)} controls">
-      <img class="context-art" src="${art}" alt="${n(b.maxHp)} HP" title="${n(b.maxHp)} HP">
+      <img class="context-art" src="${largePortrait(art)}" alt="${n(b.maxHp)} HP" title="${n(b.maxHp)} HP">
       <div class="context-info">
         ${buildingTitle(b)}
         ${markers}${status}
@@ -8378,7 +8379,7 @@ export class HUD {
       this.ringButton(walls, true),
     ].join('');
     return `<section class="building-context wall-context ${m.editing ? 'wall-editor' : 'building-menu'}" data-anchor="${anchor.id}" data-wall-row="${!!m.wallAxis}" aria-label="Wall controls">
-      <img class="context-art" src="${hudAsset('wall', anchor.level)}" alt="">
+      <img class="context-art" src="${largeAsset('wall', anchor.level)}" alt="">
       <div class="context-info"><div class="building-caption"><h2>${walls.length === 1 ? 'Wall' : `${walls.length} Walls`}</h2> <span>(${levelText})</span></div>${m.wallAxis ? `<small>Connected row ${m.wallAxis === 'x' ? '↘' : '↙'}</small>` : ''}</div>
       <div class="context-actions">
         <div class="wall-tools">${tools}</div>
@@ -9763,7 +9764,7 @@ export class HUD {
     const actual = view.extra.length
       ? `<p class="progression-actual">Your village's current merge-adjusted allowances: ${view.extra.map(({ kind, count }) => `${html(BUILDINGS[kind].name)} ${n(count)}`).join(' · ')}.</p>`
       : '';
-    return `<div class="progression-overview-head"><img src="${hudAsset('townhall', view.level)}" alt=""><div><span class="eyebrow">YOUR VILLAGE</span><h2 id="progression-overview-heading" tabindex="-1">Current Town Hall ${view.level}</h2><p>Explore the buildings, army and abilities that each tier makes available.</p></div></div>${quote}${status}${actual}${hall ? button(`select-building:${hall.id}`, `${icon('LocateFixed', 17)} View Town Hall`, 'game-btn blue progression-locate', 'aria-label="Locate your Town Hall in the village"') : ''}`;
+    return `<div class="progression-overview-head"><img src="${largeAsset('townhall', view.level)}" alt=""><div><span class="eyebrow">YOUR VILLAGE</span><h2 id="progression-overview-heading" tabindex="-1">Current Town Hall ${view.level}</h2><p>Explore the buildings, army and abilities that each tier makes available.</p></div></div>${quote}${status}${actual}${hall ? button(`select-building:${hall.id}`, `${icon('LocateFixed', 17)} View Town Hall`, 'game-btn blue progression-locate', 'aria-label="Locate your Town Hall in the village"') : ''}`;
   }
   private progressionBuildingRow(change: TierBuildingChange) {
     const { kind, before, after, merged, consumed } = change;
@@ -9796,7 +9797,7 @@ export class HUD {
       (before.baseCount !== before.count || after.baseCount !== after.count)
         ? `Base allowance ${before.baseCount} → ${after.baseCount} before merges`
         : '';
-    return `<span class="progression-unlock" data-progression-kind="${kind}" data-entry-count="${after.count}" data-level-cap="${after.level}" data-base-count="${after.baseCount}"><img src="${hudAsset(kind, after.level || before.level || 1)}" alt=""><span><b>${html(BUILDINGS[kind].name)}</b><small>${quantity}${level ? ` · ${level}` : ''}</small>${merge ? `<small class="progression-merge-note">${html(merge)}</small>` : ''}${base ? `<small>${base}</small>` : ''}</span></span>`;
+    return `<span class="progression-unlock" data-progression-kind="${kind}" data-entry-count="${after.count}" data-level-cap="${after.level}" data-base-count="${after.baseCount}"><img src="${listPortrait(hudAsset(kind, after.level || before.level || 1))}" alt=""><span><b>${html(BUILDINGS[kind].name)}</b><small>${quantity}${level ? ` · ${level}` : ''}</small>${merge ? `<small class="progression-merge-note">${html(merge)}</small>` : ''}${base ? `<small>${base}</small>` : ''}</span></span>`;
   }
   private progressionTierCard(tier: TownHallTier) {
     const m = this.model,
@@ -10001,7 +10002,7 @@ export class HUD {
       this.drawerPanel === 'shop'
         ? {
             body: `<div class="drawer-body shop-strip" id="shop-category-panel" role="tabpanel" aria-labelledby="shop-tab-${this.tab.toLowerCase()}">`,
-            items: shopCards(this.model, this.tab, this.buildFilter, hudAsset),
+            items: shopCards(this.model, this.tab, this.buildFilter, largeAsset),
             foot: buildTools(),
           }
         : summary ? panels.armyOverview(this.model, scouting) : this.army();
@@ -10670,7 +10671,7 @@ export class HUD {
       ? { ...b, supercharge: review.charge }
       : { ...b, level: review.level + 1 };
     const hall = this.model.townhallLevel;
-    const portrait = ownedPortrait(next);
+    const portrait = largePortrait(ownedPortrait(next));
     const body = upgradeBody(
       review, portrait, statRows(b, b.level, hall), statRows(next, next.level, hall),
       review.charge ? [] : this.facilityUnlockNames(b), (kind) => hudAsset(kind, 1),
@@ -10714,7 +10715,7 @@ export class HUD {
       ? statRows(destination.building, destination.building.level, m.townhallLevel)
       : [];
     const compared = compareBuildingStats(now, next, !destination);
-    const portrait = ownedPortrait(b);
+    const portrait = largePortrait(ownedPortrait(b));
     const townHallUpgrade = b.kind === 'townhall' && !capped && !b.upgradeEnd;
     const mergeBlocker = townHallUpgrade ? m.townHallMergeIssue(b.level) : null;
     const issue = townHallUpgrade ? m.upgradeIssue(b) : null;
@@ -12094,3 +12095,6 @@ function hudAsset(...args: Parameters<typeof asset>) {
   const mode = portraitMode(args[0], args[2], args[3], args[6]);
   return buildingPortrait(args[0], args[1] ?? 1, mode) ?? rosterIcon(args[0]) ?? asset(...args);
 }
+
+/** The same picture where it is drawn large. */
+const largeAsset = (kind: BuildingKind, level?: number) => largePortrait(hudAsset(kind, level));

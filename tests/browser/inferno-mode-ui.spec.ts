@@ -47,11 +47,11 @@ for (const width of [1440, 390])
     await page.locator('[data-action="info"]').click();
     await expect(page.locator('.context-art')).toHaveAttribute(
       'src',
-      '/assets/catalog-native/inferno-tower/level-8.png',
+      '/assets/menu-portraits/inferno-tower/level-8.webp',
     );
     await expect(page.locator('.info-hero img')).toHaveAttribute(
       'src',
-      '/assets/catalog-native/inferno-tower/level-8.png',
+      '/assets/menu-portraits/inferno-tower/level-8.webp',
     );
     await page.locator('.info-hero img').evaluate(async (img: HTMLImageElement) => {
       await img.decode();

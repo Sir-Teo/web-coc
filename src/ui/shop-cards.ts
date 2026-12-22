@@ -1,3 +1,4 @@
+import { largePortrait } from './large-portrait';
 import { BUILDINGS, unlockTownHall, type BuildingKind } from '../game/data';
 import { DECORATIONS, DECORATION_KINDS, DECORATION_TEXTS, FANCY_KINDS } from '../game/decorations';
 import { SPARKY } from '../game/sparky-stones';
@@ -127,7 +128,7 @@ function decorations(m: GameModel, kinds = DECORATION_KINDS) {
       type: 'decoration',
       title: d.name,
       description: d.description,
-      image: '/' + d.art.path,
+      image: largePortrait('/' + d.art.path),
       state,
       attributes: `data-decoration="${k}"`,
       count: `<span>${owned}/${d.max}</span>${stashed ? `<span>${stashed} in Shop</span>` : shortage ? `<span>${shortage}</span>` : ''}`,
@@ -155,7 +156,7 @@ function treasure(m: GameModel) {
     return card({
       type: 'treasure',
       title: p.name,
-      image: '/' + p.art.path,
+      image: largePortrait('/' + p.art.path),
       state: blocked ? 'storage' : pack.issue ? 'short' : 'ready',
       attributes: `data-pack="${p.resource}-${p.share}"`,
       count: `<span>${name}</span><span>${pack.amount ? '+' + n(pack.amount) : '—'}</span>`,
@@ -177,7 +178,7 @@ function chargeOffer(m: GameModel) {
     type: 'effect',
     title: texts.effect,
     description: texts.effectInfo,
-    previews: ['torch', 'builder-bust', 'flower-box-2'].map((k) => '/' + DECORATIONS[k].art.path),
+    previews: ['torch', 'builder-bust', 'flower-box-2'].map((k) => largePortrait('/' + DECORATIONS[k].art.path)),
     state: short ? 'short' : 'ready',
     count: html(short ? texts.short : texts.effectType),
     action: 'charge-pick',

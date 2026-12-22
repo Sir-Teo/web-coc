@@ -62,7 +62,7 @@ test('the building card collects from all ready mines and leaves Elixir for the 
   await expect(collect).toHaveAttribute('aria-description', /20 Gold from all ready producers/);
   await checkFace(collect, 'gold');
   await expect(page.locator('.building-context .context-art')).toHaveAttribute(
-    'src', '/assets/catalog-native/gold-mine/level-1.png',
+    'src', '/assets/menu-portraits/gold-mine/level-1.webp',
   );
   await page.screenshot({ path: `output/menu-evidence/collection-19/mine-${info.project.name}.png`, animations: 'disabled' });
   await collect.tap();
@@ -79,7 +79,7 @@ test('the building card collects from all ready mines and leaves Elixir for the 
   await page.keyboard.press('b');
   await page.locator(`[data-action="select-building:${ids[2]}"]`).tap();
   const context = page.locator('.building-context');
-  const collectorArt = '/assets/catalog-native/elixir-collector/level-1.png';
+  const collectorArt = '/assets/menu-portraits/elixir-collector/level-1.webp';
   await expect(context.locator('.context-art')).toHaveAttribute('src', collectorArt);
   await checkFace(collect, 'elixir');
   await context.locator('[data-action="info"]').tap();

@@ -37,7 +37,7 @@ for (const width of [1440, 390])
     await expect(page.locator('.info-table')).toContainText('2,600');
     await expect(page.locator('.info-hero img')).toHaveAttribute(
       'src',
-      '/assets/catalog-native/dark-elixir-storage/level-4.png',
+      '/assets/menu-portraits/dark-elixir-storage/level-4.webp',
     );
     await page.waitForTimeout(250);
     await page.screenshot({

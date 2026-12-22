@@ -131,6 +131,12 @@ try {
   const { default: heroic } = await modules.ssrLoadModule('/reference/troops/heroic-19.json');
   pictures.add('/' + heroic.field.path);
   for (const url of trayImages) pictures.add(url);
+  const { default: menus } = await modules.ssrLoadModule('/reference/full-client/menu-portraits.json');
+  for (const [family, levels] of Object.entries(menus.levels))
+    for (let level = 1; level <= levels; level++)
+      pictures.add(`/assets/menu-portraits/${family}/level-${level}.webp`);
+  for (const [folder, names] of Object.entries(menus.pictures))
+    for (const name of names) pictures.add(`/assets/menu-portraits/${folder}/${name}.webp`);
   for (const path of pictures) await fs.access('dist' + path.replace(/\.png$/, '.webp'));
   console.log(
     `Verified ${pictures.size} production images for ${kinds.length + details.length} roster entries and ${equipment.length} equipment items`,

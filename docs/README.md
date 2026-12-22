@@ -97,6 +97,7 @@ notes in those references are not current release guarantees.
 - [Canvas gesture cancellation](INPUT-GESTURES.md)
 - [Native-density rendering](DISPLAY-DENSITY.md)
 - [Level texture pages](TEXTURE-PAGES.md)
+- [Menu portraits](MENU-PORTRAITS.md)
 - [Native animation loop metadata](NATIVE-LOOP-PERFORMANCE.md)
 - [Village scenery and camera coverage](TERRAIN-CAMERA.md)
 - [Sprite rendering](SPRITE-RENDERING.md)

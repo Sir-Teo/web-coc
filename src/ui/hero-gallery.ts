@@ -1,3 +1,4 @@
+import { largePortrait } from './large-portrait';
 import flags from '../../reference/hud/hero-banners-19.json';
 import { bannerKey, bannerRadius } from '../game/decorations';
 import hall from '../../reference/hud/hero-hall-19.json';
@@ -53,7 +54,7 @@ function heroCard(m: GameModel, kind: HeroKind, view: HeroView, selected: boolea
     : '';
   const portrait = button(
     `hero-jump:${kind}`,
-    `<img class="hall-portrait" src="${heroRosterIcon(kind, m.wardenMode)}" alt="">
+    `<img class="hall-portrait" src="${largePortrait(heroRosterIcon(kind, m.wardenMode))}" alt="">
      <img class="hall-banner" src="${art}${kind}.png" alt="">
      <span class="hall-name">${name}</span>${level}
      ${pet ? `<img class="hall-pet" src="${petRosterIcon(pet)}" alt="">` : ''}`,

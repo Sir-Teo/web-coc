@@ -1,6 +1,7 @@
 import { labels as info } from '../../reference/hud/snacks-19.json';
 import type { GameModel } from '../game/model';
 import { buildingPortrait } from './building-portrait-art';
+import { largePortrait } from './large-portrait';
 import { resource } from './icons';
 import { STAR_BONUS_TIERS, TOWN_HALL_BOOST_MULTIPLIER } from '../game/leagues';
 import { labels, starEdges } from '../../reference/hud/star-bonus-19.json';
@@ -56,7 +57,7 @@ export function starBonusOverview(current: number) {
   const tiers = STAR_BONUS_TIERS.map((reward, index) => {
     const level = index + 1;
     return `<article tabindex="-1" data-bonus-level="${level}" ${current === level ? 'aria-current="true"' : ''}>
-      <img class="bonus-townhall" src="${buildingPortrait('townhall', level)}" alt="" loading="lazy">
+      <img class="bonus-townhall" src="${largePortrait(buildingPortrait('townhall', level)!)}" alt="" loading="lazy">
       <h2>Town Hall ${level}</h2>
       <h3>${html(labels.TITLE_CATEGORY_RESOURCES)}</h3>
       <div class="bonus-amounts">

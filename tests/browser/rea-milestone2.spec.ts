@@ -20,12 +20,12 @@ test('uses native Wall & Hero Hall portraits and displays Clash stat progress ba
     model.changed();
   });
 
-  // Wall Shop portrait uses native catalog PNG.
+  // Wall Shop portrait uses the large native render.
   await page.locator('.shop-btn').click();
   await page.getByRole('tab', { name: 'Defenses' }).click();
   await expect(page.locator('.shop-tile[data-drag="wall"] img')).toHaveAttribute(
     'src',
-    '/assets/catalog-native/wall/level-1.png',
+    '/assets/menu-portraits/wall/level-1.webp',
   );
   await page.locator('[data-action="close-drawer"]').click();
 

@@ -57,7 +57,7 @@ for (const width of [1440, 390]) {
             .click();
         const portrait =
           mode === 'long'
-            ? `/assets/catalog-native/multi-gear-tower/level-${level}.png`
+            ? `/assets/menu-portraits/multi-gear-tower/level-${level}.webp`
             : `/assets/multi-gear-native/preview-${level}-fast.png`;
         await expect(page.locator('.building-context .context-art')).toHaveAttribute(
           'src',
