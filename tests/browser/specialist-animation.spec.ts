@@ -11,6 +11,9 @@ test.beforeEach(async ({ page }) => {
   await page.evaluate(() => {
     const { model: m, scene } = window.__game;
     scene.paused = true;
+    // These cases read every pose. A slow test renderer would otherwise lower the sampling rate.
+    scene.detailGovernor.sample = () => 0;
+    scene.detailLevel = 0;
     m.startBattle(0, true);
     const hall = m.battle.buildings.find((b) => b.kind === 'townhall');
     m.battle.buildings = [hall];

@@ -98,6 +98,21 @@ void main() {
   gl_FragColor = vec4(p, s.a);
 }`;
 
+/** Applies the state Phaser believes is current, after direct WebGL calls changed it. */
+function restoreRendererState(
+  renderer: Phaser.Renderer.WebGL.WebGLRenderer,
+  vao: Phaser.Renderer.WebGL.Wrappers.WebGLVAOWrapper | null | undefined,
+) {
+  const { glWrapper } = renderer;
+  // Phaser deletes a framebuffer's renderbuffer without forgetting that it was bound, and binding
+  // a deleted object is an error. Phaser binds a renderbuffer only to allocate it, so none is
+  // needed here. Asking WebGL whether this one still exists would wait for the GPU.
+  const bindings = glWrapper.state.bindings as { renderbuffer?: WebGLRenderbuffer | null };
+  if (bindings) bindings.renderbuffer = null;
+  glWrapper.update(undefined, true);
+  if (vao) glWrapper.updateVAO({ vao }, true);
+}
+
 function getTextureBaker(renderer: Phaser.Renderer.WebGL.WebGLRenderer): TextureGpuBaker | null {
   const gl = renderer.gl;
   if (
@@ -183,8 +198,7 @@ function getTextureBaker(renderer: Phaser.Renderer.WebGL.WebGLRenderer): Texture
   if (srcLoc) gl.uniform1i(srcLoc, 0);
   const bound0 = renderer.glTextureUnits.units[0];
   gl.bindTexture(gl.TEXTURE_2D, bound0 ? bound0.webGLTexture : null);
-  renderer.glWrapper.update(undefined, true);
-  if (prevVao) renderer.glWrapper.updateVAO({ vao: prevVao }, true);
+  restoreRendererState(renderer, prevVao);
   const baker: TextureGpuBaker = {
     contextToken,
     program,
@@ -303,8 +317,7 @@ function bakeTintedOnGPU(
   }
   const bound0 = renderer.glTextureUnits.units[0];
   gl.bindTexture(gl.TEXTURE_2D, bound0 ? bound0.webGLTexture : null);
-  renderer.glWrapper.update(undefined, true);
-  if (prevVao) renderer.glWrapper.updateVAO({ vao: prevVao }, true);
+  restoreRendererState(renderer, prevVao);
   return true;
 }
 

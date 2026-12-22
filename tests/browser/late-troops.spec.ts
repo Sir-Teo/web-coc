@@ -50,7 +50,7 @@ for (const [width, height] of [
     await page.getByRole('button', { name: 'Close dialog', exact: true }).click();
     await page.locator('[data-action="research"]').click();
     for (const [kind, stats, cost] of [
-      ['healer', /Health 500 → 700.*Healing\/s 36 → 48/, '450,000'],
+      ['healer', /Health 500 → 700.*Healing per second 36 → 48/, '450,000'],
       ['dragon', /Health 1900 → 2100.*Damage 175 → 200/, '1,000,000'],
       ['pekka', /Health 3000 → 3500.*Damage 468 → 522/, '600,000'],
     ] as const) {
@@ -69,7 +69,7 @@ for (const [width, height] of [
     await page.locator('[data-action="research-finish"]').click();
     await page.locator('[data-action="confirm-finish"]').click();
     await expect(page.locator('[data-research-kind="healer"] .research-stats')).toHaveText(
-      /Healing\/s 48 → 60/,
+      /Healing per second 48 → 60/,
     );
     await page.getByRole('button', { name: 'Close dialog', exact: true }).click();
     await page.locator('[data-action="close-drawer"]').click();
