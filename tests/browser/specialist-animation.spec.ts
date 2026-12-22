@@ -51,20 +51,23 @@ test('ground troop atlases load four distinct transparent frames with stable siz
       const im = scene.unitSprites.get(u.id);
       const texture = scene.textures.get(im.getData('battleSheet').key);
       const canvas = document.createElement('canvas');
-      canvas.width = 480;
-      canvas.height = 96;
+      // One row of square cells: four walking frames and the resting pose.
+      const source = texture.getSourceImage();
+      const cell = source.height;
+      canvas.width = source.width;
+      canvas.height = cell;
       const ctx = canvas.getContext('2d');
-      ctx.drawImage(texture.getSourceImage(), 0, 0);
+      ctx.drawImage(source, 0, 0);
       const frames = [];
       for (let i = 0; i < 4; i++) {
-        const data = ctx.getImageData(i * 96, 0, 96, 96).data;
+        const data = ctx.getImageData(i * cell, 0, cell, cell).data;
         let pixels = 0,
           bottom = 0,
           hash = 0;
         for (let p = 0; p < data.length; p += 4) {
           if (data[p + 3] > 24) {
             pixels++;
-            bottom = Math.max(bottom, Math.floor(p / 4 / 96));
+            bottom = Math.max(bottom, Math.floor(p / 4 / cell));
           }
           hash =
             (Math.imul(hash, 31) + data[p] + data[p + 1] * 3 + data[p + 2] * 7 + data[p + 3]) | 0;
@@ -73,11 +76,13 @@ test('ground troop atlases load four distinct transparent frames with stable siz
           pixels,
           bottom,
           hash,
-          corners: [3, 95 * 4 + 3, 95 * 96 * 4 + 3, data.length - 1].map((i) => data[i]),
+          corners: [0, cell - 1, cell * (cell - 1), cell * cell - 1].map((i) => data[i * 4 + 3]),
         });
       }
       return {
         kind: u.kind,
+        cell,
+        columns: source.width / cell,
         texture: texture.key,
         expected: im.getData('battleSheet'),
         width: im.displayWidth,
@@ -89,14 +94,16 @@ test('ground troop atlases load four distinct transparent frames with stable siz
   });
   for (const r of result) {
     expect(r.texture).toBe(r.expected.key);
+    expect(r.cell).toBe(r.expected.frames.frameWidth);
+    expect(r.columns).toBe(5);
     expect(r.width).toBeCloseTo(r.expected.size);
     expect(r.width).toBe(r.height);
     expect(r.originY).toBeCloseTo(r.expected.origin);
     expect(new Set(r.frames.map((f) => f.hash)).size).toBe(4);
     for (const f of r.frames) {
       expect(f.pixels).toBeGreaterThan(300);
-      expect(f.bottom).toBeGreaterThanOrEqual(96 * r.originY - 8);
-      expect(f.bottom).toBeLessThanOrEqual(94);
+      expect(f.bottom).toBeGreaterThanOrEqual(r.cell * (r.originY - 8 / 96));
+      expect(f.bottom).toBeLessThanOrEqual(r.cell - 2);
       expect(f.corners).toEqual([0, 0, 0, 0]);
     }
   }

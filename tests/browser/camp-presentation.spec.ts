@@ -206,7 +206,7 @@ test('a Power Potion resizes the same Electro Dragon sheet and warms the matchin
     const im = window.__game.scene.ambientUnits[0];
     return im?.texture.key === 'camp-electrodragon-walk' ? im.displayWidth : 0;
   });
-  await expect.poll(width).toBeCloseTo(183.527 * 1.2);
+  await expect.poll(width).toBeCloseTo(177.358 * 1.2);
   await expect.poll(() => graphs).toBe(1);
   const initial = await width();
   expect(await page.evaluate(() => window.__game.model.usePotion('power-potion'))).toBe(true);
