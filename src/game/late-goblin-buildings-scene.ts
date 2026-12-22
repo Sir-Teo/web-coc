@@ -246,7 +246,7 @@ export class LateGoblinBuildingsPresentation implements LatePresentation {
     for (const map of [this.projectiles, this.shadows])
       for (const [key, view] of map)
         if (!flying.has(key)) {
-          view.destroy();
+          view.retire();
           map.delete(key);
           this.projectileData.delete(key);
         }

@@ -16,7 +16,7 @@ service worker. It does not start a browser or deploy anything.
 | `npx vitest run tests/model.test.ts` | One focused test file                                 |
 | `npm run typecheck`                  | Strict runtime types, including unused code           |
 | `npm run typecheck:tests`            | Unit test and shared fixture types, including imports |
-| `npm run test:docs`                  | Local Markdown file links in project documentation    |
+| `npm run test:docs`                  | Local Markdown links and the headings they point to   |
 
 The test project intentionally uses looser types than runtime source, but all its
 diagnostics must pass. Browser specs run through Playwright separately.
@@ -45,6 +45,13 @@ phone previews use production's load-on-first-use behavior. Add `?eagerart` for 
 art gallery, or `?lazyart` to force demand loading on any device (it wins if both are
 present; see [the architecture guide](ARCHITECTURE.md)). Wait on `ready` only to test that
 window itself.
+
+A slow host lowers detail and canvas density mid-test. Specs that compare pixels or count particles
+call `holdQuality(page)` from `tests/browser/hold-quality.ts` right after `page.goto`. A fresh village
+has no army: give it a troop before starting a battle, or the battle is refused.
+
+`page.waitForFunction` does not await an async predicate: it returns at once. Use `waitUntil`
+from `tests/browser/wait-until.ts` for those; a unit test rejects the other form.
 
 `artSettled` only says nothing is still loading; it does not prove anything drew.
 Rendering changes that touch deferred families need a `?lazyart` case that asserts
@@ -98,7 +105,7 @@ and its window geometry. The report retains browser, DPR, input and insets for
 each profile and distinguishes a completed journey from an interrupted one. It
 does not establish coverage of untested conditional states, physical-device
 behavior, cross-browser pixel equality or parity with another game. The
-[48 focused page iterations](UI-PAGE-ITERATIONS.md) cover additional states and
+[48 focused page iterations](history/UI-PAGE-ITERATIONS.md) cover additional states and
 real interaction routes.
 
 Touch-only styles (finger-sized controls, larger touch text and hit areas, the share sheet) key on

@@ -17,6 +17,7 @@ test('renders released original garrison troops and clamps Balloon death to its 
     const { hurtDefender } = await import('/src/game/defenders.ts');
     const { iso } = await import('/src/game/scene.ts');
     scene.model.state.buildings = [makeBuilding(6, 'clancastle', 18, 18, 5)];
+    scene.model.state.army.giant = 1;
     scene.model.startBattle(0, true);
     if (!scene.model.deploy(12, 18)) throw Error('Unable to begin garrison test battle');
     const battle = scene.model.battle;

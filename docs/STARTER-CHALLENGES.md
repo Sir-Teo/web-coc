@@ -131,5 +131,5 @@ storage space and item conversion again.
 
 `tests/browser/starter-challenges.spec.ts` runs at 390 and 1440 px. It opens the panel from Awards, claims a tier and checks the touch-sized Claim button, the sideways track and the page's own width. `achievements.spec.ts` now counts Starter Pass tiers in the Awards badge.
 
-The [Starter Pass page audit](UI-PAGE-ITERATIONS.md#34--starter-pass)
+The [Starter Pass page audit](history/UI-PAGE-ITERATIONS.md#34--starter-pass)
 checks all reward and challenge states, navigation and completion behavior.

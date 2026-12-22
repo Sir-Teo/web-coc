@@ -68,7 +68,7 @@ storage cannot consume part of a banked unit. The receipt reports the actual
 completed transfer. The next Star Bonus estimate distinguishes the amount
 accepted into the bank from deposit overflow, and the live boost/availability
 and storage links lead to Achievements and the Buildings directory. See the
-[page-level Treasury audit](UI-PAGE-ITERATIONS.md#30--treasury) for tested
+[page-level Treasury audit](history/UI-PAGE-ITERATIONS.md#30--treasury) for tested
 Town Hall, facility, legacy and collection states.
 
 ## Tests

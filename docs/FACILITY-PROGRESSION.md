@@ -69,7 +69,7 @@ and visible requirement/shortfall reasons, and keeps prices and gem
 affordability live. A searchable category filter is available from the
 header, and the spell detail link focuses its catalog entry. Active research
 identifies the destination level and the compatible Book count. The
-[page-by-page audit](UI-PAGE-ITERATIONS.md#13--laboratory) covers all 58 direct
+[page-by-page audit](history/UI-PAGE-ITERATIONS.md#13--laboratory) covers all 58 direct
 research kinds, 17 derived Super Troops, and compact/landscape controls.
 
 Refreshing an already open dialog no longer replays its entrance animation. Research changes, building upgrades, settings and result refreshes keep the panel and backdrop fully opaque at their normal scale. New dialog openings still animate. A first-frame browser regression checks both behaviors, alongside focus restoration and the real research/finish/close interactions.

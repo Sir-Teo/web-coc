@@ -44,7 +44,7 @@ notice timing, claims, counter visibility and the largest loot progress values.
 
 Verified October 5, 2026: `tests/achievements.test.ts` covers the catalog, in-order claiming and its save round trip, Sweet Victory, obstacle, loot and ladder counting, weaponized and merged matches, and save validation. `tests/browser/achievements.spec.ts` claims a tier from the Awards button at desktop and phone widths.
 
-The [Achievements and Star Bonus page audit](UI-PAGE-ITERATIONS.md#33--achievements--star-bonus)
+The [Achievements and Star Bonus page audit](history/UI-PAGE-ITERATIONS.md#33--achievements--star-bonus)
 exercises all 36 supported achievements and 104 reward tiers, the 15 unavailable
 entries' explanation, the profile and its navigation. The authored interface
 adds section jumps and explicit claim feedback without changing the retained

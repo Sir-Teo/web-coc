@@ -159,7 +159,10 @@ test('Tesla camera motion reconstructs through replay speeds, seek, exit and shu
       seek(0.05);
       if (m.replay.paused) m.toggleReplay();
       m.setReplaySpeed(speed);
+      const { time } = m.replay;
       m.step(0.1 / speed);
+      // A slow machine can hit the per-update time limit and carry a step over.
+      while (m.replay.time < time + 0.1 - 1e-6) m.step(0);
       return { speed, elapsed: m.battle.elapsed, matrix: sample() };
     });
     const finished = seek(9999);

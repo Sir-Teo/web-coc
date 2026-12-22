@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { RenderDetail } from '../src/game/render-detail';
+import { bodyClock, RenderDetail } from '../src/game/render-detail';
 
 describe('RenderDetail', () => {
   it('steps down with the unit count regardless of frame time', () => {
@@ -99,5 +99,18 @@ describe('RenderDetail', () => {
     d.reset();
     d.sample(220, 50, 250, 1000 / 30);
     expect(d.level).toBe(0);
+  });
+});
+
+describe('building body clock', () => {
+  it('follows the battle clock at full detail and steps under pressure', () => {
+    expect(bodyClock(1.234, 0)).toBe(1.234);
+    const steps = (detail: number) =>
+      new Set(Array.from({ length: 60 }, (_, i) => bodyClock(i / 60, detail))).size;
+    expect(steps(1)).toBe(15);
+    expect(steps(2)).toBe(10);
+    // Seeking to a time gives the same sample however it was reached.
+    expect(bodyClock(2.5, 2)).toBe(2.5);
+    expect(bodyClock(2.59, 2)).toBe(2.5);
   });
 });

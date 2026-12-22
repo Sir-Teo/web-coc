@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { holdQuality } from './hold-quality';
 import witness from '../fixtures/native-shrink-trap-mesh/manifest.json' with { type: 'json' };
 
 // Capture the full source sheet inside the physical drawing buffer.
@@ -10,6 +11,7 @@ test('native Shrink Trap clips and original particles match source pixels and su
 }) => {
   test.setTimeout(60000);
   await page.goto('/');
+  await holdQuality(page);
   await page.waitForFunction(() => window.__game?.scene.artSettled);
   const report = await page.evaluate(async (reference) => {
     const { scene, game } = window.__game;

@@ -302,7 +302,7 @@ export class BombTowerPresentation {
     for (const map of [this.projectiles, this.shadows])
       for (const [id, view] of map)
         if (!flying.has(id)) {
-          view.destroy();
+          view.retire();
           map.delete(id);
         }
     return cues;

@@ -66,6 +66,8 @@ export function infernoImpactPoses(
   iso: (x: number, y: number) => { x: number; y: number },
   elapsed?: number,
   inView?: (x: number, y: number) => boolean,
+  /** Draw every nth spark of a hit; the ones left keep their seeds, so none jumps. */
+  stride = 1,
 ): NativeParticlePose[] {
   if (!battle || reduced || (elapsed === undefined && battle.finished)) return [];
   const infernos = battle.infernos;
@@ -102,7 +104,7 @@ export function infernoImpactPoses(
         if (first > last) continue;
         const emBase = slotBase + ef.emitterIndex * 1000;
         const keyPrefix = `inferno:${id}:${tick}:${hit.slot}:${ef.emitterIndex}:`;
-        for (let i = first; i <= last; i++) {
+        for (let i = Math.ceil(first / stride) * stride; i <= last; i += stride) {
           const pAge = age - step * i;
           if (pAge < 0 || pAge >= ef.maxLifeSec) continue;
           rBase = emBase + i * 16;

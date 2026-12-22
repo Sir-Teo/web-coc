@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { holdQuality } from './hold-quality';
 import fs from 'node:fs/promises';
 import bodyWitness from '../fixtures/native-wizard-tower-mesh/body.json' with { type: 'json' };
 import defenderWitness from '../fixtures/native-wizard-tower-mesh/defender.json' with { type: 'json' };
@@ -14,6 +15,7 @@ for (const witness of [bodyWitness, defenderWitness, effectWitness])
   }) => {
     test.setTimeout(90000);
     await page.goto('/');
+    await holdQuality(page);
     await page.waitForFunction(() => window.__game?.scene.artSettled);
     const report = await page.evaluate(async (reference) => {
       const { compareSourcePixels } = await import('/tests/fixtures/source-pixel-comparison.ts');

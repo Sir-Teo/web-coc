@@ -111,12 +111,9 @@ function getTextureBaker(renderer: Phaser.Renderer.WebGL.WebGLRenderer): Texture
   const contextToken = renderer.blankTexture?.webGLTexture ?? null;
   const existing = textureBakers.get(renderer);
   if (existing === null) return null;
-  if (
-    existing !== undefined &&
-    existing.contextToken === contextToken &&
-    gl.isProgram(existing.program)
-  )
-    return existing;
+  // A restored context has a new blank texture. Asking `gl.isProgram` instead would wait for the
+  // GPU process on every tint.
+  if (existing !== undefined && existing.contextToken === contextToken) return existing;
   const compile = (type: number, source: string) => {
     const shader = gl.createShader(type);
     if (!shader) return null;

@@ -158,7 +158,10 @@ for (const width of [1440, 390])
         const { model: m } = window.__game;
         if (m.replay.paused) m.toggleReplay();
         m.setReplaySpeed(speed);
+        const { time } = m.replay;
         m.step(0.1 / speed);
+        // A slow machine can hit the per-update time limit and carry a step over.
+        while (m.replay.time < time + 0.1 - 1e-6) m.step(0);
       }, speed);
       expect(await page.evaluate(snapshot)).toEqual(live);
     }

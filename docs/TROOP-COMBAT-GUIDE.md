@@ -49,7 +49,7 @@ constants:
 | Headhunter | Hit damage against Heroes and poison duration/slows | [Headhunter attacks](../reference/attacking-headhunter/README.md) |
 | Super Giant | Fivefold Wall damage and tier-specific Wall hit | [Giant attacks](../reference/attacking-giant/README.md) |
 | Root Rider | Wall aura pulse damage, interval and radius | [Independent wall aura](../reference/attacking-root-rider/README.md) |
-| Electro Dragon | Five chain targets, three-tile hops and 80% retained damage per hop | [Charged chain lightning](NATIVE-HEROES.md#version-109-electro-dragon-charge-and-mixed-target-lightning) |
+| Electro Dragon | Five chain targets, three-tile hops and 80% retained damage per hop | [Charged chain lightning](history/HERO-VERSIONS.md#version-109-electro-dragon-charge-and-mixed-target-lightning) |
 | Electro Titan | Independent aura DPS, pulse damage/interval, radius and reduced Hero damage | [Whip and independent aura](../reference/attacking-electro-titan/README.md) |
 | Apprentice Warden | Health aura percentage, radius and recipients | [Source attacks and aura](../reference/attacking-apprentice/README.md) |
 | Inferno Dragon | Two ramp thresholds, stronger DPS tiers and recovery after a kill | [Source beam cadence](../reference/attacking-inferno-dragon/README.md) |
@@ -305,7 +305,7 @@ is lost. Blimp and Stone Slammer retain their ordinary delayed death blasts.
 This control is unavailable while watching a recording. See [manual siege ending](../reference/manual-siege-release/README.md).
 
 
-The [troop details UI follow-up](UI-PAGE-ITERATIONS.md#14--troop-details)
+The [troop details UI follow-up](history/UI-PAGE-ITERATIONS.md#14--troop-details)
 adds the live training/boost requirement, prepared count and capacity to
 every troop. It places the existing core combat rows before ability facts
 and adds permanent research quotes and a direct route to the correct

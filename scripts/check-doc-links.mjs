@@ -1,4 +1,4 @@
-/** Check local file links in maintained Markdown. URL fragments are not validated. */
+/** Check local file links in maintained Markdown, and the headings their fragments name. */
 import fs from 'node:fs/promises';
 import path from 'node:path';
 
@@ -12,6 +12,28 @@ async function markdownFiles(directory) {
     }),
   );
   return nested.flat();
+}
+
+const headings = new Map();
+/** The fragments GitHub gives a document's headings. */
+async function anchors(file) {
+  if (headings.has(file)) return headings.get(file);
+  const found = new Set();
+  const used = new Map();
+  const source = (await fs.readFile(file, 'utf8')).replace(/```[\s\S]*?```/g, '');
+  for (const [, heading] of source.matchAll(/^#{1,6} (.*)$/gm)) {
+    const slug = heading
+      .replace(/\[([^\]]*)\]\([^)]*\)/g, '$1')
+      .trim()
+      .toLowerCase()
+      .replace(/[^\p{L}\p{N}\p{M}_\s-]/gu, '')
+      .replace(/\s/g, '-');
+    const repeat = used.get(slug) ?? 0;
+    used.set(slug, repeat + 1);
+    found.add(repeat ? `${slug}-${repeat}` : slug);
+  }
+  headings.set(file, found);
+  return found;
 }
 
 const files = [
@@ -29,11 +51,15 @@ for (const file of files) {
     ...source.matchAll(/^\s*\[[^\]]+\]:\s*<?([^\s>]+)>?/gm),
   ];
   for (const [, target] of links) {
-    if (/^(?:[a-z][a-z\d+.-]*:|\/|#)/i.test(target)) continue;
-    const local = decodeURIComponent(target.split(/[?#]/)[0]);
-    if (!local) continue;
+    if (/^(?:[a-z][a-z\d+.-]*:|\/)/i.test(target)) continue;
+    const [local, fragment] = decodeURIComponent(target).split('#');
+    const linked = local ? path.resolve(path.dirname(file), local.split('?')[0]) : file;
     try {
-      await fs.access(path.resolve(path.dirname(file), local));
+      await fs.access(linked);
+      if (fragment && linked.endsWith('.md') && !(await anchors(linked)).has(fragment)) {
+        console.error(`${file}: missing heading ${target}`);
+        failures++;
+      }
     } catch {
       console.error(`${file}: missing link target ${target}`);
       failures++;

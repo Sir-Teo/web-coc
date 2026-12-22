@@ -1,4 +1,7 @@
 import { expect, test } from '@playwright/test';
+import { holdQuality } from './hold-quality';
+// The gallery needs two canvas pixels per CSS pixel.
+test.use({ deviceScaleFactor: 2 });
 for (const first of [1, 8, 15])
   test(`original Archer Tower states and residents, tiers ${first}–${first + 6}`, async ({
     page,
@@ -6,6 +9,7 @@ for (const first of [1, 8, 15])
   }) => {
     await page.setViewportSize({ width: 1100, height: 780 });
     await page.goto('/');
+    await holdQuality(page);
     await page.waitForFunction(() => window.__game?.scene.artSettled);
     await page.locator('#loading').waitFor({ state: 'detached' });
     const result = await page.evaluate(async (first) => {

@@ -1,6 +1,8 @@
 import { test, expect } from '@playwright/test';
+import { holdQuality } from './hold-quality';
 test('live Inferno beams follow six targets and clear on freeze', async ({ page, browserName }) => {
   await page.goto('/');
+  await holdQuality(page);
   await page.waitForFunction(() => window.__game?.scene.artSettled);
   await page.locator('#loading').waitFor({ state: 'detached' });
   const report = await page.evaluate(async () => {
@@ -8,6 +10,7 @@ test('live Inferno beams follow six targets and clear on freeze', async ({ page,
     const { makeBuilding } = await import('/src/game/model.ts');
     const { stepInfernos } = await import('/src/game/inferno-battle.ts');
     const { iso } = await import('/src/game/scene.ts');
+    model.state.army.giant = 1;
     model.startBattle(0, true);
     scene.paused = true;
     const battle = model.battle;

@@ -22,7 +22,8 @@ export function closeButton(surface: 'dialog' | 'drawer', extra = '') {
 
 const damageFormat = new Intl.NumberFormat('en-US', { maximumFractionDigits: 2 });
 export const damageNumber = (value: number) => damageFormat.format(value);
-export const n = (v: number) => Math.floor(v).toLocaleString('en-US');
+const wholeFormat = new Intl.NumberFormat('en-US');
+export const n = (v: number) => wholeFormat.format(Math.floor(v));
 export const starCountLabel = (stars: number) => `${stars} of 3 stars`;
 
 /** Sets text only when it differs, so unchanged values cost no DOM mutation. */

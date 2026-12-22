@@ -55,7 +55,7 @@ A potion changes the expected wait. For example, with an hour of Pet Potion acti
 An eligible Laboratory research button stays tappable when the price fits
 storage but the balance is short. It opens the same confirmation used for
 other resource shortfalls. Declining leaves the balance and queue unchanged. The
-[resource shortfall confirmation audit](UI-PAGE-ITERATIONS.md#32--resource-shortfall-confirmation)
+[resource shortfall confirmation audit](history/UI-PAGE-ITERATIONS.md#32--resource-shortfall-confirmation)
 checks every existing offer route and conditional state, including the difference
 between a Shop purchase that puts a building or decoration in hand (payment of
 resources occurs on placement) and an action that immediately spends its price.
@@ -87,7 +87,7 @@ room. If the amount or price changes while the dialog is open, the player
 accepts the updated quote before confirming; the purchase rechecks both
 reviewed values and does not debit a stale quote. This renewed review is the
 local interface's handling of changes, not a documented native-client rule.
-The [Treasure confirmation page audit](UI-PAGE-ITERATIONS.md#31--treasure-purchase-confirmation)
+The [Treasure confirmation page audit](history/UI-PAGE-ITERATIONS.md#31--treasure-purchase-confirmation)
 records all nine pack and return states.
 
 Not included: the original's two-resource offer (`TID_BUY_MISSING_RESOURCES_TEXT_TWO`), which no single price here needs, and the Treasure's real-money gem packs. The Gold, Elixir and Dark Elixir `+` shortcuts open the Treasure tab, following the retained client behavior. Collect remains available from its village button and the producers themselves.

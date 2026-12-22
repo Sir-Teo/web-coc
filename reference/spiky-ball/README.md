@@ -60,6 +60,6 @@ cover desktop/phone bodies, trails, a single source bounce burst, full Node batt
 Recall, backward seeks, reduced motion, paused pack recovery, historical playback and actual
 Web Audio gain/pitch.
 
-Version 137 adds [moving-target presentation history](../../docs/NATIVE-HEROES.md#version-137-moving-equipment-flight-history).
+Version 137 adds [moving-target presentation history](../../docs/history/HERO-VERSIONS.md#version-137-moving-equipment-flight-history).
 It retains stationary aim observations, caps the final one at impact, and changes neither source
 damage nor arrival deadlines. Building-targeted legs carry no additional arrays.

@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { holdQuality } from './hold-quality';
 import witness from '../fixtures/native-seeking-mine-mesh/manifest.json' with { type: 'json' };
 
 // The original 2400×4800 source sheet must fit inside the physical drawing buffer.
@@ -10,6 +11,7 @@ test('native Seeking Air Mine clips and Info match source pixels and survive con
 }) => {
   test.setTimeout(60000);
   await page.goto('/');
+  await holdQuality(page);
   await page.waitForFunction(() => window.__game?.scene.artSettled);
   const report = await page.evaluate(async (reference) => {
     const { scene, game } = window.__game;

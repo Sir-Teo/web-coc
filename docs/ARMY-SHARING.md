@@ -90,7 +90,7 @@ once the upgrade completes. It verifies the loaded Balloon and Lightning
 stock during Practice and replay.
 
 
-The [Quick armies UI follow-up](UI-PAGE-ITERATIONS.md#16--quick-armies)
+The [Quick armies UI follow-up](history/UI-PAGE-ITERATIONS.md#16--quick-armies)
 adds direct section jumps, the live troop/spell/siege capacities, named
 composition strips, explicit saved-slot readiness and replacement
 wording, and a Clear link action. The current overview and outgoing

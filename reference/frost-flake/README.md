@@ -49,7 +49,7 @@ targets, immunity, Recall, defeat, spear charges, original geometry/audio and po
 Browser checks cover all four target counts on desktop/phone, Node battle-state equality,
 reduced motion, Recall, paused asset recovery, historical playback and actual Web Audio gain.
 
-Version 137 adds [moving-target presentation history](../../docs/NATIVE-HEROES.md#version-137-moving-equipment-flight-history).
+Version 137 adds [moving-target presentation history](../../docs/history/HERO-VERSIONS.md#version-137-moving-equipment-flight-history).
 Defender-targeted packets retain fixed-step aims, including stationary samples and the canonical
 landing. Original trail births now match dense/sparse playback and cold portable seeks with a
 real released Dragon. Source damage, freeze, target selection and the initial flight deadline

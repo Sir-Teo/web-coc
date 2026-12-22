@@ -296,7 +296,7 @@ export class MonolithPresentation implements LatePresentation {
       }
     for (const [key, view] of this.projectiles)
       if (!flying.has(key)) {
-        view.destroy();
+        view.retire();
         this.projectiles.delete(key);
         this.projectileData.delete(key);
       }

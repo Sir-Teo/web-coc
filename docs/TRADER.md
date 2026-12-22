@@ -37,7 +37,7 @@ room and post-purchase amount or the exact blocker. Full storage links to the
 specific item in inventory or to the Blacksmith; a closed gate links to Town
 Hall progression. The live page refreshes its catalogue at the scheduled
 rotation, and a purchase from an older displayed week is rejected before
-any debit. See the [page-level audit](UI-PAGE-ITERATIONS.md#28--weekly-deals).
+any debit. See the [page-level audit](history/UI-PAGE-ITERATIONS.md#28--weekly-deals).
 
 The supplied version 19.32.20 localization includes `TID_TRADER_CONFIRM_TITLE`
 and `TID_TRADER_CONFIRM_TEXT`. Paid bundles use those strings with the
@@ -70,7 +70,7 @@ The tabs use Hero Hall artwork. Equipment uses the Blacksmith Epic frame, level 
 badge placements. The layout is an adaptation because no dedicated Epic shop layout was
 identified in the supplied APK.
 
-The catalogue lists all 20 playable Epic items for the recruited roster, per-hero ownership counts, current or level-one effect previews, forge caps and equipped slots. It uses the Blacksmith’s actual purchase eligibility, live gem balance and the same detailed equipment route; returning preserves the selected hero and card. Missing facilities and the empty roster have navigation routes. See the [Epic Equipment page audit](UI-PAGE-ITERATIONS.md#29--epic-equipment).
+The catalogue lists all 20 playable Epic items for the recruited roster, per-hero ownership counts, current or level-one effect previews, forge caps and equipped slots. It uses the Blacksmith’s actual purchase eligibility, live gem balance and the same detailed equipment route; returning preserves the selected hero and card. Missing facilities and the empty roster have navigation routes. See the [Epic Equipment page audit](history/UI-PAGE-ITERATIONS.md#29--epic-equipment).
 
 This catalog is separate from weekly quantities and rotation. Opening it or buying equipment
 does not change this week's deals or purchase record; ownership is saved in the existing hero

@@ -304,6 +304,7 @@ test('villages completed by the Goblin buildings start through the campaign', as
       if (model.battle) model.returnHome();
       model.state.nativeCampaign = freshNativeCampaign();
       model.state.nativeCampaign.stars.fill(1);
+      model.state.army.giant = 1;
       model.startCampaign(i);
       return { index: model.battle?.index, late: !!model.battle?.late };
     }, index);
@@ -494,10 +495,12 @@ test('Goblin Castle, Goblin Hall and Foreboding Cave collapse into their origina
     // Direct destruction exercises the ruin states without a many-minute siege.
     for (const id of ids) await page.evaluate((v) => window.__lgb.destroy(v), id);
     await page.evaluate(() => window.__lgb.advance(2));
-    await page.evaluate((id) => window.__lgb.render(id, 2), ids[0]);
-    const falling = await report(page);
-    for (const id of ids)
+    // Bursts outside the camera are not drawn, so look at each building; the first goes last.
+    for (const id of [...ids].reverse()) {
+      await page.evaluate((v) => window.__lgb.render(v, 2), id);
+      const falling = await report(page);
       expect(falling.goblinEffects.some((k) => k.includes(`:${id}:destroy:`))).toBe(true);
+    }
     await shot(page, `${index}-${identities[0]}-destroyed`);
     await page.evaluate(() => window.__lgb.advance(30));
     await page.evaluate((id) => window.__lgb.render(id, 2), ids[0]);

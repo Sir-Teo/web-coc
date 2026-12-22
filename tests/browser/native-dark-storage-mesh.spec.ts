@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { holdQuality } from './hold-quality';
 import witness from '../fixtures/native-dark-storage-mesh/manifest.json' with { type: 'json' };
 
 test.use({ viewport: { width: 1700, height: 1250 } });
@@ -8,6 +9,7 @@ test('all native storage levels match independent source pixels and survive cont
   browserName,
 }) => {
   await page.goto('/');
+  await holdQuality(page);
   await page.waitForFunction(() => window.__game?.scene.artSettled);
   const report = await page.evaluate(async (reference) => {
     const { scene, game } = window.__game;

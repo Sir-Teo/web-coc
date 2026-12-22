@@ -5764,6 +5764,7 @@ export class VillageScene extends Phaser.Scene {
       reduced,
       iso,
       AIR_LIFT,
+      this.detailLevel,
     );
     this.goblinBuildingPresentation.render(allNpcBuildings, clock, reduced, iso);
     this.darkStoragePresentation.render(
@@ -5823,6 +5824,7 @@ export class VillageScene extends Phaser.Scene {
       this.homeBusyBuilders,
       this.wallBodies,
       this.wallGhosts,
+      this.detailLevel,
     );
     this.nativeDefenses.render(visible, battle, clock, reduced, iso, AIR_LIFT);
     const drillCues = this.darkDrillPresentation.render(
@@ -5839,6 +5841,7 @@ export class VillageScene extends Phaser.Scene {
       battle ?? null,
       reduced,
       iso,
+      this.detailLevel,
     );
     this.castlePresentation.render(this.kindBucket('clancastle'), iso, this.model);
     const cannonCues = this.cannonPresentation.render(

@@ -249,7 +249,7 @@ export class SpellTowerPresentation implements LatePresentation {
       }
     for (const [key, view] of this.bottles)
       if (!flying.has(key)) {
-        view.destroy();
+        view.retire();
         this.bottles.delete(key);
         this.bottleData.delete(key);
       }

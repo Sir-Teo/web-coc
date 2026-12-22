@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
 import type { Battle, Building } from './model';
+import { bodyClock } from './render-detail';
 import type { AudioManager } from './audio';
 import { cueAudible, registerCachedSample, type SampleCue } from './sample-audio';
 import { NativeSceneView, effectSceneView, quantizedDensity } from './native-scene-view';
@@ -106,6 +107,7 @@ export class TeslaPresentation {
     reduced: boolean,
     iso: (x: number, y: number) => { x: number; y: number },
     airLift = 46,
+    detail = 0,
   ): SampleCue[] {
     // Nothing draws until the Tesla family (graph first) has loaded.
     if (!teslaArtLoaded()) return [];
@@ -140,7 +142,7 @@ export class TeslaPresentation {
               : at !== undefined
                 ? 'reveal'
                 : 'setup';
-      const age = at === undefined ? elapsed : Math.max(0, elapsed - at);
+      const age = at === undefined ? bodyClock(elapsed, detail) : Math.max(0, elapsed - at);
       const p = iso(tower.x + 1, tower.y + 1);
       let view = this.towers.get(tower.id);
       if (!view) {
@@ -309,17 +311,17 @@ export class TeslaPresentation {
       }
     for (const [id, view] of this.reveals)
       if (!revealing.has(id)) {
-        view.destroy();
+        view.retire();
         this.reveals.delete(id);
       }
     for (const [key, view] of this.attacks)
       if (!attacking.has(key)) {
-        view.destroy();
+        view.retire();
         this.attacks.delete(key);
       }
     for (const [key, view] of this.grass)
       if (!scattering.has(key)) {
-        view.destroy();
+        view.retire();
         this.grass.delete(key);
       }
     return cues;

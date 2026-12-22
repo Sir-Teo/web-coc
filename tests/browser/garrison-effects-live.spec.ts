@@ -17,6 +17,7 @@ for (const level of [5, 8])
         await import('/src/game/garrison-combat.ts');
       const { hurtDefender } = await import('/src/game/defenders.ts');
       const { iso } = await import('/src/game/scene.ts');
+      scene.model.state.army.giant = 1;
       scene.model.startBattle(0, true);
       scene.paused = true;
       const battle = scene.model.battle;

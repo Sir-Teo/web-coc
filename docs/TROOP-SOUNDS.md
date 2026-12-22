@@ -188,14 +188,14 @@ The original vial and level-specific field cues now reconstruct on a fresh seek 
 the pulse, using the same keys as live playback. The live event log skips these captured
 casts to avoid duplicates. Retained casts request their samples even when no buildings
 were rooted. No samples or sound effects are added; the catalog remains at 340 files and
-357 effects. See [cast presentation](NATIVE-HEROES.md#version-114-original-overgrowth-cast-and-field).
+357 effects. See [cast presentation](history/HERO-VERSIONS.md#version-114-original-overgrowth-cast-and-field).
 
 Version 115 retains Freeze casts after their live pulse disappears. Original bottle and
 landing cues reconstruct on a fresh seek using captured cast keys, including cold sample
 loading with no live spells or deployed actors. The live cast log skips captured Freeze
 casts, preventing duplicates. Original volume and pitch remain unchanged; the catalog
 still contains 340 files and 357 effects. See
-[Freeze cast presentation](NATIVE-HEROES.md#version-115-original-freeze-spell-casts).
+[Freeze cast presentation](history/HERO-VERSIONS.md#version-115-original-freeze-spell-casts).
 
 Version 116 reads additional captured cast cues from `nativeSpellCastHistory`, enabled
 by the recording's versioned `nativeSpellArt` list (Jump in version 116). The live cast
@@ -203,36 +203,36 @@ log skips these names so each original key plays once. Cold replay views request
 from retained history even after all live and remaining Jump spells disappear. Existing
 Jump bottle and deployment samples retain their original source parameters; the catalog
 remains at 340 files and 357 effects. See
-[Jump cast presentation](NATIVE-HEROES.md#version-116-original-jump-spell-fields).
+[Jump cast presentation](history/HERO-VERSIONS.md#version-116-original-jump-spell-fields).
 
 Version 117 adds Rage and Haste to the versioned captured-cast presentation list. Original
 bottle and deployment cues reconstruct from the shared history without duplicate live
 log entries. Cold late-history views request samples even with no live or remaining
 spells or deployed actors. Source volume/pitch remain 90%/0.75 for Rage's deployment and
 70%/0.97 for Haste's. No samples or sound effects are added: 340 files and 357 effects
-remain. See [field presentation](NATIVE-HEROES.md#version-117-original-rage-and-haste-fields).
+remain. See [field presentation](history/HERO-VERSIONS.md#version-117-original-rage-and-haste-fields).
 
 Version 118 adds Healing and Poison cast history. Healing preserves its original bottle,
 landing and per-pulse sound keys once each; Poison's landing is the source `deploy2`
 phase. Original pulse volume/pitch and late-history sample warming remain in use. The
 catalog remains at 340 files and 357 effects. See
-[Healing and Poison fields](NATIVE-HEROES.md#version-118-original-healing-and-poison-fields).
+[Healing and Poison fields](history/HERO-VERSIONS.md#version-118-original-healing-and-poison-fields).
 
 Version 119 draws Healing's original pulse graphics with the existing
 `spell:<id>:hit:<index>` sound keys. It adds no cues, samples or voices; pulse volume,
 pitch and timing remain unchanged. See
-[Healing pulse graphics](NATIVE-HEROES.md#version-119-original-healing-pulse-graphics).
+[Healing pulse graphics](history/HERO-VERSIONS.md#version-119-original-healing-pulse-graphics).
 
 Version 120 retains Clone and Invisibility cast audio in the shared history. Both use
 their existing bottle cue at 80% volume and 0.95 pitch. Deployment remains 95%/0.97 for
 Clone and 90%/1.0 for Invisibility. Source field art adds no cues or samples; the catalog
 remains at 340 files and 357 effects. See
-[Clone and Invisibility fields](NATIVE-HEROES.md#version-120-original-clone-and-invisibility-fields).
+[Clone and Invisibility fields](history/HERO-VERSIONS.md#version-120-original-clone-and-invisibility-fields).
 
 Version 121 retains Recall's original cast cues after its single live pulse ends.
 The bottle remains 80%/0.95 pitch; the landing belongs to `deploy2` at 100%/1.0 pitch.
 Cold retained-history views warm the existing samples, with no new catalog entries. See
-[Recall cast effects](NATIVE-HEROES.md#version-121-original-recall-cast-effects).
+[Recall cast effects](history/HERO-VERSIONS.md#version-121-original-recall-cast-effects).
 
 Version 122 adds the original Recall return cue `RecallRedeployAuraTop` and its
 13,999-byte `recall_spell_back_01.ogg` sample. Captured primary redeployment events
@@ -240,7 +240,7 @@ produce one stable cue each, at 100% volume and 1.0 pitch; disappearance remains
 The loader warms this separate effect only when the new transition capability needs
 it, leaving version 121's cast sound list unchanged. The catalog contains 341 files
 and 358 effects. See
-[unit Recall transitions](NATIVE-HEROES.md#version-122-original-unit-recall-transitions).
+[unit Recall transitions](history/HERO-VERSIONS.md#version-122-original-unit-recall-transitions).
 
 Version 136 adds Seeking Shield's declared `trollBoulder_destroyed` root and the original
 `rock_troll_explo_01.ogg` sample at 40% volume and 98–102% pitch. The projectile declares no

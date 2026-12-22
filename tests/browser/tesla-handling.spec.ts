@@ -162,6 +162,9 @@ test('edit drag emits one pickup/drop pair, preserves undo and handles pointer c
     const to = scene.screenFor(7, 11);
     // Drag the picked roof point through the same tile translation.
     to.y -= 45 * scene.viewZoom;
+    // The storage beside the Tesla covers the right of its roof.
+    from.x -= 24 * scene.viewZoom;
+    to.x -= 24 * scene.viewZoom;
     return { from, to };
   });
   await page.mouse.move(points.from.x, points.from.y);

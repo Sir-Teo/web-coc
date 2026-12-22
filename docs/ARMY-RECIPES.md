@@ -96,7 +96,7 @@ unlock and hero rules. Outgoing shares use a separate local format. The Army lin
 original-game links and source codes through the [pinned code adapter](../reference/army-codes/README.md).
 
 
-The [Cookbook UI follow-up](UI-PAGE-ITERATIONS.md#17--cookbook)
+The [Cookbook UI follow-up](history/UI-PAGE-ITERATIONS.md#17--cookbook)
 adds an availability/guide filter, the current-village capacity
 comparison, readiness versus lineup-review states, and named troop,
 spell, siege and excluded Castle previews. The slot actions show
@@ -105,7 +105,7 @@ overwrite; the catalog order, model preparation rules, hero
 substitution plan and 37 retained recipes are unchanged.
 
 
-The [recipe confirmation UI follow-up](UI-PAGE-ITERATIONS.md#18--recipe-confirmation)
+The [recipe confirmation UI follow-up](history/UI-PAGE-ITERATIONS.md#18--recipe-confirmation)
 previews the prepared versus proposed troop/spell/siege composition,
 the resulting hero, equipment and pet lineup, and the exact existing
 substitution notes before applying. A live capacity/gate failure or

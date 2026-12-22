@@ -1,7 +1,8 @@
 import { test, expect } from '@playwright/test';
 test.use({ hasTouch: true });
 test.beforeEach(async ({ page }) => {
-  await page.goto('/');
+  // Touch loads defense art on demand; these cases draw every level.
+  await page.goto('/?eagerart');
   await page.waitForFunction(() => window.__game?.scene.artSettled);
   await page.locator('#loading').waitFor({ state: 'detached' });
   await page.locator('[data-action="skip-tutorial"]').click();
@@ -101,8 +102,8 @@ test('touch placement includes the Bomber, then construction and upgrade use rea
   await page.locator('.shop-btn').tap();
   await page.locator('[data-action="tab:Defenses"]').tap();
   await page.locator('[data-action="build:bombtower"]').tap();
-  await page.waitForFunction(() => !!window.__game.scene.ghost);
-  expect(await page.evaluate(() => window.__game.scene.ghost.texture.key)).toBe('bombtower');
+  // The first Bomb Tower's artwork loads when the preview opens.
+  await page.waitForFunction(() => window.__game.scene.ghost?.texture.key === 'bombtower');
   const p = await page.evaluate(() => window.__game.scene.screenFor(11, 9));
   await page.touchscreen.tap(p.x, p.y);
   expect(

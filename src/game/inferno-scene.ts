@@ -1,4 +1,5 @@
 import { INFERNO_SOUNDS, infernoSample } from './inferno-sounds';
+import { bodyClock } from './render-detail';
 import type { AudioManager } from './audio';
 import { infernoImpactPoses } from './inferno-effects';
 import {
@@ -120,13 +121,21 @@ export class InfernoPresentation {
     battle: Battle | null,
     reduced: boolean,
     iso: (x: number, y: number) => { x: number; y: number },
+    detail = 0,
   ) {
     // Nothing draws until the Inferno family (graph first) has loaded.
     if (!infernoArtLoaded()) return;
     // Hit and transition bursts play out on the presentation clock after the finish.
     if (battle && presentationLive(battle)) {
       const now = presentationTime(battle);
-      const impacts = infernoImpactPoses(battle, reduced, iso, now, this.impactInView);
+      const impacts = infernoImpactPoses(
+        battle,
+        reduced,
+        iso,
+        now,
+        this.impactInView,
+        detail + 1,
+      );
       for (let i = 0; i < impacts.length; i++) this.fx.show(impacts[i]);
       const transitions = infernoDragonTransitionPoses(battle, reduced, iso, now);
       for (let i = 0; i < transitions.length; i++) this.fx.show(transitions[i]);
@@ -138,6 +147,7 @@ export class InfernoPresentation {
     wantedBeams.clear();
     const camera = this.scene.cameras.main;
     const zoom = quantizedDensity(Math.max(1, camera.zoomX, camera.zoomY));
+    const bodySeconds = bodyClock(seconds, detail);
     for (const building of buildings) {
       if (building.kind !== 'inferno') continue;
       wanted.add(building.id);
@@ -185,7 +195,7 @@ export class InfernoPresentation {
         let frames = '';
         for (let ri = 0; ri < rates.length; ri++) {
           if (ri) frames += ',';
-          frames += Math.floor(seconds * rates[ri] + 1e-9);
+          frames += Math.floor(bodySeconds * rates[ri] + 1e-9);
         }
         const signature = `${building.level}:${mode}:${state}:${frames}:${point.x}:${point.y}:${zoom}`;
         if (this.signatures.get(building.id) !== signature) {
@@ -195,7 +205,7 @@ export class InfernoPresentation {
               const key = `${building.level}:${mode}:${state}:${frames}`;
               let sample = this.frameSamples.get(key);
               if (!sample) {
-                sample = markSharedPoses(infernoPoses(building.level, mode, state, seconds, INFERNO_ROOT));
+                sample = markSharedPoses(infernoPoses(building.level, mode, state, bodySeconds, INFERNO_ROOT));
                 if (this.frameSamples.size >= 512)
                   this.frameSamples.delete(this.frameSamples.keys().next().value!);
                 this.frameSamples.set(key, sample);

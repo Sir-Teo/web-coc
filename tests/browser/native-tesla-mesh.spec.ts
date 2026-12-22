@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { holdQuality } from './hold-quality';
 import witness from '../fixtures/native-tesla-mesh/manifest.json' with { type: 'json' };
 
 test.use({ viewport: { width: 850, height: 1250 }, deviceScaleFactor: 2 });
@@ -8,6 +9,7 @@ test('native Tesla reveals and isolated electricity groups match source pixels a
   browserName,
 }) => {
   await page.goto('/');
+  await holdQuality(page);
   await page.waitForFunction(() => window.__game?.scene.artSettled);
   const report = await page.evaluate(async (reference) => {
     const { scene, game } = window.__game;
@@ -155,6 +157,7 @@ test('isolated alpha composes once and Tesla buffers are released across idle, z
 }) => {
   await page.addInitScript(() => performance.setResourceTimingBufferSize(4000));
   await page.goto('/');
+  await holdQuality(page);
   await page.waitForFunction(() => window.__game?.scene.artSettled);
   const report = await page.evaluate(async () => {
     const { scene, game } = window.__game;

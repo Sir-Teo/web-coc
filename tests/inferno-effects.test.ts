@@ -41,3 +41,11 @@ it('suppresses future, expired, reduced-motion and finished effects', () => {
   battle.finished = true;
   expect(infernoImpactPoses(battle, false, iso)).toEqual([]);
 });
+it('thins the sparks of a hit without moving the ones it keeps', () => {
+  const all = infernoImpactPoses(fixture(), false, iso);
+  const thinned = infernoImpactPoses(fixture(), false, iso, undefined, undefined, 3);
+  expect(thinned.length).toBeGreaterThan(0);
+  expect(thinned.length).toBeLessThan(all.length / 2);
+  const byKey = new Map(all.map((pose) => [pose.key, pose]));
+  for (const pose of thinned) expect(pose).toEqual(byKey.get(pose.key));
+});

@@ -1,7 +1,7 @@
 # Authored interface verification — December 3, 2026
 
 This continuation reviews the Crown & Clan field-atlas design described in
-[UI alignment](UI-ALIGNMENT.md) and the [48 page iterations](UI-PAGE-ITERATIONS.md).
+[UI alignment](UI-ALIGNMENT.md) and the [48 page iterations](history/UI-PAGE-ITERATIONS.md).
 It is a responsive, interaction and visual-quality audit of the existing browser
 game. There is no complete, authorized, pixel-matched reference set for the
 native client; the results below do not establish exact native-game fidelity.

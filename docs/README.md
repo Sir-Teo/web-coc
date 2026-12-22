@@ -79,7 +79,7 @@ notes in those references are not current release guarantees.
 
 ## Rendering, interface and performance
 
-- [Recorded attacks](REPLAYS.md)
+- [Recorded attacks](REPLAYS.md) and the [recording version history](history/REPLAY-VERSIONS.md)
 - [Battle performance](BATTLE-PERFORMANCE.md) and its [round-by-round log](history/BATTLE-PERFORMANCE-LOG.md)
 - [Startup and texture upload performance](STARTUP-PERFORMANCE.md)
 - [Projectile simulation](PROJECTILE-SIMULATION.md)
@@ -110,13 +110,13 @@ notes in those references are not current release guarantees.
 - [CPU battle comparison protocol](BENCHMARK-PROTOCOL.md)
 - [Untimed battle trajectory validation](BATTLE-TRAJECTORY-VALIDATION.md)
 - [Hardware browser and native reference checks](HARDWARE-BATTLE-PROTOCOL.md)
-- [Page and control audit](UI-CONTROL-AUDIT.md) and its [page-by-page iterations](UI-PAGE-ITERATIONS.md)
+- [Page and control audit](UI-CONTROL-AUDIT.md) and its [page-by-page iterations](history/UI-PAGE-ITERATIONS.md)
 - [Shipped asset and phone-flow audit](REA-FIDELITY-AUDIT.md)
 - [Comparison with the original game's screens](ORIGINAL-VIEW-COMPARISON.md)
 - [Retained projectile axis traces](NATIVE-PROJECTILE-AXIS-AUDIT.md)
 - [Retained Spring Trap oracle coverage](NATIVE-SPRING-ORACLE-COVERAGE.md)
-- [Native loader evidence — November 16, 2026](NATIVE-LOADER-EVIDENCE-20261116.md)
-- [Native continuation checkpoint — November 17, 2026](NATIVE-REA-CONTINUATION-20261117.md)
+- [Native loader evidence — November 16, 2026](history/NATIVE-LOADER-EVIDENCE-20261116.md)
+- [Native continuation checkpoint — November 17, 2026](history/NATIVE-REA-CONTINUATION-20261117.md)
 - [Native data cache recovery](NATIVE-DATA-CACHE-RECOVERY.md)
 - [Recovered trap cache boundary](TRAP-CACHE-RECOVERY-BOUNDARY.md)
 

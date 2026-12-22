@@ -1,4 +1,5 @@
 import { VILLAGE_SCALE, villageOffset } from './world-portraits';
+import { bodyClock } from './render-detail';
 import { cacheCastleBounds } from './castle-graph';
 import { CASTLE_CONTROLS, castleClock } from './castle-art';
 import type Phaser from 'phaser';
@@ -284,9 +285,10 @@ export class VillageNativePresentation {
   /** Scene views per building id, then per pack scene. */
   private views = new Map<number, Map<string, ViewEntry>>();
   /**
-   * Inputs of the last render of a still building (every field export static, no trap, no
-   * defense body, no resource fill): while they hold, nothing in its views can change, so the
-   * per-field signature strings are not even built. Walls are most of a large layout.
+   * Inputs of the last render of each building. While they hold, a still one (every field export
+   * static, no trap, no defense body, no resource fill) cannot change, so its per-field signature
+   * strings are not even built. Walls are most of a large layout. Under reduced detail an
+   * animated one waits for the next step of its body clock as well.
    */
   private still = new Map<
     number,
@@ -298,6 +300,8 @@ export class VillageNativePresentation {
       x: number;
       y: number;
       constructing: boolean;
+      /** Body clock step it was drawn at. */
+      step: number;
     }
   >();
   /** Buildings whose views are currently hidden by the viewport cull. */
@@ -497,6 +501,7 @@ export class VillageNativePresentation {
     homeBusy = 0,
     wallBodies?: ReadonlyMap<number, readonly string[]>,
     wallGhosts?: ReadonlyMap<number, Phaser.GameObjects.Image>,
+    detail = 0,
   ) {
     const goblinBattle =
       battle?.catalog === 'goblin-v1' && !battle.practice && !battle.ladder &&
@@ -640,13 +645,11 @@ export class VillageNativePresentation {
             : air ? AIR_BROKEN : BROKEN;
         }
       }
-      if (
-        b.id !== -1 &&
-        !movingWall &&
-        !trap &&
-        !hasNativeDefenseBody(b.kind) &&
-        stillFields(pack, level, fields)
-      ) {
+      const still = !hasNativeDefenseBody(b.kind) && stillFields(pack, level, fields);
+      if (b.id !== -1 && !movingWall && !trap && (still || detail)) {
+        // Kinds take turns, so their steps do not all land on one frame. Identical buildings
+        // still step together and share a sample.
+        const step = still ? 0 : bodyClock(seconds + (b.kind.length % 3) / 30, detail);
         const last = this.still.get(b.id);
         if (
           last &&
@@ -657,6 +660,7 @@ export class VillageNativePresentation {
           last.x === earlyPoint.x &&
           last.y === earlyPoint.y &&
           last.constructing === !!b.constructing &&
+          last.step === step &&
           this.views.has(b.id)
         ) {
           seen.add(b.id);
@@ -672,6 +676,7 @@ export class VillageNativePresentation {
           x: earlyPoint.x,
           y: earlyPoint.y,
           constructing: !!b.constructing,
+          step,
         });
       }
       // Battle bodies (turret aim, attack, activation and mode) of the Town Hall 11-18 defenses.

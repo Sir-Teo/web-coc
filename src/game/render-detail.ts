@@ -1,9 +1,11 @@
 /**
  * Adaptive presentation detail for big battles. The simulation never changes; only how often
- * distant troops resample their animation and how many projectile trails are drawn.
+ * distant troops and buildings resample their animation, and how many projectile trails and
+ * Inferno sparks are drawn.
  *
  * 0: full detail. 1: reduced (distant units animate at a reduced rate, near ones at half
- * frame rate, every other shot trails). 2: minimal (every unit at the reduced rate, no trails).
+ * frame rate, buildings at 15 Hz, every other shot trails). 2: minimal (every unit at the reduced
+ * rate, buildings at 10 Hz, no trails).
  *
  * The level is the larger of a unit-count step (deterministic, so a huge army never starts a
  * battle at full detail and stutters into it) and a pressure step measured from the CPU time
@@ -81,4 +83,12 @@ export class RenderDetail {
     }
     return (this.level = Math.max(base, this.pressure));
   }
+}
+
+/** How often a building's idle animation is resampled per second, by detail level. */
+const BODY_RATES = [Infinity, 15, 10];
+/** The clock of a looping building animation: whole steps of the level's rate. */
+export function bodyClock(seconds: number, detail: number) {
+  const rate = BODY_RATES[detail] ?? Infinity;
+  return rate === Infinity ? seconds : Math.floor(seconds * rate + 1e-9) / rate;
 }

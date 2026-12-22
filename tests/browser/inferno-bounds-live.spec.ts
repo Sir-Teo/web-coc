@@ -9,7 +9,8 @@ test('Inferno selection follows each original tier and construction state', asyn
   const results = await page.evaluate(async () => {
     const { scene } = window.__game;
     const { makeBuilding } = await import('/src/game/model.ts');
-    const { infernoPoses, INFERNO_ROOT } = await import('/src/game/inferno-art.ts');
+    const { INFERNO_ROOT } = await import('/src/game/inferno-art.ts');
+    const { infernoPoses } = await import('/src/game/inferno-graph.ts');
     const { nativeSceneBounds } = await import('/src/game/native-scene-view.ts');
     scene.paused = true;
     scene.model.state.settings.reducedMotion = true;

@@ -253,7 +253,7 @@ export class CannonPresentation {
     for (const map of [this.projectiles])
       for (const [key, view] of map)
         if (!flying.has(key)) {
-          view.destroy();
+          view.retire();
           map.delete(key);
         }
     return cues;

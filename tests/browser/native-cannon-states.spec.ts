@@ -15,6 +15,8 @@ test('Payback uses the pinned level-one Cannon art without a normal Cannon prese
   await page.waitForFunction(() => window.__game.scene.textures.exists('cannon-level-1'));
   const state = await page.evaluate(async () => {
     const { model: m, scene } = window.__game;
+    // A paused scene does not pick up artwork that arrives.
+    scene.sync();
     scene.drawOverlay();
     const npc = m.battle.buildings.find((b) => b.npc === 'tutorial-cannon'),
       sprite = scene.sprites.get(npc.id);

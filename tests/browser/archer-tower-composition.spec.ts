@@ -1,10 +1,14 @@
 import { test, expect } from '@playwright/test';
+import { holdQuality } from './hold-quality';
+// The gallery needs two canvas pixels per CSS pixel.
+test.use({ deviceScaleFactor: 2 });
 test('combined normal and lowered Archer Towers retain their resident variants', async ({
   page,
   browserName,
 }) => {
   await page.setViewportSize({ width: 950, height: 920 });
   await page.goto('/');
+  await holdQuality(page);
   await page.waitForFunction(() => window.__game?.scene.artSettled);
   await page.locator('#loading').waitFor({ state: 'detached' });
   const result = await page.evaluate(async () => {

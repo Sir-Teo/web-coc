@@ -223,7 +223,7 @@ export class GarrisonPresentation {
     }
     for (const [key, view] of this.shots)
       if (!wanted.has(key)) {
-        view.destroy();
+        view.retire();
         this.shots.delete(key);
       }
   }

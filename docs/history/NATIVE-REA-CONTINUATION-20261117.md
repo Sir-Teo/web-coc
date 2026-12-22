@@ -20,7 +20,7 @@ new evidence and replay scripts are retained in a separate private continuation 
 
 ## Prepared independent metadata audit
 
-[`native_loader_init_audit.py`](../scripts/native_loader_init_audit.py) uses only
+[`native_loader_init_audit.py`](../../scripts/native_loader_init_audit.py) uses only
 Python's standard library. It checks a separately retained full-file SHA256 before
 parsing an ARM64, little-endian ELF64 ET_DYN wrapper. It translates addresses through
 unique file-backed PT_LOAD mappings and rejects truncated, overlapping or zero-filled
@@ -203,12 +203,12 @@ the relevant registers/source qwords, and captured-local contents at the call bo
 Likewise a real stack/image alias conclusion requires observed addresses. Further
 conditional traces would not supply those missing observations, so this pass adds none.
 
-The concrete follow-up fixes [offline collector catch-up](TOWNHALL-TIERS.md#offline-collector-catch-up-november-17-2026):
+The concrete follow-up fixes [offline collector catch-up](../TOWNHALL-TIERS.md#offline-collector-catch-up-november-17-2026):
 Gold Mines and Elixir Collectors now credit all elapsed productive time up to their
 pinned capacity. This is a home-economy correction with regression tests, not new native
 execution evidence. Private binaries and detailed inventories remain outside the repo.
 
-The next practical correction fixes [concurrent helper/potion timing](HELPERS.md#concurrent-potions-and-helpers-november-17-2026).
+The next practical correction fixes [concurrent helper/potion timing](../HELPERS.md#concurrent-potions-and-helpers-november-17-2026).
 One offline tick now uses the same additive work budget as frequent ticks, with shared
 completion caps and corrected post-upgrade income. Fresh hash-checked helper-catalog
 reproduction, an independent work-budget oracle and integration regressions validate

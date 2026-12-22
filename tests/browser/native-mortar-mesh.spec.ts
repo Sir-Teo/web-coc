@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { holdQuality } from './hold-quality';
 import body from '../fixtures/native-mortar-mesh/body.json' with { type: 'json' };
 import effects from '../fixtures/native-mortar-mesh/effects.json' with { type: 'json' };
 
@@ -34,6 +35,7 @@ for (const witness of witnesses)
     await page.setViewportSize({ width: 1250, height: Math.ceil(witness.height / 2) + 50 });
     await page.addInitScript(() => performance.setResourceTimingBufferSize(4000));
     await page.goto('/');
+    await holdQuality(page);
     await page.waitForFunction(() => window.__game?.scene.artSettled);
     const report = await page.evaluate(async (reference) => {
       const { compareSourcePixels } = await import('/tests/fixtures/source-pixel-comparison.ts');

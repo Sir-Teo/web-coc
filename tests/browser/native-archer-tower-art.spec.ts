@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { holdQuality } from './hold-quality';
 import { readFileSync } from 'node:fs';
 import index from '../fixtures/native-archer-tower-characters/index.json' with { type: 'json' };
 import defenders from '../fixtures/native-archer-tower-defenders/index.json' with { type: 'json' };
@@ -40,6 +41,7 @@ for (const witness of witnesses)
     test.setTimeout(180000);
     await page.setViewportSize({ width: 1250, height: Math.ceil(witness.height / 2) + 50 });
     await page.goto('/');
+    await holdQuality(page);
     await page.waitForFunction(() => window.__game?.scene.artSettled);
     await page.locator('#loading').waitFor({ state: 'detached' });
     const report = await page.evaluate(async (reference) => {

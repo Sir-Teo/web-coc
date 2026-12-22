@@ -36,7 +36,7 @@ Permanent levels and Journey points stay unchanged.
 
 ## Journey presentation audit
 
-See [iteration 24](UI-PAGE-ITERATIONS.md#24--heros-journey) for the all-tier audit.
+See [iteration 24](history/UI-PAGE-ITERATIONS.md#24--heros-journey) for the all-tier audit.
 The overview distinguishes reached milestones from taken rewards, previews the
 actual payout after storage and inventory caps, and shows the next Epic or
 Starry Ore fallback. The active quest uses the model's qualifying equipment

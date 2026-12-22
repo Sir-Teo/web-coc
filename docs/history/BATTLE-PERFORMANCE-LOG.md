@@ -2614,3 +2614,28 @@ check every field and the reuse of decoded states. Run
 `node scripts/late-campaign-production-check.mjs` after the WebP build
 to compare the late battle result against a development recording in
 Chromium and WebKit.
+
+## Building cadence and recycled shots (2026-12-22)
+
+A profile of the Town Hall 18 army on an emulated phone put defenses, not troops, at more than half
+of the drawing work.
+
+- Tinting asked `gl.isProgram` whether its shader was still valid on every color change, which waits
+  for the GPU process. It took 67 ms of a 10-second battle. The context token already covers a lost
+  context, so the call is gone.
+- Bolts, shells, arcs and grass from fifteen defense scenes were destroyed when they ended, each one
+  a splice of a display list with thousands of entries. They park for reuse now, as troop shots did.
+- Reduced detail now covers buildings. Idle animation steps at 15 Hz at level 1 and 10 Hz at level 2,
+  and Inferno hits draw every second or third spark. Full detail draws as before.
+
+Measured with `--mobile --army=th18 --level=half --lazyart --checkpoint=4 --detail=2 --density=0.5`
+and `--step-frames=240`, in eight alternating pairs on a cloud host with a software GPU. Every run
+ended in the same battle state.
+
+| CPU work per frame | Before (median, range) | After (median, range) | Pairs faster |
+| ------------------ | ---------------------- | --------------------- | ------------ |
+| Mean               | 16.0 ms (15.2–16.7)    | 14.6 ms (13.2–15.8)   | 8 of 8       |
+| Median             | 16.4 ms (16.0–17.6)    | 14.9 ms (13.5–16.5)   | 8 of 8       |
+| 95th percentile    | 29.9 ms (26.2–31.9)    | 28.5 ms (25.7–30.1)   | 6 of 8       |
+
+The slowest frames did not clearly change. No physical phone was measured.

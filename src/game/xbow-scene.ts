@@ -186,12 +186,12 @@ export class XbowPresentation {
       }
     for (const [id, view] of this.bolts)
       if (!flights.has(id)) {
-        view.destroy();
+        view.retire();
         this.bolts.delete(id);
       }
     for (const [id, view] of this.shadows)
       if (!flights.has(id)) {
-        view.destroy();
+        view.retire();
         this.shadows.delete(id);
       }
     return cues;

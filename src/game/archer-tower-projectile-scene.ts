@@ -72,7 +72,7 @@ export class ArcherTowerProjectiles {
     }
     for (const [id, view] of this.views)
       if (!wanted.has(id)) {
-        view.destroy();
+        view.retire();
         this.views.delete(id);
       }
   }

@@ -231,7 +231,7 @@ export class BuilderHutPresentation implements LatePresentation {
         }
     for (const [key, view] of this.nails)
       if (!flying.has(key)) {
-        view.destroy();
+        view.retire();
         this.nails.delete(key);
         this.nailData.delete(key);
       }

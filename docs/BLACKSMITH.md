@@ -186,7 +186,7 @@ Earthquake graphics are local battle-clock fractures and a fading ring, with red
 
 ## Full roster UI audit
 
-The [Blacksmith iteration](UI-PAGE-ITERATIONS.md#22--hero-equipment--blacksmith)
+The [Blacksmith iteration](history/UI-PAGE-ITERATIONS.md#22--hero-equipment--blacksmith)
 checks all 45 equipment items. Player-facing attributes are projected from the
 linked level's ability and spell rows, and the UI distinguishes the forge cap
 from the item maximum. The inline ore review retains the quoted item, level

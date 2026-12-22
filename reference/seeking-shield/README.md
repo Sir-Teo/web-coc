@@ -63,7 +63,7 @@ snapshot restoration. Browser checks cover desktop/phone original bodies and tra
 spin across bounces, full Node battle-state equality, backward seeks, reduced motion, paused asset
 recovery, historical playback and actual Web Audio gain/pitch.
 
-See [version 137 moving-target history](../../docs/NATIVE-HEROES.md#version-137-moving-equipment-flight-history)
+See [version 137 moving-target history](../../docs/history/HERO-VERSIONS.md#version-137-moving-equipment-flight-history)
 for dense/sparse rendering and real Clan Castle Dragon replay checks. Building-targeted legs
 carry no additional history arrays.
 

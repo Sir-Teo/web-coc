@@ -1459,7 +1459,7 @@ doesn't establish which matchmaking modes charge it. Local Ladder still
 charges zero gold for a skip.
 
 `SPELL_CAST_MAX_TILES_OUTSIDE_MAP` in `logic/globals.csv` supplies the
-[eight-tile spell margin](../../docs/REPLAYS.md#spell-targets-beyond-the-field).
+[eight-tile spell margin](../../docs/history/REPLAY-VERSIONS.md#spell-targets-beyond-the-field).
 The live targeting ring and cast handler share that limit.
 
 The `fast_forward_item` clip places `fast_forward_button` (6325) at

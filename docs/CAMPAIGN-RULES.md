@@ -239,7 +239,7 @@ floor policy and the existing Town Hall, 50% and 100% star thresholds.
 
 ### Campaign selection and navigation
 
-The [Campaign selection page audit](UI-PAGE-ITERATIONS.md#35--campaign)
+The [Campaign selection page audit](history/UI-PAGE-ITERATIONS.md#35--campaign)
 checks all 156 available stage cards covering 90 Goblin villages, 19 provided-army
 Practice lessons (including the six appended after the forged tail), and
 47 authored fan-made raids. The list retains each stage's actual stars,
@@ -256,7 +256,7 @@ not native-client visual or action-sequence claims.
 
 ### Scout review
 
-The [Scout preview audit](UI-PAGE-ITERATIONS.md#36--scout-village-preview)
+The [Scout preview audit](history/UI-PAGE-ITERATIONS.md#36--scout-village-preview)
 uses the same stage gates and finite remaining loot as Campaign. The map
 and defense summary omit concealed Teslas and traps, group visible armed
 buildings by type and actual level/mode, and list explicitly declared
@@ -276,7 +276,7 @@ navigation choices are local rather than verified original-client screens.
 
 ### Local practice siege cargo
 
-The [Practice siege cargo audit](UI-PAGE-ITERATIONS.md#37--practice-siege-cargo)
+The [Practice siege cargo audit](history/UI-PAGE-ITERATIONS.md#37--practice-siege-cargo)
 uses the retained [Clan Castle capacity table](../reference/official-wiki/spells-siege-super/clan-castle.md)
 and the same `prepareSiegeCargo` validator used at battle entry. A completed
 Castle and an existing prepared Siege Machine open the local cargo editor.
@@ -300,7 +300,7 @@ verified original-client cargo preparation screen.
 
 ### Battlefield scouting HUD
 
-The [battle scouting audit](UI-PAGE-ITERATIONS.md#38--battle-scouting-hud)
+The [battle scouting audit](history/UI-PAGE-ITERATIONS.md#38--battle-scouting-hud)
 separates the pre-commit map phase from live combat. Campaign and
 provided-army Practice remain untimed; local practice and Ladder retain
 30 seconds of scouting and begin combat when their countdown expires.
@@ -327,7 +327,7 @@ choices, not a captured original-client screen.
 
 ### Live battle HUD
 
-The [live deployment audit](UI-PAGE-ITERATIONS.md#39--live-battle--deployment-hud)
+The [live deployment audit](history/UI-PAGE-ITERATIONS.md#39--live-battle--deployment-hud)
 continues the scouting phase without changing the opponent's mode identity.
 The live loot columns distinguish finite remaining village loot from what
 can be kept if the raid ends now. The kept amount follows the battle's
@@ -351,7 +351,7 @@ local; the native source rules and battle/replay mechanics are unchanged.
 
 ### Surrender review
 
-The [Surrender confirmation audit](UI-PAGE-ITERATIONS.md#40--surrender-confirmation)
+The [Surrender confirmation audit](history/UI-PAGE-ITERATIONS.md#40--surrender-confirmation)
 covers a committed attack, not scouting or replay. It shows the current
 mode, opponent, destruction, stars and elapsed/remaining time. The
 settlement preview and live HUD use the same pure model quote as
@@ -376,7 +376,7 @@ scrolls. Presentation and wording are local choices.
 
 ### Battle result receipt
 
-The [Battle results audit](UI-PAGE-ITERATIONS.md#41--battle-results)
+The [Battle results audit](history/UI-PAGE-ITERATIONS.md#41--battle-results)
 uses the settled battle result and a read-only local receipt from the actual
 settlement. Mode, opponent, score, elapsed duration, retained/lost raid
 loot, saved campaign stars, remaining inventory and Town Hall XP are

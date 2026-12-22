@@ -323,7 +323,7 @@ export class EagleArtilleryPresentation implements LatePresentation {
       }
     for (const [key, flight] of this.flights)
       if (!flying.has(key)) {
-        flight.view.destroy();
+        flight.view.retire();
         this.flights.delete(key);
       }
     this.fx.sweep();

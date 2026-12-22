@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { holdQuality } from './hold-quality';
 import bodyWitness from '../fixtures/native-bomb-tower-mesh/manifest.json' with { type: 'json' };
 import particleWitness from '../fixtures/native-bomb-tower-particles/manifest.json' with { type: 'json' };
 
@@ -15,6 +16,7 @@ for (const [label, witness] of [
   }) => {
     test.setTimeout(60000);
     await page.goto('/');
+    await holdQuality(page);
     await page.waitForFunction(() => window.__game?.scene.artSettled);
     const report = await page.evaluate(async (reference) => {
       const { scene, game } = window.__game;

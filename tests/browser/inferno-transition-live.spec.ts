@@ -7,6 +7,7 @@ test('single Inferno heat transition renders its original burst', async ({ page,
     const { model, scene, game } = window.__game;
     const { makeBuilding } = await import('/src/game/model.ts');
     const { stepInfernos } = await import('/src/game/inferno-battle.ts');
+    model.state.army.giant = 1;
     model.startBattle(0, true);
     scene.paused = true;
     const battle = model.battle;

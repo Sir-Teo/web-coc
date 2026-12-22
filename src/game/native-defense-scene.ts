@@ -446,7 +446,7 @@ export class NativeDefensePresentation {
     for (const event of this.log.started(clock)) this.layer.play(event, clock, reduced);
     for (const [key, { view }] of this.views)
       if (!shown.has(key)) {
-        view.destroy();
+        view.retire();
         this.views.delete(key);
       }
     this.layer.end();

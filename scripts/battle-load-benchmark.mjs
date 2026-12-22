@@ -23,6 +23,10 @@
  * complete battle-state hashes. Checkpoints must be multiples of the 50-ms simulation step.
  * --until=4 measures a live checkpoint run through a fixed end battle clock. --seconds
  * becomes the wall-time limit. Compare the start and end state hashes before comparing timings.
+ * --step-frames=240 replaces the live sample: it draws that many frames 1/30 s apart from the
+ * checkpoint, waits for the GPU after each and times only the game's own work. Every run draws the
+ * same battle, so compare runs only when their final state hashes match. Host speed still varies:
+ * alternate builds over several pairs. Reports list the same CPU fields; there is no FPS. Requires --checkpoint and a fixed --detail.
  * --detail=0|1|2 holds the rendering detail level instead of using the adaptive governor.
  * --density=0.5 fixes the canvas density ceiling and disables adaptive resolution for this
  * run. Device/pixel budgets still apply. Use the same density and warmup for comparisons.
@@ -80,6 +84,7 @@ const untilArg = arg('until');
 const until = untilArg === undefined ? undefined : Number(untilArg);
 const detailArg = arg('detail');
 const detail = detailArg === undefined ? null : Number(detailArg);
+const stepFrames = Number(arg('step-frames', 0));
 const densityArg = arg('density');
 const density = densityArg === undefined ? null : Number(densityArg);
 const samplersArg = arg('samplers');
@@ -129,6 +134,12 @@ if (
   throw Error('Use --capture=path.png with --freeze and --checkpoint.');
 if (detail !== null && (!Number.isInteger(detail) || detail < 0 || detail > 2))
   throw Error('Use --detail=0, 1 or 2.');
+if (
+  !Number.isInteger(stepFrames) ||
+  stepFrames < 0 ||
+  (stepFrames && (checkpoint === undefined || detail === null || freeze || until !== undefined))
+)
+  throw Error('Use --step-frames with --checkpoint and --detail, without --freeze or --until.');
 if (density !== null && (!Number.isFinite(density) || density <= 0))
   throw Error('Use a positive --density such as 0.5, 1 or 2.');
 
@@ -515,71 +526,119 @@ if (profile) {
   await client.send('Profiler.enable');
   await client.send('Profiler.start');
 }
-const frames = await page.evaluate(
-  ({ seconds, checkpoint, until }) =>
-    new Promise((resolve) => {
-      window.__benchStartMeasurement?.();
-      window.__busy.length = 0;
-      window.__frameTimes.length = 0;
-      if (window.__gl) for (const k of Object.keys(window.__gl)) window.__gl[k] = 0;
-      const start = performance.now();
-      const finish = () => {
-        clearTimeout(timeout);
-        window.__benchOnFrame = undefined;
-        const battleElapsed = window.__benchFinishMeasurement?.();
-        const elapsed = performance.now() - start;
-        const q = (list, p) =>
-          +(list[Math.min(list.length - 1, Math.floor(list.length * p))] ?? 0).toFixed(1);
-        // Phaser can deliberately skip browser animation frames (idle / battery saver).
-        // Measure actual game callbacks so a 30 FPS render never reports 60 FPS.
-        const times = window.__frameTimes;
-        const sorted = times
-          .slice(1)
-          .map((t, i) => t - times[i])
-          .sort((a, b) => a - b);
-        const busy = window.__busy.slice().sort((a, b) => a - b);
-        const n = busy.length;
-        resolve({
-          ...(battleElapsed === undefined
-            ? {}
-            : {
-                battleElapsed,
-                simulatedSecondsPerSecond: +(
-                  ((battleElapsed - checkpoint) * 1000) /
-                  elapsed
-                ).toFixed(3),
-              }),
-          frames: n,
-          seconds: +(elapsed / 1000).toFixed(2),
-          meanFps: +((n * 1000) / elapsed).toFixed(1),
-          frameMs: { p50: q(sorted, 0.5), p95: q(sorted, 0.95), max: q(sorted, 1) },
-          busyCpuMs: {
-            mean: +(busy.reduce((a, b) => a + b, 0) / busy.length).toFixed(1),
-            p50: q(busy, 0.5),
-            p95: q(busy, 0.95),
-            max: q(busy, 1),
-          },
-          cpuMsPerSecond: +((busy.reduce((a, b) => a + b, 0) * 1000) / elapsed).toFixed(1),
-          ...(window.__gl
-            ? {
-                glPerFrame: Object.fromEntries(
-                  Object.entries(window.__gl).map(([k, v]) => [k, Math.round(v / Math.max(1, n))]),
-                ),
-              }
-            : {}),
-        });
-      };
-      const timeout = setTimeout(finish, seconds * 1000);
-      if (until !== undefined) {
-        const battle = window.__game.model.battle;
-        // Sample through the callback that submitted the final rendered frame.
-        window.__benchOnFrame = () => {
-          if (battle.finished || battle.elapsed >= until - 1e-8) finish();
+const steppedFrames = () =>
+  page.evaluate(async (count) => {
+    const { game, model, scene } = window.__game;
+    // Transient effects draw the same shapes in every run.
+    let seed = 1;
+    Math.random = () => {
+      seed = (Math.imul(1664525, seed) + 1013904223) >>> 0;
+      return seed / 4294967296;
+    };
+    const gl = game.renderer.gl;
+    const pixel = new Uint8Array(4);
+    const interval = 1000 / 30;
+    const { loop } = game;
+    loop.raf.stop();
+    window.__benchStartMeasurement();
+    window.__busy.length = 0;
+    for (let i = 0; i < count && !model.battle.finished; i++) {
+      // The battle clock holds while artwork downloads; those frames would differ between runs.
+      while (scene.battleArtPending()) await new Promise((resolve) => setTimeout(resolve, 10));
+      // The game reads its clock from the loop (see capped-clock.ts), not only from the arguments.
+      loop.rawDelta = loop.delta = interval;
+      loop.time += interval;
+      loop.now += interval;
+      loop.frame++;
+      loop.callback(loop.time, interval);
+      gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, pixel);
+      if (i % 30 === 29) await new Promise((resolve) => setTimeout(resolve));
+    }
+    const battleElapsed = window.__benchFinishMeasurement();
+    const busy = window.__busy.slice().sort((a, b) => a - b);
+    const q = (p) => +busy[Math.floor((busy.length - 1) * p)].toFixed(2);
+    return {
+      stepped: true,
+      frames: busy.length,
+      battleElapsed,
+      busyCpuMs: {
+        mean: +(busy.reduce((a, b) => a + b, 0) / busy.length).toFixed(2),
+        p50: q(0.5),
+        p95: q(0.95),
+        max: q(1),
+      },
+    };
+  }, stepFrames);
+const liveFrames = () =>
+  page.evaluate(
+    ({ seconds, checkpoint, until }) =>
+      new Promise((resolve) => {
+        window.__benchStartMeasurement?.();
+        window.__busy.length = 0;
+        window.__frameTimes.length = 0;
+        if (window.__gl) for (const k of Object.keys(window.__gl)) window.__gl[k] = 0;
+        const start = performance.now();
+        const finish = () => {
+          clearTimeout(timeout);
+          window.__benchOnFrame = undefined;
+          const battleElapsed = window.__benchFinishMeasurement?.();
+          const elapsed = performance.now() - start;
+          const q = (list, p) =>
+            +(list[Math.min(list.length - 1, Math.floor(list.length * p))] ?? 0).toFixed(1);
+          // Phaser can deliberately skip browser animation frames (idle / battery saver).
+          // Measure actual game callbacks so a 30 FPS render never reports 60 FPS.
+          const times = window.__frameTimes;
+          const sorted = times
+            .slice(1)
+            .map((t, i) => t - times[i])
+            .sort((a, b) => a - b);
+          const busy = window.__busy.slice().sort((a, b) => a - b);
+          const n = busy.length;
+          resolve({
+            ...(battleElapsed === undefined
+              ? {}
+              : {
+                  battleElapsed,
+                  simulatedSecondsPerSecond: +(
+                    ((battleElapsed - checkpoint) * 1000) /
+                    elapsed
+                  ).toFixed(3),
+                }),
+            frames: n,
+            seconds: +(elapsed / 1000).toFixed(2),
+            meanFps: +((n * 1000) / elapsed).toFixed(1),
+            frameMs: { p50: q(sorted, 0.5), p95: q(sorted, 0.95), max: q(sorted, 1) },
+            busyCpuMs: {
+              mean: +(busy.reduce((a, b) => a + b, 0) / busy.length).toFixed(1),
+              p50: q(busy, 0.5),
+              p95: q(busy, 0.95),
+              max: q(busy, 1),
+            },
+            cpuMsPerSecond: +((busy.reduce((a, b) => a + b, 0) * 1000) / elapsed).toFixed(1),
+            ...(window.__gl
+              ? {
+                  glPerFrame: Object.fromEntries(
+                    Object.entries(window.__gl).map(([k, v]) => [
+                      k,
+                      Math.round(v / Math.max(1, n)),
+                    ]),
+                  ),
+                }
+              : {}),
+          });
         };
-      }
-    }),
-  { seconds, checkpoint, until },
-);
+        const timeout = setTimeout(finish, seconds * 1000);
+        if (until !== undefined) {
+          const battle = window.__game.model.battle;
+          // Sample through the callback that submitted the final rendered frame.
+          window.__benchOnFrame = () => {
+            if (battle.finished || battle.elapsed >= until - 1e-8) finish();
+          };
+        }
+      }),
+    { seconds, checkpoint, until },
+  );
+const frames = await (stepFrames ? steppedFrames() : liveFrames());
 const after = await census();
 await fs.mkdir(dirname(reportPath), { recursive: true });
 if (profile) {

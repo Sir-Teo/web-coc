@@ -44,11 +44,11 @@ comes from a physical phone.
 
 Three controls react to load. None of them changes the simulation.
 
-| Control                               | What it changes                                                                                                                              |
-| ------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
-| `RenderDetail` (`render-detail.ts`)   | How often troops resample their animation and how many shots leave trails. It steps up at 260 and 440 units, or under sustained slow frames. |
-| `RenderQuality` (`render-quality.ts`) | Canvas density, down to 0.5 pixels per CSS pixel. Text stays sharp. See [display density](DISPLAY-DENSITY.md).                               |
-| `FramePacing` (`frame-pacing.ts`)     | The frame cap: 30 FPS for an idle village or battery saver, 15 behind a dialog.                                                              |
+| Control                               | What it changes                                                                                                                                                              |
+| ------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `RenderDetail` (`render-detail.ts`)   | How often troops and buildings resample their animation, and how many trails and Inferno sparks are drawn. It steps up at 260 and 440 units, or under sustained slow frames. |
+| `RenderQuality` (`render-quality.ts`) | Canvas density, down to 0.5 pixels per CSS pixel. Text stays sharp. See [display density](DISPLAY-DENSITY.md).                                                               |
+| `FramePacing` (`frame-pacing.ts`)     | The frame cap: 30 FPS for an idle village or battery saver, 15 behind a dialog.                                                                                              |
 
 The first two judge a frame against the current cap, so a capped frame never counts as slow.
 
@@ -92,7 +92,9 @@ The two battle benchmarks also save a report in `output/playtest/`.
 
 - Compare a change with its parent on the same machine, alternating the two. Heat alone has moved
   a pair by 7 ms.
-- Use a CPU profile for drawing changes. The frame benchmark can't resolve small ones.
+- For drawing changes, add `--checkpoint=4 --detail=2 --step-frames=240`. It draws the same battle
+  in every run and times only the game's own work. Host speed still moves a run by about 10%, so
+  alternate the two builds over several pairs and compare only runs whose final state hashes match.
 - A simulation change must leave the final battle hash the same. The
   [CPU comparison protocol](BENCHMARK-PROTOCOL.md) and
   [trajectory validation](BATTLE-TRAJECTORY-VALIDATION.md) check this between two commits.
@@ -104,6 +106,8 @@ The two battle benchmarks also save a report in `output/playtest/`.
 - Anything that bumps the model revision every sim tick during a battle restyles every
   building; prefer `changed(true)` for battle events the frame draws already cover.
 - Depth writes queue a full display-list sort: guard them with `!==` comparisons.
+- Don't ask WebGL questions while drawing (`isProgram`, `getParameter`, `getError`,
+  `checkFramebufferStatus`). Each one waits for the GPU process to catch up.
 - Never add per-frame `destroy()` of display objects in the battle layer; park and reuse
   (`NativeSceneView.retire()` for a whole view).
 - Cache by object identity (`WeakMap`) only for shared, long-lived samples; fresh per-frame

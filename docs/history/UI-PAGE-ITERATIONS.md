@@ -1,14 +1,14 @@
 # Page-by-page UI alignment iterations
 
 This is the durable queue for the one-page-at-a-time continuation of the
-[UI control audit](UI-CONTROL-AUDIT.md). Each iteration opens one surface,
+[UI control audit](../UI-CONTROL-AUDIT.md). Each iteration opens one surface,
 checks all of its controls, labels, state feedback, reachability and phone /
 landscape layout, makes any necessary corrections, runs focused verification,
 and records the commit. Conditional states of the same page are part of that
 page's review. A page that only passed the earlier broad inventory is still
 pending in this more detailed pass.
 
-Evidence comes from the existing [REA findings](REA-FIDELITY-AUDIT.md) and the
+Evidence comes from the existing [REA findings](../REA-FIDELITY-AUDIT.md) and the
 web simulation. Requirements and state behavior are grounded in retained data;
 visual treatments and wording remain an authored Crown & Clan interface. No
 unverified native screen is described as an exact match.
@@ -100,8 +100,8 @@ individual iteration. Commit: `Refine village HUD labels and collection feedback
 ### 02 — First-session coach and tutorial overlay
 
 Reviewed all five instructions and the opening practice raid against the
-existing save-derived progress predicates and [REA first-session evidence](REA-FIDELITY-AUDIT.md#first-session-builders-huts).
-The supplied version 19 mission table now establishes the [opening sequence](CAMPAIGN-RULES.md#opening-missions).
+existing save-derived progress predicates and [REA first-session evidence](../REA-FIDELITY-AUDIT.md#first-session-builders-huts).
+The supplied version 19 mission table now establishes the [opening sequence](../CAMPAIGN-RULES.md#opening-missions).
 New villages follow 12 steps from Cannon placement through the Town Hall 2 upgrade. The coach
 checks the highlighted control again when the loading screen releases input.
 The earlier coach described below remains available to existing saves.
@@ -145,8 +145,8 @@ for this individual iteration. Commit: `Refine onboarding coach and target feedb
 All seven categories (All, Resources, Army, Defenses, Traps, Decorations and
 Treasure) were examined in a starter village and at Town Hall 18 with empty
 wallets. The catalog was checked against the local model and the retained
-[facility progression](FACILITY-PROGRESSION.md), [decoration](DECORATIONS.md),
-[merge](REA-FIDELITY-AUDIT.md) and [gem purchase](GEM-PURCHASES.md) evidence.
+[facility progression](../FACILITY-PROGRESSION.md), [decoration](../DECORATIONS.md),
+[merge](../REA-FIDELITY-AUDIT.md) and [gem purchase](../GEM-PURCHASES.md) evidence.
 The review covers the drawer header, Close, every card and its purchase or
 review control, category navigation, and the footer. Changes:
 
@@ -193,9 +193,9 @@ Commit: `Refine Shop catalog states and category navigation`.
 The full Army catalog was inspected in starter and Town Hall 18 villages,
 including completed facilities, maximum-size camps, a Super Potion, an active
 Super Troop boost, zero Dark Elixir and imported prepared units. The review
-uses [Army unlocks](ARMY-UNLOCKS.md), [facility upgrades](FACILITY-UPGRADES.md),
-[Super Troop boosts](SUPER-TROOP-BOOSTS.md), [spell progression](SPELL-PROGRESSION.md)
-and the retained [REA findings](REA-FIDELITY-AUDIT.md) as the source of the
+uses [Army unlocks](../ARMY-UNLOCKS.md), [facility upgrades](../FACILITY-UPGRADES.md),
+[Super Troop boosts](../SUPER-TROOP-BOOSTS.md), [spell progression](../SPELL-PROGRESSION.md)
+and the retained [REA findings](../REA-FIDELITY-AUDIT.md) as the source of the
 requirements. Elixir troops, Dark Elixir troops, Super Troops, siege machines and
 spells were checked separately, along with the combined catalog and all
 availability/search filters. Changes:
@@ -260,9 +260,9 @@ The contextual card was reviewed for all 50 supported home-village building
 kinds: producers, storages, the Town Hall, army facilities, defenses, traps,
 walls, merged defenses and late-game facilities. Requirements and quoted
 prices, durations, modes and limits were checked against the simulation and
-retained [facility progression](FACILITY-PROGRESSION.md),
-[Town Hall tiers](TOWNHALL-TIERS.md), [wall upgrades](WALL-UPGRADES.md) and
-[building presentation](BUILDING-PRESENTATION.md) evidence.
+retained [facility progression](../FACILITY-PROGRESSION.md),
+[Town Hall tiers](../TOWNHALL-TIERS.md), [wall upgrades](../WALL-UPGRADES.md) and
+[building presentation](../BUILDING-PRESENTATION.md) evidence.
 
 - The anchored building card now has bounded, wrapping action rows, a real
   44-pixel close control and safe-area-aware sizing. The baseline 844×390
@@ -322,12 +322,12 @@ Commit: `Refine selected building controls and upgrade states`.
 
 ### 06 — Obstacle and decoration context controls
 
-**APK follow-up.** The village now shares the [building action row](../reference/hud/README.md#selected-building-actions) for buildings, decorations and obstacles. The editor keeps its anchored controls. Stash, Shovel use and removal of a movable obstacle open separate confirmation dialogs. The notes below describe the earlier layout. Current screenshots are in `output/menu-evidence/object-menu-19/`.
+**APK follow-up.** The village now shares the [building action row](../../reference/hud/README.md#selected-building-actions) for buildings, decorations and obstacles. The editor keeps its anchored controls. Stash, Shovel use and removal of a movable obstacle open separate confirmation dialogs. The notes below describe the earlier layout. Current screenshots are in `output/menu-evidence/object-menu-19/`.
 
 This pass covers the selection cards, active removal and stash confirmation
 for the obstacle and decoration catalogs, with requirements checked against
-retained REA findings, [obstacle behavior](OBSTACLES.md),
-[decoration behavior](DECORATIONS.md) and the live simulation.
+retained REA findings, [obstacle behavior](../OBSTACLES.md),
+[decoration behavior](../DECORATIONS.md) and the live simulation.
 
 - Obstacle cards describe the actual clearing price, duration, gem reward
   category, movement restriction and Shovel count. Removal does not claim
@@ -373,8 +373,8 @@ Commit: `Refine obstacle and decoration context controls`.
 Retained REA notes document Shop pickup, the Mortar preview, build grid and
 cancellation. This pass covers the local single-object placement controls for
 buildings, traps, walls, obstacles and decorations. Rules and costs come from
-the live simulation and retained [obstacle](OBSTACLES.md) and
-[decoration](DECORATIONS.md) data; the banner and feedback are authored UI.
+the live simulation and retained [obstacle](../OBSTACLES.md) and
+[decoration](../DECORATIONS.md) data; the banner and feedback are authored UI.
 Multi-wall row placement and the Edit toolbar have their own next iteration.
 
 - The command strip names the held object and its footprint, distinguishes a
@@ -423,8 +423,8 @@ Commit: `Refine placement previews and cancel feedback`.
 ### 08 — Edit village mode, wall rows and layout history
 
 This pass uses the retained REA placement observations, the actual editor
-model, [wall movement](WALL-MOVEMENT.md), [wall upgrades](WALL-UPGRADES.md)
-and [layout sharing](LAYOUT-SHARING.md) behavior. Native editor widget
+model, [wall movement](../WALL-MOVEMENT.md), [wall upgrades](../WALL-UPGRADES.md)
+and [layout sharing](../LAYOUT-SHARING.md) behavior. Native editor widget
 composition and wording are not established by that evidence.
 
 - The editor now has a persistent mode label and instruction at the top,
@@ -440,7 +440,7 @@ composition and wording are not established by that evidence.
   feedback on the first rejected tile. Escape cancels the held gesture and
   its later release without ending Edit. Save finishes the layout and returns
   focus to the village Edit button. Cancel opens the discard confirmation.
-  See [editor session recovery](../reference/hud/README.md#editor-previews).
+  See [editor session recovery](../../reference/hud/README.md#editor-previews).
 - A connected row has Info, Single wall, Other row and Move row controls
   together, with the alternate-row eligibility explained. Home row selection
   temporarily uses a dedicated camera strip and live Gold/Elixir/Gems balance
@@ -492,8 +492,8 @@ Commit: `Refine village editor and wall row controls`.
 ### 09 — Buildings list
 
 The directory is a local map-locator/accessibility surface. Retained REA
-catalog and [building presentation](BUILDING-PRESENTATION.md) evidence,
-[facility progression](FACILITY-PROGRESSION.md) and the simulation underpin
+catalog and [building presentation](../BUILDING-PRESENTATION.md) evidence,
+[facility progression](../FACILITY-PROGRESSION.md) and the simulation underpin
 building names, levels and eligibility; no native directory widget or wording
 has been established by the reference.
 
@@ -608,22 +608,22 @@ Commit: `Refine building details statistics and upgrade feedback`.
 
 #### Town Hall 19 follow-up
 
-The [detail sweep](../tests/browser/building-details-iteration.spec.ts) now
+The [detail sweep](../../tests/browser/building-details-iteration.spec.ts) now
 checks 587 building levels and 1,350 sheets across 54 families, five village
 states and five viewport sizes. With no upgrade or special job to compare,
 the table uses only the stat name and current value. On wide screens,
 the maximum-level bar stays below the stats when a mode selector is present.
-The [tower checks](../tests/browser/defenses19.spec.ts) exercise both modes
+The [tower checks](../../tests/browser/defenses19.spec.ts) exercise both modes
 of the Multi-Gear Tower and X-Bow and verify that the banner fits without
-scrolling at 1024 × 720. The [Firecracker check](../tests/browser/firecracker19.spec.ts)
+scrolling at 1024 × 720. The [Firecracker check](../../tests/browser/firecracker19.spec.ts)
 verifies both columns of fragment damage and the full upgrade button at that
 size. Wide panels place the price inside the upgrade button below the stats.
 The timer sits on its right and the builder count and eligibility message
-sit on its left. The [Spiky Tower test](../tests/browser/spiky-tower19.spec.ts)
+sit on its left. The [Spiky Tower test](../../tests/browser/spiky-tower19.spec.ts)
 checks the size and placement of those controls and both defense previews.
-The [Castle check](../tests/browser/army-buildings19.spec.ts) also checks that
+The [Castle check](../../tests/browser/army-buildings19.spec.ts) also checks that
 the empty practice panel fits below the level 15 stats and maximum-level bar.
-The [package notes](../reference/hud/README.md)
+The [package notes](../../reference/hud/README.md)
 distinguish source geometry from web controls.
 
 **Next:** 11 — Builders.
@@ -631,7 +631,7 @@ distinguish source geometry from web controls.
 
 ### 11 — Builders
 
-**APK follow-up.** The current [builder queue](BUILDER-MENU.md) uses the worker counter, anchored bubble, compact price rows, timers and Supercharge offers from the supplied package. Directory and hut shortcuts now follow the queue. The notes below describe the earlier page.
+**APK follow-up.** The current [builder queue](../BUILDER-MENU.md) uses the worker counter, anchored bubble, compact price rows, timers and Supercharge offers from the supplied package. Directory and hut shortcuts now follow the queue. The notes below describe the earlier page.
 
 The Builders page now starts with the actual workforce summary and quick
 routes to the building directory and Builder's Huts. The hut route discloses
@@ -1044,7 +1044,7 @@ single general availability message, but did not identify the player's actual
 inputs, distinguish structural and funding readiness, or preview the result.
 This pass uses the existing REA-derived `mergeInputs`, `mergeQuote`, model
 candidate selection, resource capacity, and defense-stat projections (see
-[Native defenses](NATIVE-DEFENSES.md#village-systems)) rather than a duplicated
+[Native defenses](../NATIVE-DEFENSES.md#village-systems)) rather than a duplicated
 set of recipes or prices.
 
 - Each required defense has its required level and geared/non-geared variant.
@@ -1090,7 +1090,7 @@ The baseline confirmation only rendered currently valid inputs, so 360 of the
 560 audited presentations lost the reviewed pair completely when a requirement
 changed. It also offered the same Start merge action whether the resources were
 available, could be added with gems, or could not fit in storage. This pass is
-based on the retained [merge mechanics](../reference/official-wiki/defenses/merge.md),
+based on the retained [merge mechanics](../../reference/official-wiki/defenses/merge.md),
 REA-derived recipes and the actual model's ordered candidate selection, currency,
 construction time, gem pricing and capacity. It does not reproduce an original
 client confirmation image or wording.
@@ -1146,7 +1146,7 @@ another hero. At the current Hall cap, non-King heroes incorrectly reported
 maximum hero level even when the next level had a locked Town Hall/Hall gate.
 The baseline also offered gem finishing with insufficient gems and clipped
 long cap and cancellation text on narrow phones. The pass uses the actual
-[Hero Hall client-derived gates](../reference/official-wiki/heroes-pets/hero-hall.md),
+[Hero Hall client-derived gates](../../reference/official-wiki/heroes-pets/hero-hall.md),
 hero levels and upgrade rows, model lineup, equipment/pet records and gem
 quotes instead of a separate UI progression table.
 
@@ -1204,8 +1204,8 @@ The baseline covered all 42 items, including nine ownership, cap and payment
 states for each. It allowed an Upgrade button at the current forge cap even
 though the model refused it. The long ability identifier rows were not usable
 player-facing information, and the wallet/catalog overflowed compact phones.
-The [equipment dossier](../reference/official-wiki/heroes-pets/hero-equipment.md),
-[Blacksmith data](BLACKSMITH.md), pinned items, abilities and spells, and the
+The [equipment dossier](../../reference/official-wiki/heroes-pets/hero-equipment.md),
+[Blacksmith data](../BLACKSMITH.md), pinned items, abilities and spells, and the
 existing model transactions supply the underlying item types, costs, levels,
 ability attributes and upgrade restrictions.
 
@@ -1265,7 +1265,7 @@ The original roster displayed all twelve pets, but gave only level text and
 bare hero names. During research the other pets lost their upgrade information;
 there was no clear report of which hero could actually deploy its pet, or which
 companion would be displaced by a new assignment. The pass uses the retained
-[Pet House dossier](../reference/official-wiki/heroes-pets/pet-house.md), native
+[Pet House dossier](../../reference/official-wiki/heroes-pets/pet-house.md), native
 pet rows and linked ability/spell attributes, and the model's actual research,
 lineup, boost and assignment rules.
 
@@ -1326,7 +1326,7 @@ The baseline covered all 113 milestone rows, but a fully reached track said
 not preview storage or inventory overflow, equipment rewards only named the
 hero, and an equipment quest omitted the model's fallback starting item.
 The track is server-configured and has no client table; the retained
-[Journey catalog](HEROES-JOURNEY.md), actual quest and claim model, hero
+[Journey catalog](../HEROES-JOURNEY.md), actual quest and claim model, hero
 progression and item/ore records are the source of the UI facts in this pass.
 
 - The fixed toolbar shows the total permanent hero levels against the final
@@ -1384,9 +1384,9 @@ The review covers the three implemented helpers, all 27 individual purchases,
 Town Hall and gem gates, maximum levels, ready/no-job, working, resting,
 recurring and stopped assignments, all construction/upgrade/research targets,
 and the six directions of resource conversion. The retained
-[Helper Hut catalog](../reference/helpers/README.md) and
-[helper mechanics](HELPERS.md), including the additive potion timing audit,
-provide the level, gate, cost, work and conversion inputs. The [Prospector](HELPERS.md#prospector) card now previews all ore pairs. Its active season flow uses a local fixture in tests.
+[Helper Hut catalog](../../reference/helpers/README.md) and
+[helper mechanics](../HELPERS.md), including the additive potion timing audit,
+provide the level, gate, cost, work and conversion inputs. The [Prospector](../HELPERS.md#prospector) card now previews all ore pairs. Its active season flow uses a local fixture in tests.
 
 - The locked, missing and constructing facility states have their actual
   Town Hall progression, Shop and Locate routes. A helper index shows the
@@ -1434,11 +1434,11 @@ Commit: `Refine Helper Hut assignments, level quotes and conversion receipts`.
 
 ### 26 — Crafting Station
 
-This pass uses the retained [Crafting Station evidence](CRAFTING-STATION.md):
+This pass uses the retained [Crafting Station evidence](../CRAFTING-STATION.md):
 all three defenses and their nine independent module tables, the pinned
 client's Town Hall and timing facts, actual damage/health/effect projections,
 visual tier thresholds and the existing station/builder model. The local
-one-module-at-a-time rule is unchanged. Modules now award [Sparky Stones](DECORATIONS.md#fancy-shop).
+one-module-at-a-time rule is unchanged. Modules now award [Sparky Stones](../DECORATIONS.md#fancy-shop).
 Rotating crafting phases remain unimplemented.
 
 - The fixed index shows the deployed defense, free builders and gem balance,
@@ -1489,7 +1489,7 @@ Commit: `Refine Crafting Station module quotes, upgrade reviews and timers`.
 
 ### 27 — Magic items
 
-The retained [Magic items catalog and rules](MAGIC-ITEMS.md) supply all 21
+The retained [Magic items catalog and rules](../MAGIC-ITEMS.md) supply all 21
 pinned-client item definitions, stack limits, sale values and boost effects.
 The local Mighty Morsel is retained as the 22nd inventory entry without an
 implemented effect. The inventory audit covers every entry empty, held,
@@ -1545,7 +1545,7 @@ Commit: `Refine Magic items inventory, live previews and item routes`.
 
 ### 28 — Weekly Deals
 
-The retained [Trader catalog and rules](TRADER.md) establish the nineteen
+The retained [Trader catalog and rules](../TRADER.md) establish the nineteen
 paid offer types, weekly quantities, bundle prices, the free Glowy Ore,
 Town Hall 6/8 gates and source-derived item/ore limits. The local Tuesday
 08:00 UTC rollover and week-seeded six-deal selection are unchanged; a live
@@ -1598,7 +1598,7 @@ Commit: `Refine Weekly Deals quotes, live restock and storage routes`.
 
 ### 29 — Epic Equipment
 
-The retained [Trader](TRADER.md) and [Blacksmith](BLACKSMITH.md) evidence
+The retained [Trader](../TRADER.md) and [Blacksmith](../BLACKSMITH.md) evidence
 establish the permanent 1,500-gem Epic unlock, all 18 playable Epic items,
 their six hero assignments, levels, ability rows, forge caps and equipment
 slots. This page is the local permanent catalogue, not the live server's
@@ -1649,7 +1649,7 @@ Commit: `Refine Epic Equipment catalogue, previews and purchase readiness`.
 
 ### 30 — Treasury
 
-The retained [Treasury and Star Bonus data](TREASURY.md) supply the eighteen
+The retained [Treasury and Star Bonus data](../TREASURY.md) supply the eighteen
 Town Hall capacity rows, separate bank and storage balances, the fourfold
 Town Hall boost, collection and banking rules. Clan Castle level does not
 change the local capacity; Clan Perks and clan-only payouts are not implemented.
@@ -1702,7 +1702,7 @@ Commit: `Refine Treasury transfer previews, receipts and bonus navigation`.
 
 ### 31 — Treasure purchase confirmation
 
-The retained [Gem purchases](GEM-PURCHASES.md) and gem-cost catalog determine
+The retained [Gem purchases](../GEM-PURCHASES.md) and gem-cost catalog determine
 all nine packs, the fixed 10%/50% shares, remaining-room fill pack, storage
 limits and piecewise gem prices. The review keeps the selected pack identity
 and the amount/price the player actually reviewed.
@@ -1753,7 +1753,7 @@ Commit: `Refine Treasure confirmation quotes, stale review and Shop return`.
 
 ### 32 — Resource shortfall confirmation
 
-The retained [Gem purchases data](GEM-PURCHASES.md) supplies the three
+The retained [Gem purchases data](../GEM-PURCHASES.md) supplies the three
 resource price curves, storage rule and the existing shortfall prompt. The
 same offer serves all fifteen existing model routes: Shop building and
 decoration placement, obstacle clearing, building and wall upgrades, gear-up,
@@ -1812,8 +1812,8 @@ Commit: `Refine resource shortfall review and transactional eligibility`.
 
 ### 33 — Achievements / Star Bonus
 
-The retained [Achievements catalog](ACHIEVEMENTS.md) and
-[Treasury/Star Bonus rules](TREASURY.md) supply the 36 supported Home Village
+The retained [Achievements catalog](../ACHIEVEMENTS.md) and
+[Treasury/Star Bonus rules](../TREASURY.md) supply the 36 supported Home Village
 achievements (104 reward tiers), 15 unavailable online-system achievements,
 23 league reward tables, five-star requirement, cooldown, stacking, and
 Town Hall boost timing. The existing profile and reward-screen representation
@@ -1874,7 +1874,7 @@ Commit: `Refine achievement claims and live Star Bonus reward review`.
 
 ### 34 — Starter Pass
 
-The retained [Starter Challenges data](STARTER-CHALLENGES.md) supplies the
+The retained [Starter Challenges data](../STARTER-CHALLENGES.md) supplies the
 60 tasks across Town Halls 2–6, 26 reward tiers, 5,000-point final reward
 threshold and automatic final grant when Town Hall 7 finishes. Five tasks
 requiring an unavailable system are distinguished from the 55 supported tasks
@@ -1934,8 +1934,8 @@ Commit: `Refine Starter Pass reward track, challenge navigation and final grant`
 
 ### 35 — Campaign
 
-The retained [Campaign rules](CAMPAIGN-RULES.md), [Practice data](PRACTICE-MODE.md)
-and local [Ladder rules](LADDER.md) supply all 154 shipped stages: 90 Goblin
+The retained [Campaign rules](../CAMPAIGN-RULES.md), [Practice data](../PRACTICE-MODE.md)
+and local [Ladder rules](../LADDER.md) supply all 154 shipped stages: 90 Goblin
 villages, 17 provided-army Practice lessons (including four appended after
 the forged tail), and 47 authored fan-made raids. The existing order, path
 prerequisites, stars, finite loot and battle rules are unchanged.
@@ -1994,7 +1994,7 @@ Commit: `Refine Campaign stage navigation, mode clarity and stable rows`.
 
 ### 36 — Scout village preview
 
-The [Campaign rules](CAMPAIGN-RULES.md#scout-review) and retained stage and
+The [Campaign rules](../CAMPAIGN-RULES.md#scout-review) and retained stage and
 Practice records support every one of the 154 shipped villages and lessons.
 The scout preview now distinguishes the actual stage, mode, stars, gate,
 remaining loot and readiness before an attack. Its enlarged layout and
@@ -2049,8 +2049,8 @@ Commit: `Refine Scout preview, loot room and stage-specific actions`.
 
 ### 37 — Practice siege cargo
 
-The [local cargo rules](CAMPAIGN-RULES.md#local-practice-siege-cargo),
-[retained Clan Castle table](../reference/official-wiki/spells-siege-super/clan-castle.md)
+The [local cargo rules](../CAMPAIGN-RULES.md#local-practice-siege-cargo),
+[retained Clan Castle table](../../reference/official-wiki/spells-siege-super/clan-castle.md)
 and shipping siege-cargo validator supply the capacity and availability
 semantics. All 14 Castle levels (10–55 troop housing), all 32 regular troop
 types, their current research levels, housing costs and all applicable
@@ -2104,7 +2104,7 @@ Commit: `Refine Practice siege cargo validation, controls and responsive review`
 
 ### 38 — Battle scouting HUD
 
-The [battle scouting rules](CAMPAIGN-RULES.md#battlefield-scouting-hud),
+The [battle scouting rules](../CAMPAIGN-RULES.md#battlefield-scouting-hud),
 retained campaign and Practice data, and actual battle-entry model provide
 all 154 opponents, the six local mode distinctions, finite resource
 snapshots, timer behavior and visible-defense ranges. The pre-commit HUD
@@ -2168,7 +2168,7 @@ Commit: `Refine battle scouting HUD, inspection and phase-safe controls`.
 
 ### 39 — Live battle / deployment HUD
 
-The [live battle rules](CAMPAIGN-RULES.md#live-battle-hud), retained roster
+The [live battle rules](../CAMPAIGN-RULES.md#live-battle-hud), retained roster
 and campaign/Practice data, and actual settlement model supply all 154
 encounters, 57 troop/siege/super types, 18 spells, recalled split cards,
 six hero kinds and battle-mode states. The Surrender confirmation and
@@ -2235,7 +2235,7 @@ Commit: `Refine live battle HUD, deployment cards and actionable hero state`.
 
 ### 40 — Surrender confirmation
 
-The [campaign settlement rules](CAMPAIGN-RULES.md#surrender-review), retained
+The [campaign settlement rules](../CAMPAIGN-RULES.md#surrender-review), retained
 campaign and supplied-army lesson data, and the existing REA web audit
 underpin this review. It covers the confirmed combat phase on Campaign,
 fan-made raids, provided-army lessons, own-village/cargo practice and
@@ -2301,8 +2301,8 @@ Commit: `Refine Surrender review, live settlement and cancellation safety`.
 
 ### 41 — Battle results
 
-The [REA result findings](REA-FIDELITY-AUDIT.md#results-and-army-spell-details),
-retained campaign/lesson data, [finite-loot and settlement rules](CAMPAIGN-RULES.md#battle-result-receipt)
+The [REA result findings](../REA-FIDELITY-AUDIT.md#results-and-army-spell-details),
+retained campaign/lesson data, [finite-loot and settlement rules](../CAMPAIGN-RULES.md#battle-result-receipt)
 and existing replay, league and experience models guide this screen.
 The result-specific original-client frames and action order remain
 unverified; the web's result receipt and responsive action arrangement
@@ -2373,8 +2373,8 @@ Commit: `Refine Battle results, settled reward receipts and phase-safe actions`.
 
 ### 42 — Battle Log
 
-The [REA retained record/replay findings](REA-FIDELITY-AUDIT.md), actual
-[history and recording rules](REPLAYS.md#battle-log-receipts-and-archived-cargo),
+The [REA retained record/replay findings](../REA-FIDELITY-AUDIT.md), actual
+[history and recording rules](../REPLAYS.md#battle-log-receipts-and-archived-cargo),
 and the shipped model cover the 20-result history, up to five recent
 recordings, all 154 current campaign encounters and twelve legacy valley
 encounters.
@@ -2440,8 +2440,8 @@ Commit: `Refine Battle Log records, archived cargo and retry navigation`.
 
 ### 43 — Replay transport
 
-The [REA recorded-battle findings](REA-FIDELITY-AUDIT.md), retained
-battle/roster data and [replay transport rules](REPLAYS.md#replay-transport-and-recorded-context)
+The [REA recorded-battle findings](../REA-FIDELITY-AUDIT.md), retained
+battle/roster data and [replay transport rules](../REPLAYS.md#replay-transport-and-recorded-context)
 cover local and shared playback, the introductory Goblin raid, all 154
 current campaign layouts, available legacy recordings, and practice,
 cargo, supplied-army, fan-made and Ladder replay states.
@@ -2507,13 +2507,13 @@ Commit: `Refine replay transport, recorded context and seek-safe controls`.
 
 ### 44 — Saved layouts
 
-The retained [layout-sharing notes](LAYOUT-SHARING.md) establish the copy-link
+The retained [layout-sharing notes](../LAYOUT-SHARING.md) establish the copy-link
 workflow and the difference between a stored arrangement and the active village.
-The [package controls](../reference/hud/README.md#saved-layouts) supply
+The [package controls](../../reference/hud/README.md#saved-layouts) supply
 the selector, action faces and status indicators. The web game adds three
 local slots, placement fitting and local backup recovery. Named edits now
 save to the selected slot. An inactive slot with unplaced buildings supports
-[Finish later](../reference/hud/README.md#named-edits-and-unfinished-layouts).
+[Finish later](../../reference/hud/README.md#named-edits-and-unfinished-layouts).
 
 - Each slot now names its saved/empty/older/needs-attention state, the exact
   building count, and the consequence of Save current, Overwrite, Undo
@@ -2554,7 +2554,7 @@ Commit: `Refine saved layout slots, fit previews and safe sharing`.
 
 ### 45 — Settings
 
-The [REA audit](REA-FIDELITY-AUDIT.md) verifies the retained Settings launcher
+The [REA audit](../REA-FIDELITY-AUDIT.md) verifies the retained Settings launcher
 and the audio preference behavior. Settings ordering, browser-only features,
 local backup controls and responsive presentation remain authored.
 
@@ -2644,8 +2644,8 @@ Commit: `Refine village backup comparison and guarded restore review`.
 
 ### 47 — How to play
 
-Reviewed the guide against the retained [Campaign rules](CAMPAIGN-RULES.md),
-[Practice Mode](PRACTICE-MODE.md), [layout sharing](LAYOUT-SHARING.md) and
+Reviewed the guide against the retained [Campaign rules](../CAMPAIGN-RULES.md),
+[Practice Mode](../PRACTICE-MODE.md), [layout sharing](../LAYOUT-SHARING.md) and
 current village and input code. The previous guide blended supplied-army
 lessons with timed practice and described a fixed eight-hour collector limit
 that the model no longer implements.
