@@ -76,7 +76,8 @@
     .worker-counter {
       --worker-size: 80px;
       &:has(.researcher-count) {
-        --worker-size: clamp(46px, calc((100vw - 230px) / 2), 80px);
+        /* The wallet (168px), the edge, the help button and three 4px gaps take the rest. */
+        --worker-size: clamp(46px, calc((100vw - 236px) / 2), 80px);
       }
     }
     [data-action='help'] {

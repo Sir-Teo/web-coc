@@ -71,7 +71,7 @@ test('camp sheets load once per occupied kind and keep their authored ground poi
     expect(pose.width).toBeCloseTo(row.span * 1.2);
     expect(pose.origin).toBeCloseTo(row.origin, 5);
     expect(pose.frame).toBe(row.walkFrames);
-    expect(pose.imageWidth).toBe((row.walkFrames + 1) * metrics.cell);
+    expect(pose.imageWidth).toBe((row.walkFrames + 1) * row.cell);
   }
 });
 

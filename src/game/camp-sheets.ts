@@ -2,7 +2,6 @@ import metrics from '../../reference/troops/camp-metrics-19.json' with { type: '
 import type { TroopKind } from './data';
 import { TROOP_CLIP_SCALE } from './troop-art';
 
-export const CAMP_FRAMES = { frameWidth: metrics.cell, frameHeight: metrics.cell };
 type SheetName = keyof typeof metrics.troops;
 
 function makeSheet(name: SheetName) {
@@ -10,6 +9,8 @@ function makeSheet(name: SheetName) {
   return {
     key: `camp-${row.texture}-walk`,
     url: `/assets/camp-troops/${row.texture}.webp`,
+    /** Larger troops have larger cells, so that all are equally sharp in the village. */
+    frames: { frameWidth: row.cell, frameHeight: row.cell },
     size: row.span * TROOP_CLIP_SCALE,
     origin: row.origin,
     top: row.body.top * TROOP_CLIP_SCALE,

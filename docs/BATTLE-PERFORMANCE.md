@@ -47,7 +47,7 @@ Three controls react to load. None of them changes the simulation.
 | Control                               | What it changes                                                                                                                                                              |
 | ------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `RenderDetail` (`render-detail.ts`)   | How often troops and buildings resample their animation, and how many trails and Inferno sparks are drawn. It steps up at 260 and 440 units, or under sustained slow frames. |
-| `RenderQuality` (`render-quality.ts`) | Canvas density, down to 0.5 pixels per CSS pixel. Text stays sharp. See [display density](DISPLAY-DENSITY.md).                                                               |
+| `RenderQuality` (`render-quality.ts`) | Canvas density, down to 0.5 pixels per CSS pixel, where that shortens frames. Text stays sharp. See [display density](DISPLAY-DENSITY.md).                                                               |
 | `FramePacing` (`frame-pacing.ts`)     | The frame cap: 30 FPS for an idle village or battery saver, 15 behind a dialog.                                                                                              |
 
 The first two judge a frame against the current cap, so a capped frame never counts as slow.

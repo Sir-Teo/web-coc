@@ -10,6 +10,12 @@ Canvas multisampling is disabled (`render.antialiasGL: false`); linear texture f
 
 `RenderQuality` lowers canvas density after sustained slow frames, including on 1× displays, down to 0.5 physical pixels per CSS pixel. Only the game canvas changes; DOM text and controls keep native resolution. Steps are 0.25 of target density with a five-second settling period, and recovery requires 15 seconds of headroom. Loading, pauses, held pointers and gaps over three seconds reset the measurement. Slower regular frames still count, so a renderer below 1 FPS can recover. Deliberate frame caps set the pace against which pressure is measured.
 
+Sharpness is given up only where that buys speed:
+
+- After a reduction, the next two-second window is compared with the one before it. If frames are less than 10% shorter and the game's own code fills over 70% of them, the CPU sets the pace and fewer pixels cannot help, so the reduction is undone. The next attempt waits 30 seconds, then up to four minutes. If the CPU share falls in the meantime, the GPU has become the limit and density drops at once.
+- When a step up brings the pressure back, the next one waits twice as long, up to four minutes. A device between two densities used to switch between them every 20 seconds or so. A step up that lasts 20 seconds restores the 15-second wait.
+- A battle's density stays in the battle. Going home restores the density the village had; it used to stay blurred for up to a minute after a heavy raid.
+
 ## Battery saver
 
 Settings → Battery saver (`settings.batterySaver`, absent means off) caps canvas density at 2× and play at 30 FPS. A 3× phone then draws 4/9 of its native pixels per frame, and half as many frames. `VillageScene.updateIdleRate` applies both. The frame cap goes through the same Phaser limit as the idle cap, and idle still drops to 30 or 15 FPS. `setMaxDensity` in `display.ts` sets the density ceiling outside the game step, then restarts adaptive density at full scale under the new ceiling. Turning the saver off restores native density and uncapped play at once. The setting never enters simulation or replays. `tests/browser/battery-saver.spec.ts` checks the switch, the 2× buffer at 3×, the cap during a raid, and the restore. `tests/battery-saver.test.ts` checks the save field. Battery and heat savings on physical phones have not been measured.

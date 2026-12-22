@@ -87,18 +87,23 @@ test('camp Barbarians use the new atlas and rest on a fixed frame with reduced m
   // against the shipping atlas rather than relying on the image's source URL.
   expect(
     await page.evaluate(async () => {
+      const loaded = window.__game.scene.textures
+        .get('camp-swordsman-walk')
+        .getSourceImage() as HTMLImageElement;
       const canvas = document.createElement('canvas');
-      canvas.width = 480;
-      canvas.height = 96;
+      const { width, height } = Object.assign(canvas, {
+        width: loaded.width,
+        height: loaded.height,
+      });
       const ctx = canvas.getContext('2d')!;
-      ctx.drawImage(window.__game.scene.textures.get('camp-swordsman-walk').getSourceImage(), 0, 0);
-      const actual = ctx.getImageData(0, 0, 480, 96).data;
+      ctx.drawImage(loaded, 0, 0);
+      const actual = ctx.getImageData(0, 0, width, height).data;
       const image = new Image();
       image.src = '/assets/camp-troops/swordsman.webp';
       await image.decode();
-      ctx.clearRect(0, 0, 480, 96);
+      ctx.clearRect(0, 0, width, height);
       ctx.drawImage(image, 0, 0);
-      const expected = ctx.getImageData(0, 0, 480, 96).data;
+      const expected = ctx.getImageData(0, 0, width, height).data;
       return actual.length === expected.length && actual.every((v, i) => v === expected[i]);
     }),
   ).toBe(true);

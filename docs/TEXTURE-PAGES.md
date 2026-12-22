@@ -147,16 +147,11 @@ The build removes a paged pack's original atlases from `dist` unless a built fil
 
 ## Smaller pages for phones
 
-A phone opens at 0.6 to 0.7 CSS pixels per world pixel and draws at most two canvas pixels per CSS pixel, so it sampled large troop pages below their resolution while holding all of it in memory. `scripts/phone-pages.mjs` runs after the WebP step and writes a copy at 75% of the width and height for every troop page that takes 4 MiB or more of texture memory and has at least 1.35 texels per world pixel. The pack names the copy in the page's `phone` field. `runtimeBudget.phonePages` selects it on touch devices whose shorter screen side is under 600 CSS pixels; tablets and desktops keep the full pages. Texture coordinates are fractions of a page, so geometry is unchanged.
+A phone opens at 0.6 to 0.7 CSS pixels per world pixel and draws at most two canvas pixels per CSS pixel, so it sampled large troop pages below their resolution while holding all of it in memory. `scripts/phone-pages.mjs` runs after the WebP step and writes a smaller copy of each troop page that takes 4 MiB or more of texture memory. Each copy keeps at least 1.25 texels per world pixel, about what the opening view draws, and is between 75% and 90% of the page's width and height. A page that would have to stay above 90% keeps its one size. The pack names the copy in the page's `phone` field. `runtimeBudget.phonePages` selects it on touch devices whose shorter screen side is under 600 CSS pixels; tablets and desktops keep the full pages. Texture coordinates are fractions of a page, so geometry is unchanged.
 
-The copies are WebP at quality 92 with exact-quality alpha. A linear kernel keeps resampling inside the two-texel border around each shape.
+The first version shrank every page to 75% with a linear kernel. That left 88 of its 107 pages with fewer texels than the opening view draws, and the kernel softened them further. Rendered at that view, four sampled troops kept 77–86% of their edge contrast. At 85% of the size with the cubic kernel they keep 89–94% and are 3 to 5 dB closer to the full page.
 
-| 107 pages                                       |    Full | Phone copy |
-| ----------------------------------------------- | ------: | ---------: |
-| Download, all pages                             |  213 MB |      79 MB |
-| Texture memory, top level of eight large troops | 240 MiB |    138 MiB |
-
-Seven of those eight troops were compared on a 390×844 screen (the Super Yeti did not draw in either capture). The pictures differ by 44.7 dB at the opening zoom, where no difference is visible, and by 37.5 dB at full zoom, where the copies are slightly softer.
+A build now writes 104 copies (89.8 MB; the full pages are 208 MB). Together they hold 69% of the full pages' texels, where a flat 75% scale held 56%: a phone pays about a quarter more texture memory for these pages than it did with the first version, and still a third less than with the full ones.
 
 GPU-compressed formats were not used. They would add hundreds of megabytes to a site limited to about 1 GB, and color bakes read the pages' pixels, which a compressed texture does not offer. The dev server has no phone copies; it draws the full pages.
 

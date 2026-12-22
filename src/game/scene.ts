@@ -267,7 +267,7 @@ import { ResourceFlights } from '../ui/resource-flight';
 import { CombatEffects } from './combat-effects';
 import { projectileEffect } from './projectiles';
 import { unitPose } from './unit-pose';
-import { campSheet, unitSheet, CAMP_FRAMES, type CampSheet } from './camp-sheets';
+import { campSheet, unitSheet, type CampSheet } from './camp-sheets';
 import { troopArt } from './troop-art';
 import { heroPortraitLayout, heroRise, KING_ART, KING_DIRECTIONS, kingAtlas, kingTexture, kingPose } from './king-art';
 import { campPlan, campPose, type CampActor } from './camp-presentation';
@@ -769,9 +769,12 @@ export class VillageScene extends Phaser.Scene {
   /** Presentation detail level for this frame (see RenderDetail); the simulation ignores it. */
   detailLevel = 0;
   private detailGovernor = new RenderDetail();
-  /** CPU time of the previous frame's step and render submission, from the game loop events. */
   private frameStartedAt = NaN;
-  private lastBusyMs = NaN;
+  /**
+   * CPU time of the previous frame's step and render submission, from the game loop events.
+   * Both adaptive controls read it.
+   */
+  lastBusyMs = NaN;
   private pinch?: {
     first: Phaser.Input.Pointer;
     second: Phaser.Input.Pointer;
@@ -3850,7 +3853,7 @@ export class VillageScene extends Phaser.Scene {
       if (scouting?.nativeHeroes?.length || scouting?.hero) heroBarReady(this.deferredArt);
       if (scouting) for (const kind of armyBodies(scouting.remaining)) {
         const sheet = unitSheet(kind, scouting.troopLevels?.[kind as TroopKind] ?? 1);
-        if (sheet) this.deferredArt.has(sheet.key, sheet.url, CAMP_FRAMES);
+        if (sheet) this.deferredArt.has(sheet.key, sheet.url, sheet.frames);
       }
       this.troopNativePresentation.clear();
       this.heroNativePresentation.clear();
@@ -4631,7 +4634,7 @@ export class VillageScene extends Phaser.Scene {
     // One request per kind, including retries. Keep the old pose until the new one decodes.
     if (this.pendingCampSheets.size) {
       for (const [kind, next] of this.pendingCampSheets) {
-        if (!this.deferredArt.has(next.key, next.url, CAMP_FRAMES)) continue;
+        if (!this.deferredArt.has(next.key, next.url, next.frames)) continue;
         this.campSheets.set(kind, next);
         this.pendingCampSheets.delete(kind);
       }
@@ -6647,7 +6650,7 @@ export class VillageScene extends Phaser.Scene {
         im = undefined;
       }
       if (!im) {
-        const hasWalk = sheet && this.deferredArt.has(sheet.key, sheet.url, CAMP_FRAMES);
+        const hasWalk = sheet && this.deferredArt.has(sheet.key, sheet.url, sheet.frames);
         // Legacy battles animate the procedural King; native heroes fall back to their own
         // roster portrait until (and unless) the baked atlas arrives.
         const legacyKing = !!u.hero && !!battle.hero;
@@ -6751,7 +6754,7 @@ export class VillageScene extends Phaser.Scene {
       // Fallback sprites are invisible by design; a ground marker stands in (after the
       // native pass, only if no mesh drew the unit).
       // A walk sheet that arrived after the unit was made replaces its stand-in.
-      if (sheet && imData?.isFallback && this.deferredArt.has(sheet.key, sheet.url, CAMP_FRAMES))
+      if (sheet && imData?.isFallback && this.deferredArt.has(sheet.key, sheet.url, sheet.frames))
         im.setTexture(sheet.key, sheet.idleFrame)
           .setDisplaySize(width, width)
           .setData('isFallback', false);
@@ -6987,7 +6990,7 @@ export class VillageScene extends Phaser.Scene {
         let sprite = this.defenderSprites.get(d.id);
         const sheet = campSheet(d.kind, 'level' in d ? d.level : 1);
         if (d.hp <= 0 || battle.elapsed < d.spawnedAt ||
-            !this.deferredArt.has(sheet.key, sheet.url, CAMP_FRAMES)) {
+            !this.deferredArt.has(sheet.key, sheet.url, sheet.frames)) {
           sprite?.setVisible(false);
           continue;
         }

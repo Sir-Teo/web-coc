@@ -4,8 +4,8 @@
  * A troop's page keeps enough texels for a large desktop camera. A phone opens at 0.6–0.7 CSS
  * pixels per world pixel and draws at most two canvas pixels per CSS pixel, so it samples these
  * pages below their resolution while paying for all of it: a 4096×4096 page is 64 MiB of texture
- * memory. This writes a copy at three quarters of the size, 56% of the memory, for each large
- * page a phone shrinks at that zoom, and names it in the pack:
+ * memory. This writes a smaller copy, between 75% and 90% of the size, for each large page a phone
+ * shrinks at that zoom, and names it in the pack:
  *
  *   "0": { "path": "…/chr_yeti-2.webp", "phone": "…/chr_yeti-2.phone.webp", … }
  *
@@ -27,14 +27,22 @@ import { createWebpCache } from './webp-cache.mjs';
 const { pixelsPerSourceUnit } = JSON.parse(
   await fs.readFile(new URL('../src/game/world-scale.json', import.meta.url), 'utf8'),
 );
-const SCALE = 0.75;
 /** Below this the second file is not worth deploying. */
 const MIN_BYTES = 4 << 20;
 /**
- * Texels per world pixel a page needs. The opening view of a 390 to 430 pixel wide phone draws
- * 1.2 to 1.33 canvas pixels per world pixel, so a page at this density has texels to spare.
+ * Texels per world pixel a copy keeps. The opening view of a 390 to 430 pixel wide phone draws
+ * 1.2 to 1.33 canvas pixels per world pixel; with fewer texels than that, troops look soft.
  */
-const MIN_DENSITY = 1.35;
+const PHONE_DENSITY = 1.25;
+/** Three quarters is 56% of the memory. Above nine tenths too little is saved for a second file. */
+const MIN_SCALE = 0.75;
+const MAX_SCALE = 0.9;
+/**
+ * A linear kernel costs a troop up to a quarter of its edge contrast. This one reaches a little past
+ * the two-texel border around each packed shape: on four sampled packs it moved at most 0.1% of the
+ * texels near an edge by more than 4 levels, and none by more than 13.
+ */
+const KERNEL = 'cubic';
 /** Lossless copies of resampled art are nearly as large as the full pages; alpha stays exact. */
 const WEBP = { quality: 92, alphaQuality: 100, smartSubsample: true, effort: 5 };
 
@@ -94,15 +102,20 @@ export function pageDensities(pack) {
   return medians;
 }
 
-/** The pages of a pack that a phone shrinks and that are large enough to matter. */
+/** How much a page of this density shrinks for a phone, or undefined when it keeps its size. */
+export function phoneScale(density) {
+  const scale = Math.max(MIN_SCALE, PHONE_DENSITY / density);
+  return scale <= MAX_SCALE ? scale : undefined;
+}
+
+/** The pages of a pack that a phone shrinks and that are large enough to matter, with their scales. */
 export function phonePages(pack) {
   const densities = pageDensities(pack);
   return Object.values(pack.scenes)
     .flatMap((graph) => Object.values(graph.textures))
-    .filter(
-      (page) =>
-        page.width * page.height * 4 >= MIN_BYTES && (densities.get(page.path) ?? 0) >= MIN_DENSITY,
-    );
+    .filter((page) => page.width * page.height * 4 >= MIN_BYTES)
+    .map((page) => ({ page, scale: phoneScale(densities.get(page.path) ?? 0) }))
+    .filter(({ scale }) => scale);
 }
 
 async function main(dist) {
@@ -114,44 +127,48 @@ async function main(dist) {
   /** Shared pages are written once. */
   const jobs = new Map();
   let bytes = 0,
-    saved = 0;
+    saved = 0,
+    texels = 0,
+    fullTexels = 0;
   for (const file of packs) {
     const pack = JSON.parse(await fs.readFile(file, 'utf8'));
     const pages = phonePages(pack);
     if (!pages.length) continue;
-    for (const page of pages) {
+    for (const { page, scale } of pages) {
       page.phone = page.path.replace(/\.webp$/, '.phone.webp');
-      jobs.set(page.path, page);
+      // Packs that draw one page at different sizes need the sharper copy.
+      jobs.set(page.path, { page, scale: Math.max(scale, jobs.get(page.path)?.scale ?? 0) });
     }
     await fs.writeFile(file, JSON.stringify(pack));
   }
   const queue = [...jobs.values()];
   await Promise.all(
     Array.from({ length: Math.min(availableParallelism(), 4) }, async () => {
-      for (let page = queue.pop(); page; page = queue.pop()) {
+      for (let job = queue.pop(); job; job = queue.pop()) {
+        const { page } = job;
+        const width = Math.round(page.width * job.scale);
+        const height = Math.round(page.height * job.scale);
         const source = await fs.readFile(path.join(dist, page.path));
         const hash = createHash('sha1')
-          .update(JSON.stringify(['phone', SCALE, WEBP]))
+          .update(JSON.stringify(['phone', KERNEL, width, height, WEBP]))
           .update(source)
           .digest('hex');
         const small = await cached(hash, () =>
-          // A linear kernel stays within the two-texel border around each packed shape.
           sharp(source)
-            .resize(Math.round(page.width * SCALE), Math.round(page.height * SCALE), {
-              fit: 'fill',
-              kernel: 'linear',
-            })
+            .resize(width, height, { fit: 'fill', kernel: KERNEL })
             .webp(WEBP)
             .toBuffer(),
         );
         await fs.writeFile(path.join(dist, page.phone), small);
         bytes += small.length;
+        texels += width * height;
+        fullTexels += page.width * page.height;
         saved += source.length - small.length;
       }
     }),
   );
   console.log(
-    `Phone pages: ${jobs.size} troop pages at ${SCALE * 100}% (${(bytes / 1e6).toFixed(1)} MB, ` +
+    `Phone pages: ${jobs.size} troop pages with ${Math.round((texels / fullTexels) * 100)}% of the texels (${(bytes / 1e6).toFixed(1)} MB, ` +
       `${(saved / 1e6).toFixed(1)} MB less for a phone to download)`,
   );
 }

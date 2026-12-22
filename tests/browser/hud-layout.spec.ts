@@ -489,3 +489,26 @@ test('compact Settings opens at its center with all four resources visible', asy
   await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
   await expect(page.getByRole('dialog', { name: 'Settings' })).toBeVisible();
 });
+
+test('the status row keeps a gutter before the wallet on every portrait phone', async ({ page }) => {
+  await boot(page);
+  await useDevelopedVillage(page);
+  for (const width of [320, 344, 360, 375, 390, 393, 412, 430]) {
+    await page.setViewportSize({ width, height: 844 });
+    const gaps = await page.evaluate(() => {
+      const rect = (s: string) => document.querySelector(s)!.getBoundingClientRect();
+      const wallet = Math.min(
+        ...[...document.querySelectorAll('#hud .resource-bar')].map(
+          (bar) => bar.getBoundingClientRect().left,
+        ),
+      );
+      const [research, workers, help] = [
+        '#hud .researcher-count',
+        '#hud .worker-count',
+        '#hud [data-action="help"]',
+      ].map(rect);
+      return [workers.left - research.right, help.left - workers.right, wallet - help.right];
+    });
+    for (const gap of gaps) expect(gap, `${width}px: ${gaps}`).toBeGreaterThanOrEqual(3.9);
+  }
+});

@@ -2,22 +2,16 @@
 """Bake four walk phases and a resting pose for each distinct camp troop tier."""
 import argparse
 from concurrent.futures import ProcessPoolExecutor
-from io import BytesIO
 import json
 import runpy
 from zipfile import ZipFile
 
-import numpy as np
-from PIL import Image
 from native_art.bundle import ROOT, digest
-from native_art.hud import coordinates
-from native_art.multiply_scene import compose, nodes
+from native_art.camp_sheet import bake, bounds, cell_for
 from native_art.scene_graph import graph_for
 from native_art.sc6 import require
 from native_art.source_csv import animation_blocks, decoded_rows, inherited_levels, records
 from native_art.village_source import VillageSource
-
-CELL = 96
 
 
 def sample(source, event, count):
@@ -38,41 +32,12 @@ def sample(source, event, count):
     return poses, dict(scene=path, export=name, scale=scale, frames=frames, length=length, fps=clip['fps'])
 
 
-def sheet(source, events):
+def tier(source, events):
+    """The poses of one tier: up to four phases of the walk, then the resting pose."""
     walk, motion = sample(source, next(e for e in events if e['Name'] == 'walk'), 4)
     idle, rest = sample(source, next(e for e in events if e['Name'] == 'idle'), 1)
-    poses = walk + idle
-    # One transform for every pose. Keep the original ground point and airborne offset.
-    points = np.concatenate([np.array(coordinates(nodes(g, root, f, np.eye(3)))) * scale
-                             for g, root, f, scale, _ in poses])
-    top, bottom = points[:, 1].min(), points[:, 1].max()
-    width = max(2 * np.abs(points[:, 0]).max(), bottom - top)
-    zoom = (CELL - 4) / width
-    ground = (CELL - (top + bottom) * zoom) / 2
-    atlas = Image.new('RGBA', (CELL * len(poses), CELL))
-    for i, (graph, root, frame, scale, textures) in enumerate(poses):
-        matrix = np.array([[zoom * scale, 0, CELL / 2], [0, zoom * scale, ground], [0, 0, 1]])
-        rgba = compose(nodes(graph, root, frame, matrix), textures, CELL)
-        alpha = rgba[:, :, 3:]
-        rgb = np.divide(rgba[:, :, :3], alpha, out=np.zeros_like(rgba[:, :, :3]), where=alpha > 0)
-        pixels = np.round(np.clip(np.concatenate([rgb, alpha], axis=2), 0, 1) * 255).astype('uint8')
-        image = Image.fromarray(pixels)
-        require(image.getbbox(), 'Empty pose')
-        atlas.paste(image, (i * CELL, 0))
-    # Measure opaque idle pixels in source space. Transparent padding and the
-    # translucent ground shadow must not pull airborne impact points downward.
-    alpha = np.array(image.getchannel('A'))
-    ys, xs = np.where(alpha >= 240)
-    require(len(xs) > 0, 'No solid body in ' + rest['export'])
-    crown = (ground - ys.min()) / zoom
-    sole = (ground - ys.max() - 1) / zoom
-    body = dict(top=round(float(crown), 3), bottom=round(float(sole), 3),
-                width=round(float(xs.max() - xs.min() + 1) / zoom, 3))
-    output = BytesIO()
-    atlas.save(output, 'WEBP', quality=90, method=6)
-    metrics = dict(body=body, walkFrames=len(walk), span=round(CELL / zoom, 3), origin=round(ground / CELL, 5),
-                   frameMs=round(250 * motion['length'] / motion['fps'], 2))
-    return output.getvalue(), metrics, dict(walk=motion, idle=rest)
+    art = tuple((m['scene'], m['export'], tuple(m['frames'])) for m in (motion, rest))
+    return walk + idle, motion, rest, (*art, round(rest['scale'] / motion['scale'], 6))
 
 
 def render_family(job):
@@ -80,12 +45,19 @@ def render_family(job):
     result = []
     with ZipFile(archive) as apk:
         source = VillageSource(apk)
+        ready, widths = [], {}
         for level, animation, events in tiers:
             try:
-                data, metrics, meta = sheet(source, events)
+                poses, walk, idle, art = tier(source, events)
+                # Tiers of the same art share a sheet, sized for the largest of them.
+                widths[art] = max(widths.get(art, 0), bounds(poses)[2])
             except Exception as exc:
                 raise ValueError(f'{kind} level {level}: {animation}') from exc
-            result.append((level, animation, data, metrics, meta))
+            ready.append((level, animation, poses, walk, idle, art))
+        for level, animation, poses, walk, idle, art in ready:
+            data, metrics = bake(poses, cell_for(widths[art]))
+            metrics['frameMs'] = round(250 * walk['length'] / walk['fps'], 2)
+            result.append((level, animation, data, metrics, dict(walk=walk, idle=idle)))
         print(kind, len(result), flush=True)
         return kind, result, source.pins
 
@@ -128,7 +100,7 @@ def generate(source):
     require(len(levels) == 58 and len(profile) == 365, 'Unexpected camp troop roster')
     files['reference/troops/camp-poses-19.json'] = (json.dumps(dict(version=source.version,
         sources=dict(sorted(source.pins.items())), animations=profile, clips=clips), indent=2) + '\n').encode()
-    files['reference/troops/camp-metrics-19.json'] = (json.dumps(dict(cell=CELL, troops=metrics, levels=levels), indent=2) + '\n').encode()
+    files['reference/troops/camp-metrics-19.json'] = (json.dumps(dict(troops=metrics, levels=levels), indent=2) + '\n').encode()
     return files
 
 

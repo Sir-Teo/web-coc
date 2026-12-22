@@ -2,7 +2,7 @@ import fs from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import { afterEach, expect, it, vi } from 'vitest';
-import { pageDensities, phonePages } from '../scripts/phone-pages.mjs';
+import { pageDensities, phonePages, phoneScale } from '../scripts/phone-pages.mjs';
 import { nativePages } from '../scripts/vite-native-pages.mjs';
 
 /** One square drawn `size` source units wide from a whole square page. */
@@ -25,6 +25,17 @@ it('measures texels per world pixel through clip, state and world scale', () => 
   // 1024 texels over 100 source units, doubled by the clip, halved by the state, 1.2 by the world.
   const [density] = pageDensities(pack(1024, 100, 0.5)).values();
   expect(density).toBeCloseTo(1024 / 120, 5);
+});
+
+it('never leaves a copy with fewer texels than the opening view of a phone draws', () => {
+  for (let density = 1; density < 6; density += 0.05) {
+    const scale = phoneScale(density);
+    if (scale !== undefined) expect(density * scale).toBeGreaterThanOrEqual(1.25 - 1e-9);
+  }
+  // Too little to spare for a second file, some, and more than enough.
+  expect(phoneScale(1.35)).toBeUndefined();
+  expect(phoneScale(1.45)).toBeCloseTo(0.862, 3);
+  expect(phoneScale(3)).toBe(0.75);
 });
 
 it('copies only large pages that a phone shrinks', () => {

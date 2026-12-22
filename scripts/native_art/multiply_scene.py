@@ -50,6 +50,7 @@ def compose(poses, textures, cell, background=None, *, screen_space_edges=False)
     if background is not None:
         canvas[:, :, :3], canvas[:, :, 3] = background, 1
     for pose in poses:
+        region = canvas
         if 'group' in pose:
             rgba = compose(pose['group'], textures, cell, screen_space_edges=screen_space_edges)
             if pose['multiply'][:3] != [1, 1, 1] or pose['add'][:3] != [0, 0, 0]:
@@ -62,22 +63,28 @@ def compose(poses, textures, cell, background=None, *, screen_space_edges=False)
             vertices = np.array(pose['vertices']).reshape(-1, 4)
             xy = np.column_stack([vertices[:, :2], np.ones(len(vertices))]) @ matrix.T
             require((xy[:, :2] >= 0).all() and (xy[:, :2] < cell).all(), 'Source fixture clips a polygon')
+            # A leaf covers a small part of the cell. Pixels outside its margin stay transparent,
+            # which leaves the canvas as it is under every blend mode.
+            left, top = np.maximum(np.floor(xy[:, :2].min(0)).astype(int) - 2, 0).tolist()
+            right, bottom = np.minimum(np.ceil(xy[:, :2].max(0)).astype(int) + 2, cell).tolist()
+            region = canvas[top:bottom, left:right]
             rgba = np.array(rasterize([(pose['texture'], vertices, matrix,
                                       (np.array(pose['multiply']), np.array(pose['add'])))],
-                                     textures, [0, 0, cell, cell], screen_space_edges=screen_space_edges)) / 255
+                                     textures, [left, top, right, bottom],
+                                     screen_space_edges=screen_space_edges)) / 255
             rgba[:, :, :3] *= rgba[:, :, 3:4]
         alpha = rgba[:, :, 3:4]
         if pose['blend'] == 3:
-            src, dst = rgba[:, :, :3], canvas[:, :, :3]
-            canvas[:, :, :3] = src * dst + src * (1 - canvas[:, :, 3:4]) + dst * (1 - alpha)
+            src, dst = rgba[:, :, :3], region[:, :, :3]
+            region[:, :, :3] = src * dst + src * (1 - region[:, :, 3:4]) + dst * (1 - alpha)
         elif pose['blend'] == 8:
-            canvas[:, :, :3] = np.minimum(1, canvas[:, :, :3] + rgba[:, :, :3])
+            region[:, :, :3] = np.minimum(1, region[:, :, :3] + rgba[:, :, :3])
         elif pose['blend'] == 4:
-            canvas[:, :, :3] = rgba[:, :, :3] + canvas[:, :, :3] * (1 - rgba[:, :, :3])
+            region[:, :, :3] = rgba[:, :, :3] + region[:, :, :3] * (1 - rgba[:, :, :3])
         else:
             require(pose['blend'] == 0, 'Unsupported source blend')
-            canvas[:, :, :3] = rgba[:, :, :3] + canvas[:, :, :3] * (1 - alpha)
-        canvas[:, :, 3:4] = alpha + canvas[:, :, 3:4] * (1 - alpha)
+            region[:, :, :3] = rgba[:, :, :3] + region[:, :, :3] * (1 - alpha)
+        region[:, :, 3:4] = alpha + region[:, :, 3:4] * (1 - alpha)
     # Match the RGBA8 intermediate framebuffer boundary, not its individual leaves.
     return np.round(np.clip(canvas, 0, 1) * 255) / 255
 

@@ -23,6 +23,14 @@ export function displaySize(width: number, height: number, density: number, maxD
   };
 }
 
+/** What the density policy reads from the game's scene. */
+type MeasuredScene = Phaser.Scene & {
+  paused?: boolean;
+  /** CPU time of the previous frame. */
+  lastBusyMs?: number;
+  model?: { battle: unknown };
+};
+
 const densityCeilings = new WeakMap<Phaser.Game, number>();
 const resizers = new WeakMap<Phaser.Game, () => void>();
 /**
@@ -73,9 +81,9 @@ export function configureDisplay(game: Phaser.Game) {
   const watchDensity = () => {
     if (density === window.devicePixelRatio) return;
     density = window.devicePixelRatio;
-    quality.scale = appliedScale = 1;
+    quality.restart(performance.now());
+    appliedScale = 1;
     pendingQuality = false;
-    quality.reset(performance.now());
     resolution?.removeEventListener('change', watchDensity);
     resolution = matchMedia(`(resolution: ${window.devicePixelRatio}dppx)`);
     resolution.addEventListener('change', watchDensity);
@@ -87,20 +95,22 @@ export function configureDisplay(game: Phaser.Game) {
   const checkDensity = () => {
     if (density !== window.devicePixelRatio) watchDensity();
     // Gestures are real render load: measure them, but defer the physical resize until release.
-    const scenes = game.scene.scenes;
+    const scenes = game.scene.scenes as MeasuredScene[];
     const active =
       !document.hidden &&
       !(game.renderer as Phaser.Renderer.WebGL.WebGLRenderer).contextLost &&
       scenes.some((scene) => scene.sys.isActive()) &&
-      scenes.every(
-        (scene) =>
-          !scene.load.isLoading() && !(scene as Phaser.Scene & { paused?: boolean }).paused,
-      );
+      scenes.every((scene) => !scene.load.isLoading() && !scene.paused);
     // The idle village caps the loop; frames are judged against that pace, not 60 FPS.
     const interval = 1000 / (game.loop.fpsLimit || 60);
     const now = performance.now();
+    const measured = scenes.find((scene) => scene.model);
+    if (quality.setBattle(now, !!measured?.model?.battle)) pendingQuality = true;
     // Wait for a requested size to reach the canvas before judging that size's performance.
-    if (!pendingQuality && quality.sample(now, active, targetDensity(), interval))
+    if (
+      !pendingQuality &&
+      quality.sample(now, active, targetDensity(), interval, measured?.lastBusyMs)
+    )
       pendingQuality = true;
     if (pendingQuality && active && !game.input.pointers.some((pointer) => pointer.isDown)) {
       pendingQuality = false;
@@ -115,9 +125,9 @@ export function configureDisplay(game: Phaser.Game) {
   };
   // A new ceiling starts adaptive density afresh at full scale.
   resizers.set(game, () => {
-    quality.scale = appliedScale = 1;
+    quality.restart(performance.now());
+    appliedScale = 1;
     pendingQuality = false;
-    quality.reset(performance.now());
     resize();
   });
   watchDensity();
