@@ -84,6 +84,7 @@ test('practice scenery stays in the local village, with one copy of each defende
   const views = await page.evaluate(() => {
     const { model: m, scene } = window.__game;
     m.state.bannerDefense = true;
+    m.state.obstacles = [{ id: 1, kind: 'pine-tree', x: 2, y: 5 }];
     const torch = m.state.nextId++;
     m.state.decorations = [
       { id: torch, kind: 'torch', x: 2, y: 8 },
@@ -91,7 +92,13 @@ test('practice scenery stays in the local village, with one copy of each defende
     ];
     const read = () => {
       scene.sync();
+      const cursorLabels = [5, 8].map((y) => {
+        scene.keyCursor = { x: 2, y };
+        return scene.describeKeyCursor();
+      });
+      scene.keyCursor = null;
       return {
+        cursorLabels,
         obstacles: scene.obstacleSprites.size,
         torch: scene.decorationSprites.has(torch),
         banners: scene.bannerSprites.size,
@@ -115,9 +122,20 @@ test('practice scenery stays in the local village, with one copy of each defende
   });
   expect(views.home.obstacles).toBeGreaterThan(0);
   expect(views.home.torch).toBe(true);
-  expect(views.hidden).toEqual({ obstacles: 0, torch: false, banners: 1 });
+  expect(views.home.cursorLabels).toEqual(['Tile 3, 6: Tree', 'Tile 3, 9: Torch']);
+  expect(views.hidden).toEqual({
+    obstacles: 0,
+    torch: false,
+    banners: 1,
+    cursorLabels: ['Tile 3, 6: open ground', 'Tile 3, 9: no deploying here'],
+  });
   expect(views.visible).toEqual(views.home);
   expect(views.snapshot).toHaveLength(views.home.obstacles);
   expect(views.stable).toEqual(views.snapshot);
-  expect(views.campaign).toEqual({ obstacles: 0, torch: false, banners: 0 });
+  expect(views.campaign).toEqual({
+    obstacles: 0,
+    torch: false,
+    banners: 0,
+    cursorLabels: ['Tile 3, 6: open ground', 'Tile 3, 9: open ground'],
+  });
 });

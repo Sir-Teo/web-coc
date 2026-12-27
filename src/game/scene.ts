@@ -742,7 +742,7 @@ export class VillageScene extends Phaser.Scene {
     boundaryWarned?: boolean;
     artBlocked: boolean;
     guideStep: GameModel['guideStep'];
-    touchId?: number;
+    pointer: Phaser.Input.Pointer;
   };
   private dragged = false;
   /** Which role the current pointer gesture has committed to. */
@@ -1496,6 +1496,9 @@ export class VillageScene extends Phaser.Scene {
         (first.y - second.y) / this.scale.displayScale.y,
       );
     const onPointerDown = (p: Phaser.Input.Pointer) => {
+      // Phaser emits a separate press for every mouse button, even during a drag.
+      if (!p.wasTouch && (p.button !== 0 || !p.primaryDown || this.pinch)) return;
+      if (this.down && this.down.pointer.wasTouch !== p.wasTouch) return;
       // A finger on the map catches a gliding camera; a second one makes the gesture a pinch,
       // which clears the pan's samples so it ends without momentum.
       this.fling.stop();
@@ -1549,7 +1552,7 @@ export class VillageScene extends Phaser.Scene {
           : undefined,
         artBlocked: !!this.model.battle && this.battleArtPending(),
         guideStep: this.model.guideStep,
-        touchId: p.wasTouch ? p.identifier : undefined,
+        pointer: p,
       };
       this.dragged = false;
       this.gesture = 'none';
@@ -1565,7 +1568,7 @@ export class VillageScene extends Phaser.Scene {
     };
     this.input.on('pointerdown', onPointerDown);
     const onPointerMove = (p: Phaser.Input.Pointer) => {
-      if (this.uiBlocked) return;
+      if (this.uiBlocked || (this.down && p !== this.down.pointer)) return;
       const pinch = this.pinch;
       if (pinch) {
         const { first, second, distance } = pinch;
@@ -1620,6 +1623,7 @@ export class VillageScene extends Phaser.Scene {
     };
     this.input.on('pointermove', onPointerMove);
     const onPointerUp = (p: Phaser.Input.Pointer) => {
+      if ((!p.wasTouch && p.button !== 0) || (this.down && p !== this.down.pointer)) return;
       this.pinch = undefined;
       const gesture = this.gesture;
       this.gesture = 'none';
@@ -1699,12 +1703,12 @@ export class VillageScene extends Phaser.Scene {
     // The DOM can reach the HUD before Phaser updates the active pointer. Stop an
     // attack press at the actual touch position rather than keep deploying at its old tile.
     const cancelCoveredTouch = (event: TouchEvent) => {
-      const touchId = this.down?.touchId;
-      if (touchId === undefined || !this.model.battle || this.model.replay || this.gesture === 'pan')
+      const pointer = this.down?.pointer;
+      if (!pointer?.wasTouch || !this.model.battle || this.model.replay || this.gesture === 'pan')
         return;
       for (let i = 0; i < event.changedTouches.length; i++) {
         const point = event.changedTouches.item(i);
-        if (point?.identifier !== touchId) continue;
+        if (point?.identifier !== pointer.identifier) continue;
         if (document.elementFromPoint(point.clientX, point.clientY) !== this.game.canvas)
           cancelGesture();
         break;
@@ -2886,17 +2890,15 @@ export class VillageScene extends Phaser.Scene {
   private occupant(x: number, y: number) {
     const building = this.buildingAt(x, y);
     if (building) return { building };
-    const obstacle = this.model.obstacles.find((o) => {
+    const obstacle = this.visibleObstacles.find((o) => {
       const size = OBSTACLES[o.kind].size;
       return x >= o.x && x < o.x + size && y >= o.y && y < o.y + size;
     });
     if (obstacle) return { obstacle };
-    const decoration = this.model.battle
-      ? undefined
-      : this.model.decorations.find((d) => {
-          const size = PLACED_OBJECTS[d.kind].size;
-          return x >= d.x && x < d.x + size && y >= d.y && y < d.y + size;
-        });
+    const decoration = this.visibleDecorations.find((d) => {
+      const size = PLACED_OBJECTS[d.kind].size;
+      return x >= d.x && x < d.x + size && y >= d.y && y < d.y + size;
+    });
     return decoration ? { decoration } : {};
   }
   /** A short description of the cursor tile, for the HUD to announce. */
@@ -3164,7 +3166,8 @@ export class VillageScene extends Phaser.Scene {
       this.dragged = true;
       this.lastTap = undefined;
     }
-    const pointer = this.input.activePointer;
+    // activePointer can switch to a hovering mouse while a finger is still held.
+    const pointer = down.pointer;
     const held = now - down.t - HOLD_DEPLOY_DELAY_MS;
     this.holdNext =
       now + Math.max(HOLD_DEPLOY_FASTEST_MS, HOLD_DEPLOY_FIRST_MS - held * HOLD_DEPLOY_RAMP);
@@ -4980,15 +4983,23 @@ export class VillageScene extends Phaser.Scene {
     return true;
   }
   private bannerSprites = new Map<Phaser.GameObjects.Image, keyof typeof bannerArt.heroes>();
-  private syncDecorations() {
-    this.bannerSprites.clear();
+  private get visibleDecorations() {
     const battle = this.model.battle;
-    const placed = battle
+    return battle
       ? [
           ...this.practiceDecorations,
-          ...(battle.heroBanners ?? []).map(({ kind, x, y }, i) => ({ id: -i-1, kind: bannerKey(kind), x, y })),
+          ...(battle.heroBanners ?? []).map(({ kind, x, y }, i) => ({
+            id: -i - 1,
+            kind: bannerKey(kind),
+            x,
+            y,
+          })),
         ]
       : this.model.decorations;
+  }
+  private syncDecorations() {
+    this.bannerSprites.clear();
+    const placed = this.visibleDecorations;
     const ids = new Set(placed.map((d) => d.id));
     for (const [id, im] of this.decorationSprites)
       if (!ids.has(id)) {

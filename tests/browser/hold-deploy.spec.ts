@@ -45,6 +45,25 @@ async function startDeployment(page: Page, archers?: number, lightning = false) 
     .toBe(false);
 }
 
+test('secondary mouse buttons cannot start or release a deployment', async ({ page }) => {
+  await startDeployment(page);
+  const { x, y } = await grassPoint(page, true);
+  const remaining = () => page.evaluate(() => window.__game.model.battle!.remaining.swordsman);
+  const start = await remaining();
+  await page.mouse.click(x, y, { button: 'right' });
+  await page.mouse.click(x, y, { button: 'middle', delay: 700 });
+  expect(await remaining()).toBe(start);
+
+  // A secondary click while the primary button is down must not finish its gesture.
+  await page.evaluate(() => (window.__game.scene.paused = true));
+  await page.mouse.down();
+  await page.mouse.down({ button: 'right' });
+  await page.mouse.up({ button: 'right' });
+  expect(await remaining()).toBe(start);
+  await page.mouse.up();
+  expect(await remaining()).toBe(start - 1);
+});
+
 test('holding a finger still streams troops, a tap drops one', async ({ page }) => {
   await startDeployment(page);
   const remaining = () => page.evaluate(() => window.__game.model.battle!.remaining.swordsman);
@@ -221,6 +240,30 @@ test('a rapid second map tap deploys four troops with one tray refresh', async (
 
 test.describe('battle map multitouch', () => {
   test.use({ hasTouch: true, isMobile: true });
+
+  test('a moving mouse cannot redirect a held touch deployment', async ({ page, browserName }) => {
+    test.skip(browserName !== 'chromium', 'Uses Chromium touch injection');
+    await startDeployment(page);
+    const point = await grassPoint(page, true);
+    const cdp = await page.context().newCDPSession(page);
+    const first = { id: 1, x: Math.round(point.x), y: Math.round(point.y) };
+    const expected = await page.evaluate(
+      ({ x, y }) => window.__game.scene.gridAtScreen(x, y),
+      first,
+    );
+    await page.evaluate(() => (window.__game.scene.paused = true));
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [first] });
+    await page.mouse.move(first.x, first.y - 120);
+    const unit = await page.evaluate(() => {
+      const { scene, model } = window.__game;
+      scene.stepHoldDeploy(performance.now() + 1000);
+      const troop = model.battle!.units[0];
+      return troop && { x: troop.x, y: troop.y };
+    });
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+    expect(unit?.x).toBeCloseTo(expected.x, 1);
+    expect(unit?.y).toBeCloseTo(expected.y, 1);
+  });
 
   test('rotation breaks a rapid deployment sequence before the next touch', async ({ page }) => {
     await page.setViewportSize({ width: 568, height: 320 });
