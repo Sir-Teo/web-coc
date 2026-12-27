@@ -1,10 +1,82 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 
 test.beforeEach(async ({ page }) => {
   await page.goto('/?lazyart');
   await page.waitForFunction(() => window.__game?.scene.artSettled);
   await page.locator('[data-action="skip-tutorial"]').click();
   await expect(page.locator('#loading')).toBeHidden();
+});
+
+test('a restored history entry cannot overwrite the next tab’s village', async ({ page }) => {
+  // A page entering the back-forward cache releases its lock but stays in memory.
+  await page.evaluate(() => {
+    const { model, game } = window.__game;
+    game.loop.sleep();
+    model.state.gems = 321;
+    model.changed();
+    window.dispatchEvent(new PageTransitionEvent('pagehide', { persisted: true }));
+  });
+
+  const next = await page.context().newPage();
+  try {
+    await next.goto('/app-icon-192.png');
+    const previous = await next.evaluate(async () => {
+      const { acquireVillage } = await import('/src/game/session.ts');
+      const { loadSave, saveGame } = await import('/src/game/save.ts');
+      const release = await acquireVillage();
+      try {
+        const village = await loadSave();
+        if (!village || !(await saveGame({ ...village, gems: 987 }))) throw Error('Save failed');
+        return village.gems;
+      } finally {
+        release();
+      }
+    });
+    expect(previous).toBe(321);
+  } finally {
+    await next.close();
+  }
+
+  // Restoring triggers a real reload, including a second pagehide on the old document.
+  const navigation = page.waitForEvent('framenavigated');
+  await page.evaluate(() =>
+    window.dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true })),
+  );
+  await navigation;
+  await page.waitForFunction(() => window.__game?.scene.ready);
+  expect(await page.evaluate(() => window.__game.model.state.gems)).toBe(987);
+});
+
+function backgroundCheckpoint(page: Page, gems: number) {
+  return page.evaluate((balance) => {
+    const { model, game } = window.__game;
+    game.loop.sleep();
+    model.state.gems = balance;
+    model.changed();
+    Object.defineProperty(document, 'hidden', { value: true, configurable: true });
+    document.dispatchEvent(new Event('visibilitychange'));
+    return JSON.parse(localStorage.getItem('crown-clan-save-v1')!);
+  }, gems);
+}
+
+test('village autosave continues after the system clock moves backwards', async ({ page }) => {
+  // Start the save cooldown at the original time.
+  const before = await backgroundCheckpoint(page, 321);
+  expect(before.gems).toBe(321);
+  await page.evaluate((lastTick) => {
+    // Move only wall time, leaving the running document's performance clock intact.
+    Date.now = () => lastTick - 60 * 60 * 1000;
+    Object.defineProperty(document, 'hidden', { value: false, configurable: true });
+    document.dispatchEvent(new Event('visibilitychange'));
+    const { model } = window.__game;
+    model.state.gems = 322;
+    model.changed();
+  }, before.lastTick);
+  await expect
+    .poll(() => page.evaluate(() => JSON.parse(localStorage.getItem('crown-clan-save-v1')!)), {
+      timeout: 10000,
+    })
+    .toMatchObject({ gems: 322, lastTick: before.lastTick });
 });
 
 test('a second background checkpoint updates a running raid without further commands', async ({
@@ -76,12 +148,23 @@ test('import without dark elixir survives a completed practice raid and reload',
 });
 
 test('a failed primary read shows Retry and leaves the stored village intact', async ({ page }) => {
-  await page.evaluate(async () => {
-    const { model } = window.__game;
-    model.state.gems = 987;
-    const { saveGame } = await import('/src/game/save.ts');
-    if (!(await saveGame(model.state))) throw Error('Could not seed the village');
-  });
+  await backgroundCheckpoint(page, 987);
+  // Wait for the game's write to reach IndexedDB before removing the synchronous backup.
+  const primary = await page.evaluate(
+    () =>
+      new Promise<number>((resolve, reject) => {
+        const open = indexedDB.open('crown-and-clan', 1);
+        open.onerror = () => reject(open.error);
+        open.onsuccess = () => {
+          const db = open.result;
+          const read = db.transaction('saves').objectStore('saves').get('village');
+          read.onerror = () => reject(read.error);
+          read.onsuccess = () => resolve(read.result?.gems);
+          db.close();
+        };
+      }),
+  );
+  expect(primary).toBe(987);
   await page.addInitScript(() => {
     if (sessionStorage.getItem('failed-once')) return;
     sessionStorage.setItem('failed-once', 'true');

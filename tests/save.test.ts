@@ -98,6 +98,29 @@ it('recovers the pending recording from the local backup when IndexedDB transact
   }
 });
 
+it('does not commit a partial village when queuing a recording throws', async () => {
+  const { backup } = await replayStorage();
+  const state = recordedVillage();
+  const put = FakeStore.prototype.put;
+  const writes = vi.spyOn(FakeStore.prototype, 'put').mockImplementation(function (
+    this: IDBObjectStore,
+    value,
+    key,
+  ) {
+    if (String(key).startsWith('replay:'))
+      throw new DOMException('Storage full', 'QuotaExceededError');
+    return put.call(this, value, key);
+  });
+  try {
+    expect(await saveGame(state)).toBe(true);
+    expect(backup().raidLog[0].replay).toEqual(state.raidLog![0].replay);
+  } finally {
+    writes.mockRestore();
+  }
+  // A partial primary would win the revision tie and hide the complete backup.
+  expect((await loadSave())!.raidLog).toEqual(state.raidLog);
+});
+
 it('keeps the small village backup and IndexedDB recording when the pending backup exceeds quota', async () => {
   const { backup } = await replayStorage(true),
     state = recordedVillage();

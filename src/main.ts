@@ -175,7 +175,7 @@ async function boot() {
     let ownsSession = true;
     let lastSavedRevision = -1;
     let lastSavedStructural = -1;
-    let lastPersistAt = 0;
+    let lastPersistAt = -Infinity;
     /** Collector drift alone (no structural change) is written this often, not every 5 s. */
     const PASSIVE_SAVE_MS = 60_000;
     const savesInFlight = new Map<number, number>();
@@ -203,7 +203,8 @@ async function boot() {
       // During an attack or replay only transient battle state changes, so timed
       // saves wait for the battle to settle (see the economy timer); a forced persist
       // (tab hidden, battle finished) skips both gates.
-      const now = Date.now();
+      // A device clock correction must not extend the autosave cooldown.
+      const now = performance.now();
       if (!force && (model.battle || model.replay)) return;
       if (!force && now - lastPersistAt < 5000) return;
       // Only collector ticks since the last save: production is recomputed from lastTick on
@@ -254,6 +255,9 @@ async function boot() {
       );
     }, 1000);
     window.addEventListener('pagehide', () => {
+      // Reloading a restored history entry fires pagehide again. Another tab may
+      // have saved a newer village since this document released its lock.
+      if (!ownsSession) return;
       cancelAudioGesture();
       audio.samples.stopAll();
       stopEconomyTimer();
@@ -284,6 +288,7 @@ async function boot() {
       }
     });
     scene.onReady = () => {
+      if (!ownsSession) return;
       hud.showMapUpgrade();
       if (model.editing) hud.toast(layoutRecovered);
       void saveGame(model.state);

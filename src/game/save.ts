@@ -994,9 +994,16 @@ export async function saveGame(state: Save): Promise<boolean> {
       await new Promise<void>((resolve, reject) => {
         const tx = db!.transaction('saves', 'readwrite');
         const store = tx.objectStore('saves');
-        store.put(village, 'village');
-        for (const key of added) store.put(listed.get(key), key);
-        for (const key of dropped) store.delete(key);
+        try {
+          store.put(village, 'village');
+          for (const key of added) store.put(listed.get(key), key);
+          for (const key of dropped) store.delete(key);
+        } catch (error) {
+          // A synchronous exception leaves earlier requests queued. A partial village
+          // would win the revision tie against the complete backup on the next load.
+          tx.abort();
+          throw error;
+        }
         if (added.length || dropped.length) pendingReplayChanges.add(changes);
         tx.oncomplete = () => {
           for (const key of added) storedReplays.set(key, listed.get(key)!);

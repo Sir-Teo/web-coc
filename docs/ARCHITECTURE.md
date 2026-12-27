@@ -20,6 +20,8 @@ destruction clears its own timer and listener.
 The economy poll tracks the newest raid record as well as the battle phase.
 A player can start a raid and return home between two polls. The new record
 triggers a save at the next poll even during the ordinary five-second cooldown.
+Autosave intervals use elapsed time from `performance.now()` so moving the device
+clock backward cannot postpone a structural or passive save.
 
 Home catch-up uses the persisted `lastTick` as a logical-time watermark. A backward
 wall-clock correction or reload at an earlier timestamp keeps that watermark and the
@@ -448,15 +450,19 @@ server must not repage production output while another process is building it.
 
 ## Storage and offline behavior
 
-A Web Lock coordinates tabs so only one owns the village. Save loading validates
-and migrates stored data; changes must preserve recoverability. Use a separate
-browser profile for destructive testing.
+A Web Lock coordinates tabs so only one owns the village. Once a page releases
+the lock it cannot save again, including when restoring a history entry triggers
+another page exit. The restored page reloads and reacquires the lock before
+reading the latest village. Use a separate browser profile for destructive testing.
 
-Saves keep recordings apart from the village: both stores get the village without them
-(small enough to stringify on every save and on unload), and each recording is written to
-IndexedDB once, under its raid record's id and time, in the same transaction as the first
-village that lists it; it is deleted with the last one. Loading attaches them again, dropping
-any that no longer validate. A village read from the local backup alone has no recordings.
+IndexedDB stores each recording under its raid record's ID and time, separately
+from the village. The village and any recording changes commit together. Even
+a synchronous exception while queuing a recording aborts the entire transaction,
+so a partial copy cannot win a revision tie against the local backup.
+
+The local backup includes pending recordings until IndexedDB commits them. If
+space is tight, the game retries the smaller village alone. Loading reattaches
+available recordings and drops any that fail validation.
 
 Village backups share one contract (`saveFileText` / `parseSaveFile` in `save.ts`): compact
 JSON no larger than `MAX_SAVE_FILE_BYTES` (16 MiB). Five of the longest recordings the replay
