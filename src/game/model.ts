@@ -1825,6 +1825,7 @@ export class GameModel {
     action: number;
     battle: Battle;
     nextId: number;
+    jumpWalls?: ReadonlySet<number>;
   }[] = [];
   private selection: number | null = null;
   private wallGroup: number[] = [];
@@ -11133,7 +11134,7 @@ export class GameModel {
     return true;
   }
   /** Jump-opened wall ids as of the last tick, per battle (see the jump version below). */
-  private jumpWallsSeen = new WeakMap<object, Set<number>>();
+  private jumpWallsSeen = new WeakMap<Battle, ReadonlySet<number>>();
   /** Reconstruct silently in bounded chunks; dragging never blocks the browser for a whole raid. */
   seekReplay(seconds: number) {
     const r = this.replay;
@@ -11162,6 +11163,10 @@ export class GameModel {
       this.replayAction = frame.action;
       this.replayRunner.battle = structuredClone(frame.battle) as Battle;
       this.replayRunner.state.nextId = frame.nextId;
+      // A cloned battle has a new identity. Forgetting its last Jump walls forces a new
+      // route even when the spell is unchanged, moving troops off their recorded path.
+      if (frame.jumpWalls)
+        this.replayRunner.jumpWallsSeen.set(this.replayRunner.battle, frame.jumpWalls);
       this.battle = this.replayRunner.battle;
     } else if (backward) {
       r.time = 0;
@@ -11180,12 +11185,15 @@ export class GameModel {
     const last = this.replayKeyframes.at(-1);
     if (last && r.time - last.time < 10) return;
     try {
+      const runner = this.replayRunner!;
+      const battle = runner.battle!;
       this.replayKeyframes.push({
         time: r.time,
         step: this.replayStep,
         action: this.replayAction,
-        battle: structuredClone(this.replayRunner!.battle) as Battle,
-        nextId: this.replayRunner!.state.nextId,
+        battle: structuredClone(battle),
+        nextId: runner.state.nextId,
+        jumpWalls: runner.jumpWallsSeen.get(battle),
       });
       if (this.replayKeyframes.length > 36) this.replayKeyframes.shift();
     } catch {
@@ -11237,12 +11245,17 @@ export class GameModel {
   get replayPlaybackPaused() {
     return this.replay?.seeking ? this.replaySeekPaused : (this.replay?.paused ?? true);
   }
+  /** Drop queued steps when playback changes, keeping time earned toward a partial step. */
+  private clearReplayBacklog() {
+    const nextStep = this.replayData?.steps[this.replayStep];
+    if (!nextStep || this.replayBudget >= nextStep) this.replayBudget = 0;
+  }
   toggleReplay() {
     const replay = this.replay;
     if (!replay || replay.complete) return;
     if (replay.seeking) this.replaySeekPaused = !this.replaySeekPaused;
     else replay.paused = !replay.paused;
-    this.replayBudget = 0;
+    this.clearReplayBacklog();
     this.changed();
   }
   /** How fast a live attack runs: more fixed steps per frame, never longer steps. */
@@ -11258,7 +11271,7 @@ export class GameModel {
   setReplaySpeed(speed: number) {
     if (!this.replay || (speed !== 1 && speed !== 2 && speed !== 4)) return;
     this.replay.speed = speed;
-    this.replayBudget = 0;
+    this.clearReplayBacklog();
     this.changed();
   }
   private applyReplayActions() {
@@ -11342,7 +11355,9 @@ export class GameModel {
     }
     // A battle heavier than real time falls behind instead of banking the shortfall: an
     // unbounded backlog later fast-forwarded up to 100 steps (5 s) in a single frame.
-    this.replayBudget = Math.min(this.replayBudget, MAX_REPLAY_BACKLOG_SECONDS);
+    // Even a long recorded step must be able to accumulate enough time to run once.
+    const nextStep = data.steps[this.replayStep] ?? 0;
+    this.replayBudget = Math.min(this.replayBudget, Math.max(MAX_REPLAY_BACKLOG_SECONDS, nextStep));
   }
   returnHome() {
     if (isSplitHog(this.activeTroop)) this.activeTroop = 'superhogrider';
@@ -11367,7 +11382,7 @@ export class GameModel {
     this.changed();
   }
 }
-/** Playback may run at most this far behind the clock before it slows down instead. */
+/** Playback carries this much elapsed time or one full recorded step, whichever is longer. */
 export const MAX_REPLAY_BACKLOG_SECONDS = 0.25;
 export function canTarget(targets: 'ground' | 'air' | 'both' | undefined, kind: UnitKind) {
   // Totems are valid targets for ground-only and air-only defenses.

@@ -1,6 +1,8 @@
 import { developedSave } from './fixtures/developed-village';
 import { describe, expect, it } from 'vitest';
-import { GameModel } from '../src/game/model';
+import { GameModel, makeBuilding } from '../src/game/model';
+import { emptyArmy, emptySpells } from '../src/game/army';
+import oldReplay from './fixtures/mortar-v34-level-1.crown-replay.json';
 import { makeReplayFile, parseReplayFile, MAX_REPLAY_FILE_BYTES } from '../src/game/replay-file';
 
 function record() {
@@ -20,6 +22,30 @@ function settleSeek(m: GameModel) {
 }
 const battle = (m: GameModel) => structuredClone(m.battle);
 describe('replay seeking', () => {
+  it('restores ground routes when rewinding through an active Jump spell', () => {
+    const m = new GameModel();
+    m.state.buildings = [makeBuilding(1, 'townhall', 36, 36), makeBuilding(2, 'wall', 10, 10)];
+    m.state.army = { ...emptyArmy(), giant: 1 };
+    m.state.spells = { ...emptySpells(), jump: 1 };
+    m.startBattle(0, true);
+    m.activeSpell = 'jump';
+    expect(m.castSpell(10.5, 10.5)).toBe(true);
+    m.activeTroop = 'giant';
+    expect(m.deploy(2, 2)).toBe(true);
+    for (let i = 0; i < 202; i++) m.step(0.05);
+    const atWall = battle(m);
+    expect(atWall!.jumpVersion).toBeTruthy();
+    for (let i = 0; i < 40; i++) m.step(0.05);
+    m.finishBattle();
+    expect(m.startReplay(m.state.raidLog![0].id)).toBe(true);
+    m.seekReplay(12);
+    settleSeek(m);
+    // One tick past the 10.05s keyframe. Recomputing the path here cuts the corner.
+    m.seekReplay(10.1);
+    settleSeek(m);
+    expect(m.battle!.units).toEqual(atWall!.units);
+  });
+
   it('reconstructs a projectile halfway through flight with its original impact deadline', () => {
     const m = new GameModel(developedSave());
     m.startBattle(0, true);
@@ -172,6 +198,37 @@ describe('replay seeking', () => {
   });
 });
 describe('portable replay files', () => {
+  it('preserves partial steps across pause and speed changes on an older recording', () => {
+    const data = parseReplayFile(JSON.stringify(oldReplay));
+    data.steps = [1];
+    data.actions = [{ step: 1, type: 'end' }];
+    const viewer = new GameModel();
+    expect(viewer.openReplay(data)).toBe(true);
+    viewer.step(0.4);
+    viewer.toggleReplay();
+    viewer.step(2);
+    viewer.setReplaySpeed(4);
+    viewer.toggleReplay();
+    viewer.step(0.1);
+    expect(viewer.replay!.complete).toBe(false);
+    viewer.step(0.05);
+    expect(viewer.replay).toMatchObject({ time: 1, complete: true });
+  });
+
+  it('plays a recorded step longer than the backlog limit at normal frame cadence', () => {
+    const m = new GameModel(developedSave());
+    m.startBattle(0, true);
+    m.step(1);
+    m.finishBattle();
+    const data = parseReplayFile(JSON.stringify(makeReplayFile(m.state.raidLog![0].replay!)));
+    const viewer = new GameModel();
+    expect(viewer.openReplay(data)).toBe(true);
+    for (let i = 0; i < 19; i++) viewer.step(0.05);
+    expect(viewer.replay!.complete).toBe(false);
+    viewer.step(0.05);
+    expect(viewer.replay).toMatchObject({ time: 1, complete: true });
+  });
+
   it('exports only known combat fields, strips inventories and extras, and supports standalone playback', () => {
     const m = record();
     const replay = m.state.raidLog![0].replay!;
