@@ -218,7 +218,7 @@ export function buildHeader(
     ${closeButton('drawer')}</header>`;
 }
 
-export function filterPanel(filter: BuildFilter, count: number) {
+export function filterPanel(filter: BuildFilter) {
   const option = (value: string, label: string, selected: boolean, art = '') =>
     `<button class="game-btn" data-action="build-choice:${value}" aria-pressed="${selected}">${art}${label}</button>`;
   const payments = [
@@ -233,6 +233,9 @@ export function filterPanel(filter: BuildFilter, count: number) {
     )
     .join('');
   return `<div class="modal-body build-filter-body">
+    <label class="build-search">${icon('Search', 19)}
+      <input id="build-search" type="search" aria-label="Search buildings" placeholder="Building name" enterkeyhint="search" autocomplete="off" maxlength="64">
+    </label>
     <fieldset><legend>Pay with</legend><div>${payments}</div></fieldset>
     <fieldset><legend>Sort by</legend><div>
       ${option('default', 'Default', filter.order === 'default')}
@@ -243,6 +246,6 @@ export function filterPanel(filter: BuildFilter, count: number) {
     <button class="build-ready" data-action="build-choice:ready" aria-pressed="${filter.ready}"><span>${filter.ready ? icon('Check', 19) : ''}</span>Ready now<small>Only projects you can start immediately</small></button>
   </div><footer class="modal-footer build-filter-apply">
     <button class="game-btn stone" data-action="build-choice:reset">Reset</button>
-    <button class="game-btn green" data-action="build-apply">Show ${count} ${count === 1 ? 'project' : 'projects'}</button>
+    <button class="game-btn green" data-action="build-apply" aria-live="polite" aria-atomic="true"></button>
   </footer>`;
 }

@@ -1523,6 +1523,11 @@ export class HUD {
           this.buildingDirectory?.readFilters();
           return;
         }
+        if (this.panel === 'build-filter' && t.id === 'build-search') {
+          this.draftFilter = { ...this.draftFilter, query: t.value };
+          this.patchBuildFilter();
+          return;
+        }
         if (this.panel === 'research' && t.id === 'research-search') {
           this.researchFilter.query = t.value.slice(0, 64);
           this.patchResearchFilter(true);
@@ -6205,6 +6210,14 @@ export class HUD {
   private keydown(e: KeyboardEvent) {
     if (this.root.inert) return;
     if (this.buildingDirectory?.navigate(e)) return;
+    if (
+      this.panel === 'build-filter' && e.key === 'Enter' && !e.isComposing &&
+      e.target instanceof HTMLInputElement && e.target.id === 'build-search'
+    ) {
+      e.preventDefault();
+      if (!e.repeat) this.action('build-apply');
+      return;
+    }
     if (this.panel === 'change-name' && e.key === 'Enter' && !e.isComposing &&
         e.target instanceof HTMLInputElement && e.target.id === 'chief-input') {
       e.preventDefault();
@@ -6737,6 +6750,7 @@ export class HUD {
     // A Town Hall upgrade can change the selected pin's warning even when the
     // rest of the campaign markup is unchanged.
     if (this.panel === 'campaign') this.campaignPanel.refreshPin(this.modalEl, m);
+    if (this.panel === 'build-filter') this.patchBuildFilter();
     if (rebuilt) this.liveRefs = null;
     const armyTray = b ? this.hudEl.querySelector('.army-tray') : null;
     if (armyTray && armyTray.scrollLeft !== armyScroll) armyTray.scrollLeft = armyScroll;
@@ -6926,11 +6940,25 @@ export class HUD {
         }
       } else head.outerHTML = next.head;
     }
+    // A builder finishing or a balance changing can replace a card mid-read.
+    // Track the offer by action, since Ready now can also reorder the strip.
+    const description = this.drawerPanel === 'shop'
+      ? body.querySelector<HTMLElement>('.shop-info[open] > div')
+      : null;
+    const descriptionScroll = description?.scrollTop ?? 0;
     if (prev.items.length !== next.items.length) body.innerHTML = next.items.join('');
     else
       next.items.forEach((markup, i) => {
         if (markup !== prev.items[i]) tiles[i].outerHTML = markup;
       });
+    if (description && !description.isConnected) {
+      const replacement = document.getElementById(description.id);
+      const info = replacement?.closest('details');
+      if (replacement && info) {
+        info.open = true;
+        replacement.scrollTop = descriptionScroll;
+      }
+    }
     if (prev.foot !== next.foot) foot.outerHTML = next.foot;
     return true;
   }
@@ -9933,6 +9961,17 @@ export class HUD {
   private resetArmyScroll() {
     this.drawerEl.querySelector('.army-strip')?.scrollTo(0, 0);
   }
+  // Keep the search field mounted while typing, including during live quote updates.
+  private patchBuildFilter() {
+    const field = this.modalEl.querySelector<HTMLInputElement>('#build-search');
+    if (!field) return;
+    if (field.value !== this.draftFilter.query) field.value = this.draftFilter.query;
+    const count = buildCatalog(this.model, this.tab, this.draftFilter).length;
+    setText(
+      this.modalEl.querySelector('[data-action="build-apply"]'),
+      `Show ${count} ${count === 1 ? 'project' : 'projects'}`,
+    );
+  }
   private drawer() {
     if (!this.drawerPanel || this.model.battle) return '';
     const summary = this.drawerPanel === 'army' && !!this.armyOverviewReturn;
@@ -10099,7 +10138,7 @@ export class HUD {
     'collector-boost': () => collectorBoostDialog(this.collectorBoost!),
     'helper-review': () => panels.helperDialog(this.helperPrompt!.review),
     'work-potion': () => potionDialog(this.potion!.review),
-    'build-filter': () => filterPanel(this.draftFilter, buildCatalog(this.model, this.tab, this.draftFilter).length),
+    'build-filter': () => filterPanel(this.draftFilter),
     trader: () => this.trader(),
     'trader-equipment': () => this.trader(),
     'castle-repair': () => castleRepair(this.model),

@@ -9,6 +9,13 @@ The village counter opens a scrollable list directly under the builder. The poin
 
 Buildings of one kind, level and charge stage share a row. Repeated taps cycle through their eligible building IDs. Selecting an existing building opens its village actions. A new construction row opens its Shop tile. Neither selection spends resources. The normal upgrade review handles confirmation and [gem purchases](GEM-PURCHASES.md).
 
+In **Build**, open **Filter buildings** to search the current category by name.
+Search accepts words in any order and ignores punctuation, so “mine gold” finds
+Gold Mine and “xbow” finds X-Bow. Select **All** in the category strip to search
+across building types. The result count also reflects the payment and **Ready now**
+choices. Enter applies the filters without starting construction. Escape discards
+unapplied edits. Reset and then Show restores the full category.
+
 After a guided Town Hall 2 upgrade, the [opening mission data](../reference/campaign/opening-raid-19.json) points to the Builder counter while no popup is open. The hint survives reload, hides at Town Hall 3 and retires at Town Hall 4. Opening Builders dismisses it locally. Existing villages and skipped tutorials do not enroll. The web game has no server HUD migration flag.
 
 The map, queue, selection, building details and Finish review predict when work

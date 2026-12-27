@@ -734,6 +734,37 @@
     color: #392c22;
     padding: 14px;
   }
+  .build-search {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding-inline: 10px;
+    min-width: 0;
+    min-height: 44px;
+    border: 2px solid #96846a;
+    border-radius: 9px;
+    background: #fffcf4;
+    box-shadow: inset 0 2px 3px #47362226;
+    color: #715b43;
+  }
+  .build-search:focus-within {
+    border-color: #705122;
+    outline: 2px solid #ffcb38;
+  }
+  #build-search {
+    flex: 1;
+    min-width: 0;
+    height: 100%;
+    background: transparent;
+    box-shadow: none;
+    border: none;
+    outline: none;
+    padding: 0;
+    font:
+      700 16px 'Clash Text',
+      sans-serif;
+    color: #392c22;
+  }
   fieldset {
     margin: 0;
     min-width: 0;
@@ -832,12 +863,14 @@
       font-size: 12px;
     }
   }
-  @media (max-height: 390px) {
+  @media (max-height: 450px) and (min-width: 461px) {
     .build-filter-body {
+      grid-template-columns: minmax(0, 1fr) auto;
       gap: 5px;
       padding: 6px 10px;
     }
     fieldset {
+      grid-column: 1 / -1;
       display: flex;
       align-items: center;
     }
@@ -851,8 +884,12 @@
       flex: 1;
     }
     .build-ready {
-      grid-template-columns: 27px auto 1fr;
+      grid-column: 2;
+      grid-row: 1;
       font-size: 12px;
+    }
+    .build-ready small {
+      display: none;
     }
     .build-ready span {
       grid-row: 1;

@@ -34,6 +34,17 @@ describe('Build planning', () => {
     }
   });
 
+  it('matches building names in any word order within the current category', () => {
+    const model = new GameModel();
+    const find = (query: string, tab = 'All') =>
+      buildCatalog(model, tab, { ...defaultBuildFilter, query }).map((row) => row.k);
+    expect(find(' HUT  builders ')).toEqual(['builder']);
+    expect(find('xBoW')).toEqual(['xbow']);
+    expect(find('mine GOLD', 'Resources')).toEqual(['goldmine']);
+    expect(find('mine GOLD', 'Defenses')).toEqual([]);
+    expect(find('  ')).toEqual(find(''));
+  });
+
   it('includes merge prices in currency filters while reserving Ready for direct pickup', () => {
     const m = new GameModel();
     m.townhall!.level = 18;
@@ -58,6 +69,7 @@ describe('Build planning', () => {
     m.state.gems = m.state.elixir = 500_000;
     for (const descending of [false, true]) {
       const rows = buildCatalog(m, 'All', {
+        ...defaultBuildFilter,
         payment: 'elixir',
         ready: true,
         order: 'cost',

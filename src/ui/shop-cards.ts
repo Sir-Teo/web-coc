@@ -49,8 +49,8 @@ function card(c: Card) {
   const muted = c.state === 'locked' || c.state === 'limit' || c.state === 'storage';
   const info = c.description
     ? `<details class="shop-info" name="shop-inspection">
-    <summary aria-label="About ${html(c.title)}"></summary>
-    <div tabindex="0">${html(c.description)}</div></details>`
+    <summary id="shop-about-${c.action}" aria-label="About ${html(c.title)}"></summary>
+    <div id="shop-description-${c.action}" tabindex="0">${html(c.description)}</div></details>`
     : '';
   const attrs = `${c.enabled ? '' : 'disabled'} aria-label="${html(c.actionName)}" aria-description="${html(c.reason)}" title="${html(c.reason)}"`;
   const type = c.inputs ? 'merge-tile' : c.type ? c.type + '-tile' : '';

@@ -11,6 +11,7 @@ import { isMergedKind } from '../game/native-merges';
 import { shopOrder, shopPurchasePresentation } from './hud-state';
 
 export type BuildFilter = {
+  query: string;
   payment: Payment | 'any';
   ready: boolean;
   order: 'default' | 'time' | 'cost';
@@ -18,22 +19,37 @@ export type BuildFilter = {
 };
 
 export const defaultBuildFilter: BuildFilter = {
+  query: '',
   payment: 'any',
   ready: false,
   order: 'default',
   descending: false,
 };
 
+// Match common spellings like X-Bow / xbow and Builder’s Hut / builders hut.
+const searchKey = (value: string) => value.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '');
+const searchTerms = (query: string) => query.split(/\s+/).map(searchKey).filter(Boolean);
+
 export function isBuildFiltered(filter: BuildFilter) {
-  return filter.payment !== 'any' || filter.ready || filter.order !== 'default';
+  return (
+    searchTerms(filter.query).length > 0 ||
+    filter.payment !== 'any' ||
+    filter.ready ||
+    filter.order !== 'default'
+  );
 }
 
 /** One live quote drives both the filtered results and the actual pickup controls. */
 export function buildCatalog(m: GameModel, tab: string, filter: BuildFilter) {
   const busy = m.busy >= m.builders;
-  return BUILDING_KEYS.filter(
-    (k) => k !== 'townhall' && (tab === 'All' || BUILDINGS[k].category === tab),
-  )
+  const terms = searchTerms(filter.query);
+  return BUILDING_KEYS.filter((k) => {
+    const d = BUILDINGS[k];
+    if (k === 'townhall' || (tab !== 'All' && d.category !== tab)) return false;
+    if (!terms.length) return true;
+    const name = searchKey(d.name);
+    return terms.every((term) => name.includes(term));
+  })
     .map((k) => {
       const d = BUILDINGS[k];
       const count = m.countOf(k);

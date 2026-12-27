@@ -116,3 +116,55 @@ for (const [width, height] of [
     await expect(open).toHaveAttribute('data-filtered', 'false');
   });
 }
+
+test('a live quote change keeps the inspected project open and focused', async ({ page }) => {
+  await openShopWithClearGround(page);
+  const mine = control(page, 'build:goldmine');
+  const tile = page.locator('.shop-tile').filter({ has: mine });
+  const description = tile.locator('.shop-info div');
+  await tile.locator('summary').tap();
+  await description.focus();
+  await page.evaluate(() => {
+    const m = window.__game.model;
+    m.state.elixir = 0;
+    m.changed();
+  });
+  await expect(tile).toHaveAttribute('data-shop-state', 'short');
+  await expect(description).toBeFocused();
+  await expect(mine).toBeHidden();
+  await page.keyboard.press('Escape');
+  await expect(tile.locator('summary')).toBeFocused();
+  await expect(mine).toBeVisible();
+});
+
+test('search previews the filtered count, respects cancellation and never starts a purchase', async ({
+  page,
+}) => {
+  await openShopWithClearGround(page);
+  const search = page.getByRole('searchbox', { name: 'Search buildings' });
+  const open = control(page, 'build-filter');
+  const apply = control(page, 'build-apply');
+  await open.tap();
+  await search.pressSequentially('Mine GOLD');
+  await expect(search).toBeFocused();
+  await expect(apply).toHaveText('Show 1 project');
+  await control(page, 'build-choice:gold').tap();
+  await expect(apply).toHaveText('Show 0 projects');
+  await expect(search).toHaveValue('Mine GOLD');
+  await control(page, 'build-choice:any').tap();
+  await search.press('Enter');
+  await expect(page.locator('.shop-tile')).toHaveCount(1);
+  await expect(control(page, 'build:goldmine')).toBeVisible();
+  await expect(open).toBeFocused();
+  await open.tap();
+  await search.fill('Storage');
+  await search.press('Escape');
+  await expect(page.locator('.shop-tile')).toHaveCount(1);
+  await open.tap();
+  await expect(search).toHaveValue('Mine GOLD');
+  await control(page, 'build-choice:reset').tap();
+  await expect(search).toHaveValue('');
+  await apply.tap();
+  await expect(open).toHaveAttribute('data-filtered', 'false');
+  await expect(control(page, 'build:collector')).toBeVisible();
+});
