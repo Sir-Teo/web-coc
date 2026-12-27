@@ -6555,8 +6555,12 @@ export class HUD {
     if (this.hasRendered && b !== this.hudBattle) {
       this.lastCountdownSec = -1;
       this.battleFeedback.reset(b?.stars);
-      this.clouds.play(m.reducedMotion);
-      this.audio.playCloudSweep();
+      // Seeking can replace the battlefield within the same replay. Only an actual
+      // transition (including a replay restart) should cover the field and play sound.
+      if (!m.replay || m.replay !== this.hudReplay) {
+        this.clouds.play(m.reducedMotion);
+        this.audio.playCloudSweep();
+      }
     }
     this.hasRendered = true;
     const enteringBattle = b && b !== this.hudBattle;

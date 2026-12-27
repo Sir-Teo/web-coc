@@ -20,6 +20,29 @@ test.beforeEach(async ({ page }) => {
   await page.locator('[data-action="battle-log"]').click();
 });
 
+test('clouds appear on replay entry and restart, never on rewind', async ({ page }) => {
+  // Count transitions even if the short animation has already finished by the next assertion.
+  const veil = page.locator('.cloud-veil');
+  await veil.evaluate((element) => {
+    let sweeps = 0;
+    new MutationObserver((changes) => {
+      for (const change of changes) if (change.oldValue === null) sweeps++;
+      element.dataset.sweeps = String(sweeps);
+    }).observe(element, { attributeFilter: ['data-cloud-active'], attributeOldValue: true });
+  });
+  await page.getByRole('button', { name: 'Watch replay' }).click();
+  await expect(veil).toHaveAttribute('data-sweeps', '1');
+  await page.locator('[data-action="replay-pause"]').click();
+  const range = page.getByRole('slider', { name: 'Replay position' });
+  await range.press('End');
+  await expect(page.locator('.replay-status')).toContainText('Replay complete');
+  await range.press('Home');
+  await expect(page.locator('.replay-status')).toContainText('Replay paused');
+  await expect(veil).toHaveAttribute('data-sweeps', '1');
+  await page.locator('[data-action="replay-restart"]').click();
+  await expect(veil).toHaveAttribute('data-sweeps', '2');
+});
+
 test('playback targets stay reachable at narrow portrait and landscape sizes', async ({ page }) => {
   await page.evaluate(() =>
     window.__game.hud.toast('Deploy on the grass outside the red boundary.'),
