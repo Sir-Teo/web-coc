@@ -55,7 +55,7 @@ import { REPLAY_LIMIT, type ReplayData, validateReplay } from './replay';
 import { HERO_MAX_LEVEL } from './heroes';
 import { validEquipment, validOres, EQUIPMENT_KEYS } from './equipment';
 import { validStarBonus, validTreasury } from './leagues';
-import { BUILDINGS, maxTroopLevel, SPELL_KEYS, TROOP_KEYS, isSpellKind } from './data';
+import { BUILDINGS, isBuildingKind, maxTroopLevel, SPELL_KEYS, TROOP_KEYS, isSpellKind } from './data';
 import { emptySpells, expandArmyRoster } from './army';
 import { maxSpellLevelFor } from './spell-progression';
 import { BATTLE_SPEEDS, DEPLOYMENT_SIZE, type Layout, type Save } from './model';
@@ -484,8 +484,9 @@ function validateVersion(input: unknown, version: GridVersion = SAVE_VERSION): i
   for (const b of s.buildings) {
     if (
       !b ||
-      !Object.hasOwn(BUILDINGS, b.kind) ||
+      !isBuildingKind(b.kind) ||
       b.npc !== undefined ||
+      (b.constructing !== undefined && typeof b.constructing !== 'boolean') ||
       !Number.isInteger(b.id) ||
       b.id < 1 ||
       ids.has(b.id) ||
@@ -799,7 +800,11 @@ async function attachReplays(save: Save): Promise<Save> {
     const target = full.raidLog!.find((r) => r.id === record.id)!;
     if (replays[i]) target.replay = replays[i] as NonNullable<typeof target.replay>;
     // A recording that no longer fits its record is dropped rather than failing the village.
-    if (!validateSave(full)) delete target.replay;
+    try {
+      if (!validateSave(full)) delete target.replay;
+    } catch {
+      delete target.replay;
+    }
     if (target.replay) storedReplays.set(REPLAY_KEY(record), target.replay);
   }
   return full;
@@ -869,28 +874,40 @@ export async function loadSave(): Promise<Save | undefined> {
   if (backupUnreadable && primary === undefined) throw Error('Could not read the village backup.');
   const originals = [primary, backup];
   const repairs: SaveRecoveryError['copies'] = [];
-  primary = migrateSave(primary, () => repairs.push({ source: 'primary', text: JSON.stringify(originals[0]) }));
-  backup = migrateSave(backup, () => repairs.push({ source: 'backup', text: backupText! }));
-  if (repairs.length && !await preserveDamagedSave(repairs))
-    throw new SaveRecoveryError(repairs);
-  const migrated = [primary, backup];
-  const valid = migrated.filter(validateSave);
+  // Migrate each copy independently. A malformed field can throw even before validation,
+  // for example while expanding the historical roster. Keep the original for recovery.
+  const migrated = originals.map((input, i) => {
+    try {
+      const candidate = migrateSave(input, () =>
+        repairs.push(
+          i === 0
+            ? { source: 'primary', text: JSON.stringify(input) }
+            : { source: 'backup', text: backupText! },
+        ),
+      );
+      return validateSave(candidate) ? candidate : undefined;
+    } catch {
+      return undefined;
+    }
+  });
+  if (repairs.length && !(await preserveDamagedSave(repairs))) throw new SaveRecoveryError(repairs);
+  const valid = migrated.filter((s): s is Save => s !== undefined);
   commitRevision = Math.max(commitRevision, ...valid.map((s) => s.saveRevision ?? 0));
   const newestValid = Math.max(-1, ...valid.map((s) => s.lastTick));
-  const blocked = originals.some((s, i) => {
-    const old = s as { version?: number; lastTick?: number } | undefined;
-    return (
-      old?.version === 3 &&
-      validateVersion(s, 3) &&
-      !validateSave(migrated[i]) &&
-      old.lastTick! >= newestValid
-    );
+  const blocked = originals.some((input, i) => {
+    // Preserve a valid v3 village that could not be moved to the larger footprints.
+    if (migrated[i] || (input as { version?: unknown } | null)?.version !== 3) return false;
+    try {
+      return validateVersion(input, 3) && input.lastTick >= newestValid;
+    } catch {
+      return false;
+    }
   });
-  if (!blocked && validateSave(primary) && validateSave(backup))
-    // IndexedDB wins a full tie: it is the primary store and the last to be written.
-    return attachReplays(newer(backup, primary) ? backup : primary);
-  if (!blocked && validateSave(primary)) return attachReplays(primary);
-  if (!blocked && validateSave(backup)) return attachReplays(backup);
+  if (!blocked && valid.length) {
+    // The primary comes first and wins a full tie.
+    const [first, second] = valid;
+    return attachReplays(second && newer(second, first) ? second : first);
+  }
   // Existing data must never be overwritten by the new-village autosave. The recovery copy is
   // built only here: a pretty stringify of a multi-megabyte save on every boot bought nothing.
   let primaryText: string | undefined;
@@ -1065,13 +1082,12 @@ export function saveFileText(state: Save, recordings = true): SaveFile {
 /** Migrates and validates a backup's text; null when it is not a usable village. */
 export function parseSaveFile(text: string): Save | null {
   if (byteLength(text) > MAX_SAVE_FILE_BYTES) return null;
-  let data: unknown;
   try {
-    data = migrateSave(JSON.parse(text));
+    const data = migrateSave(JSON.parse(text));
+    return validateSave(data) ? data : null;
   } catch {
     return null;
   }
-  return validateSave(data) ? data : null;
 }
 // Keep one rollback snapshot outside the active village's recording keys.
 const REPLACED_KEY = KEY + '-before-import';
@@ -1092,23 +1108,32 @@ function updateReplacedDatabase(text: string | null): Promise<boolean> {
   }).catch(() => false);
 }
 
-export async function keepReplacedVillage(state: Save): Promise<boolean> {
+async function storeRollback(text: string): Promise<boolean> {
+  try {
+    localStorage.setItem(REPLACED_KEY, text);
+  } catch {
+    return updateReplacedDatabase(text);
+  }
+  if (replacedDatabaseText !== null) await updateReplacedDatabase(null);
+  return true;
+}
+
+export async function keepReplacedVillage(state: Save, onSummaryOnly?: () => void): Promise<boolean> {
   let recordings = 0;
   const raidLog = state.raidLog?.map((record) => {
     if (!record.replay || ++recordings <= REPLAY_LIMIT) return record;
     return raidSummaryWithoutReplay(record);
   });
   const at = Math.max(Date.now(), (replacedVillage()?.at ?? 0) + 1);
-  const village = saveFileText({ ...state, raidLog });
-  const text = `{"at":${at},"state":${village.text}}`;
-  try {
-    localStorage.setItem(REPLACED_KEY, text);
-    if (replacedDatabaseText !== null) await updateReplacedDatabase(null);
-    return true;
-  } catch {
-    // A rollback containing recordings may exceed the synchronous storage quota.
-    return updateReplacedDatabase(text);
-  }
+  const snapshot = (includeReplays: boolean) =>
+    `{"at":${at},"state":${saveFileText({ ...state, raidLog }, includeReplays).text}}`;
+  // Capture both before yielding so they represent the same instant. Prefer retaining
+  // recordings in either store before falling back to just progress and raid summaries.
+  const progress = recordings ? snapshot(false) : null;
+  if (await storeRollback(snapshot(true))) return true;
+  if (!progress || !(await storeRollback(progress))) return false;
+  onSummaryOnly?.();
+  return true;
 }
 
 function parseReplacedVillage(text: string | null): { at: number; state: Save } | null {

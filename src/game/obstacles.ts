@@ -144,6 +144,7 @@ export function validObstacles(
   for (const o of value) {
     if (
       !o ||
+      typeof o.kind !== 'string' ||
       !Object.hasOwn(OBSTACLES, o.kind) ||
       !Number.isSafeInteger(o.id) ||
       o.id < 1 ||

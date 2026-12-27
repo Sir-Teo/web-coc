@@ -123,6 +123,7 @@ export function validDecorations(value: unknown): value is Decoration[] {
     if (
       !d ||
       typeof d !== 'object' ||
+      typeof d.kind !== 'string' ||
       !Object.hasOwn(PLACED_OBJECTS, d.kind) ||
       (PLACED_OBJECTS[d.kind].defender && d.chargeEffect !== undefined) ||
       (d.chargeEffect !== undefined && typeof d.chargeEffect !== 'boolean') ||

@@ -75,3 +75,56 @@ test('slow earlier file selection cannot reopen or replace a newer backup: held 
   await expect(page.getByRole('button',{name:'Import backup'})).toBeFocused();
   expect(await page.evaluate(()=>window.__game.model.state.gold)).toBe(initial);
 });
+
+test('low storage keeps Undo available and explains when it omits recordings', async ({ page }) => {
+  await open(page);
+  const previous = await page.evaluate(async () => {
+    const { GameModel } = await import('/src/game/model.ts');
+    const practice = new GameModel();
+    practice.state.spells.lightning = 1;
+    practice.startBattle(0, true);
+    practice.activeSpell = 'lightning';
+    practice.castSpell(10, 10);
+    practice.step(0.05);
+    practice.finishBattle();
+    practice.returnHome();
+    const record = practice.state.raidLog![0];
+    if (!record.replay) throw Error('Practice recording missing');
+    const state = window.__game.model.state;
+    state.raidLog = [{ ...record, id: state.nextId++ }];
+
+    // Both stores can save a village, but neither fits a rollback containing a recording.
+    const rejectRecording = (key: unknown, value: unknown) => {
+      if (
+        key === 'crown-clan-save-v1-before-import' &&
+        typeof value === 'string' &&
+        value.includes('"steps"')
+      )
+        throw new DOMException('Storage full', 'QuotaExceededError');
+    };
+    const setItem = Storage.prototype.setItem;
+    Storage.prototype.setItem = function (key, value) {
+      rejectRecording(key, value);
+      setItem.call(this, key, value);
+    };
+    const put = IDBObjectStore.prototype.put;
+    IDBObjectStore.prototype.put = function (value, key) {
+      rejectRecording(key, value);
+      return put.call(this, value, key);
+    };
+    return { gold: state.gold, result: record.result };
+  });
+
+  await loadBackup(page, 'other-village.json', 1234);
+  await expect(page.locator('.backup-warning')).toContainText('may omit recordings');
+  await page.getByRole('button', { name: 'Replace village' }).tap();
+  await expect(page.locator('#toast')).toContainText('no room for recordings');
+  await page.getByRole('button', { name: 'Settings', exact: true }).tap();
+  await page.getByRole('button', { name: 'Undo import' }).tap();
+  await expect(page.locator('#toast')).toContainText('previous village is back');
+  const restored = await page.evaluate(() => {
+    const { gold, raidLog } = window.__game.model.state;
+    return { gold, result: raidLog![0].result, recorded: !!raidLog![0].replay };
+  });
+  expect(restored).toEqual({ ...previous, recorded: false });
+});

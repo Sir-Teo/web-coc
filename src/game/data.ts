@@ -1336,6 +1336,8 @@ export const SPELL_KEYS: SpellKind[] = [
   'heroic',
 ];
 export { spellFactory };
+export const isBuildingKind = (kind: unknown): kind is BuildingKind =>
+  typeof kind === 'string' && Object.hasOwn(BUILDINGS, kind);
 export const isSpellKind = (kind: unknown): kind is SpellKind =>
   typeof kind === 'string' && Object.hasOwn(SPELLS, kind);
 export const isDefense = (kind: BuildingKind) =>

@@ -461,17 +461,22 @@ a synchronous exception while queuing a recording aborts the entire transaction,
 so a partial copy cannot win a revision tie against the local backup.
 
 The local backup includes pending recordings until IndexedDB commits them. If
-space is tight, the game retries the smaller village alone. Loading reattaches
-available recordings and drops any that fail validation.
+space is tight, the game retries the smaller village alone. Startup migrates and validates
+each copy separately, so a damaged copy cannot hide a usable one. If neither opens,
+the recovery screen offers the original data for download. Loading reattaches available
+recordings and drops any that fail validation.
 
 Village backups share one contract (`saveFileText` / `parseSaveFile` in `save.ts`): compact
 JSON no larger than `MAX_SAVE_FILE_BYTES` (16 MiB). Five of the longest recordings the replay
 validator allows come to about 6.3 MB, so an export fits; anything larger drops recordings,
 oldest first, and says so. Settings also offers a backup without recordings. An import is
-shown for review (the backup beside the current village) before it replaces anything; the
-replaced village is kept under its own key, without recordings, so Settings can undo the import
-even after a reload. Saving over a filled layout or Quick army slot can be undone from the same
-card for the rest of the session. Quick army name drafts belong to the slot contents they
+shown for review beside the current village before it replaces anything. Settings can undo
+the import after a reload if either browser store kept the previous village under its own key.
+Both stores try the rollback with recordings first. If neither can fit it, the game retries
+with village progress and raid summaries alone and tells the player when it omitted recordings.
+
+Saving over a filled layout or Quick army slot can be undone from the same card
+for the rest of the session. Quick army name drafts belong to the slot contents they
 were entered for: saving a Cookbook recipe or undoing an overwrite shows that army's saved
 name, while drafts in other slots survive the refresh.
 

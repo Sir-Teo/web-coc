@@ -442,3 +442,85 @@ it('archives the original JSON before repairing a non-finite post-import balance
   expect((await loadSave())!.dark).toBe(0);
   expect(JSON.parse(local.get('crown-clan-save-v1-damaged')!).copies[0].text).toBe(text);
 });
+
+it('retains progress-only Undo when neither store has room for the recordings', async () => {
+  const { local } = await replayStorage(true);
+  // The synchronous store still fits a village, but the database is offline.
+  vi.stubGlobal('indexedDB', undefined);
+  await loadSave();
+  const state = recordedVillage();
+  state.gems = 543;
+  const summaryOnly = vi.fn();
+  expect(await keepReplacedVillage(state, summaryOnly)).toBe(true);
+  expect(summaryOnly).toHaveBeenCalledOnce();
+  expect(state.raidLog![0].replay).toBeDefined();
+  expect(local.get('crown-clan-save-v1-before-import')).not.toContain('"steps"');
+
+  await saveGame({ ...initialSave(), gems: 100 });
+  expect((await loadSave())!.gems).toBe(100);
+  const undo = replacedVillage()!.state;
+  expect(undo.gems).toBe(543);
+  expect(undo.raidLog![0].replay).toBeUndefined();
+  expect(undo.raidLog![0].result).toEqual(state.raidLog![0].result);
+});
+
+it.each(['building', 'obstacle', 'decoration', 'recording'])(
+  'ignores a corrupt %s kind without hiding the healthy primary village',
+  async (source) => {
+    const { local } = await replayStorage();
+    const current = initialSave();
+    await saveGame(current);
+    const broken = recordedVillage();
+    const kind = { toString: null };
+    if (source === 'building') Object.assign(broken.buildings[0], { kind });
+    if (source === 'obstacle') Object.assign(broken.obstacles![0], { kind });
+    if (source === 'decoration') Object.assign(broken, { decorations: [{ kind }] });
+    if (source === 'recording')
+      Object.assign(broken.raidLog![0].replay!.initial.buildings[0], { kind });
+    local.set('crown-clan-save-v1', JSON.stringify(broken));
+    expect(validateSave(broken)).toBe(false);
+    expect(await loadSave()).toEqual(current);
+  },
+);
+
+it('rejects malformed building fields before they can disable a working collector', () => {
+  const current = initialSave();
+  const mine = current.buildings.find((b) => b.kind === 'goldmine')!;
+  Object.assign(mine, { kind: [mine.kind] });
+  expect(validateSave(current)).toBe(false);
+  Object.assign(mine, { kind: 'goldmine', constructing: 'false' });
+  expect(validateSave(current)).toBe(false);
+});
+
+it.each([true, false])(
+  'isolates a copy that throws before validation (primary=%s)',
+  async (primaryDamaged) => {
+    const factory = new IDBFactory();
+    vi.stubGlobal('indexedDB', factory);
+    const broken = recordedVillage();
+    Object.assign(broken.raidLog![0].spells, { recall: { toString: null } });
+    const healthy = initialSave();
+    healthy.gems = 789;
+    const backup = primaryDamaged ? healthy : broken;
+    vi.stubGlobal('localStorage', { getItem: () => JSON.stringify(backup) });
+    await storePrimary(factory, primaryDamaged ? broken : healthy);
+    expect(await loadSave()).toEqual(healthy);
+  },
+);
+
+it('offers the original damaged data for recovery when both copies throw during migration', async () => {
+  const factory = new IDBFactory();
+  vi.stubGlobal('indexedDB', factory);
+  const broken = recordedVillage();
+  Object.assign(broken.raidLog![0].spells, { recall: { toString: null } });
+  const text = JSON.stringify(broken);
+  vi.stubGlobal('localStorage', { getItem: () => text });
+  await storePrimary(factory, broken);
+  await expect(loadSave()).rejects.toMatchObject({
+    name: 'SaveRecoveryError',
+    copies: [
+      { source: 'backup', text },
+      { source: 'primary', text: JSON.stringify(broken, null, 2) },
+    ],
+  });
+});

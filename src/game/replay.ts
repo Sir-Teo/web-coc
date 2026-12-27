@@ -56,6 +56,7 @@ import { BANNER_SIZE, bannerAtCenter, type HeroBanner } from './decorations';
 import { BUILD_MIN, BUILD_MAX, FULL_MAP_SIZE, MAP_SIZE, gridSize, footprintSize, spellTargetInBounds, type GridVersion } from './grid';
 import {
   BUILDINGS,
+  isBuildingKind,
   MAX_TOWNHALL,
   MAX_TROOP_LEVEL,
   maxTroopLevel,
@@ -1640,8 +1641,8 @@ export function validateReplay(value: unknown): value is ReplayData {
   const gridVersion: GridVersion = value.version < 12 ? 2 : value.version < 13 ? 3 : 4;
   const mapSize = value.version >= 233 ? fullMapSize : gridSize(gridVersion);
   for (const b of s.buildings) {
-    if (!object(b) || !Object.hasOwn(BUILDINGS, b.kind)) return false;
-    const d = BUILDINGS[b.kind as keyof typeof BUILDINGS];
+    if (!object(b) || !isBuildingKind(b.kind)) return false;
+    const d = BUILDINGS[b.kind];
     const size = footprintSize(b.kind, d.size, gridVersion);
     if (
       !integer(b.id, 1, Number.MAX_SAFE_INTEGER) ||

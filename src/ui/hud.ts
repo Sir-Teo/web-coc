@@ -5926,9 +5926,19 @@ export class HUD {
         }
         this.pendingImport = null;
         this.startVillageApply('Keeping your previous village and restoring the backup…');
-        void keepReplacedVillage(m.state).catch(() => false).then(kept => this.applyVillage(data,
-          kept ? 'Village restored successfully. Undo it from Settings.' : 'Village restored successfully. The previous village could not be kept for Undo.',
-        ));
+        let undo = 'Undo it from Settings.';
+        void keepReplacedVillage(m.state, () => {
+          undo = 'Undo in Settings restores progress, but there was no room for recordings.';
+        })
+          .catch(() => false)
+          .then((kept) =>
+            this.applyVillage(
+              data,
+              kept
+                ? `Village restored successfully. ${undo}`
+                : 'Village restored successfully. The previous village could not be kept for Undo.',
+            ),
+          );
         break;
       }
       case 'import-undo': {
@@ -6057,7 +6067,7 @@ export class HUD {
     const view = backupReviewView(this.model.state, data);
     const when = new Date(view.lastPlayed).toLocaleString(undefined,{dateStyle:'medium',timeStyle:'short'});
     const labels: Record<string,string> = { gold: resource('gold'), elixir: resource('elixir'), dark: resource('dark'), gems: resource('gems') };
-    return `<div class="modal-body confirm-body import-review" data-backup-state="review"><section class="backup-file-summary"><h2>Backup to restore</h2>${this.pendingImportName ? `<p class="backup-file-name">${html(this.pendingImportName)}</p>` : ''}<p>Last played ${html(when)}${view.earlier ? ' · Earlier than the current village' : ''}</p><p>Town Hall ${view.to.townhall} · ${n(view.to.buildings)} buildings and traps</p></section><table class="backup-comparison"><caption>Compare village progress</caption><thead><tr><th scope="col">Item</th><th scope="col">Current</th><th scope="col">Backup</th></tr></thead><tbody>${view.rows.map(row => `<tr data-backup-row="${row.key}" data-backup-changed="${row.changed}"><th scope="row">${labels[row.key] ?? ''}${html(row.label)}</th><td>${n(row.current)}</td><td>${n(row.backup)}${row.changed ? '<span class="visually-hidden"> (changed)</span>' : ''}</td></tr>`).join('')}</tbody></table><p class="backup-explanation">The backup replaces the whole village, including settings, army, research, timers and battle history. Stored recordings are not necessarily playable in this version.</p>${view.moved ? `<p class="backup-explanation">${n(view.moved)} building${view.moved === 1 ? ' was' : 's were'} moved to fit the current village grid during import.</p>` : ''}<section class="backup-warning"><h2>${icon('ShieldCheck',20)} Before replacing</h2><p>The game will try to keep your current village for Undo import in Settings. If this browser cannot save it, Undo may not be available. Cancel to export a separate copy first.</p></section></div><footer class="modal-footer backup-actions"><p>Replaces all village progress. Undo is not guaranteed.</p>${button('import-cancel','Cancel','game-btn stone')}${button('import-confirm',`${icon('Upload',18)} Replace village`,'game-btn orange','aria-description="Replace the current village with the selected backup"')}</footer>`;
+    return `<div class="modal-body confirm-body import-review" data-backup-state="review"><section class="backup-file-summary"><h2>Backup to restore</h2>${this.pendingImportName ? `<p class="backup-file-name">${html(this.pendingImportName)}</p>` : ''}<p>Last played ${html(when)}${view.earlier ? ' · Earlier than the current village' : ''}</p><p>Town Hall ${view.to.townhall} · ${n(view.to.buildings)} buildings and traps</p></section><table class="backup-comparison"><caption>Compare village progress</caption><thead><tr><th scope="col">Item</th><th scope="col">Current</th><th scope="col">Backup</th></tr></thead><tbody>${view.rows.map(row => `<tr data-backup-row="${row.key}" data-backup-changed="${row.changed}"><th scope="row">${labels[row.key] ?? ''}${html(row.label)}</th><td>${n(row.current)}</td><td>${n(row.backup)}${row.changed ? '<span class="visually-hidden"> (changed)</span>' : ''}</td></tr>`).join('')}</tbody></table><p class="backup-explanation">The backup replaces the whole village, including settings, army, research, timers and battle history. Stored recordings are not necessarily playable in this version.</p>${view.moved ? `<p class="backup-explanation">${n(view.moved)} building${view.moved === 1 ? ' was' : 's were'} moved to fit the current village grid during import.</p>` : ''}<section class="backup-warning"><h2>${icon('ShieldCheck',20)} Before replacing</h2><p>The game will try to keep your current village for Undo import in Settings. If storage is low, Undo may not be available or may omit recordings. Cancel to export a separate copy first.</p></section></div><footer class="modal-footer backup-actions"><p>Replaces all village progress. Undo is not guaranteed.</p>${button('import-cancel','Cancel','game-btn stone')}${button('import-confirm',`${icon('Upload',18)} Replace village`,'game-btn orange','aria-description="Replace the current village with the selected backup"')}</footer>`;
   }
   private startVillageApply(message: string) {
     this.applyingVillage = true;
