@@ -174,7 +174,7 @@ it('retains squad-only recipes through edits, links, reloads and preparation gat
   const original = m.state.armyPresets![0]!;
   expect(quickArmySlot(m, 0).state).toBe('matching');
   const editor = new RecipeEditor(0, original, false, original.name);
-  editor.adjust('healersquad', 1);
+  editor.adjust(m, 'healersquad', '1');
   expect(editor.commit(m)).toBe(true);
   expect(quickArmySlot(m, 0).state).toBe('ready');
   const code = encodeArmy(m.state.armyPresets![0]!)!;

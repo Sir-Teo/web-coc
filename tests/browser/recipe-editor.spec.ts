@@ -112,9 +112,15 @@ test('saved card arranges its controls and editor stays reachable across rotatio
     const face = workspace.locator('.recipe-add .preset-unit-face').first();
     await expect(face).toBeInViewport({ ratio: 1 });
     const remove = workspace.locator('[data-minus]').first();
-    await expect(remove).toBeInViewport({ ratio: 1 });
-    const target = (await remove.boundingBox())!;
-    expect(Math.min(target.width, target.height)).toBeGreaterThanOrEqual(44);
+    for (const control of [
+      remove,
+      workspace.locator('.recipe-fill').first(),
+      workspace.locator('.recipe-clear').first(),
+    ]) {
+      await expect(control).toBeInViewport({ ratio: 1 });
+      const target = (await control.boundingBox())!;
+      expect(Math.min(target.width, target.height)).toBeGreaterThanOrEqual(44);
+    }
     await expect(face).toHaveCSS('background-image', /army-shared-troop/);
     expect(
       await face.evaluate((el) => {
@@ -171,4 +177,36 @@ test('holding Add updates the same controls and stops exactly at housing capacit
   await expect(
     page.locator('[data-preset-slot="0"] [data-quick-capacity="troops"]'),
   ).toHaveAttribute('data-amount', String(initial));
+});
+
+test('Fill and Clear edit only the draft on a phone and refresh nearby controls', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 568 });
+  await open(page);
+  const action = (key: string) => page.locator(`[data-action="${key}"]`);
+  const before = await page.evaluate(() => window.__game.model.state.army);
+  await action('recipe-edit:0').tap();
+  const meter = page.locator('.recipe-workspace [data-quick-capacity="troops"]');
+  const capacity = Number(await meter.getAttribute('data-limit'));
+  const fill = action('recipe-adjust:swordsman,fill');
+  const clear = action('recipe-adjust:swordsman,clear');
+  await expect(clear).toBeDisabled();
+  await expect(fill).toHaveAccessibleName(`Fill +${capacity} Barbarian`);
+  await fill.tap();
+  await expect(meter).toHaveAttribute('data-amount', String(capacity));
+  await expect(action('recipe-adjust:archer,fill')).toBeDisabled();
+  await expect(action('recipe-adjust:archer,1')).toBeDisabled();
+  await expect(clear).toBeEnabled();
+  await action('recipe-adjust:swordsman,-1').tap();
+  await expect(action('recipe-adjust:archer,fill')).toHaveText('Fill +1');
+  await action('recipe-adjust:archer,fill').tap();
+  await clear.tap();
+  await expect(meter).toHaveAttribute('data-amount', '1');
+  await expect(clear).toBeDisabled();
+  await expect(fill).toHaveText(`Fill +${capacity - 1}`);
+  await action('recipe-commit').tap();
+  const { army, armyPresets } = await page.evaluate(() => window.__game.model.state);
+  expect(army).toEqual(before);
+  expect(armyPresets![0]!.army).toMatchObject({ swordsman: 0, archer: 1 });
 });

@@ -56,6 +56,14 @@ Each card shows:
 
 The saved recipe includes the requested Clan Castle troops, Siege Machines and spells. The importer verifies all 37 codes and their Castle units against the [supplied package](../reference/hud/README.md#army-controls). The fourth badge compares troop housing against your Clan Castle. The lower row shows planned spell housing and Siege Machine slots separately. The main army and its capacity checks exclude the Castle plan.
 
+## Editing a saved army
+
+Select **Edit** on a saved card or **Create New** on an empty slot. Tap or hold a portrait to add units.
+**Fill +N** adds the quantity shown for that unit, using the remaining camp, spell or Siege Machine capacity.
+**Clear** removes that unit's entire stack from the draft. The minus button removes one at a time.
+
+The two Super Troop types are counted in the draft. You can reuse troops already in your camps after a boost expires, up to the number prepared. **Save** updates the slot. The active army only changes when you choose **Use**.
+
 ## Trying Castle troops in practice
 
 With a completed Castle and a Siege Machine prepared, select **Review cargo** on a saved card. This opens a draft with the plan's regular troops at your current levels. The entire group must be unlocked, fit inside the Castle and contain no Super Troops. Practice uses your existing machine and excludes planned Castle spells and machines. You can adjust the draft before starting or go back to the saved card. These controls are local practice features. The village receives no donations.

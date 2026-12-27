@@ -2,9 +2,10 @@ import { SQUADS, SQUAD_KEYS, isSquad, hasSquads, squadSpace, type SquadKind } fr
 import { castlePlanView } from './recipe-castle';
 import army from '../../reference/hud/army-19.json';
 import { isSpellKind, SPELLS, TROOPS, type ResearchKind } from '../game/data';
-import { emptyArmy, emptySpells, type ArmyPreset } from '../game/army';
+import { emptyArmy, emptySpells, unitsThatFit, type ArmyPreset } from '../game/army';
 import type { GameModel } from '../game/model';
-import { isSiege } from '../game/special-troops';
+import { nativeGlobal } from '../game/native-data';
+import { isSiege, superOriginal } from '../game/special-troops';
 import { quickArmyCapacity } from './quick-armies';
 import { button, html, setText } from './menu-controls';
 import { TROOP_ORDER, SPELL_ORDER } from './army-roster';
@@ -12,6 +13,8 @@ import { presetUnitFace, recipeCapacity } from './recipe-card';
 
 const { labels } = army.recipe;
 const kinds = [...TROOP_ORDER, ...SQUAD_KEYS, ...SPELL_ORDER];
+const superKinds = TROOP_ORDER.filter(superOriginal);
+const fillLabel = (room: number) => (room ? `Fill +${room}` : 'Fill');
 const unitKeys = new Map<string, ResearchKind | SquadKind>(kinds.map((kind) => [kind, kind]));
 
 /** Nothing in this working copy enters a village save until the player commits. */
@@ -32,11 +35,57 @@ export class RecipeEditor {
   private count(k: ResearchKind | SquadKind) {
     return isSpellKind(k) ? this.draft.spells[k] : (this.draft.army[k] ?? 0);
   }
-  adjust(key: string, delta: number) {
+
+  /** A recipe replaces the lineup. Its Super Troop slots belong to the draft.
+   * Already prepared units can be reused even if a boost has since expired. */
+  private catalog(m: GameModel, meters = quickArmyCapacity(m, this.draft.army, this.draft.spells)) {
+    const superFull =
+      superKinds.filter((k) => this.count(k)).length >= nativeGlobal('MAX_ACTIVE_SUPER_LICENCES');
+    return (k: ResearchKind | SquadKind) => {
+      const count = this.count(k);
+      const meter = meters[isSpellKind(k) ? 1 : isSiege(k) ? 2 : 0];
+      const space = isSquad(k)
+        ? squadSpace(k, m.squadLevel(k))
+        : isSpellKind(k)
+          ? SPELLS[k].space
+          : isSiege(k)
+            ? 1
+            : TROOPS[k].space;
+      const available = isSquad(k)
+        ? !m.squadTrainingIssue(k)
+        : isSpellKind(k)
+          ? m.spellUnlocked(k)
+          : !m.troopTrainingIssue(k, true);
+      const prepared = isSpellKind(k) ? m.state.spells[k] : (m.state.army[k] ?? 0);
+      const blocked = !count && superFull && !isSquad(k) && !isSpellKind(k) && superOriginal(k);
+      const fit = unitsThatFit(meter.limit - meter.amount, space);
+      const room = blocked ? 0 : available ? fit : Math.max(0, Math.min(fit, prepared - count));
+      return { count, meter, space, room, available, prepared, blocked };
+    };
+  }
+
+  adjust(m: GameModel, key: string, action: string) {
     const k = unitKeys.get(key);
-    if (!k || this.deleting || (delta !== 1 && delta !== -1)) return;
-    const next = this.count(k) + delta;
-    if (next < 0 || next >= (isSpellKind(k) ? 1000 : 10000)) return;
+    if (!k || this.deleting) return;
+    const { count, room } = this.catalog(m)(k);
+    let next: number;
+    switch (action) {
+      case '1':
+        next = count + Math.min(1, room);
+        break;
+      case '-1':
+        next = Math.max(0, count - 1);
+        break;
+      case 'fill':
+        next = count + room;
+        break;
+      case 'clear':
+        next = 0;
+        break;
+      default:
+        return;
+    }
+    if (next === count || next >= (isSpellKind(k) ? 1000 : 10000)) return;
     if (isSpellKind(k)) this.draft.spells[k] = next;
     else this.draft.army[k] = next;
   }
@@ -50,9 +99,11 @@ export class RecipeEditor {
     const row = root.querySelector<HTMLElement>(`[data-recipe-unit="${k}"]`);
     if (!row) return;
     setText(row.querySelector('output'), String(count));
-    const minus = row.querySelector<HTMLButtonElement>('[data-minus]')!;
-    if (minus.disabled !== !count) minus.disabled = !count;
+    row.querySelectorAll<HTMLButtonElement>('[data-minus], .recipe-clear').forEach((control) => {
+      if (control.disabled !== !count) control.disabled = !count;
+    });
     const meters = quickArmyCapacity(m, this.draft.army, this.draft.spells);
+    const unit = this.catalog(m, meters);
     for (const v of meters) {
       const meter = root.querySelector<HTMLElement>(`[data-quick-capacity="${v.kind}"]`)!;
       if (Number(meter.dataset.amount) === v.amount && Number(meter.dataset.limit) === v.limit)
@@ -62,9 +113,14 @@ export class RecipeEditor {
       meter.dataset.capacityState = v.state;
       meter.title = `${v.label} ${v.amount} / ${v.limit}`;
       setText(meter.querySelector('b'), `${v.amount}/${v.limit}`);
-      root.querySelectorAll<HTMLButtonElement>(`[data-room="${v.kind}"]`).forEach((add) => {
-        const full = Number(add.dataset.space) > v.limit - v.amount;
-        if (add.disabled !== full) add.disabled = full;
+      root.querySelectorAll<HTMLElement>(`[data-room="${v.kind}"]`).forEach((card) => {
+        const { room, blocked } = unit(unitKeys.get(card.dataset.recipeUnit!)!);
+        const add = card.querySelector<HTMLButtonElement>('.recipe-add')!;
+        const fill = card.querySelector<HTMLButtonElement>('.recipe-fill')!;
+        if (add.disabled !== !room) add.disabled = !room;
+        if (fill.disabled !== !room) fill.disabled = !room;
+        setText(fill, fillLabel(room));
+        setText(card.querySelector('[data-super-limit]'), blocked ? 'Two types selected' : '');
       });
     }
     const issue = this.issue(m);
@@ -96,28 +152,15 @@ export class RecipeEditor {
         ? labels.editing.replace('<army>', this.source.name)
         : labels.create;
     const meters = quickArmyCapacity(m, this.draft.army, this.draft.spells);
+    const unit = this.catalog(m, meters);
     const units = () =>
       kinds
         .flatMap((k) => {
-          const count = this.count(k);
-          const available = isSquad(k)
-            ? !m.squadTrainingIssue(k)
-            : isSpellKind(k)
-              ? m.spellUnlocked(k)
-              : m.troopUnlocked(k);
-          if (!count && !available) return [];
+          const { count, meter, space, room, available, prepared, blocked } = unit(k);
+          if (!count && !available && !prepared) return [];
           const name = html(
             isSquad(k) ? SQUADS[k].name : isSpellKind(k) ? SPELLS[k].name : TROOPS[k].name,
           );
-          const meter = meters[isSpellKind(k) ? 1 : isSiege(k) ? 2 : 0];
-          const space = isSquad(k)
-            ? squadSpace(k, m.squadLevel(k))
-            : isSpellKind(k)
-              ? SPELLS[k].space
-              : isSiege(k)
-                ? 1
-                : TROOPS[k].space;
-          const room = available ? `data-room="${meter.kind}" data-space="${space}"` : '';
           const face = presetUnitFace(
             m,
             k,
@@ -129,7 +172,7 @@ export class RecipeEditor {
             `recipe-adjust:${k},1`,
             face,
             'recipe-add',
-            `data-repeat ${room} aria-label="Add one ${name}" aria-describedby="recipe-info-${k} recipe-count-${k} recipe-level-${k}" ${available && meter.amount + space <= meter.limit ? '' : 'disabled'}`,
+            `data-repeat aria-label="Add one ${name}" aria-describedby="recipe-info-${k} recipe-count-${k} recipe-level-${k}" ${room ? '' : 'disabled'}`,
           );
           const remove = button(
             `recipe-adjust:${k},-1`,
@@ -137,10 +180,27 @@ export class RecipeEditor {
             'recipe-remove',
             `data-minus data-repeat aria-label="Remove one ${name}" aria-describedby="recipe-count-${k}" ${count ? '' : 'disabled'}`,
           );
-          return `<div class="recipe-unit" data-recipe-unit="${k}">
-            ${add}<strong>${name}</strong>
-            <span id="recipe-info-${k}">${space} ${meter.kind === 'siege' ? 'slot' : 'space' + (space === 1 ? '' : 's')}</span>
+          const fill = button(
+            `recipe-adjust:${k},fill`,
+            fillLabel(room),
+            'recipe-fill game-btn green',
+            `aria-labelledby="recipe-fill-${k} recipe-name-${k}" id="recipe-fill-${k}" ${room ? '' : 'disabled'}`,
+          );
+          const clear = button(
+            `recipe-adjust:${k},clear`,
+            'Clear',
+            'recipe-clear game-btn red',
+            `aria-label="Clear ${name}" ${count ? '' : 'disabled'}`,
+          );
+          const limit =
+            !isSquad(k) && !isSpellKind(k) && superOriginal(k)
+              ? `<small data-super-limit>${blocked ? 'Two types selected' : ''}</small>`
+              : '';
+          return `<div class="recipe-unit" data-recipe-unit="${k}" data-room="${meter.kind}">
+            ${add}<strong id="recipe-name-${k}">${name}</strong>
+            <span id="recipe-info-${k}">${space} ${meter.kind === 'siege' ? 'slot' : 'space' + (space === 1 ? '' : 's')}${available ? '' : ` · ${prepared} ready`}${limit}</span>
             ${remove}
+            <div class="recipe-bulk">${fill}${clear}</div>
           </div>`;
         })
         .join('');
@@ -150,7 +210,7 @@ export class RecipeEditor {
         this.deleting
           ? `<p>${labels.confirm}</p><strong>Slot ${this.slot + 1} · ${html(this.draft.name)}</strong>`
           : `<label>${labels.rename}<input id="recipe-title" maxlength="32" autocomplete="off" value="${html(this.draft.name)}"></label>
-        <p>Tap to add. Hold to repeat. Use applies the army.</p>`
+        <p>Tap or hold to add. Fill uses the space left.</p>`
       }
       ${recipeCapacity(meters, this.draft.castle ? castlePlanView(m, this.draft.castle).badge : '')}
       ${this.draft.castle && !this.deleting ? '<p>Editing keeps the saved Clan Castle plan.</p>' : ''}

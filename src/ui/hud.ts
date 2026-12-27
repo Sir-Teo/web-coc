@@ -4663,7 +4663,7 @@ export class HUD {
       case 'recipe-adjust': {
         if (this.panel !== 'army-presets' || !this.recipeEditor) break;
         const [key, amount] = arg.split(',');
-        this.recipeEditor.adjust(key, Number(amount));
+        this.recipeEditor.adjust(m, key, amount);
         this.recipeEditor.update(this.modalEl, m, key);
         break;
       }
