@@ -38,7 +38,7 @@ export const GUIDE_TOUCH = [
 export const GUIDE_KEYS = [
   ['Esc','Close a window or cancel a preview.'],
   [MAP_CURSOR_KEY.toUpperCase(),'Toggle the map cursor; move with arrows or WASD, act with Enter or Space.'],
-  [BUILDING_LIST_KEY.toUpperCase(),'Open Buildings list in the village.'],
+  [BUILDING_LIST_KEY.toUpperCase(),'Search the Buildings list by name, level or tile. Filter by status. Enter locates a single match.'],
   ['+ / −','Zoom in or out.'],
   ['R','Rotate a wall row preview or a selected defense when available.'],
   ['Ctrl / Cmd + Z','Undo; add Shift to redo in Edit.'],

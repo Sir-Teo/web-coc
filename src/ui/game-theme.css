@@ -1122,14 +1122,16 @@
   }
 }
 /* A building directory is a map locator, not another purchase catalog. Keep
-   the search and category controls in reach while the owned rows scroll. */
+   the search and filters in reach while the owned rows scroll. */
 .modal[data-panel='buildings'] {
   width: min(900px, 100%);
+  /* Keep the controls at the same height when a search leaves only one row. */
+  height: 100%;
 }
 .building-list-controls {
   flex: 0 0 auto;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(145px, 0.5fr) auto;
+  grid-template-columns: minmax(0, 1fr) minmax(172px, 0.55fr) minmax(148px, 0.5fr) auto;
   align-items: end;
   gap: 7px 8px;
   padding: 10px 16px 8px;
@@ -1153,11 +1155,14 @@
   border: 1px solid var(--ui-line);
   border-radius: 8px;
   color: var(--ink);
-  background: #fffaf0;
+  background-color: #fffaf0;
   font:
     600 16px/1.2 'Clash Text',
     sans-serif;
   pointer-events: auto;
+}
+.building-list-controls select {
+  padding-right: 26px;
 }
 .building-list-controls :is(input, select):focus-visible {
   outline: 2px solid #225b70;
@@ -1169,6 +1174,9 @@
   font-size: 12px;
   padding: 6px 10px;
 }
+.building-list-reset:disabled {
+  opacity: 0.6;
+}
 .building-list-count {
   grid-column: 1 / -1;
   font-size: 12px;
@@ -1176,12 +1184,13 @@
   color: var(--ui-muted);
 }
 .building-list-body {
+  flex: 1;
   min-height: 0;
   padding: 12px 16px 18px;
   scroll-padding: 8px;
   touch-action: pan-y;
 }
-.building-list-section + .building-list-section {
+.building-list-section:not([hidden]) ~ .building-list-section {
   margin-top: 15px;
 }
 .building-list-section[hidden],
@@ -1305,13 +1314,28 @@
   white-space: normal;
   min-height: 44px;
 }
-@media (max-width: 440px) {
+@media (max-width: 675px) {
   .building-list-controls {
-    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
     padding: 8px 10px;
   }
   .building-search-label {
     grid-column: 1 / -1;
+    margin-right: 72px;
+    grid-row: 1;
+  }
+  .building-list-reset {
+    grid-column: 2;
+    grid-row: 1;
+    justify-self: end;
+  }
+  .building-list-controls input::placeholder {
+    font-size: 13px;
+  }
+  .building-list-controls select {
+    font-size: 14px;
+    padding-inline: 6px 21px;
+    background-position: right 5px center;
   }
   .building-list-body {
     padding: 10px;
@@ -1319,12 +1343,14 @@
 }
 @media (max-height: 420px) and (min-aspect-ratio: 4/3) {
   .building-list-controls {
-    grid-template-columns: minmax(0, 1fr) minmax(124px, 0.7fr) auto;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 0.95fr) minmax(0, 0.8fr) auto;
     padding: 5px 9px;
     gap: 4px 6px;
   }
-  .building-search-label {
-    grid-column: auto;
+  .building-search-label,
+  .building-list-reset {
+    grid-area: auto;
+    margin: 0;
   }
   .building-list-body {
     padding: 7px 9px 12px;

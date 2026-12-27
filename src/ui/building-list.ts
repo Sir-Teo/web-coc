@@ -6,7 +6,15 @@ import { buildingJobDetail } from '../game/builder-menu';
 import { GEM_TEXTS, type GemResource } from '../game/gem-costs';
 
 export const BUILDING_LIST_CATEGORIES = ['Army', 'Defenses', 'Resources', 'Traps'] as const;
-export type BuildingListCategory = 'All' | (typeof BUILDING_LIST_CATEGORIES)[number];
+export const BUILDING_STATUS_FILTERS = {
+  all: 'All',
+  upgrade: 'Upgradable',
+  collect: 'Collect',
+  running: 'In progress',
+  blocked: 'Blocked',
+  maximum: 'Max level',
+} as const;
+export type BuildingStatusFilter = keyof typeof BUILDING_STATUS_FILTERS;
 export type BuildingListStatus = {
   state:
     | 'construction'
@@ -61,9 +69,24 @@ export function sortedVillageBuildings(buildings: readonly Building[]) {
   );
 }
 
+export function buildingStatusGroup(state: BuildingListStatus['state']): BuildingStatusFilter {
+  switch (state) {
+    case 'construction':
+      return 'running';
+    case 'builders':
+    case 'prerequisite':
+    case 'resources':
+    case 'storage':
+    case 'townhall':
+      return 'blocked';
+    default:
+      return state;
+  }
+}
+
 /** Read a fresh model snapshot. Identical, idle kinds/levels share their upgrade quote
  * during this one presentation pass, including villages with hundreds of walls. */
-export function buildingStatusReader(m: GameModel) {
+export function buildingStatusReader(m: GameModel, filter: BuildingStatusFilter = 'all') {
   const idle = new Map<string, BuildingListStatus>();
   const status = (
     state: BuildingListStatus['state'],
@@ -72,7 +95,12 @@ export function buildingStatusReader(m: GameModel) {
   ): BuildingListStatus => ({ state, label, detail });
   const upgrade = (b: Building): BuildingListStatus => {
     const issue = m.upgradeIssue(b);
-    if (issue?.kind === 'maximum') return status('maximum', 'Max level', issue.reason);
+    if (issue?.kind === 'maximum') {
+      // A shared upgrade quota can block a wall below the actual level cap.
+      if (b.kind === 'wall' && b.level < BUILDINGS.wall.maxLevel)
+        return status('prerequisite', 'Wall upgrade limit reached', issue.reason);
+      return status('maximum', 'Max level', issue.reason);
+    }
     if (issue?.kind === 'townhall') {
       const hall = requiredTownHall(b.kind, b.level + 1);
       return status(
@@ -163,8 +191,13 @@ export function buildingStatusReader(m: GameModel) {
     }
     const resource = producedResource(b.kind);
     const stored = Math.floor(b.stored);
-    if (resource && stored > 0) {
-      const amount = Math.min(stored, Math.max(0, m.resourceCap(resource) - m.state[resource]));
+    // Production and upgrade eligibility can overlap. Show the matching upgrade
+    // quote even on a mine that always has a few coins waiting for collection.
+    if (resource && stored > 0 && filter !== 'upgrade' && filter !== 'maximum') {
+      const amount = Math.min(
+        stored,
+        Math.max(0, Math.floor(m.resourceCap(resource) - m.state[resource])),
+      );
       return amount <= 0
         ? status(
             'storage',

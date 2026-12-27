@@ -91,7 +91,7 @@ import {
 } from './building-menu';
 import { damageNumber, button, html, n, setText } from './menu-controls';
 import { MenuPath, type Drawer, type Panel, type PanelReturn } from './menu-path';
-import type { BuildingListCategory } from './building-list';
+import type { BuildingDirectory } from './building-directory';
 import { fillScale, shopPurchasePresentation } from './hud-state';
 import {
   villageWallet,
@@ -954,13 +954,10 @@ type DrawerParts = {
 };
 /** Elements updateLive() patches, looked up once per rebuild instead of every 250 ms. */
 type ArmyShow = 'all' | 'unlocked' | 'ready';
-type BuildingRow = { button: HTMLButtonElement; status: HTMLElement };
 type LiveRefs = {
   helperHut?: ReturnType<typeof helperHutRefs>;
   hutTimers?: { el: HTMLElement; end: number; seconds: number }[];
   journey?: { timer: HTMLElement | null; notes: HTMLElement[]; balances?: string };
-  buildingListRows: BuildingRow[];
-  buildingListWatch?: { revision: number; timers: (BuildingRow & { building: Building })[] };
   heroTimers: HTMLElement[];
   heroGems: HTMLElement[];
   petGems: HTMLElement[];
@@ -1006,7 +1003,7 @@ export class HUD {
   private panel: Panel = null;
   private surrenderBattle?: Battle;
   private practiceReview?: { battle: Battle; mode: PracticeRestart };
-  private buildingListFilter = { query: '', category: 'All' as BuildingListCategory };
+  private buildingDirectory?: BuildingDirectory;
   private reviewedResearch: LabKind = 'swordsman';
   private researchFilter = { open: false, query: '', family: 'all' as ArmyFamily };
   private researchWalletKey = '';
@@ -1460,8 +1457,11 @@ export class HUD {
       'change',
       (e) => {
         const t = e.target as HTMLInputElement;
-        if (this.panel === 'buildings' && t.id === 'building-category')
-          this.setBuildingListFilter(t);
+        if (
+          this.panel === 'buildings' &&
+          (t.id === 'building-category' || t.id === 'building-status')
+        )
+          this.buildingDirectory?.readFilters();
         if (this.panel === 'research' && t.id === 'research-family') {
           this.researchFilter.family = t.value as ArmyFamily;
           this.patchResearchFilter(true);
@@ -1518,9 +1518,9 @@ export class HUD {
         const t = e.target as HTMLInputElement;
         if (
           this.panel === 'buildings' &&
-          (t.id === 'building-search' || t.id === 'building-category')
+          (t.id === 'building-search' || t.id === 'building-category' || t.id === 'building-status')
         ) {
-          this.setBuildingListFilter(t);
+          this.buildingDirectory?.readFilters();
           return;
         }
         if (this.panel === 'research' && t.id === 'research-search') {
@@ -2074,8 +2074,6 @@ export class HUD {
     if (panel === 'research' || panel === 'research-queue') prepareResearchReview();
     if (panel === 'research' && this.panel !== panel && !returning)
       this.researchFilter = { open: false, query: '', family: 'all' };
-    if (panel === 'buildings' && this.panel !== panel)
-      this.buildingListFilter = { query: '', category: 'All' };
     // A start notice can otherwise cover the very next decision on short screens.
     if (this.toastScope && (panel === 'magic-items' || panel === 'journey' || panel === 'heroes' || panel === 'pets' || panel === 'builders' || panel === 'research-queue' || panel === 'work-potion' || panel === 'layouts' || panel === 'edit-discard' || panel === 'edit-save' || panel === 'edit-collect' || panel === 'object-decision' || panel === 'charge-effect' || panel === 'stop-upgrade' || panel === 'speedup' || panel === 'building-upgrade')) this.toast('');
     if (returning) this.menuPath = returning;
@@ -3338,8 +3336,7 @@ export class HUD {
       case 'treasury-storage':
         if (this.panel === 'treasury') {
           this.openBuildingList();
-          this.buildingListFilter.query = 'Storage';
-          this.patchBuildingListFilter(true);
+          this.buildingDirectory?.reset('Storage');
         }
         break;
       case 'campaign-snack':
@@ -3543,8 +3540,7 @@ export class HUD {
         if (this.panel !== 'magic-items') break;
         if (arg === 'wall') {
           this.openBuildingList();
-          this.buildingListFilter.query = 'Wall';
-          this.patchBuildingListFilter(true);
+          this.buildingDirectory?.reset('Wall');
         } else if (arg === 'spells') {
           this.show('research');
           this.researchFilter = { open: true, query: '', family: 'spells' };
@@ -4241,11 +4237,7 @@ export class HUD {
         this.openBuildingList(!!this.actionSource?.classList.contains('skip-link'));
         break;
       case 'building-list-reset':
-        this.buildingListFilter = { query: '', category: 'All' };
-        this.patchBuildingListFilter(true);
-        this.modalEl
-          .querySelector<HTMLInputElement>('#building-search')
-          ?.focus({ preventScroll: true });
+        this.buildingDirectory?.reset();
         break;
       case 'route-scout':
       case 'campaign-scout': {
@@ -6183,82 +6175,12 @@ export class HUD {
     if (region) region.textContent = text;
   }
   private openBuildingList(focusSearch = false) {
-    if (this.model.battle) return;
+    if (this.model.battle || this.awaitPanels(() => this.openBuildingList(focusSearch))) return;
     this.show('buildings');
     if (focusSearch)
       this.modalEl
         .querySelector<HTMLInputElement>('#building-search')
         ?.focus({ preventScroll: true });
-  }
-  private setBuildingListFilter(field: HTMLInputElement | HTMLSelectElement) {
-    if (field.id === 'building-search') {
-      const query = field.value.slice(0, 64);
-      if (query === this.buildingListFilter.query) return;
-      this.buildingListFilter.query = query;
-    } else {
-      const category = field.value as BuildingListCategory;
-      if (category !== 'All' && !panels.BUILDING_LIST_CATEGORIES.includes(category)) return;
-      if (category === this.buildingListFilter.category) return;
-      this.buildingListFilter.category = category;
-    }
-    this.patchBuildingListFilter(true);
-  }
-  /** Native text and select controls stay mounted while their values filter the rows. */
-  private patchBuildingListFilter(resetScroll = false) {
-    const modal = this.modalEl.querySelector<HTMLElement>('[data-panel="buildings"]');
-    if (!modal) return;
-    const { query, category } = this.buildingListFilter;
-    const search = modal.querySelector<HTMLInputElement>('#building-search');
-    const select = modal.querySelector<HTMLSelectElement>('#building-category');
-    if (search && search.value !== query) search.value = query;
-    if (select && select.value !== category) select.value = category;
-    let total = 0,
-      shown = 0;
-    for (const group of Array.from(modal.querySelectorAll<HTMLElement>('[data-building-group]'))) {
-      let count = 0;
-      const categoryMatches = category === 'All' || group.dataset.buildingGroup === category;
-      for (const entry of Array.from(
-        group.querySelectorAll<HTMLElement>('[data-building-list-search]'),
-      )) {
-        total++;
-        entry.hidden =
-          !categoryMatches || !panels.matchesBuildingSearch(entry.dataset.buildingListSearch!, query);
-        if (!entry.hidden) count++;
-      }
-      group.hidden = count === 0;
-      shown += count;
-      setText(group.querySelector('[data-building-group-count]'), n(count));
-    }
-    const reset = modal.querySelector<HTMLButtonElement>('[data-action="building-list-reset"]');
-    if (reset) reset.disabled = !query && category === 'All';
-    const empty = modal.querySelector<HTMLElement>('.building-list-empty');
-    if (empty) empty.hidden = shown > 0;
-    setText(
-      modal.querySelector('[data-building-list-count]'),
-      `Showing ${n(shown)} of ${n(total)} buildings`,
-    );
-    if (resetScroll) modal.querySelector('.building-list-body')?.scrollTo(0, 0);
-  }
-  /** Every owned building has its own stable row, even if there are many at the same level. */
-  private buildingList() {
-    const buildings = panels.sortedVillageBuildings(this.model.state.buildings);
-    const groups = panels.BUILDING_LIST_CATEGORIES.map((category) => {
-      const entries = buildings.filter((b) => BUILDINGS[b.kind].category === category);
-      const rows = entries
-        .map((b) => {
-          const d = BUILDINGS[b.kind];
-          const tile = panels.buildingListTile(b);
-          const art = ownedPortrait(b);
-          return `<li data-building-list-search="${html(panels.buildingListSearchText(b))}">${button(`select-building:${b.id}`, `<img class="building-list-art" src="${listPortrait(art)}" alt="" width="46" height="46" loading="lazy" decoding="async"><span class="building-list-copy"><b>${html(d.name)}</b><small>Level ${b.level} · ${tile}</small><span class="building-list-status" data-building-list-status></span></span>${icon('ChevronRight', 17)}`, 'building-list-item', `data-building-list-id="${b.id}" aria-label="Locate ${html(d.name)}, level ${b.level}, ${tile}"`)}</li>`;
-        })
-        .join('');
-      return {
-        category,
-        count: entries.length,
-        markup: `<section class="building-list-section" data-building-group="${category}" aria-labelledby="building-group-${category.toLowerCase()}"><h2 id="building-group-${category.toLowerCase()}">${category} <small data-building-group-count>${n(entries.length)}</small></h2><ul class="building-list">${rows}</ul></section>`,
-      };
-    });
-    return `<div class="building-list-controls"><label class="building-search-label" for="building-search">Find a building<input id="building-search" type="text" inputmode="search" autocomplete="off" maxlength="64" placeholder="Name, level or tile"></label><label class="building-category-label" for="building-category">Category<select id="building-category"><option value="All">All (${n(buildings.length)})</option>${groups.map((g) => `<option value="${g.category}">${g.category} (${n(g.count)})</option>`).join('')}</select></label>${button('building-list-reset', 'Reset', 'game-btn stone building-list-reset', 'aria-label="Reset building filters" disabled')}<p class="building-list-count" role="status" data-building-list-count>Showing ${n(buildings.length)} of ${n(buildings.length)} buildings</p></div><div class="modal-body building-list-body" aria-label="Owned buildings">${groups.map((g) => g.markup).join('')}<p class="building-list-empty" hidden>No matching buildings. Change the search or category, or reset the filters.</p></div>`;
   }
   showMapUpgrade() {
     const moved = this.model.state.mapUpgrade?.moved;
@@ -6272,6 +6194,7 @@ export class HUD {
   }
   private keydown(e: KeyboardEvent) {
     if (this.root.inert) return;
+    if (this.buildingDirectory?.navigate(e)) return;
     if (this.panel === 'change-name' && e.key === 'Enter' && !e.isComposing &&
         e.target instanceof HTMLInputElement && e.target.id === 'chief-input') {
       e.preventDefault();
@@ -6771,7 +6694,10 @@ export class HUD {
           root.querySelector(`#log-stats-${record.id}`)?.setAttribute('aria-expanded', 'true');
         }
       }
-      if (this.panel === 'buildings') this.patchBuildingListFilter();
+      this.buildingDirectory =
+        this.panel === 'buildings'
+          ? new panels.BuildingDirectory(root, m, this.buildingDirectory)
+          : undefined;
       if (this.panel === 'research') this.patchResearchFilter();
       if (this.panel === 'blacksmith' || this.panel === 'trader-equipment') this.modalEl.querySelector<HTMLElement>('.shop-tabs [aria-selected="true"]')?.scrollIntoView({block:'nearest',inline:'nearest'});
       if (this.panel === 'cookbook') {
@@ -6906,8 +6832,12 @@ export class HUD {
         this.modalEl
           .querySelector<HTMLElement>('[data-action="practice-cargo-back"]')
           ?.focus({ preventScroll: true });
-      if (this.panel === 'buildings' && document.activeElement?.matches('.building-list-item'))
-        document.activeElement.scrollIntoView({ block: 'nearest' });
+      if (this.panel === 'buildings' && active.matches('.building-list-item')) {
+        // A finished job may have left the active filter during the rebuild.
+        if (document.activeElement?.matches('.building-list-item'))
+          document.activeElement.scrollIntoView({ block: 'nearest' });
+        else this.modalEl.querySelector<HTMLElement>('#building-status')?.focus({ preventScroll: true });
+      }
       if (this.isWorkQueue() && active.closest('.work-queue')) {
         const queue = this.modalEl.querySelector('.work-queue');
         if (queue?.contains(document.activeElement))
@@ -10196,7 +10126,7 @@ export class HUD {
       return deploymentSizeWindow(this.model.state.settings);
     },
     'import-confirm': () => this.importConfirm(),
-    buildings: () => this.buildingList(),
+    buildings: () => panels.buildingList(this.model),
     achievements: () => this.achievements(),
     research: () => this.research(),
     'research-review': () => {
@@ -11490,13 +11420,6 @@ export class HUD {
     const battleElement = (selector: string) => (this.model.battle ? one(selector) : null);
     const tray = battleElement('#deployment-cards');
     return {
-      buildingListRows: (this.panel === 'buildings'
-        ? all<HTMLButtonElement>('[data-building-list-id]', this.modalEl)
-        : []
-      ).map((button) => ({
-        button,
-        status: button.querySelector<HTMLElement>('[data-building-list-status]')!,
-      })),
       hutTimers:
         this.contextCard?.dataset.buildingKind === 'helperhut'
           ? all('[data-hut-end]', this.contextCard).map((el) => ({
@@ -11611,37 +11534,7 @@ export class HUD {
         );
       }
     }
-    if (this.panel === 'buildings' && refs.buildingListRows.length) {
-      // Collector production and balance changes bump revision. Between those
-      // events only rows with a running countdown need another status read.
-      const watch = refs.buildingListWatch;
-      if (watch?.revision !== m.revision || watch.timers.length) {
-        const read = panels.buildingStatusReader(m);
-        const update = ({ button, status }: BuildingRow, b: Building) => {
-          const view = read(b);
-          setText(status, view.label);
-          if (button.dataset.buildingListState !== view.state)
-            button.dataset.buildingListState = view.state;
-          const label = `Locate ${BUILDINGS[b.kind].name}, level ${b.level}, ${panels.buildingListTile(b)}, ${view.label}`;
-          if (button.getAttribute('aria-label') !== label) button.setAttribute('aria-label', label);
-          if (button.getAttribute('aria-description') !== view.detail)
-            button.setAttribute('aria-description', view.detail);
-        };
-        if (watch?.revision === m.revision) {
-          for (const row of watch.timers) update(row, row.building);
-        } else {
-          const byId = new Map(m.state.buildings.map((b) => [b.id, b]));
-          const timers = [];
-          for (const row of refs.buildingListRows) {
-            const building = byId.get(Number(row.button.dataset.buildingListId));
-            if (!building) continue;
-            update(row, building);
-            if (building.upgradeEnd) timers.push({ ...row, building });
-          }
-          refs.buildingListWatch = { revision: m.revision, timers };
-        }
-      }
-    }
+    this.buildingDirectory?.update();
 
     if (m.wallMove) {
       const toolbar = this.contextEl.querySelector<HTMLElement>('.wall-move-toolbar');

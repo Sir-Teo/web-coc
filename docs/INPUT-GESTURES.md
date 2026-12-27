@@ -31,6 +31,13 @@ the fix. A Chromium case uses native touch injection to verify that a deliberate
 drag still makes exactly one purchase. Shop interruption tests share their clear-ground fixture and continue to cover
 cancellation and listener cleanup.
 
+## Mouse and touch ownership
+
+Only the primary mouse button starts or ends a map action. Right and middle
+clicks cannot spend troops, including when held. On hybrid devices a held
+touch keeps its own deployment position when a mouse moves over the map.
+A second finger still starts the normal pinch gesture.
+
 ## Map pan and pinch
 
 The supplied `assets/csv/client_globals.csv` sets `PAN_THRESHOLD` to 16,
@@ -69,6 +76,19 @@ Drawers and dialogs retain their DOM when their generated content is unchanged. 
 The added browser regression holds a real Save button, triggers a structural update, checks that its node remains connected, then releases and verifies the persisted army name in the model. It also triggers redraws during jumps to Spells and back to Troops. The old implementation failed the mounted-node assertion. Quick-army reload, narrow catalog scrolling, modal focus and replay interaction cases exercise the adjacent flows.
 
 ## Keyboard navigation
+
+Press **B** or choose **Builders → Browse all buildings** to find a building
+by name, level or tile. Combine a category with a status to narrow the list.
+**Upgradable** and **Max level** show a producer's upgrade status even when
+resources are waiting. **Collect** follows available storage as it changes.
+**In progress** covers construction and upgrades. **Blocked** shows obstacles
+such as full storage, missing resources, busy builders or a required Town Hall level.
+
+In the search field, Down Arrow focuses the first match. Enter locates a
+single result on the map or focuses the first result when several match.
+Reset clears all filters and focuses search. Map cursor announcements use the
+obstacles, decorations and banners shown on the current map, including the
+scenery setting in practice battles.
 
 Dialog Tab and Shift+Tab wrap through enabled, visible controls, including selects and
 textareas. An empty campaign filter still leaves both campaign pickers reachable and

@@ -1,4 +1,5 @@
 import { describe, it, expect } from 'vitest';
+import { LIMITED_WALL_LEVEL, WALL_UPGRADE_LIMIT } from '../src/game/wall-stats';
 import { BUILDINGS } from '../src/game/data';
 import { GameModel, makeBuilding } from '../src/game/model';
 import { craftedModules } from '../src/game/crafted-defenses';
@@ -6,6 +7,7 @@ import { heroUnlockTownHall } from '../src/game/native-hero-data';
 import {
   buildingListSearchText,
   buildingListTile,
+  buildingStatusGroup,
   buildingStatusReader,
   matchesBuildingSearch,
   sortedVillageBuildings,
@@ -44,6 +46,35 @@ describe('building directory presentation', () => {
     expect(matchesBuildingSearch(search, 'tile 1, 1')).toBe(false);
     expect(matchesBuildingSearch(buildingListSearchText(higher), 'level 2')).toBe(false);
     expect(matchesBuildingSearch(search, 'gold mine')).toBe(false);
+  });
+  it('groups jobs and blockers without hiding a productive mine from upgrade searches', () => {
+    const { m, mine } = village();
+    mine.stored = 3;
+    m.state.gold = 0;
+    expect(buildingStatusReader(m)(mine).state).toBe('collect');
+    expect(buildingStatusReader(m, 'upgrade')(mine).state).toBe('upgrade');
+    mine.level = BUILDINGS.goldmine.maxLevel;
+    expect(buildingStatusReader(m, 'maximum')(mine).state).toBe('maximum');
+    expect(buildingStatusReader(m, 'collect')(mine).state).toBe('collect');
+    m.state.gold = m.resourceCap('gold') - 0.5;
+    expect(buildingStatusReader(m, 'collect')(mine).state).toBe('storage');
+    mine.constructing = true;
+    expect(buildingStatusGroup(buildingStatusReader(m, 'upgrade')(mine).state)).toBe('running');
+    for (const state of ['storage', 'resources', 'builders', 'prerequisite', 'townhall'] as const)
+      expect(buildingStatusGroup(state)).toBe('blocked');
+  });
+  it('distinguishes a shared wall quota from an individual maximum level', () => {
+    const { m, hall, wall } = village();
+    hall.level = 19;
+    wall.level = LIMITED_WALL_LEVEL - 1;
+    for (let i = 0; i < WALL_UPGRADE_LIMIT; i++)
+      m.state.buildings.push(
+        makeBuilding(100 + i, 'wall', i % 38, Math.floor(i / 38), LIMITED_WALL_LEVEL),
+      );
+    const read = buildingStatusReader(m);
+    expect(buildingStatusGroup(read(wall).state)).toBe('blocked');
+    expect(read(wall).detail).toContain(String(WALL_UPGRADE_LIMIT));
+    expect(read(m.state.buildings.at(-1)!).state).toBe('maximum');
   });
   it('separates maximum, Town Hall, resource, storage and builder constraints', () => {
     const { m, hall, cannon, worker } = village();

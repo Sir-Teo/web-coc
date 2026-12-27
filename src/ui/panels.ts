@@ -13,14 +13,7 @@ export {
   rememberEquipment,
   revealEquipment,
 } from './blacksmith-panel';
-export {
-  BUILDING_LIST_CATEGORIES,
-  buildingListSearchText,
-  buildingListTile,
-  buildingStatusReader,
-  matchesBuildingSearch,
-  sortedVillageBuildings,
-} from './building-list';
+export { BuildingDirectory, buildingList } from './building-directory';
 export { NameDialog, nameSetting, updateNameSetting } from './chief-name';
 export { COOKBOOK_FILTERS, cookbookMatches, cookbookRecipeView } from './cookbook';
 export {

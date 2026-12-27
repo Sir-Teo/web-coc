@@ -378,6 +378,79 @@ test('job time and collectible quantities update in place; close retains selecti
   await expect(page.locator('.building-context [data-action="info"]')).toBeFocused();
 });
 
+test('status filters follow live changes and search can locate a single match by keyboard', async ({
+  page,
+}) => {
+  await boot(page);
+  const mineId = await page.evaluate(() => {
+    const m = window.__game.model;
+    const mine = m.state.buildings.find((b) => b.kind === 'goldmine')!;
+    mine.stored = 120;
+    m.state.gold = 0;
+    m.changed();
+    return mine.id;
+  });
+  await page.keyboard.press('b');
+  const search = page.locator('#building-search'),
+    category = page.locator('#building-category'),
+    status = page.locator('#building-status'),
+    rows = page.locator('.building-list-item:visible'),
+    count = page.locator('[data-building-list-count]');
+  const initialSearch = await search.boundingBox();
+  await status.evaluate((el) => (el.dataset.stable = 'yes'));
+  await search.fill('Gold Mine');
+  await category.selectOption('Defenses');
+  await status.selectOption('collect');
+  expect(await search.boundingBox()).toEqual(initialSearch);
+  await expect(count).toHaveText(/^Showing 0 of /);
+  await category.selectOption('Resources');
+  await expect(rows).toHaveCount(1);
+  await expect(rows).toHaveAttribute('data-building-list-id', String(mineId));
+  await search.press('ArrowDown');
+  await expect(rows).toBeFocused();
+  await page.evaluate(() => {
+    const m = window.__game.model;
+    m.state.gold = m.resourceCap('gold');
+    m.changed(true);
+  });
+  await expect(count).toHaveText(/^Showing 0 of /);
+  await expect(status).toBeFocused();
+  await expect(page.locator('.building-list-empty')).toBeVisible();
+  await status.selectOption('blocked');
+  await expect(rows).toContainText('Storage full');
+  await expect(status).toHaveAttribute('data-stable', 'yes');
+  await page.getByRole('button', { name: 'Reset building filters' }).click();
+  await expect(status).toHaveValue('all');
+  await expect(category).toHaveValue('All');
+  await expect(search).toBeFocused();
+  // A completed upgrade changes the level in the markup and rebuilds the list.
+  await page.evaluate(() => {
+    const m = window.__game.model;
+    const cannon = m.state.buildings.find((b) => b.kind === 'cannon')!;
+    cannon.upgradeStart = m.clock;
+    cannon.upgradeEnd = m.clock + 60_000;
+    m.changed();
+  });
+  await status.selectOption('running');
+  await expect(rows).toHaveCount(1);
+  await rows.focus();
+  await page.evaluate(() => {
+    const m = window.__game.model;
+    m.tick(m.clock + 65_000);
+  });
+  await expect(rows).toHaveCount(0);
+  await expect(status).toHaveValue('running');
+  await expect(status).toBeFocused();
+  await page.getByRole('button', { name: 'Reset building filters' }).click();
+  await search.fill('wall');
+  await search.press('Enter');
+  await expect(rows.first()).toBeFocused();
+  await search.fill('Gold Mine');
+  await search.press('Enter');
+  await expect(page.locator('.building-context')).toHaveAttribute('data-anchor', String(mineId));
+  await expect(page.locator('.building-context [data-action="info"]')).toBeFocused();
+});
+
 test.describe('touch building directory', () => {
   test.use({
     viewport: { width: 390, height: 844 },
