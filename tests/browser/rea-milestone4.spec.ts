@@ -110,6 +110,8 @@ test('supports interactive Replay Next event jump and marker tooltips', async ({
       if (!model.deployBlocked(x, 1)) {
         model.activeTroop = 'swordsman';
         model.deploy(x, 1);
+        model.step(0.05);
+        model.deploy(x, 1);
         break;
       }
     }
@@ -131,7 +133,8 @@ test('supports interactive Replay Next event jump and marker tooltips', async ({
   await expect(page.locator('.replay-controls')).toBeVisible();
   await page.locator('[data-action="replay-pause"]').click();
   const markers = page.locator('.replay-marker');
-  expect(await markers.count()).toBeGreaterThanOrEqual(2);
+  // The first two drops share a marker, but both are reachable via Next event.
+  await expect(markers).toHaveCount(2);
   const titleAttr = await markers.first().getAttribute('title');
   expect(titleAttr).toContain('Troop deployment');
   const marker = (await markers.first().boundingBox())!;
@@ -143,18 +146,12 @@ test('supports interactive Replay Next event jump and marker tooltips', async ({
   await page.waitForFunction(() => !window.__game.model.replay?.seeking);
   const nextEventBtn = page.locator('[data-action="replay-next-event"]');
   await expect(nextEventBtn).toBeVisible();
-  await nextEventBtn.click();
-  await page.waitForFunction(
-    () => !window.__game.model.replay?.seeking && (window.__game.model.replay?.time ?? 0) > 0,
-  );
-  const afterFirstJump = await page.evaluate(() => window.__game.model.replay?.time ?? 0);
-  await nextEventBtn.click();
-  await page.waitForFunction((prev) => {
-    const r = window.__game.model.replay;
-    return Boolean(r && !r.seeking && r.time !== prev);
-  }, afterFirstJump);
-  const afterSecondJump = await page.evaluate(() => window.__game.model.replay?.time ?? 0);
-  expect(afterSecondJump).toBeGreaterThan(afterFirstJump);
+  for (const time of [1, 1.05, 4.05, 1]) {
+    await nextEventBtn.click();
+    await expect
+      .poll(() => page.evaluate(() => window.__game.model.replay?.time))
+      .toBeCloseTo(time);
+  }
 });
 
 test('keeps Milestone 4 layouts overflow-free on 390x844 mobile portrait and 568x320 compact landscape', async ({

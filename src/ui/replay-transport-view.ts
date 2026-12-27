@@ -2,24 +2,45 @@ import type { GameModel } from '../game/model';
 import { campaignStage } from '../game/campaign-catalog';
 import { campaignAmount, campaignResourceKeys, hasRaidLoot } from '../game/campaign-loot';
 import { ladderTrophies } from '../game/ladder';
-import { replayTimelineMarkers, nextReplayEventTime } from './rea-helpers';
+import {
+  replayTimelineMarkers,
+  nextReplayEventTime,
+  type ReplayTimelineMarker,
+} from './rea-helpers';
 import { battleModeInfo } from './battle-scout-view';
 
 // The recording is immutable during playback. Rebuilding this index on every tick
 // would re-sum every simulation step even when the timeline is off screen.
-const timelines = new WeakMap<object, ReturnType<typeof replayTimelineMarkers>>();
-export function replayMarkers(model: GameModel) {
+const timelines = new WeakMap<
+  object,
+  { events: ReplayTimelineMarker[]; markers: ReplayTimelineMarker[] }
+>();
+function replayTimeline(model: GameModel) {
   const recording = model.replayRecording();
-  if (!recording || !model.replay || model.goblinRaid) return [];
-  let events = timelines.get(recording);
-  if (!events) {
-    events = replayTimelineMarkers(recording.steps, recording.actions, model.replay.duration);
-    timelines.set(recording, events);
+  if (!recording || !model.replay || model.goblinRaid) return;
+  let timeline = timelines.get(recording);
+  if (!timeline) {
+    const events = replayTimelineMarkers(recording.steps, recording.actions, model.replay.duration);
+    // Keep dense troop drops legible on the track without losing navigation targets.
+    let lastTroopPct = -Infinity;
+    const markers = events.filter(({ kind, pct }) => {
+      if (kind !== 'troop') return true;
+      if (pct - lastTroopPct < 1.8) return false;
+      lastTroopPct = pct;
+      return true;
+    });
+    timeline = { events, markers };
+    timelines.set(recording, timeline);
   }
-  return events;
+  return timeline;
+}
+export function replayMarkers(model: GameModel) {
+  return replayTimeline(model)?.markers ?? [];
 }
 export function nextReplayMarker(model: GameModel) {
-  return model.replay ? nextReplayEventTime(replayMarkers(model), model.replay.time) : null;
+  return model.replay
+    ? nextReplayEventTime(replayTimeline(model)?.events ?? [], model.replay.time)
+    : null;
 }
 
 export function replayOriginFor(model: GameModel) {

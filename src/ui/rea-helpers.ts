@@ -128,7 +128,7 @@ export function replayTimelineMarkers(
     elapsedAt[i + 1] = acc;
   }
   const markers: ReplayTimelineMarker[] = [];
-  let lastTroopPct = -10;
+  let lastTroopStep = -1;
   for (const action of actions) {
     const kind: ReplayTimelineMarker['kind'] | null =
       action.type === 'squad' || action.type === 'troop' || action.type === 'recalled-troop'
@@ -144,8 +144,9 @@ export function replayTimelineMarkers(
     const stepIdx = Math.max(0, Math.min(steps.length, action.step));
     const time = Math.max(0, Math.min(duration, elapsedAt[stepIdx]));
     const pct = Math.max(0, Math.min(100, (time / duration) * 100));
-    if (kind === 'troop' && pct - lastTroopPct < 1.8) continue;
-    if (kind === 'troop') lastTroopPct = pct;
+    // Drops on the same simulation step are applied together on seek.
+    if (kind === 'troop' && lastTroopStep === stepIdx) continue;
+    if (kind === 'troop') lastTroopStep = stepIdx;
     markers.push({ pct, time, kind, label: MARKER_LABELS[kind] });
   }
   return markers;
@@ -157,7 +158,8 @@ export function nextReplayEventTime(
   currentTime: number,
 ): number | null {
   if (!markers.length) return null;
-  const next = markers.find((m) => m.time > currentTime + 0.35);
+  // Match seekReplay's boundary tolerance so even consecutive ticks are reachable.
+  const next = markers.find((m) => m.time > currentTime + 1e-9);
   return next ? next.time : markers[0].time;
 }
 

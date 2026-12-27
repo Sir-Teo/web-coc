@@ -4,6 +4,11 @@ The latest five completed campaign or practice attacks can be watched again with
 
 Playback has pause/play, restart, a draggable timeline, ±10-second jumps, First deployment, and 1×/2×/4× speed. Space toggles pause. Camera dragging, zooming, and defense inspection remain available; deployment, spell casting, hero activation, and surrender are disabled. Completion leaves the battlefield visible, with Restart and Back to log available. Replay controls adapt to phone portrait and landscape widths.
 
+**Next event** jumps to the next recorded deployment, spell or hero ability
+and wraps to the first after the last. Closely spaced troop drops can share
+a visual marker. You can still visit each distinct time, and a single jump
+applies all inputs recorded at that time.
+
 Compact screens keep every action visible with icons and short captions for
 Play/Pause, Restart, First deployment, Export and Back to log. Accessible
 names and tooltips retain their full labels; keyboard order, slider scrubbing and speed selection stay

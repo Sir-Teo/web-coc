@@ -4,7 +4,11 @@ import { emptyArmy, emptySpells } from '../src/game/army';
 import { NATIVE_CAMPAIGN, freshNativeCampaign } from '../src/game/native-campaign';
 import { practiceLevelAt } from '../src/game/practice-mode';
 import { campaignAmount } from '../src/game/campaign-loot';
-import { replayTransportView } from '../src/ui/replay-transport-view';
+import {
+  nextReplayMarker,
+  replayMarkers,
+  replayTransportView,
+} from '../src/ui/replay-transport-view';
 
 function village() {
   const m = new GameModel();
@@ -130,6 +134,33 @@ it('playback controls distinguish actual reconstruction, requested target, scrub
     time: 0,
   });
   expect(m.state).toEqual(home);
+});
+it('Next event visits each distinct deployment time even when the track groups nearby drops', () => {
+  const m = village();
+  m.startBattle(0, true);
+  m.activeTroop = 'swordsman';
+  for (let step = 0; step < 800; step++) {
+    if ([20, 21, 31].includes(step)) expect(m.deploy(2, 2)).toBe(true);
+    if (step === 21) expect(m.deploy(3, 2)).toBe(true);
+    m.step(0.05);
+  }
+  m.finishBattle();
+  expect(m.startReplay(m.state.raidLog![0].id)).toBe(true);
+  m.toggleReplay();
+  expect(replayMarkers(m)).toHaveLength(1);
+  for (const [time, deployed] of [
+    [1, 1],
+    [1.05, 3],
+    [1.55, 4],
+    [1, 1],
+  ]) {
+    const when = nextReplayMarker(m);
+    expect(when).toBeCloseTo(time);
+    m.seekReplay(when!);
+    settle(m);
+    expect(m.battle!.remaining.swordsman).toBe(20 - deployed);
+    expect(m.replay!.paused).toBe(true);
+  }
 });
 it('First deployment is unavailable for a timed Ladder recording with no actual deployment', () => {
   const m = village();
